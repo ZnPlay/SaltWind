@@ -4,7 +4,7 @@
 
 ## 哪些環境已驗證
 
-兩種模式、兩個陣營、四級對手與 ADS 都可在選單操作。Windows x64 與 macOS Universal 2 已匯出測試包。兩套編輯器的 330 項檢查、R01–R11 和 288 場完整對局均通過。Windows 版另在 Wine 測試，Mac 僅做靜態檢查。長時間離線試跑與逐幀量測進行中。原生實機驗收待驗。
+**0.7.0 是首批試玩包。** 兩種模式、兩個陣營、四級對手與 ADS 均已實作。兩套編輯器的 330 項檢查、R01–R11 和 288 場完整對局均通過。Windows x64 額外由 Wine 執行，macOS Universal 2 只做靜態檢查。離線長測在隊友擋住轉角時發現 Bot 可能原地反覆尋路，後續將用修正版驗證。原生實機驗收待驗。
 
 舊版 M3 另有[原始報告](M3-QA.md)與[灰盒量測](M3-PERFORMANCE.md)。使用者曾親自確認 M3 可玩，未指定機種。下列結果只描述本次版本。
 
@@ -105,7 +105,17 @@ python3 tools/matches.py --workers 4 --resume
 
 ## 解壓、離線對局與穩定性
 
-Windows Release 已在 Wine 完成[鍵鼠、開鏡、失焦暫停與重啟](evidence/m7/input/focus.txt)，[Compatibility.cmd](evidence/m7/input/compatibility.txt) 能啟動 OpenGL。正以玩家包進行離線對局、再戰及長時間穩定性測試。
+在 Wine 10 的 Xvfb 環境執行完整 Windows Release，從外部送出鍵鼠事件，保留 [Compatibility.cmd 啟動](evidence/m7/input/compatibility.txt)與[切換視窗](evidence/m7/input/focus.txt)紀錄。測試程序拒絕 IPv4 / IPv6 TCP、UDP 連線，保留顯示服務使用的本機 Unix socket。使用低畫質、100% 3D、Dummy 音訊及 CPU 軟體渲染。每次啟動均檢查 [ADS 與退鏡的準星和星盤位置](evidence/m7/play/ads.txt)、Tab、切出自動暫停超過 10 秒、繼續、結算、再戰的 10 人記分板、回首頁與正常退出。首場有鍵鼠輸入，後續等待 Bot 推進至結算。
+
+| 模式與對手 | 玩家 | Renderer | 場數 | 第一場 CT 對 T | 再戰 |
+|---|---|---|---:|---|---|
+| [爆破，中等](evidence/m7/play/demo7.txt) | T | Mobile 1280 × 800 | 1 | [5–0，最後解除](evidence/m7/play/demo7-result.png) | [10 人](evidence/m7/play/demo7-replay.png) |
+| [死鬥，中等](evidence/m7/play/soak7.txt) | CT | Compatibility 1280 × 720 | 9 | [45–50](evidence/m7/play/soak7-result.png) | [第 9 次仍有 10 人](evidence/m7/play/soak7-last-replay.png) |
+| [爆破，困難](evidence/m7/play/demo7gl.txt) | CT | Compatibility 1280 × 720 | 1 | [0–5，最後倒數結束](evidence/m7/play/demo7gl-result.png) | [10 人](evidence/m7/play/demo7gl-replay.png) |
+| [死鬥，專家](evidence/m7/play/tdm7vk.txt) | T | Mobile 1280 × 800 | 1 | [50–14](evidence/m7/play/tdm7vk-result.png) | [10 人](evidence/m7/play/tdm7vk-replay.png) |
+
+- [9 場連玩](evidence/m7/play/soak7-clocks.txt)共 1,985.4 秒，扣除結算操作後約 1,921.7 秒，結算畫面時鐘合計 1,670 秒。RSS 在 588.70–611.46 MiB 之間。四次程序都正常退出，無 GDScript 錯誤或節點洩漏訊息。Wine 出現 WinRT `CreateDispatcherQueueController`、SDR 白色亮度及部分執行緒親和性訊息，原生 Windows 仍待驗證。
+- 長測中同一名 Bot 在出生區出口的同一位置[連續改道 3 次](evidence/m7/play/corner-events.txt)。獨立測試取相同座標和附近起點，[無障礙對照](evidence/m7/play/corner-clear.txt) 9 次皆可離開。另在 6 種半徑、每 10° 的合法站位放置一名靜止隊友，要求 6 秒內從 X 16.6 通過 X 20。[152 個情境有 59 個未能通過](evidence/m7/play/corner-blocked.txt)。該比例只適用於刻意安排的阻擋情境。此問題列入下一版修正與回歸驗證。
 
 ## 原生實機待驗表
 

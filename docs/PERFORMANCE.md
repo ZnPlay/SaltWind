@@ -2,7 +2,7 @@
 
 **Godot 4.8.stable.official.6b1d9928d Standard　｜　Windows x64 Release　｜　whitewell_v1　｜　seed 42001**
 
-正在重建並驗證兩平台交付包。M6 對照見下方。
+0.7.0 試玩包的長測發現轉角通行問題。先保留本次穩定性與記憶體資料，修正後重新量測完整逐幀資料。M6 對照見下方。
 
 ## 原生參考機
 
@@ -15,27 +15,11 @@
 | macOS 13+，M1、8 GB | Mobile / Metal | 低，1600 × 900 | 60 | 20 ms | 待驗 |
 | macOS 13+，Intel Mac、Iris Plus、16 GB | Compatibility / OpenGL | 低，1280 × 720 | 30 | 40 ms | 待驗 |
 
-## 本次實測環境與方法
+## 試玩包持續執行
 
-- Debian 13 x86_64，4 vCPU 配額、16 GiB RAM、Xvfb、Wine 10、Mesa 25.0.7、LLVM 19.1.7。Compatibility 使用 OpenGL 4.5 llvmpipe，Mobile 使用 Vulkan 1.4.305 lavapipe。兩者都由 CPU 軟體渲染。Windows 版報表的系統版本及 RAM 由 Wine 回報，不用於硬體認證。無法取得主機電源狀態。音效送到 Dummy 驅動。
-- 從玩家 ZIP 解壓實際的 `Saltwind.exe` 和 `Saltwind.pck`，用有視窗的 Release 測試，遊戲專用效能模式在前景執行。不使用 `--fixed-fps`、`--headless` 或 `--quick`。進場完成、準備倒數結束後暖機 30 秒，採樣至少 120 秒。關閉 VSync 與 FPS 上限，固定縮放。頭兩段的最慢幀另列，與正式採樣分開。每輪另開程序，驅動快取可能沿用。
-- [BenchmarkRun](../game/benchmark.gd) 以玩家欄位從西廊 W 出發，依序經中庭 M 的井座旁、A、B 再回到 W。保留 9 名 Bot、HUD、移動、開鏡、補充能量、特效及互動音效。控制器保護玩家鏡頭，死鬥不提前結算。爆破保持 9 名 Bot 在場，若 14 秒仍未啟動，由[量測專用規則](../game/match/benchmark_demolition.gd)啟動區域，重複進入目標階段。玩家一般對局與規則驗收不走此流程。
-- 以 `RenderingServer.frame_post_draw` 回呼及 `Time.get_ticks_usec()` 取相鄰幀的實際時間差，以記憶體緩衝後一次寫出。平均 FPS = 間隔數 ÷ 總秒數。p95、p99 為排序後由第 1 個起算，取間隔數乘比例再無條件進位的位置。長幀只計嚴格大於 50 ms 的間隔。未取得獨立 GPU 時間或實體顯示延遲。
-- 幀率過低時，Godot 單幀可補算的物理步有限，畫面時鐘有機會慢於真實時間。報表依真實時間採樣，記下 `tick`、`visited` 和 `visits_before_sample`，必須在採樣期間依序到過四個區域。數據檢查另核對 9 名 Bot、玩家事件、爆破啟動、相同視窗、幀間隔及統計量。全程比對玩家設定檔雜湊。
+Windows x64 Release 經 Wine 10、Mesa 25.0.7 llvmpipe、Compatibility、低畫質 1280 × 720 連打 9 場團隊死鬥。[時間與程序記憶體讀數](evidence/m7/play/soak7-clocks.txt)來自每場結算，含 Wine 及軟體渲染。第一次 610.16 MiB，最後一次 588.70 MiB，範圍 588.70–611.46 MiB。實際在場約 32 分 02 秒，結算時間相加 27 分 50 秒。受每幀物理補算上限及慢速軟體渲染影響，兩個時鐘可能有落差。
 
-## Release 逐輪結果
-
-正式測量待執行。
-
-### 首次畫面與路徑
-
-啟動欄為 Godot 計時起點至首次選單畫面。進場欄為收到開局要求至首次離開 Loading 的畫面，不含完整 3 秒準備。進場最慢幀則涵蓋 Loading 和 Ready。各欄單位為 ms，最右欄是正式採樣內通過的路線節點數。
-
-待記錄。
-
-### 判讀與後續調整
-
-待重建結果。
+同一個 Bot 在同一轉角連續 3 次重新選擇目的地。[QA](QA.md) 列出重現方法與對照。此版未進行完整逐幀量測，參考機表中數字僅為目標。
 
 ## M6 對照與做出的選擇
 
@@ -75,7 +59,7 @@ done
 在原始碼根目錄，以 Python 3 重新計算每個 CSV。第二行使用參考機的六組或更多完整跑次，替換最後的資料夾路徑。`--target` 可選 `gtx-1650`、`iris-xe`、`m1` 或 `iris-plus`。自動檢查確認平台、畫質、解析度、組別條件、一致性和數字門檻。實際硬體型號、原生系統、電源、驅動版本與使用感受仍需人工核對。
 
 ```sh
-python3 tools/check_frames.py docs/evidence/m7/frames
+python3 tools/check_frames.py path/to/your/reports
 python3 tools/check_frames.py --target gtx-1650 path/to/one-machine
 ```
 
