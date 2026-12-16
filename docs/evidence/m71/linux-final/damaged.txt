@@ -1,0 +1,6 @@
+launch71 PCK verified 179 files, SHA-256 a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+Rejected damaged pack launch71 0 Unexpected launch71 PCK format
+Rejected damaged pack launch71 112 Corrupt launch71 entry: assets/audio/awaken.res
+Win 匯出 71 PCK verified 179 files, SHA-256 feea22ad938d7010a39919c28f2e624b76ffadf07baad8f041ec8ecb85557565
+Rejected damaged pack Win 匯出 71 0 Unexpected Win 匯出 71 PCK format
+Rejected damaged pack Win 匯出 71 112 Corrupt Win 匯出 71 entry: assets/audio/awaken.res

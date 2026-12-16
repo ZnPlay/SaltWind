@@ -366,3 +366,9 @@
 - 在 `6dd433e` 執行 `python3 tools/matches.py --workers 4 --resume`。Linux [288 場](evidence/m71/matches-42001.jsonl)跑了 29 分 15 秒，[逐組](evidence/m71/matches.txt)與[逐回合](evidence/m71/full-coverage.txt)檢查通過。144 場死鬥都達到分數上限。144 場爆破共 740 回合，CT 贏 377 回合，T 贏 363 回合。A 啟動 100 次、B 啟動 195 次、CT 解除 130 次。1,038 次任務交接，沒有因停滯重查、路徑失效改道、任務逾時、出界回復或搜尋擴展出生點。
 - 同 seed 換邊的 6 組相鄰難度都取得 40 / 40。明顯的難度差距仍需真人試玩檢查。40 場同級對照中包含 6 組與本輪相同的 seed 及陣營組合，結果相同，未併入這 288 場。
 - 改完回合提示後，以 `0ea5a0d` 重跑 `--resume`，先比對遊戲邏輯、地圖、專案設定和對局程式相同，再由引擎對相同的模擬簽章[重驗 36 批的 288 筆紀錄](evidence/m71/resume.txt)。整併前後的 JSONL 逐位元組一致。此步驟未增加對局場數。
+
+### M7　0.7.1 Windows 編輯器與音訊輸出
+
+- 由 `0ea5a0d` 乾淨取出。用 Wine 10 與 Godot Windows x64 4.8 stable Standard 重新匯入、執行 `bash tools/verify.sh all`。[16 組共 347 項](evidence/m71/windows-final)通過，4 組負向測試退出碼都正確。20 次回首頁各 24 個節點，第 3 次至第 20 次靜態記憶體從 140,834,961 增至 140,840,589 bytes。[1,824 次轉角通行](evidence/m71/windows-final/obstruction.txt)無停滯重查，最慢 161 個物理步。
+- [Windows 編輯器的兩份匯出](evidence/m71/windows-final/packages.txt)共用相同的 PCK。[與 Linux 編輯器封裝內容相比](evidence/m71/windows-final/comparison.txt)有 176 / 179 項位元組完全相同。其餘為 31 個腳本類別及 46 個 UID 的快取排列，及主場景的 4 bytes。[4 份刻意破壞的資料包](evidence/m71/linux-final/damaged.txt)都在檢查階段被拒絕。
+- 以 GitHub 重新下載的 Windows Release 執行兩次斷網測試，分別是預設 Mobile 與 Compatibility。同一執行檔使用 WASAPI，音訊輸出到 Wine 連接的獨立 PulseAudio 17.0 虛擬裝置，只有 Saltwind 一條播放串流。從首頁進入 CT 死鬥簡單，於對局中切換 68%、0%、100% 和恢復預設 68%。兩次各在七個狀態[擷取 4 秒的數值](evidence/m71/input/audio.txt)，每次 192,000 個雙聲道取樣。暫停、靜音、回首頁都沒有輸出訊號。恢復音量後左右聲道皆有訊號。未測喇叭、耳機、裝置切換及端到端延遲。

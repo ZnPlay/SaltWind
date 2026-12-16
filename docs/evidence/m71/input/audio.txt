@@ -1,0 +1,41 @@
+Saltwind.exe SHA-256 a82408c3e11aec4a593b795016dc7476709d9f65db65d258d5b57ce3a860b7db
+Saltwind.pck SHA-256 a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+Saltwind 0.7.1, unmodified Windows x64 Release, offline in Wine 10. Private Xvfb display.
+Game audio output enabled, no override of the audio driver. PulseAudio 17.0 isolated null sink.
+Only one playback stream, application.name = Saltwind. The only source is the sink monitor.
+WASAPI outputs float32le stereo at 48 kHz. Monitor reads 4 seconds of signed 16-bit stereo per step.
+RMS and peaks are in 16-bit units. Intervals come from different moments and actions.
+This check covers output, mute and resume. It does not establish physical latency, spatial quality or hardware compatibility.
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720, CT, TDM, Easy, default first launch settings.
+13.4 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+34.7 SAMPLES active68 frames 192000 rms (left,right) [523.01, 524.893] peak 6963 nonzero 359687 L-R unequal 22236
+42.3 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+47.1 Volume set 0.0
+54.4 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+63.3 Volume set 1.0
+70.1 SAMPLES restored100 frames 192000 rms (left,right) [965.297, 965.297] peak 10386 nonzero 373164 L-R unequal 0
+76.6 Volume set 0.68
+83.2 SAMPLES default68 frames 192000 rms (left,right) [441.008, 441.008] peak 6770 nonzero 377106 L-R unequal 0
+93.0 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+94.1 exit 0
+Verified silence in menu, paused screen, muted active play and after returning home.
+Verified two non-silent channels during play before mute and twice after restoring volume.
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720, CT, TDM, Easy, default first launch settings.
+19.7 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+43.0 SAMPLES active68 frames 192000 rms (left,right) [540.994, 540.104] peak 6928 nonzero 383411 L-R unequal 24887
+49.7 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+55.3 Volume set 0.0
+62.1 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+69.6 Volume set 1.0
+76.9 SAMPLES restored100 frames 192000 rms (left,right) [362.122, 362.122] peak 1922 nonzero 383498 L-R unequal 0
+84.8 Volume set 0.68
+91.6 SAMPLES default68 frames 192000 rms (left,right) [451.685, 451.685] peak 7113 nonzero 383190 L-R unequal 0
+99.8 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+100.8 exit 0
+Verified silence in menu, paused screen, muted active play and after returning home.
+Verified two non-silent channels during play before mute and twice after restoring volume.
+All tested runs exited normally.
