@@ -4,6 +4,22 @@
 
 在「白井市集」打一場離線 5 對 5 團隊死鬥。你可以選 CT 或 T，與 4 名中等 Bot 合作，對上另 5 名中等 Bot。這版提供完整單場、結算與再戰。爆破模式、其他難度與正式美術留在 M4–M6。
 
+## 下載測試版
+
+| 下載 ZIP | 適用系統 | 解壓後啟動 |
+|---|---|---|
+| [**Windows x64**　46.8 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757/Saltwind-Windows-x64.zip) | Windows 10 / 11 | `Saltwind.exe`，保留同一資料夾裡的 `Saltwind.pck` |
+| [**macOS Universal 2**　68.1 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | `Saltwind.app` |
+| [**完整原始碼與測試紀錄**　30.8 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757/Saltwind-Source.zip) | Godot 4.8 Standard | 匯入 `project.godot`，完成後按 F5 |
+
+若個別檔案連結無法開啟，可用 [GitHub 整包下載（167.3 MB）](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads.zip)。解壓後再展開所需的 ZIP。
+
+遊戲包已包含引擎。兩平台仍待原生硬體驗收，macOS 版尚未經 Apple 公證，Gatekeeper 可能阻擋首次啟動。
+
+[版本說明](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0) · [M0–M2 歷史版本](https://raw.githubusercontent.com/ZnPlay/saltwind/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757/Saltwind-M0-M2.zip) · [四份 ZIP 的 SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757/SHA256SUMS.txt) · [開發進度](docs/PROGRESS.md) · [測試報告](docs/QA.md)
+
+![白井市集的鹽車巷，對戰畫面與雷達](docs/evidence/screens/market.png)
+
 ## 3 分鐘上手
 
 1. **解壓整包。** Windows 10/11 x64 執行 `Saltwind.exe`，請讓 `Saltwind.pck` 留在同一個目錄。macOS 13 以上執行 `Saltwind.app`，同一個 App 包含 Apple Silicon 及 Intel。玩家不需要安裝 Godot、Python 或額外字型。
@@ -45,6 +61,13 @@
 Windows 執行 `Benchmark.cmd`，Mac 執行 `Benchmark.command`。請保持視窗在前景、不調整大小。預設連跑 3 次，每次暖機 30 秒、採樣 120 秒，另有進場與倒數。Esc 可中止。每次在 `reports/` 產生同名的 `.csv` 和 `.json`，記錄逐幀間隔、實際 renderer、內部解析度和統計。Windows 包內也有可帶參數的 `benchmark.ps1`。進階參數見原始碼包的 `docs/PERFORMANCE.md`。
 
 ## 從原始碼啟動
+
+直接下載上方的原始碼 ZIP，或用 Git 只取得 `main` 分支，略過存放遊戲包的 `downloads` 分支。
+
+```sh
+git clone --single-branch --branch main https://github.com/ZnPlay/saltwind.git
+cd saltwind
+```
 
 安裝 [Godot 4.8-stable Standard](https://godotengine.org/download/archive/4.8-stable/)，以 Project Manager 匯入 `project.godot`，等首次匯入完成後按 F5。也可在專案根目錄執行以下命令。文中的 `godot` 可換成執行檔完整路徑。
 

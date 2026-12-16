@@ -146,3 +146,11 @@
 - 8 輪共 13,056 個間隔、960.565 秒。以 `python3 tools/check_frames.py docs/evidence/frames/*.json` 核對逐幀資料，交付版 8 輪、調整前 2 輪皆通過。另重算 integration/ 下的 8 輪。所有交付版跑次後設定檔 SHA-256 都未變。[數據](PERFORMANCE.md)附逐幀 CSV、JSON、首次進場時間、慢幀和 VM 排程紀錄。整合版與最終版的效能差距無法單獨歸因於程式或平台。這部虛擬機未達參考幀率門檻，不推算實機 FPS。
 - M0–M3 的功能、專案原始碼、階段快照、測試工具、素材授權、Windows x64 和 macOS Universal 2 測試包已備妥。原生 Windows 10/11、Apple Silicon 和 Intel Mac 的首次啟動、離線完整對局、30 分鐘遊玩、鍵鼠與聲音、系統縮放和參考機數據待驗。macOS 使用 ad-hoc，尚未完成正式簽署與公證。
 - 接續建議先依 [實機驗收表](QA.md)測試，再進 M4 爆破流程與目標互動、M5 四級難度。M6 待補正式雙陣營造型、移動及出局動畫、第一人稱手部和動作、PBR 材質與貼圖、UV2、LightmapGI、LOD、環境音效和混音。M7 再做正式簽署、公證和完整發行驗收。
+
+### M3　GitHub 交付驗證
+
+2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
+
+- Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單放在 [downloads 分支的 4dc97b7](https://github.com/ZnPlay/saltwind/tree/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757)。版本頁與首頁直接連到該次提交的檔案。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
+- 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
+- 以 `git clone --single-branch --branch main` 取得 `52138ee`，核對全部 291 個檔案與原始碼 ZIP 一致。在 Linux 上使用 Godot 4.8.stable.official.6b1d9928d，執行 `bash tools/verify.sh test`。乾淨匯入及 190 項檢查通過，四組負向測試分別回傳預期的 1、3、2、124。涵蓋 6 場模擬對局、20 次重開及完整 28,800 個對戰 tick。原生 Windows 與兩種 Mac 的驗收狀態維持待驗。
