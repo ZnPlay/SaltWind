@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Suite = preload("res://tests/suite.gd")
-const SUITES := ["smoke", "controller", "movement", "navigation", "bots", "rules", "clock", "matches", "demolition", "rounds", "transitions", "ads", "presentation", "benchmark"]
+const SUITES := ["smoke", "controller", "movement", "navigation", "obstruction", "bots", "rules", "clock", "matches", "demolition", "rounds", "transitions", "ads", "presentation", "benchmark"]
 var selected := ""
 var seed_value := 42001
 var timeout := 600
@@ -53,6 +53,9 @@ func _options() -> bool:
 					return false
 				resume = pair[1] == "1"
 			_: return false
+	if selected == "obstruction" and not seen.has("--timeout"):
+		# Running all exit placements in real time takes over half an hour.
+		timeout = 3600
 	if selected == "matches":
 		if not seen.has("--timeout"):
 			timeout = 86400

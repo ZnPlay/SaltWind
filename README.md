@@ -1,18 +1,20 @@
 # 鹽風　Saltwind
 
-**0.7.0　｜　M7 雙平台交付候選版　｜　繁體中文　｜　單機離線 5 對 5**
+**0.7.1　｜　M7 雙平台交付候選版　｜　繁體中文　｜　單機離線 5 對 5**
 
 穿過西廊，到白井中庭找隊友。沿藍釉水塔往北是 A 點，沿紅陶窯牆往南是 B 點。在原創地圖「白井市集」選擇反恐方 CT 或恐怖方 T，和 4 位中等 Bot 一起挑戰 5 位對手。可選團隊死鬥、爆破，以及簡單、中等、困難、專家四級難度。
+
+本版修正 Bot 在隊友擋住轉角時反覆尋路的問題。由 0.7.0 更新時可直接保留個人設定。
 
 ## 下載與啟動
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
-| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
-| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**原始專案、文件與測試紀錄**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.0/Saltwind-Source.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.1/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
+| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.1/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**原始專案、文件與測試紀錄**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.1/Saltwind-Source.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.0) · [三包合併下載](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads-v0.7.0.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.0/SHA256SUMS.txt) · [舊版 M3](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0)
+[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1) · [三包合併下載](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads-v0.7.1.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.1/SHA256SUMS.txt) · [舊版 M3](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0)
 
 玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。個別連結無法下載時，請改用「三包合併下載」，再解開其中一個 ZIP。
 
@@ -56,7 +58,7 @@
 
 - Windows 預設 Mobile / Vulkan，較舊的 GPU 可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。若開啟失敗，請保留日誌與版本資料。
 - 預設視窗為 1280 × 720、低畫質、100% 3D 解析度。若移動不順，先將 3D 解析度調至 75%。介面與準星仍維持視窗解析度。低畫質使用接地陰影與較短的裝飾顯示距離，中畫質增加陰影細節與抗鋸齒。
-- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v0.7.0/docs/PERFORMANCE.md)。
+- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v0.7.1/docs/PERFORMANCE.md)。
 
 | 平台 | 設定、日誌與報表根目錄 `user://` |
 |---|---|
@@ -94,7 +96,7 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 | 腳本參數 | 工作 |
 |---|---|
-| `test` | 匯入、正負退出碼、操作、移動上限、地圖、Bot、兩模式規則、觀戰、時鐘、重開、ADS、材質與採樣路徑 |
+| `test` | 匯入、正負退出碼、操作、移動上限、地圖、轉角通行、Bot、兩模式規則、觀戰、時鐘、重開、ADS、材質與採樣路徑 |
 | `build` | 匯入、雙平台 Release 匯出、檢查及打包 |
 | `all` | 預設值，依序測試與建置 |
 | `package` | 沿用原始匯出包，重新加入說明、授權與啟動腳本 |
@@ -110,7 +112,7 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 - 街區座標唯一來源為 `data/maps/whitewell.json`。修改後執行 `godot --headless --path . --script res://tools/build_map.gd`，這會重建場景、UV2、碰撞和導航，清除舊場景的光照連結。
 - 接著在支援烘焙的 Godot 4.8 編輯器開啟 `game/maps/whitewell.tscn`，選 `Lightmap`，執行 Bake Lightmaps，儲存為 `game/maps/whitewell.lmbake` 並儲存場景。確認 `whitewell.exr` 的匯入設定為 VRAM Uncompressed，再匯入並執行 `test`。連同 EXR、匯入設定及烘焙資料一起納入版本控制。
 
-[開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.7.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v0.7.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.7.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v0.7.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
+[開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.7.1/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v0.7.1/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.7.1/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v0.7.1/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
 由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。可在新目錄只下載遊戲專案，略過存放歷代執行檔的分支。
 

@@ -1,6 +1,6 @@
 # 《鹽風》開發紀錄
 
-**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 已從乾淨目錄通過 330 項檢查並匯出 0.7.0 雙平台測試包，離線試跑發現轉角卡位，下一版將修正再量測，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
+**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 首批 0.7.0 試玩包已公開。0.7.1 正在驗證轉角繞行修正。原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
 
 ## 首版 M0 到 M3
 
@@ -296,3 +296,9 @@
 - Windows x64 Release 在 Wine 10 與軟體渲染環境斷網完成 [12 場對局](QA.md#解壓離線對局與穩定性)。兩種模式都測過 CT 與 T、Mobile 與 Compatibility。4 次啟動檢查 ADS、失焦暫停和繼續。12 次再戰都在記分板上核對到 10 人。沒有崩潰或失去輸入，未使用原生 Windows 或 Mac。
 - Compatibility 的[連續 9 場死鬥](evidence/m7/play/soak7-clocks.txt)實際在場約 32 分 02 秒，遊戲時鐘相加 27 分 50 秒。第 4 場有一名 Bot [原地重選目的地](evidence/m7/play/corner-events.txt)。相同地點不放隊友，9 / 9 離開。放置一名靜止隊友，152 組當中有 59 組在 6 秒內無法通過。
 - 保留 0.7.0 作為首批試玩包及重現基準。下一版將調整接觸後的繞行，補上實體碰撞測試，重新執行兩平台建置、對局批次、長測與逐幀量測。
+
+### M7　0.7.1 轉角通行修正
+
+- 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0 試玩包](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.0)。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
+- `game/bots/navigator.gd` 只在角色正面接觸另一個角色時，沿碰撞切線檢查兩側通行空間。優先通往後續路徑的方向，卡在牆角時沿牆側移。繞過後重新取得一次路徑。途中仍使用相同碰撞、速度與 2 秒停滯檢查，沒有取得對手的隱藏位置。保留舊路徑的對照組會折返，第一個轉角 152 組有 22 組未通過。另測純側移及貼牆情境，找出一組無法繞過的狹窄位置，再調整檢查順序。
+- 新增 `tests/obstruction.gd`，納入 `tests/run.gd`、`tools/verify.py`。以 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=obstruction` 在隔離目錄檢查[兩名角色迎面通過、兩方出生區共 12 個轉角](evidence/m71/corner-lab.txt)，每處 152 種合法站位。1,824 / 1,824 在 6 秒內通過，最慢 161 tick，停滯重查 0 次。另跑[修改角度和距離的 594 組](evidence/m71/corner-angles.txt)及[隨機偏移 1,627 組](evidence/m71/corner-jitter.txt)，皆通過。原有 `navigation` 43 項全通過，20 條路線最慢 13.583 秒。
