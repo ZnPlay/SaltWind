@@ -9,6 +9,10 @@ var patrol: PackedVector3Array
 var lost_paths := 0
 var initial_goal := Vector3.INF
 var _last_chase := Vector3.INF
+var post := Vector3.INF
+var objective := Vector3.INF
+var radius_squared := 0.0
+var operator := false
 
 
 func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int) -> void:
@@ -25,6 +29,9 @@ func reset() -> void:
 	cmd.yaw = actor.yaw
 	cmd.pitch = 0.0
 	brain.clear()
+	post = Vector3.INF
+	objective = Vector3.INF
+	operator = false
 	_last_chase = Vector3.INF
 
 
@@ -33,16 +40,66 @@ func eliminated() -> void:
 	brain.state = BotBrain.State.OUT
 
 
+func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool) -> void:
+	objective = center
+	radius_squared = radius * radius
+	operator = execute
+	post = center if execute else guard
+	initial_goal = Vector3.INF
+	navigator.intend(post)
+
+
 func sample(tick: int) -> ActorCommand:
 	cmd.clear()
 	brain.advance(tick)
-	if brain.state == BotBrain.State.ENGAGE:
+	if post.is_finite():
+		_objective_step(tick)
+		if cmd.interact:
+			return cmd
+	elif brain.state == BotBrain.State.ENGAGE:
 		_engage(tick)
 	else:
 		_roam(tick)
 	if actor.energy == 0 or (actor.energy < 8 and not brain.visible):
 		cmd.charge = true
 	return cmd
+
+
+func _objective_step(tick: int) -> void:
+	var offset := actor.position - objective
+	offset.y = 0.0
+	if operator and offset.length_squared() <= radius_squared:
+		brain.state = BotBrain.State.INTERACT
+		if not navigator.finished:
+			navigator.stop()
+		cmd.interact = actor.charging == 0
+		return
+	if navigator.failed:
+		lost_paths += 1
+		brain.state = BotBrain.State.REPLAN
+		print("PATH_REPLAN tick=", tick, " actor=", actor.actor_id, " at=", actor.position, " goal=", navigator.goal)
+		navigator.intend(brain.pick_goal(actor.position, patrol, navigator.goal))
+	var distance := actor.position.distance_squared_to(post)
+	if navigator.finished and distance > 1.44:
+		navigator.intend(post)
+	if brain.state == BotBrain.State.ENGAGE:
+		_engage(tick, operator)
+		if operator:
+			cmd.move = navigator.next_direction()
+		return
+	cmd.move = navigator.next_direction()
+	var look := cmd.move
+	if cmd.move.is_zero_approx():
+		var toward := brain.last_point if tick >= brain.response_at and brain.last_point.is_finite() else brain.heard
+		if toward.is_finite():
+			look = toward - actor.position
+		else:
+			var aim := (1.0 if actor.team == Tuning.CT else -1.0) * PI * 0.5
+			aim += 1.55 * sin(tick * 0.017 + actor.actor_id * 2.0)
+			look = Vector3.FORWARD.rotated(Vector3.UP, aim)
+	if not look.is_zero_approx():
+		cmd.yaw = rotate_toward(cmd.yaw, atan2(-look.x, -look.z), Tuning.TURN_PER_TICK)
+	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
 
 
 func _roam(tick: int) -> void:
@@ -74,8 +131,8 @@ func _roam(tick: int) -> void:
 	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
 
 
-func _engage(tick: int) -> void:
-	if not navigator.finished:
+func _engage(tick: int, keep_path := false) -> void:
+	if not keep_path and not navigator.finished:
 		navigator.stop()
 	var to_contact := brain.last_point - actor.eye()
 	var desired_yaw := atan2(-to_contact.x, -to_contact.z) + brain.error.x

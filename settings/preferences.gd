@@ -2,7 +2,7 @@ class_name Preferences
 extends RefCounted
 
 const PATH := "user://settings.json"
-const FORMAT := 1
+const FORMAT := 2
 const DEFAULT_KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
 	"jump": KEY_SPACE, "walk": KEY_SHIFT, "crouch": KEY_C,
@@ -16,7 +16,8 @@ const ACTIONS := {
 	"use": "互動", "scores": "記分板",
 }
 const DEFAULTS := {
-	"version": FORMAT, "team": 0, "sensitivity": 0.115, "invert_y": false,
+	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1,
+	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
 	"volume": 0.68, "fullscreen": false, "scale": 1.0, "quality": 0,
 	"keys": DEFAULT_KEYS,
 }
@@ -38,12 +39,20 @@ func load_file(path: String = PATH) -> void:
 	var parsed := JSON.new()
 	var result := parsed.parse(file.get_as_text())
 	file.close()
+	if result == OK and parsed.data is Dictionary and typeof(parsed.data.get("version")) in [TYPE_FLOAT, TYPE_INT] \
+			and parsed.data.version == 1:
+		# Preserve existing physical key bindings, including the original focus input.
+		parsed.data.version = FORMAT
+		for field: String in ["mode", "difficulty", "ads_hold", "ads_scale"]:
+			parsed.data[field] = DEFAULTS[field]
 	if result == OK and _valid(parsed.data):
 		data = parsed.data
 		for action: String in DEFAULT_KEYS:
 			data.keys[action] = int(data.keys[action])
 		data.team = int(data.team)
 		data.quality = int(data.quality)
+		data.mode = int(data.mode)
+		data.difficulty = int(data.difficulty)
 		return
 	# Preserve the unreadable file before allowing the next save.
 	last_backup = path + ".broken-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
@@ -59,12 +68,17 @@ func _valid(value: Variant) -> bool:
 		return false
 	# JSON numbers may be floats. Comparing other Variant types with an int
 	# raises a script error before the damaged file can be handled cleanly.
-	for field: String in ["version", "team", "quality", "sensitivity", "scale", "volume"]:
+	for field: String in ["version", "team", "quality", "sensitivity", "scale", "volume", "mode", "difficulty", "ads_scale"]:
 		if typeof(value[field]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value[field]):
 			return false
 	if value.version != FORMAT or not value.invert_y is bool or not value.fullscreen is bool:
 		return false
 	if (value.team != 0 and value.team != 1) or (value.quality != 0 and value.quality != 1):
+		return false
+	if (value.mode != 0 and value.mode != 1) or value.difficulty != int(value.difficulty) \
+			or value.difficulty < 0 or value.difficulty > 3:
+		return false
+	if not value.ads_hold is bool or value.ads_scale < 0.2 or value.ads_scale > 1.0:
 		return false
 	if value.scale < 0.5 or value.scale > 1.0 or value.volume < 0.0 or value.volume > 1.0:
 		return false

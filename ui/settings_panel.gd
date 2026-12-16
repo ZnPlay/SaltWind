@@ -95,6 +95,8 @@ func _toggle(card: Control, y: int, caption: String, key: String, options: Array
 func _defaults() -> void:
 	draft = Preferences.DEFAULTS.duplicate(true)
 	draft.team = prefs.data.team
+	draft.mode = prefs.data.mode
+	draft.difficulty = prefs.data.difficulty
 	_build()
 
 

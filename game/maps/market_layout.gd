@@ -238,3 +238,14 @@ func rectangles() -> Array[Rect2i]:
 				output.append(Rect2i(start, z, x - start, 1))
 		last = next
 	return output
+
+
+func zone_index(point: Vector3) -> int:
+	for index in source.zones.size():
+		if in_zone(point, source.zones[index]):
+			return index
+	return -1
+
+
+func zone_center(index: int) -> Vector3:
+	return center(source.zones[index])

@@ -3,6 +3,15 @@ extends RefCounted
 
 # Distances are metres. All game time is integer ticks at 60 Hz.
 const HZ := 60
+const TDM := 0
+const DEMOLITION := 1
+const MODES := ["團隊死鬥", "爆破模式"]
+const ROUND_TICKS := 105 * HZ
+const ACTIVE_TICKS := 35 * HZ
+const ACTIVATE := 3 * HZ
+const DISARM := 5 * HZ
+const ROUND_BREAK := 4 * HZ
+const ROUND_LIMIT := 5
 const CT := 0
 const T := 1
 const TEAM_NAMES := ["反恐方", "恐怖方"]

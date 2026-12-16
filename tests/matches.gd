@@ -88,7 +88,7 @@ func _full_match(main: Node, side: int, value: int) -> void:
 	report.flush()
 	check(game.tick <= Tuning.GAME_TICKS and game.tick > 0 and game.phase == MatchController.Phase.RESULTS and
 		(result_signals == 1 and main.results != null), "Complete %s %d" % [summary.team, value])
-	check(rules.score == kills and rules.pending.is_empty() and game.recovery_count == 0, "Valid score and no escape")
+	check(rules.score == kills and game.tdm.pending.is_empty() and game.recovery_count == 0, "Valid score and no escape")
 	check(game.bots.size() == 9 and game.actors.size() == 10 and rules.pulses[0] > 0, "Simulated player plus nine")
 	if main.results:
 		game.pilot = Callable()

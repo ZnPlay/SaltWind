@@ -53,6 +53,18 @@ func _settings_file() -> void:
 	var b := Preferences.new()
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
+	var old := a.data.duplicate(true)
+	old.version = 1
+	old.keys.focus = KEY_J
+	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale"]:
+		old.erase(field)
+	var legacy := FileAccess.open(path, FileAccess.WRITE)
+	legacy.store_string(JSON.stringify(old))
+	legacy.close()
+	b.load_file(path)
+	check(b.data.version == Preferences.FORMAT and b.data.team == 1 and b.data.keys.focus == KEY_J
+		and b.data.mode == Tuning.TDM and b.data.difficulty == 1 and b.data.invert_y,
+		"M3 migration preserves camera binding and preferences")
 	a.data.keys.fire = KEY_SPACE
 	a.save_file(path)
 	b.load_file(path)

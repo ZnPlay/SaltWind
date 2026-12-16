@@ -1,7 +1,7 @@
 class_name BotBrain
 extends RefCounted
 
-enum State { ROAM, OBSERVE, ENGAGE, REPLAN, OUT }
+enum State { ROAM, OBSERVE, ENGAGE, INTERACT, REPLAN, OUT }
 var state := State.ROAM
 var rng := RandomNumberGenerator.new()
 var last_point := Vector3.INF

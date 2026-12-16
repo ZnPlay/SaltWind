@@ -154,3 +154,18 @@
 - Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單放在 [downloads 分支的 4dc97b7](https://github.com/ZnPlay/saltwind/tree/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757)。版本頁與首頁直接連到該次提交的檔案。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
 - 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
 - 以 `git clone --single-branch --branch main` 取得 `52138ee`，核對全部 291 個檔案與原始碼 ZIP 一致。在 Linux 上使用 Godot 4.8.stable.official.6b1d9928d，執行 `bash tools/verify.sh test`。乾淨匯入及 190 項檢查通過，四組負向測試分別回傳預期的 1、3、2、124。涵蓋 6 場模擬對局、20 次重開及完整 28,800 個對戰 tick。原生 Windows 與兩種 Mac 的驗收狀態維持待驗。
+
+## M4–M7　第二階段
+
+2026-12-16 從 GitHub main 的 878a042 接續。使用者已實際遊玩 M3 並回報操作正常，未指定該次硬體。保留原始 map JSON、輸入名稱和舊存檔。新增 ADS，先依原來右鍵切換，另提供按住模式。
+
+### M4 開始
+
+重讀規格 01–10。確認本地與遠端一致。Godot 4.8.stable.official.6b1d9928d 乾淨匯入，M3 smoke 36/36。依序實作爆破純規則、跨回合場景、觀戰、Bot 指派、HUD，再測截止邊界與完整對局。
+
+### M4　爆破模式與觀戰
+
+- 0.4.0。從「開始對戰」選爆破、陣營後進場。T 在 A 或 B 圈內停下並按住互動鍵 3 秒，CT 在啟動區按住 5 秒。對戰 105 秒，啟動後另計 35 秒，先贏 5 回合。出局用左右方向鍵切換現存隊友。沒有隊友時改看已啟動區域。
+- `game/match/` 共用統計帳本、獨立回合與死鬥規則，先收齊同 tick 的命中，再結算存活角色的個人進度、全滅及期限。`game/bots/objective_director.gd` 為兩隊分別指派可達目標，執行者出局或停滯就重選。`game/visual/zone_beacon.gd` 與 `ui/` 顯示晶體、互動、回合及比分。`settings/preferences.gd` 升級舊設定時保留改鍵，修正 JSON 數值型別驗證。
+- `godot --headless --path . --import` 後使用 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=demolition --seed=42001` 通過 [55 項檢查](evidence/m4/demolition.txt)。包括 R03–R08、R11、無對手干擾的雙階段互動。換成 `--suite=rounds` 通過 [8 項檢查](evidence/m4/rounds.txt)，兩側玩家欄位由相同 Bot 操作，分別 6、8 回合正常結算與再戰。另跑 smoke 37、controller 28、rules 37、navigation 43、bots 9，全通過。
+- Linux Compatibility 軟體渲染檢視 1280 × 720 的選邊、圈內提示、玩家出局、隊友觀戰、固定鏡頭、下一回合。觀戰雷達地名已跟隨鏡頭，測試程式改經正常退出讓音效結束，重跑無資源洩漏訊息。尚待原生 Windows / macOS 驗證。下一步為四級難度與對照測試。

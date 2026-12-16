@@ -7,6 +7,7 @@ var game: MatchController
 var _map_rects: Array[Rect2i] = []
 var _cached_zone := ""
 var _zone_tick := -1
+var _last_view := -1
 
 
 func _ready() -> void:
@@ -46,7 +47,9 @@ func _draw() -> void:
 		_map()
 		_team_markers()
 		_feed()
-	if actor.hp > 0:
+	if game.phase == MatchController.Phase.ROUND_END:
+		_round_banner(mid)
+	elif actor.hp > 0:
 		_vitals(actor)
 		_crosshair(mid)
 		if game.hurt_ticks > 0:
@@ -55,8 +58,10 @@ func _draw() -> void:
 		if game.credit_ticks > 0:
 			draw_rect(Rect2(mid + Vector2(-105, 112), Vector2(210, 39)), SHADOW)
 			_label("擊敗   " + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
+	elif game.demolition:
+		_spectate(mid)
 	elif game.rules:
-		var remaining: int = game.rules.pending.get(0, game.tick) - game.tick
+		var remaining: int = game.tdm.pending.get(0, game.tick) - game.tick
 		draw_rect(Rect2(Vector2.ZERO, size), Color("08152657"))
 		draw_rect(Rect2(mid + Vector2(-192, -75), Vector2(384, 148)), SHADOW)
 		_label("已出局", mid + Vector2(0, -28), 28, SwUI.T)
@@ -65,6 +70,8 @@ func _draw() -> void:
 		_label("%.1f 秒後重生" % (remaining / 60.0), mid + Vector2(0, 49), 22, SwUI.GOLD)
 	if game.phase == MatchController.Phase.READY:
 		_ready_count(mid)
+	if game.demolition and game.phase != MatchController.Phase.ROUND_END:
+		_objectives(mid)
 	if game.benchmarking:
 		draw_rect(Rect2(mid.x - 141, size.y - 59, 282, 34), SHADOW)
 		_label(game.benchmark_status, Vector2(mid.x, size.y - 36), 16, SwUI.GOLD)
@@ -142,6 +149,16 @@ func _top(x: float) -> void:
 		_label(Tuning.TEAM_CODES[side], Vector2(left + (24 if side == 0 else 91), 60), 22, team_color, SwUI.NUM)
 		_label(str(game.rules.score[side]), Vector2(left + (76 if side == 0 else 39), 68), 49, LIGHT, SwUI.NUM)
 	_label(game.clock_text(), Vector2(x, 64), 40, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
+	if game.demolition:
+		var rules := game.demolition
+		var caption := "第 %d 回合   /   %s" % [rules.round_id, _objective_caption()]
+		draw_rect(Rect2(x - 182, 81, 364, 34), SHADOW)
+		_label(caption, Vector2(x, 105), 17, SwUI.GOLD if rules.site >= 0 else LIGHT)
+		for side in 2:
+			for i in 5:
+				var at := Vector2(x + (-168 if side == 0 else 77) + i * 19, 72)
+				draw_rect(Rect2(at, Vector2(15, 4)), _color(side) if i < rules.remaining[side] else SwUI.LINE)
+		return
 	draw_rect(Rect2(x - 124, 81, 248, 31), SHADOW)
 	_label("團隊死鬥     /     先得 %d 分" % Tuning.SCORE_LIMIT, Vector2(x, 103), 16)
 
@@ -155,20 +172,32 @@ func _map() -> void:
 	draw_rect(Rect2(corner - Vector2(8, 6), Vector2(227, 191)), SHADOW)
 	for rect in _map_rects:
 		draw_rect(Rect2(corner + Vector2(rect.position) * k, Vector2(rect.size) * k), Color("628184"))
+	if game.demolition:
+		for i in 2:
+			var center := layout.zone_center(i)
+			var spot := corner + Vector2(center.x, center.z) * k
+			var color := _zone_color(i)
+			draw_circle(spot, 10.5, SwUI.INK, true, -1, true)
+			draw_arc(spot, 10.5, 0, TAU, 28, color, 2.0, true)
+			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
 			continue
 		var pos := corner + Vector2(unit.position.x, unit.position.z) * k
-		if unit == game.player:
-			var ahead := Vector2(-sin(game.controls.command.yaw), -cos(game.controls.command.yaw))
+		if unit == game.view_actor():
+			var yaw := game.controls.command.yaw if unit == game.player else unit.yaw
+			var ahead := Vector2(-sin(yaw), -cos(yaw))
 			var right := ahead.orthogonal()
 			draw_colored_polygon(PackedVector2Array([pos + ahead * 9, pos - ahead * 6 + right * 6,
 				pos - ahead * 3, pos - ahead * 6 - right * 6]), SwUI.GOLD)
 		else:
 			draw_circle(pos, 4.8, SwUI.INK, true, -1, true)
 			draw_circle(pos, 3.4, _color(unit.team), true, -1, true)
-	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6:
-		_cached_zone = layout.location(game.player.position)
+	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6 or _last_view != game.watching:
+		_last_view = game.watching
+		_cached_zone = layout.location(game.view_actor().position)
+		if game.demolition and game.player.hp == 0 and game.watching == -1 and game.demolition.site >= 0:
+			_cached_zone = MarketLayout.LABELS[layout.source.zones[game.demolition.site]]
 		_zone_tick = game.tick
 	draw_rect(Rect2(corner.x - 8, corner.y + 149, 227, 1), SwUI.LINE)
 	_label(_cached_zone, corner + Vector2(7, 173), 17, LIGHT, SwUI.FONT, false)
@@ -179,7 +208,7 @@ func _team_markers() -> void:
 	if not game.camera or game.show_scores:
 		return
 	for unit in game.actors:
-		if unit.hp <= 0 or unit.team != game.team or unit == game.player:
+		if unit.hp <= 0 or unit.team != game.team or unit == game.view_actor():
 			continue
 		var origin := unit.get_global_transform_interpolated().origin
 		var world := origin + Vector3.UP * (1.44 if unit.crouched else 2.12)
@@ -213,7 +242,7 @@ func _feed() -> void:
 func _scoreboard(mid: Vector2) -> void:
 	var corner := mid - Vector2(505, 214)
 	draw_rect(Rect2(corner, Vector2(1010, 428)), SwUI.PANEL)
-	_label("白井市集     /     團隊死鬥", corner + Vector2(505, 49), 25)
+	_label("白井市集     /     " + Tuning.MODES[game.prefs.data.mode], corner + Vector2(505, 49), 25)
 	for side in 2:
 		var base := corner + Vector2(32 + side * 484, 80)
 		draw_rect(Rect2(base, Vector2(462, 3)), _color(side))
@@ -233,9 +262,90 @@ func _scoreboard(mid: Vector2) -> void:
 				SwUI.GOLD if selected else LIGHT, SwUI.FONT, false)
 			_label(str(game.rules.eliminations[id]), origin + Vector2(246, 33), 25, LIGHT, SwUI.NUM)
 			_label(str(game.rules.deaths[id]), origin + Vector2(317, 33), 25, LIGHT, SwUI.NUM)
-			_label("重生中" if actor.hp == 0 else "在場", origin + Vector2(404, 31), 16, SwUI.MUTE)
+			var status := "已出局" if game.demolition else "重生中"
+			_label(status if actor.hp == 0 else "在場", origin + Vector2(404, 31), 16, SwUI.MUTE)
 			y += 51
 
 
 func _color(side: int) -> Color:
 	return SwUI.CT if side == Tuning.CT else SwUI.T
+
+
+func _objective_caption() -> String:
+	var site := game.demolition.site
+	if site < 0:
+		return "在 A 或 B 啟動目標" if game.team == Tuning.T else "守住 A 與 B"
+	var label: String = game.market.layout.source.zones[site]
+	return label + " 已啟動  ·  " + ("保護目標" if game.team == Tuning.T else "前往解除")
+
+
+func _zone_color(index: int) -> Color:
+	if index == game.demolition.site:
+		return SwUI.GOLD
+	if game.demolition.site >= 0:
+		return Color("748e93")
+	return SwUI.SEA if index == 0 else Color("ffa573")
+
+
+func _objectives(mid: Vector2) -> void:
+	var rules := game.demolition
+	var layout := game.market.layout
+	if game.camera and not game.show_scores:
+		for index in 2:
+			if rules.site >= 0 and rules.site != index:
+				continue
+			var origin := layout.zone_center(index)
+			var distance := game.camera.global_position.distance_to(origin)
+			var world := origin + Vector3.UP * 2.85
+			if distance < 4.5 or game.camera.is_position_behind(world):
+				continue
+			var pos := game.camera.unproject_position(world)
+			if not Rect2(33, 125, size.x - 66, size.y - 240).has_point(pos):
+				continue
+			if pos.distance_squared_to(mid) < 85.0 * 85.0:
+				pos.y = mid.y - 87
+			var color := _zone_color(index)
+			draw_circle(pos, 18, SHADOW, true, -1, true)
+			draw_arc(pos, 17, 0, TAU, 36, color, 2, true)
+			_label(layout.source.zones[index], pos + Vector2(0, 8), 24, color, SwUI.NUM)
+			_label("%d m" % roundi(distance), pos + Vector2(0, 36), 17, LIGHT, SwUI.NUM)
+	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.charging > 0:
+		return
+	var zone := layout.zone_index(game.player.position)
+	if not rules.eligible(game.team, zone):
+		return
+	var key := Preferences.key_name(game.prefs.data.keys.use)
+	var verb := "啟動" if rules.site == -1 else "解除"
+	var label: String = layout.source.zones[zone]
+	var progress := rules.progress[0]
+	var detail := "停下並按住 %s   ·   %s %s" % [key, verb, label]
+	if progress > 0:
+		detail = "%s %s 中    %.1f 秒" % [verb, label, (rules.duration() - progress) / float(Tuning.HZ)]
+	var at := Vector2(mid.x, size.y - 126)
+	draw_rect(Rect2(at - Vector2(163, 30), Vector2(326, 63)), SHADOW)
+	_label(detail, at + Vector2(0, 3), 18, LIGHT)
+	draw_rect(Rect2(at + Vector2(-142, 14), Vector2(284, 5)), SwUI.LINE)
+	draw_rect(Rect2(at + Vector2(-142, 14), Vector2(284.0 * progress / rules.duration(), 5)), SwUI.GOLD)
+
+
+func _spectate(mid: Vector2) -> void:
+	var at := Vector2(mid.x, size.y - 82)
+	draw_rect(Rect2(at - Vector2(215, 41), Vector2(430, 82)), SHADOW)
+	if game.watching >= 0:
+		var ally := game.view_actor()
+		_label("觀戰中    /    %s      %d HP" % [ally.callsign, ally.hp], at + Vector2(0, -7), 20, _color(ally.team))
+		_label("←    切換隊友    →", at + Vector2(0, 23), 17)
+	else:
+		_label("目標區觀戰", at + Vector2(0, -7), 21, SwUI.GOLD)
+		_label("隊友已全數出局，等待回合結束", at + Vector2(0, 23), 16)
+
+
+func _round_banner(mid: Vector2) -> void:
+	var rules := game.demolition
+	draw_rect(Rect2(mid - Vector2(245, 93), Vector2(490, 186)), SwUI.PANEL)
+	draw_rect(Rect2(mid - Vector2(245, 93), Vector2(490, 4)), _color(rules.winner))
+	_label("第 %d 回合   /   %s獲勝" % [rules.round_id, Tuning.TEAM_NAMES[rules.winner]],
+		mid + Vector2(0, -30), 30, _color(rules.winner))
+	_label(rules.reason_text(), mid + Vector2(0, 11), 22)
+	var next := "查看結算" if rules.match_over() else "下一回合"
+	_label("%d 秒後%s" % [ceili(game.round_left / 60.0), next], mid + Vector2(0, 59), 17, SwUI.MUTE)

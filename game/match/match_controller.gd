@@ -5,7 +5,7 @@ signal load_failed(reason: String)
 signal ended(serial: int)
 
 const MARKET := preload("res://game/maps/whitewell.tscn")
-enum Phase { LOADING, READY, PLAYING, RESULTS }
+enum Phase { LOADING, READY, PLAYING, ROUND_END, RESULTS }
 
 var practice := false
 var benchmarking := false
@@ -15,7 +15,18 @@ var bots: Array[BotController] = []
 var sounds: Array[Dictionary] = []
 var seed_value := 42001
 var loading_ticks := 0
-var rules: DeathmatchRules
+var rules: MatchRules
+var tdm: DeathmatchRules
+var demolition: DemolitionRules
+var director: ObjectiveDirector
+var round_left := 0
+var watching := -1
+var _beacons: Array[ZoneBeacon] = []
+var _site_intents := PackedInt32Array()
+var _spawn_points := PackedVector3Array()
+var _controllers: Array[BotController] = []
+# Test-only player adapter uses exactly the movement and perception path of a teammate.
+var automated_player := false
 var spawns: SpawnSelector
 var feed: Array[Dictionary] = []
 var last_out := ""
@@ -91,6 +102,7 @@ func _begin() -> void:
 		player.spawn(layout.center("W"), -PI * 0.5)
 	controls.reset(player.yaw)
 	var teams := PackedInt32Array([team])
+	_spawn_points.append(layout.starts[team][0])
 	var initial := [layout.center("W" if team == Tuning.CT else "E"), layout.center("A"),
 		layout.center("B"), layout.goals[2], layout.goals[5]]
 	for side in [team, 1 - team]:
@@ -100,10 +112,28 @@ func _begin() -> void:
 			var at := layout.starts[side][i]
 			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing)
 			teams.append(side)
+			_spawn_points.append(at)
 			var bot := BotController.new(actor, layout.goals, seed_value + actor.actor_id * 7919)
 			bot.initial_goal = initial[i] if i > 0 else layout.center("E" if team == Tuning.CT else "W")
 			bots.append(bot)
-	rules = DeathmatchRules.new(match_id, teams)
+	if automated_player:
+		_controllers.append(BotController.new(player, layout.goals, seed_value))
+	_controllers.append_array(bots)
+	if prefs.data.mode == Tuning.DEMOLITION:
+		demolition = DemolitionRules.new(match_id, teams)
+		rules = demolition
+		_site_intents.resize(actors.size())
+		director = ObjectiveDirector.new(layout, _controllers)
+		director.start(seed_value % 2, tick)
+		market.get_node("Zones").visible = true
+		if not simulation_only:
+			for index in 2:
+				var beacon := ZoneBeacon.new()
+				beacon.build(market.get_node("Zones").get_child(index), index)
+				_beacons.append(beacon)
+	else:
+		tdm = DeathmatchRules.new(match_id, teams)
+		rules = tdm
 	spawns = SpawnSelector.new(market, seed_value)
 	phase = Phase.READY
 
@@ -144,7 +174,13 @@ func clear_input() -> void:
 
 
 func handle(event: InputEvent) -> void:
-	if phase in [Phase.READY, Phase.PLAYING] and player.hp > 0:
+	if demolition and player.hp == 0 and phase == Phase.PLAYING and event is InputEventKey:
+		if event.pressed and not event.echo:
+			if event.keycode == KEY_LEFT:
+				switch_view(-1)
+			elif event.keycode == KEY_RIGHT:
+				switch_view(1)
+	elif phase in [Phase.READY, Phase.PLAYING] and player.hp > 0:
 		controls.handle(event, phase == Phase.PLAYING)
 
 
@@ -153,6 +189,9 @@ func _process(delta: float) -> void:
 		return
 	show_scores = Input.is_action_pressed("sw_scores")
 	if not camera:
+		return
+	if demolition and player.hp == 0:
+		_spectator_camera()
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
 	camera.rotation = Vector3(controls.command.pitch, controls.command.yaw, 0)
@@ -172,6 +211,14 @@ func _physics_process(delta: float) -> void:
 		elif loading_ticks == Tuning.HZ * 10:
 			load_failed.emit.call_deferred("導航未能就緒，請確認地圖完整。")
 		return
+	if phase == Phase.ROUND_END:
+		round_left -= 1
+		if round_left == 0:
+			if demolition.match_over():
+				_finish()
+			else:
+				_next_round()
+		return
 	if phase == Phase.READY:
 		ready_left -= 1
 		if ready_left == 0:
@@ -182,7 +229,7 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.PLAYING:
 		return
 	tick += 1
-	if rules and not rules.pending.is_empty():
+	if tdm and not tdm.pending.is_empty():
 		_respawn()
 	if not feed.is_empty() and tick >= feed[0].expires:
 		feed.pop_front()
@@ -191,10 +238,12 @@ func _physics_process(delta: float) -> void:
 	hurt_ticks = maxi(0, hurt_ticks - 1)
 	while not sounds.is_empty() and tick - sounds[0].tick > Tuning.THINK_EVERY:
 		sounds.pop_front()
-	if player.hp > 0:
+	if demolition:
+		_site_intents.fill(DemolitionRules.NONE)
+	if player.hp > 0 and not automated_player:
 		var input_cmd: ActorCommand = pilot.call(self) if pilot.is_valid() else controls.sample()
 		_move(player, input_cmd, delta)
-	for bot in bots:
+	for bot in _controllers:
 		if bot.actor.hp <= 0:
 			continue
 		if BotPerception.scheduled(bot.actor.actor_id, tick):
@@ -207,12 +256,10 @@ func _physics_process(delta: float) -> void:
 	_emitters.clear()
 	_directions.clear()
 	resolve_pulses()
-	if rules and not benchmarking and rules.finish_tick(tick):
-		phase = Phase.RESULTS
-		clear_input()
-		if feedback:
-			feedback.finish(rules.winner, team)
-		ended.emit(match_id)
+	if demolition:
+		_resolve_objective()
+	elif tdm and not benchmarking and tdm.finish_tick(tick):
+		_finish()
 		return
 	for actor in actors:
 		actor.protection = maxi(actor.protection - 1, 0)
@@ -220,6 +267,9 @@ func _physics_process(delta: float) -> void:
 
 func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 	var fired := actor.simulate(cmd, delta)
+	if demolition and cmd.interact and actor.charging == 0 and not (cmd.fire or cmd.charge or cmd.jump) \
+			and cmd.move.is_zero_approx() and actor.is_on_floor():
+		_site_intents[actor.actor_id] = market.layout.zone_index(actor.position)
 	if market and not _inside_or_recover(actor):
 		actor.eliminate()
 		_record_exit(actor, null)
@@ -233,7 +283,7 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		sounds.append({"tick": tick, "point": actor.position, "team": actor.team,
 			"radius": Tuning.HEARING if fired else Tuning.HEARING * 0.52})
 	if feedback and (fired or actor.stepped or actor.charging == Tuning.CHARGE):
-		feedback.movement(actor, player, fired, tick)
+		feedback.movement(actor, view_actor(), fired, tick)
 	return fired
 
 
@@ -277,11 +327,13 @@ func resolve_pulses() -> void:
 func _record_exit(target: SaltActor, source: SaltActor) -> void:
 	var credit := source.actor_id if source else -1
 	var id := target.actor_id
-	if not rules.record_exit(match_id, DeathmatchRules.ROUND_ID, tick, id, target.life, credit):
+	if not rules.record_exit(match_id, rules.round_id, tick, id, target.life, credit):
 		return
 	if id > 0:
 		bots[id - 1].eliminated()
 	else:
+		if automated_player:
+			_controllers[0].eliminated()
 		last_out = source.callsign if source else "出界"
 		clear_input()
 	if source == player:
@@ -294,17 +346,19 @@ func _record_exit(target: SaltActor, source: SaltActor) -> void:
 
 func _respawn() -> void:
 	var reserved := PackedVector3Array()
-	for id: int in rules.due(tick):
+	for id: int in tdm.due(tick):
 		var actor := actors[id]
 		var where := spawns.choose(actor.team, actors, reserved)
 		if not where.is_finite():
-			rules.pending[id] = tick + Tuning.THINK_EVERY
+			tdm.pending[id] = tick + Tuning.THINK_EVERY
 			continue
 		reserved.append(where)
-		rules.pending.erase(id)
+		tdm.pending.erase(id)
 		actor.spawn(where, spawns.facing_at(where), true)
 		if actor == player:
 			controls.reset(actor.yaw)
+			if automated_player:
+				_controllers[0].reset()
 			clear_input()
 			hit_ticks = 0
 			hurt_ticks = 0
@@ -332,9 +386,98 @@ func _inside_or_recover(actor: SaltActor) -> bool:
 
 
 func time_left() -> int:
-	return maxi(0, ceili((Tuning.GAME_TICKS - tick) / float(Tuning.HZ)))
+	var deadline := demolition.deadline if demolition else Tuning.GAME_TICKS
+	return maxi(0, ceili((deadline - tick) / float(Tuning.HZ)))
 
 
 func clock_text() -> String:
 	var seconds := time_left()
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
+
+
+func _resolve_objective() -> void:
+	var previous := demolition.site
+	var ended_round := demolition.finish_tick(match_id, demolition.round_id, tick, _site_intents)
+	for beacon in _beacons:
+		beacon.refresh(demolition.site, tick)
+	if player.hp == 0 and ((watching < 0 and demolition.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
+		switch_view(1)
+	if ended_round:
+		phase = Phase.ROUND_END
+		round_left = Tuning.ROUND_BREAK
+		clear_input()
+		if feedback:
+			feedback.cue(MatchFeedback.VICTORY if demolition.winner == team else MatchFeedback.DEFEAT)
+		return
+	if feedback and previous != demolition.site:
+		feedback.cue(MatchFeedback.READY)
+	director.update(demolition.site, tick)
+
+
+func _next_round() -> void:
+	if not demolition.next_round():
+		return
+	_set_watch(-1)
+	for actor in actors:
+		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
+	for bot in _controllers:
+		bot.reset()
+	director.start((seed_value + demolition.round_id - 1) % 2, tick)
+	for beacon in _beacons:
+		beacon.refresh(-1, tick)
+	controls.reset(player.yaw)
+	clear_input()
+	feed.clear()
+	sounds.clear()
+	hit_ticks = 0
+	hurt_ticks = 0
+	credit_ticks = 0
+	last_credit = ""
+	last_out = ""
+	ready_left = Tuning.READY_TICKS
+	phase = Phase.READY
+
+
+func _finish() -> void:
+	phase = Phase.RESULTS
+	clear_input()
+	if feedback:
+		feedback.finish(rules.winner, team)
+	ended.emit(match_id)
+
+
+func view_actor() -> SaltActor:
+	return actors[watching] if watching >= 0 else player
+
+
+func switch_view(direction: int) -> void:
+	if player.hp > 0 or not demolition:
+		return
+	var start := maxi(0, watching)
+	for i in range(1, actors.size() + 1):
+		var id := posmod(start + i * direction, actors.size())
+		if actors[id].team == team and actors[id].hp > 0:
+			_set_watch(id)
+			return
+	_set_watch(-1)
+
+
+func _set_watch(id: int) -> void:
+	if watching >= 0 and actors[watching].model:
+		actors[watching].model.visible = true
+	watching = id
+	if id >= 0 and actors[id].model:
+		actors[id].model.visible = false
+
+
+func _spectator_camera() -> void:
+	glove.visible = false
+	camera.fov = Tuning.FOV
+	if watching >= 0:
+		var ally := actors[watching]
+		camera.global_position = ally.get_global_transform_interpolated().origin + Vector3.UP * ally.eye_height
+		camera.rotation = Vector3(ally.pitch, ally.yaw, 0)
+	elif demolition.site >= 0:
+		var point := market.layout.zone_center(demolition.site)
+		camera.global_position = point + Vector3(5.5, 4.25, 5.0)
+		camera.look_at(point + Vector3.UP * 0.5)

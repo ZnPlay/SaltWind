@@ -9,6 +9,7 @@ var prefs: Preferences
 var page: Control
 var setting_up := false
 var side := 0
+var mode := Tuning.TDM
 var start_button: Button
 var error: Label
 
@@ -24,6 +25,7 @@ func open(settings: Preferences, setup: bool = false) -> void:
 	_fade(Vector2.UP, Color("03151ed6"), Color("03151e00"), 0.22)
 	page = SwUI.center(self, 1440, 810)
 	side = int(prefs.data.team)
+	mode = prefs.data.mode
 	if setup:
 		show_setup()
 	else:
@@ -75,28 +77,40 @@ func show_setup() -> void:
 	SwUI.text(page, "對戰設定", 108, 91, 300, 58, 36)
 	SwUI.text(page, "5  vs  5", 405, 94, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
 	SwUI.box(page, 108, 167, 454, 1, SwUI.LINE)
-	SwUI.text(page, "模式", 108, 186, 130, 35, 18, SwUI.MUTE)
-	SwUI.text(page, "團隊死鬥", 287, 183, 275, 41, 23, SwUI.PAPER, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
-	SwUI.text(page, "陣營", 108, 255, 200, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "模式", 108, 177, 200, 32, 18, SwUI.MUTE)
+	for index in 2:
+		SwUI.button(page, Tuning.MODES[index], 108 + 233 * index, 215, 221, 50,
+			_mode.bind(index), mode == index, 20)
+	SwUI.text(page, "陣營", 108, 276, 200, 32, 18, SwUI.MUTE)
 	for i in 2:
 		var active := side == i
 		var btn := SwUI.button(page, ["    反恐方  CT", "    恐怖方  T"][i], 108 + 233 * i,
-			302, 221, 64, _choose.bind(i), active)
+			316, 221, 56, _choose.bind(i), active)
 		var tint := SwUI.CT if i == 0 else SwUI.T
 		if active:
 			btn.add_theme_stylebox_override("normal", SwUI.flat(tint))
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
-		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 17, 30, SwUI.INK if active else tint)
+		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 13, 30, SwUI.INK if active else tint)
 	SwUI.text(page, "對手難度", 108, 398, 200, 35, 18, SwUI.MUTE)
 	SwUI.text(page, "中等", 372, 395, 190, 41, 23, SwUI.PAPER, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
 	SwUI.box(page, 108, 462, 454, 1, SwUI.LINE)
 	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 497, 24, SwUI.GOLD)
 	SwUI.text(page, "白井市集", 143, 487, 420, 40, 22, SwUI.GOLD)
-	SwUI.text(page, "先得 50 分獲勝。8 分鐘到時，比較雙方得分。", 108, 535, 460, 32, 17)
-	SwUI.text(page, "出局後 3 秒重生，重生保護持續 1.5 秒。", 108, 570, 460, 32, 17, SwUI.MUTE)
+	var goal := "先得 50 分獲勝。8 分鐘到時，比較雙方得分。"
+	var detail := "出局後 3 秒重生，重生保護持續 1.5 秒。"
+	if mode == Tuning.DEMOLITION:
+		goal = "先贏 5 回合。每回合一命，倒數 105 秒。"
+		detail = "T 在 A 或 B 啟動，CT 須在 35 秒內解除。"
+	SwUI.text(page, goal, 108, 535, 460, 32, 17)
+	SwUI.text(page, detail, 108, 570, 460, 32, 17, SwUI.MUTE)
 	SwUI.button(page, "返回", 108, 648, 140, 62, show_home)
 	start_button = SwUI.button(page, "開始", 262, 648, 300, 62, _start, true, 23)
 	error = SwUI.text(page, "", 108, 604, 460, 34, 16, SwUI.GOLD)
+
+
+func _mode(index: int) -> void:
+	mode = index
+	show_setup()
 
 
 func _choose(team: int) -> void:
@@ -106,6 +120,7 @@ func _choose(team: int) -> void:
 
 func _start() -> void:
 	prefs.data.team = side
+	prefs.data.mode = mode
 	prefs.save_file()
 	start_button.disabled = true
 	play.emit(side)

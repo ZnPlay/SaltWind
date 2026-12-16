@@ -76,13 +76,13 @@ func _session() -> void:
 	for id in [0, 1, 2]:
 		game.actors[id].eliminate()
 		game._record_exit(game.actors[id], enemy)
-	check(game.rules.score[1] == 3 and game.rules.pending.size() == 3, "Three pending")
+	check(game.rules.score[1] == 3 and game.tdm.pending.size() == 3, "Three pending")
 	await frames(1)
 	var tick := game.tick
 	var point := enemy.position
 	main.pause_game()
 	await frames(600)
-	check(game.tick == tick and game.rules.pending.size() == 3 and enemy.position == point, "R08 respawn, physics and bot paused 600 ticks")
+	check(game.tick == tick and game.tdm.pending.size() == 3 and enemy.position == point, "R08 respawn, physics and bot paused 600 ticks")
 	main.resume_game()
 	await frames(178)
 	check(game.tick == 179 and game.player.hp == 0, "No early respawn")
@@ -109,7 +109,7 @@ func _session() -> void:
 	await frames(2)
 	check(game.phase == MatchController.Phase.RESULTS and game.rules.reason == DeathmatchRules.Reason.TIME,
 		"Live session reaches timeout results")
-	check(game.tick == Tuning.GAME_TICKS and game.rules.pending.is_empty(), "Time frozen and pending cleared")
+	check(game.tick == Tuning.GAME_TICKS and game.tdm.pending.is_empty(), "Time frozen and pending cleared")
 	main.show_menu()
 	await _last_tick_duel(main)
 	main.queue_free()
@@ -142,7 +142,7 @@ func _last_tick_duel(main: Node) -> void:
 	check(game.player.hp == 0 and enemy.actor.hp == 0 and game.rules.hits[0] == 1
 		and game.rules.hits[5] == 1, "R01 two physical contacts committed in one tick")
 	check(main.results and game.rules.score == PackedInt32Array([50, 50])
-		and game.rules.winner == -1 and game.rules.pending.is_empty(), "R01 live game draws on simultaneous 50")
+		and game.rules.winner == -1 and game.tdm.pending.is_empty(), "R01 live game draws on simultaneous 50")
 	await frames(Tuning.RESPAWN + 1)
 	check(game.tick == 2 and game.player.hp == 0 and enemy.actor.hp == 0 and game.actors.size() == 10,
 		"R02 no respawn after results")
