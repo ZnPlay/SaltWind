@@ -383,3 +383,8 @@
 - 在 Wine 10 以 Godot 4.8 Windows x64 編輯器和 `0ea5a0d` 重做 288 場實際物理對局。`python3 tools/matches.py --workers 4 --resume` 從空白的對局報表開始，Linux 端的啟動程式僅為 Wine 轉換日誌與輸出路徑。第一次排程在匯出檢查尚未寫完時提前結束，未開始對局。待兩包核驗通過後重新執行，耗時 26 分 22 秒。
 - [Windows 逐場 JSONL](evidence/m71/windows-matches-42001.jsonl)以 `python3 tools/matches.py --check docs/evidence/m71/windows-matches-42001.jsonl` [核對成功](evidence/m71/windows-matches.txt)。另驗證[角色和事件](evidence/m71/windows-full-coverage.txt)與[原始批次紀錄](evidence/m71/cross-platform.txt)。兩邊各 36 批 × 8 場都有引擎新產生的 `MATCH` 記錄，無續跑資料。對應的 288 場結果每欄都相符，兩檔 SHA-256 均為 `c12da77fb6d054b4e19cd3f88cbb57ef22a044876c0d85794719d0a7c177ef30`。
 - [勝差分析](evidence/m71/margins.txt)。三組相鄰難度的死鬥勝差中位數分別為 23、23、20 分。爆破 120 場中有 112 場以 5 比 0 結束。相鄰等級的 6 組各達到 40 / 40 分，超過規格希望的 24 分。兩次執行是同一組 seed，未當作 576 組獨立條件。
+
+### M7　0.7.1 離線爆破與再戰
+
+- 使用 `launch71` 乾淨匯出並解壓的 Windows Release。Wine 10、Xvfb、Mobile / Vulkan、低畫質 1280 × 800、100% 3D、Dummy 音訊。外部測試程序限制遊戲使用 IPv4 / IPv6 TCP 及 UDP，並用 XTest 操作正式選單。以 T 對中等 Bot 進入爆破。核對右鍵開鏡與退鏡、移動、補充、Tab 和 Alt+Tab。切回暫停後相隔 10.7 秒的兩張畫面完全相同，恢復後繼續對戰。
+- [第一次離線檢查](evidence/m71/play/demo71.txt)在繼續後觀察 532.1 秒。[第 6 回合結算](evidence/m71/play/demo71-result.png)顯示雙方比數 CT 5 比 T 1，勝因為目標已解除，遊戲時間 5 分 25 秒。[再戰的記分板](evidence/m71/play/demo71-replay.png)顯示 1 位玩家及 9 名 Bot，比分歸零，所有擊敗數與出局數歸零。可回首頁並正常結束。未記錄停滯重查、額外搜尋重生點、任務逾時或腳本錯誤。
