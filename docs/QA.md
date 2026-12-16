@@ -4,13 +4,23 @@
 
 ## 哪些環境已驗證
 
-M4–M6 的自動驗證已完成，M7 正在重建，兩個玩家包及實際驗收狀態見[進度](PROGRESS.md)。
+兩種模式、兩個陣營、四級對手與 ADS 都可在選單操作。Windows x64 與 macOS Universal 2 已匯出測試包，兩套編輯器的測試均已通過。Windows 版另在 Wine 測試，Mac 僅做靜態檢查。長時間對局與效能實驗進行中，原生實機驗收待驗。
 
 舊版 M3 另有[原始報告](M3-QA.md)與[灰盒量測](M3-PERFORMANCE.md)。使用者曾親自確認 M3 可玩，未指定機種。下列結果只描述本次版本。
 
 ## 乾淨重建與規則
 
-匯出前從乾淨目錄重新匯入，使用下列命令重跑。
+由乾淨的候選版原始碼建立新目錄，使用官方 4.8 stable Standard 編輯器及同版 Export Templates。遊戲、測試與工具對應 [d55ed68](https://github.com/ZnPlay/saltwind/commit/d55ed68c59e76603f9483fc3e09adb9b08162b4f) 的內容。用下列兩組環境獨立匯入、測試和匯出。
+
+| 建置環境 | 檢查與結果 | 輸出 |
+|---|---|---|
+| Debian 13 x86_64，Godot Linux | [330 項通過](evidence/m7/tests)，另 4 項退出碼正確 | [Windows 與 macOS Release](evidence/m7/tests/packages.txt)，用於交付 |
+| Debian 13，Wine 10，Godot Windows x64 | [330 項通過](evidence/m7/windows-editor)，另 4 項退出碼正確 | [兩份交叉匯出](evidence/m7/windows-editor/packages.txt)，供比對 |
+
+- 每次建置中兩平台的 PCK 均完全相同。[179 項封包明細](evidence/m7/tests/pck-files.txt)逐一核對長度和 MD5。另查核 JSON、素材清單、授權原文。預先製造 4 份標頭或資料損毀的測試包，全部遭到拒絕。公布的玩家包以 SHA-256 供下載後核對。
+- [跨編輯器比較](evidence/m7/windows-editor/comparison.txt)顯示 176 項逐位元組相同，另外 3 項差異為 31 個類別與 46 個 UID 的快取順序，以及主場景匯出資料 4 bytes。兩邊的類別屬性、UID 和路徑都相符。所有遊戲腳本、資料、白井市集場景、圖像、音效和授權完全一致。重建時請核對內容，時間戳記、簽章與封裝雜湊可能變動。
+- 將兩份玩家包解壓到含繁體中文及空白的路徑，檢查 Windows PE x64、Mac 兩種 Mach-O、Info.plist、啟動權限、相容模式、授權及[靜態相依項目](evidence/m7/tests/deps.txt)。Mac 的 ad hoc 簽章以程式核對 CodeResources、arm64 的 17,049 個頁面和 x86_64 的 18,917 個頁面，各含 SHA-1 和 SHA-256。此步驟仍需在 Mac 上重驗 Gatekeeper 政策。
+- [啟動參數及門檻工具](evidence/m7/input/launcher-check.txt)在 Linux 用 Bash 和 PowerShell 測試替身驗證傳參。效能檢查工具接受 4 組符合目標的合成數據，拒絕 32 組不合條件或低於目標的數據。這項測試未代替實際量測。
 
 ```sh
 godot --version
@@ -21,41 +31,56 @@ python3 tools/matches.py --workers 4 --resume
 
 `verify.ps1` 與 `verify.sh` 共用 `tools/verify.py`。Windows 建置時請另在 macOS 或 Linux 執行 `package` 封裝 Mac 玩家包。單一測試可使用 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=demolition --seed=42001`。移動上限測試使用 `--disable-vsync --max-fps 30`、`60`、`120`，不使用固定 FPS。headless 結果只驗證規則與資料。
 
-[M4](evidence/m4) · [M5 與 ADS](evidence/m5) · [M6](evidence/m6)
+[Linux 完整測試輸出](evidence/m7/tests)包括 15 組、330 項成功檢查。各組都回傳 0。下表的 4 組負向測試不計入 330 項。
+
+| 類別 | 正向測試組與成功項數 |
+|---|---|
+| 介面與操作 | [smoke 42](evidence/m7/tests/smoke.txt)、[controller 28](evidence/m7/tests/controller.txt)、[ADS 30](evidence/m7/tests/ads.txt) |
+| 遊戲時鐘與規則 | [rules 37](evidence/m7/tests/rules.txt)、[clock 4](evidence/m7/tests/clock.txt)、[demolition 58](evidence/m7/tests/demolition.txt)、[rounds 8](evidence/m7/tests/rounds.txt) |
+| 地圖與 Bot | [navigation 43](evidence/m7/tests/navigation.txt)、[bots 32](evidence/m7/tests/bots.txt) |
+| 移動上限 | [30 FPS 2](evidence/m7/tests/movement-30.txt)、[60 FPS 2](evidence/m7/tests/movement-60.txt)、[120 FPS 2](evidence/m7/tests/movement-120.txt) |
+| 重開與呈現 | [transitions 3](evidence/m7/tests/transitions.txt)、[presentation 31](evidence/m7/tests/presentation.txt)、[benchmark 8](evidence/m7/tests/benchmark.txt) |
+| 驗證失敗處理 | [刻意失敗 1](evidence/m7/tests/self_fail.txt)、[無案例 3](evidence/m7/tests/self_empty.txt)、[無效參數 2](evidence/m7/tests/invalid.txt)、[逾時 124](evidence/m7/tests/self_timeout.txt) 各回傳所列退出碼 |
 
 ### 計畫第 10 節
 
 | 編號 | 檢查重點 | 測試 |
 |---|---|---|
-| R01 | 49 比 49 同步加分，50 比 50 和局，只提交一次 | `rules` |
-| R02 | 重複事件與跨越終場的重生，不重複計分且不再重生 | `rules` |
-| R03 | 啟動剛好在截止步得到完整 2,100 tick，晚一步則逾時 | `demolition` |
-| R04 | 解除準時、晚一步、完成當步出局，只有準時且存活者成功 | `demolition` |
-| R05 | 啟動前後雙方同時全員出局，以及已啟動、只有 T 全員出局 | `demolition` |
-| R06 | 同時完成 A 和 B、放鍵、離圈、指定成員出局及 Bot 接手 | `demolition` |
-| R07 | 第九回合先達五勝，阻止第十回合 | `demolition` |
-| R08 | 準備、互動、倒數和重生等待暫停各 600 個模擬步，檢查時鐘、恢復與輸入 | `controller` · `demolition` · `rules` |
-| R09 | 四級反應、遮蔽、記憶過期、路徑失效、換目標 | `bots` · `navigation` |
-| R10 | 交錯模式、重開、回首頁 20 次，檢查角色、有效訊號、計時器、節點及記憶體 | `transitions` |
-| R11 | 105 秒截止步僅 CT 全員出局，全滅判定在超時之前 | `demolition` |
+| R01 | 49 比 49 同步加分，50 比 50 和局，只提交一次 | [rules](evidence/m7/tests/rules.txt) |
+| R02 | 重複事件與跨越終場的重生，不重複計分且不再重生 | [rules](evidence/m7/tests/rules.txt) |
+| R03 | 啟動剛好在截止步得到完整 2,100 tick，晚一步則逾時 | [demolition](evidence/m7/tests/demolition.txt) |
+| R04 | 解除準時、晚一步、完成當步出局，只有準時且存活者成功 | [demolition](evidence/m7/tests/demolition.txt) |
+| R05 | 啟動前後雙方同時全員出局，以及已啟動、只有 T 全員出局 | [demolition](evidence/m7/tests/demolition.txt) |
+| R06 | 同時完成 A 和 B、放鍵、離圈、指定成員出局及 Bot 接手 | [demolition](evidence/m7/tests/demolition.txt) |
+| R07 | 第九回合先達五勝，阻止第十回合 | [demolition](evidence/m7/tests/demolition.txt) |
+| R08 | 準備、互動、倒數和重生等待暫停各 600 個模擬步，檢查時鐘、恢復與輸入 | [controller](evidence/m7/tests/controller.txt) · [demolition](evidence/m7/tests/demolition.txt) · [rules](evidence/m7/tests/rules.txt) |
+| R09 | 四級反應、遮蔽、記憶過期、路徑失效、換目標 | [bots](evidence/m7/tests/bots.txt) · [navigation](evidence/m7/tests/navigation.txt) |
+| R10 | 交錯模式、重開、回首頁 20 次，檢查角色、有效訊號、計時器、節點及記憶體 | [transitions](evidence/m7/tests/transitions.txt) |
+| R11 | 105 秒截止步僅 CT 全員出局，全滅判定在超時之前 | [demolition](evidence/m7/tests/demolition.txt) |
 
-[M4 截止條件](evidence/m4/demolition.txt)與[20 次切換](evidence/m5/transitions.txt)已驗證。待重跑交付候選版。
+- 三種 FPS 上限的 300 個物理步都走了 27.500050 m，組間差 0%。導航實走 20 條路徑，最慢 13.583 秒。開場 25 對眼高視線都被阻擋。死鬥禁用得分的測試跑完 28,800 tick，和局只結算一次，結算後再等 200 tick 沒有重生或推進。
+- 首次有效偵測後，每級 100 次反應延遲，依序為 33–45、21–30、14–20、9–13 tick，中位數 38、25、17、11 tick。進入視野到排程偵測另需 0–5 tick。每級均驗證靜音遮蔽與記憶過期。
+- 交錯開局 20 次，每次回首頁節點都是 24。第 3 次與第 20 次的 Godot 靜態記憶體分別為 141,079,852 和 141,085,480 bytes，增加 5,628 bytes，低於 2 MiB 門檻。玩家包長時間試跑另外記錄程序的 RSS。
+- [爆破雙陣營流程](evidence/m7/tests/rounds.txt)將玩家欄位交由中等 Bot 操作，9 名 Bot 同樣參與。CT 場採 seed 42001，T 場採 42002。CT 玩家場的 CT–T 為 5–3，T 玩家場為 0–5。這是固定 seed 的流程測試，用其他樣本觀察平衡。
 
 ### 完整對局與難度
 
 正常規則下，每場 1 個玩家欄位與 9 名 Bot。批次測試由程式操作玩家欄位。前 48 場為 2 模式 × 2 陣營 × 4 難度 × 3 個 seed，玩家欄位和 4 名隊友皆為中等。其餘 240 場的兩隊各使用同一難度，每組相鄰難度及模式以相同 20 個 seed 各交換一次陣營。高一級的隊伍勝 1 分、和 0.5 分、負 0 分。
 
-[M5 逐場結果](evidence/m5/matches-42001.jsonl)共 288 筆。正在額外檢查兩邊同級時的表現。
+本次版本的批次對局、完整離線連玩及效能量測仍在進行中。
 
 `--resume` 只重用相同遊戲邏輯、地圖、引擎和 seed 的成功紀錄。遊戲輸出的分批 JSONL 在 `user://reports/` 下，整併檔在 `build/reports/matches/`。`--workers` 只控制獨立測試程序數量，遊戲本身仍是單機 5 對 5。針對啟動及解除另有隔離情境，避免只看超時結局。
 
 ## ADS、光照、動畫與音效
 
-[ADS](evidence/m5/ads.txt)與[畫面驗收](evidence/m6/shadows.txt)已執行。候選版正在驗證。
+- [ADS 的 30 項檢查](evidence/m7/tests/ads.txt)涵蓋 30、60、120 Hz 下的開合進度，按住與切換、改鍵、視角靈敏度，以及暫停、補充能量、目標互動和觀戰。開鏡改變 FOV、星盤位置、準星和靈敏度，中心方向與脈衝判定一致。
+- Windows Release 在 Wine 10 的 120 dpi 顯示環境，切換 1280 × 720 視窗與 1600 × 1000 [全螢幕設定](evidence/m7/input/fullscreen_panel.png)，測試中畫質、3D 90%，再切回視窗。改為低畫質、K 跳躍、F 按住開鏡、開鏡靈敏度 53%、音量 51%、反轉垂直。選 T、爆破、困難，核對[開鏡](evidence/m7/input/04_ads.png)、[退鏡](evidence/m7/input/04_return.png)、[10 人記分板](evidence/m7/input/07_tab.png)與[失焦暫停](evidence/m7/input/08_pause.png)。[重新啟動的按鍵頁](evidence/m7/input/remap_restored.png)及[開鏡頁](evidence/m7/input/ads-restored.png)與設定檔相符。恢復預設仍保留這場的模式、陣營及對手等級。
+- 首次檢查時，測試程序在高負載下提早截圖，沒有捕捉到記分板。改為檢查雙方隊色、兩隊姓名及分數欄，準星四臂完全變色後才核對星盤。以畫面中心分別向右、下、左、上，在各 60° 區間每度量取一次深藍外圈半徑。四區中位數依序為 152、152、152.5、152.5 px。[ADS 與設定紀錄](evidence/m7/input/ads.txt) · [暫停與恢復](evidence/m7/input/focus.txt) · [字型 cmap 檢查](evidence/m7/input/fonts.txt)
+- Linux 編輯器實際渲染的[兩種畫質與兩個 renderer 對照](PROGRESS.md)包括定點的雙方角色、A 水塔與 B 陶窯。兩張 README 圖有預排的角色與鏡位。玩家包操作截圖則取自正常規則。另有[模型、動畫、材質檢查](evidence/m7/tests/presentation.txt)和[19 種音效及風聲循環驗證](evidence/m6/audio.txt)。聲音使用引擎內部的混音輸出與 Dummy 驅動，實體喇叭與耳機聽感待驗。
 
 ## 解壓、離線對局與穩定性
 
-M7 正在重建，原生硬體目前皆待驗。
+本次版本的批次對局、完整離線連玩及效能量測仍在進行中。
 
 ## 原生實機待驗表
 

@@ -1,0 +1,11 @@
+final7 179 a68716f4edb5e314e9a2e35705f8a0cb8a21ab81abf2ffe6e06223c90d7babd7
+Windows 實驗 7 179 7812955de8500172cf4ccd08903bf57273864a7a74c91760b277a09a2f5be84f
+Identical byte-for-byte: 176 of 179
+Packed main scene: only 4 bytes of node data differ at offset 500
+Script class cache: same 31 classes and properties, different order
+UID cache: same 46 resource identifiers and paths, different order
+All scripts, game data, map, audio, artwork and licenses are identical.
+cand7 179 9149b7521046e4ecd67519190e5f0f04377232921749f6d8a920e050e24c5cea
+Identical byte-for-byte: 178 of 179
+Packed main scene: only 4 bytes of node data differ at offset 500
+All scripts, game data, map, audio, artwork and licenses are identical.

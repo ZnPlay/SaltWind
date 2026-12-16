@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Headless timings rejected for tdm
+ROUTE tdm [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1269},{"room":"W","tick":1754},{"room":"M","tick":1977},{"room":"A","tick":2325},{"room":"B","tick":3032}]
+PASS Full W M A B route tdm
+PASS Continuous load tdm
+PASS Deathmatch load
+PASS Headless timings rejected for demolition
+ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1300},{"room":"W","tick":1785},{"room":"M","tick":1993},{"room":"A","tick":2457},{"room":"B","tick":3164}]
+PASS Full W M A B route demolition
+PASS Continuous load demolition
+PASS Objective cycle without a break
+SUMMARY {"cases":8,"elapsed_ms":27133,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.7.0","last":"Objective cycle without a break","map":"whitewell_v1","result":"ok","seed":42001,"suite":"benchmark"}

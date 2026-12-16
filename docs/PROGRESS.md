@@ -259,3 +259,8 @@
 - 取得擁有者同意並保留 Git 備份後，統一 `main` 和 `downloads` 原本共 5 個 commit 的作者及提交者為 ZnPlay，訊息為英文。[GitHub API 核對](evidence/m7/m3-owners.txt)。歷史的 `Saltwind-Plan.md` 也統一改為 ZnPlay，包含 M0、M1、M2 和 M3 下載檔內的版本。對照初次封存，4 份規格各修訂 5 行，所有遊戲內容與地圖不變。兩個原始碼 ZIP 的 SHA-256 已更新，兩個舊遊戲 ZIP 保留原雜湊。[逐一從 GitHub 重抓](evidence/m7/m3-final-downloads.txt)並核對 `v0.3.0`、合併下載及版本頁的連結。舊 clone 請先備份本機修改，再依 README 下載到新目錄。
 - 在 Wine 10 的獨立 120 dpi 測試環境，對從 0.7.0 最終匯出解開的程式禁止 IPv4 與 IPv6 網路。使用 [Compatibility.cmd](evidence/m7/input/compatibility.txt) 實際啟動 OpenGL，另以外部鍵鼠事件檢查[首頁](evidence/m7/input/01_menu.png)、[開局](evidence/m7/input/02_team.png)、125% 顯示、切到全螢幕再切回、改鍵、按住 ADS、開鏡靈敏度、Alt+Tab、10 秒暫停、繼續、回首頁、重啟及還原。兩次皆退出 0。遊戲未見腳本錯誤，Wine 出現 WinRT 與 SDR 訊息。原生 Windows 待驗。
 - 第一次外部檢查在高負載下依固定秒數截取記分板，沒有得到分數欄，故不列為成功。改成檢查畫面狀態，並等到準星四臂完全變成隊色。再跑後，確認[記分板 10 列](evidence/m7/input/focus.txt)，[全開時星盤四方向半徑中位數](evidence/m7/input/ads.txt)相差 0.5 px。以 120 dpi、1280 × 720、90% 3D 渲染檢查。[詞彙與字型核對](evidence/m7/input/fonts.txt)讀取遊戲程式的非 ASCII 字元及標題字、數字，未見缺字。
+
+### M7　Windows 編輯器交叉重建
+
+- 以 Windows x64 Godot 4.8.stable.official.6b1d9928d 搭配同版官方範本，在 Wine 10 的 `Windows 實驗 7` 目錄執行 `bash tools/verify.sh all`。Bash、Python 及最後的打包工作在 Linux 上，Godot 的匯入、測試、匯出由 Windows 程式執行。相同 [15 組 330 項及 4 種負向退出碼](evidence/m7/windows-editor)均通過。20 條導航路徑、四級反應、中等雙方的兩場爆破及節點計數與 Linux 相符。
+- [Windows 編輯器各匯出包](evidence/m7/windows-editor/packages.txt)的 Windows 和 Mac PCK 都有 179 個項目，雜湊相同。[跨編輯器核對](evidence/m7/windows-editor/comparison.txt)發現主場景節點資料 4 bytes、31 個類別及 46 個 UID 的快取順序有差異，其餘 176 個項目相同。已比對兩份快取解析後的字典一致。另核對 Mac 的兩種架構與 ad hoc 簽章內容。玩家包採用上節 Linux 編輯器的同一次匯出。
