@@ -1,6 +1,8 @@
 # 《鹽風》開發紀錄
 
-**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 首批 0.7.0 試玩包與 0.7.1 修正版雙平台玩家包已公開。轉角繞行與回合提示已修正。完整離線長測與效能量測尚在進行，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
+**目前版本為 [0.7.1 交付候選版](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1)。** M4 爆破、M5 四級對手與 ADS、M6 白井市集美術及效能調整皆已實作。M7 已匯出 Windows x64 與 macOS Universal 2。兩套編輯器各通過 347 項檢查及 288 場模擬，Windows 玩家包在 Wine 下完成 23 場斷網對局和再戰。CPU 軟體渲染未達 30 FPS。原生 Windows、Apple Silicon、Intel Mac 和四部參考機仍待實測，M7 尚未通過全部實機驗收。
+
+[3 分鐘上手](../README.md) · [M4 起的紀錄](#m4m7-第二階段) · [測試報告](QA.md) · [效能量測](PERFORMANCE.md) · [原生實機待驗表](QA.md#原生實機待驗表)
 
 ## 首版 M0 到 M3
 
@@ -430,3 +432,9 @@
 
 - 因 Vulkan 連玩前幾場的 RSS 持續上升，另在 Wine 10 使用 Godot Windows 編輯器，以 `--main-pack` 指定公開包 PCK，載入 [sessions.gd](evidence/m71/replay/sessions.gd) 模擬再戰。這次啟用實際視窗與 renderer，以死鬥最後一步觸發結算，從結算訊號直達新對局。每次等 12 個渲染幀後讀取資源和記憶體，與完整對局分開統計。
 - [Mobile](evidence/m71/replay/mobile.csv) 和 [Compatibility](evidence/m71/replay/gl_compatibility.csv) 各有 41 個結算取樣。每次都有 10 個角色、9 名 Bot、592 個節點、413 份資源及 0 個孤立節點。全部 80 次再戰都釋放了上一場，兩次返回首頁皆為 24 個節點。沒有重複的結算與再戰訊號，設定檔未變。[第 10 到 40 次再戰](evidence/m71/replay/summary.txt)的 Godot 靜態記憶體分別改變 +6,384 及 −20,824 bytes，顯示記憶體、貼圖與 buffer 計數皆未改變。Mobile 的程序 RSS 同期間仍增加 35.08 MiB，需再拉長觀察。
+
+### M7　0.7.1 延長觀察及交付狀態
+
+- 在空白程序用相同的 Windows 編輯器、PCK、Vulkan、1280 × 720 及上述腳本，只將 `REPLAYS` 從 40 改為 200。[200 次再戰](evidence/m71/replay/mobile-200.csv)每次都釋放舊場景，201 次結算各 592 個節點、413 份資源及 0 個孤立節點，最後回到首頁 24 個節點。第 40 至 200 次的 [RSS 從 1,272.74 降至 1,254.69 MiB](evidence/m71/replay/extended.txt)，相同期間 Godot 顯示記憶體、貼圖和 buffer 計數維持相同，靜態記憶體增加 38,072 bytes。這次延長測試中程序 RSS 沒有持續上升。原生系統仍應追蹤。
+- [遊戲及下載說明](../README.md)包含 3 分鐘入門、設定、按鍵與 ADS、兩平台相容模式及重建指令。Windows x64 啟動 `Saltwind.exe`，macOS 13 以上啟動 `Saltwind.app`。標準來源為 [ZnPlay/saltwind](https://github.com/ZnPlay/saltwind)，[0.7.1 下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1)對應 `downloads-v0.7.1` 的兩份玩家包、原始碼及 SHA-256。M4–M6 的可啟動原始碼快照連結保留在各階段紀錄。
+- M4 至 M6 功能已實作及自動測試。M7 已完成可用環境的乾淨重建、雙平台匯出、離線對戰、再戰、操作及效能記錄。[第 10 節原生實機清單](QA.md#原生實機待驗表)尚未通過。下一步優先在 Windows、Apple Silicon 與 Intel Mac 各自實測兩種模式，查核四組硬體的逐輪 FPS、p95、首次載入、輸入和音效。接著以真人試玩調整相鄰難度的落差，確認 A 與 B 的使用頻率。正式發行前需處理簽署及 macOS 公證。
