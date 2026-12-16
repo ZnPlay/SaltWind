@@ -403,3 +403,8 @@
 ### M7　0.7.1 Compatibility 爆破
 
 - 同一版本重開後，以 CT 對困難 Bot [斷網執行完整一場爆破](evidence/m71/play/demo71gl.txt)。用外部鍵鼠確認右鍵開合、Tab 及切換視窗暫停 10.6 秒。[最後一回合因 CT 全員出局，由 T 以 5 比 0 勝出](evidence/m71/play/demo71gl-result.png)。結算顯示 3 分 17 秒。[再戰後十人都在場](evidence/m71/play/demo71gl-replay.png)，恢復第 1 回合與 105 秒倒數。可回首頁正常結束，未出現腳本錯誤、停滯重查或任務逾時。
+
+### M7　0.7.1 Mobile 死鬥
+
+- [T 對專家 Bot](evidence/m71/play/tdm71vk.txt)，Wine 10、Vulkan、1280 × 800。與前幾場相同的外部輸入測試，切回後暫停 10.7 秒。恢復後 142.4 秒觀察到結算，遊戲時間 2 分鐘。[CT 以 50 比 15 達到上限](evidence/m71/play/tdm71vk-result.png)。[再戰確認十人及歸零的記分板](evidence/m71/play/tdm71vk-replay.png)，可返回首頁、正常退出。
+- 至此，兩個 renderer 都從標準選單進入兩種模式、不同陣營。共完成 13 場、再戰 13 次，未記錄停滯重查、額外搜尋重生點、任務逾時或腳本錯誤。接著依第 07 節實跑兩種畫質及 50% 解析度對照。
