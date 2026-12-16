@@ -1,0 +1,41 @@
+Linux, Godot 4.8 Standard, seed 42001. Simulation on 6dd433e, resume verification on 0ea5a0d.
+Windows test results are independent. Resume checks do not add any matches.
+Before and after resume SHA-256 c12da77fb6d054b4e19cd3f88cbb57ef22a044876c0d85794719d0a7c177ef30
+Simulation signature cb06b442eeac767973e71ca899b8138353dae35daa3528218c85b77a06593828
+Rows 000..007 verified 1116 ms
+Rows 008..015 verified 2793 ms
+Rows 016..023 verified 896 ms
+Rows 024..031 verified 2086 ms
+Rows 032..039 verified 1770 ms
+Rows 040..047 verified 698 ms
+Rows 048..055 verified 2129 ms
+Rows 056..063 verified 1901 ms
+Rows 064..071 verified 713 ms
+Rows 072..079 verified 755 ms
+Rows 080..087 verified 2263 ms
+Rows 088..095 verified 2106 ms
+Rows 096..103 verified 2556 ms
+Rows 104..111 verified 1180 ms
+Rows 112..119 verified 1208 ms
+Rows 120..127 verified 1123 ms
+Rows 128..135 verified 828 ms
+Rows 136..143 verified 1318 ms
+Rows 144..151 verified 1156 ms
+Rows 152..159 verified 974 ms
+Rows 160..167 verified 1202 ms
+Rows 168..175 verified 1206 ms
+Rows 176..183 verified 1002 ms
+Rows 184..191 verified 945 ms
+Rows 192..199 verified 1121 ms
+Rows 200..207 verified 1172 ms
+Rows 208..215 verified 981 ms
+Rows 216..223 verified 1359 ms
+Rows 224..231 verified 986 ms
+Rows 232..239 verified 1937 ms
+Rows 240..247 verified 1953 ms
+Rows 248..255 verified 1688 ms
+Rows 256..263 verified 992 ms
+Rows 264..271 verified 1144 ms
+Rows 272..279 verified 999 ms
+Rows 280..287 verified 1059 ms
+Verified all 288 stored matches in 36 batches.

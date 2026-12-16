@@ -359,3 +359,10 @@
 
 - Windows 編輯器經 Wine 10 載入 `016eded` 的 `Saltwind.pck`，以相同預設鍵和受控開場，重跑 [4 次視窗互動](evidence/m71/hud/interaction.txt)。兩個 renderer 上，T 在 [A 區開鏡](evidence/m71/hud/t-lens.png)後按 E 都回到一般視角，[顯示進度](evidence/m71/hud/t-first.png)，[放開清空](evidence/m71/hud/t-released.png)。再次按住滿 180 個物理步[成功啟動](evidence/m71/hud/t-complete.png)，倒數有完整的 2,100 個物理步。
 - CT 在 [B 區重新按住 E](evidence/m71/hud/ct-progress.png)滿 300 個物理步即解除成功。等到勝方橫條實際出現在畫面後，核對 [Compatibility](evidence/m71/hud/after.png) 與 [Mobile](evidence/m71/hud/after-vulkan.png) 畫面。頂端顯示「回合結束」和「第 1 回合 ／ 目標已解除」，小地圖不再顯示已啟動提示。
+
+### M7　0.7.1 最小視窗與 Linux 全場模擬
+
+- GitHub 下載的修正版 Windows x64 在 Wine 10、120 dpi、960 × 540 視窗[重跑 16 種開局](evidence/m71/input/minimum.txt)。[選擇爆破 CT 簡單](evidence/m71/input/min-02-selection.png)及[開鏡](evidence/m71/input/min-02-dial.png)、[CT 記分板](evidence/m71/input/min-01-roster.png)與 [T 記分板](evidence/m71/input/min-16-roster.png)皆保留原始畫面。16 次都核對到隊伍、準星、10 名角色、20 個統計欄、暫停和回首頁。一般視角的準星與白色差距最多為每色階 1 / 255。
+- 在 `6dd433e` 執行 `python3 tools/matches.py --workers 4 --resume`。Linux [288 場](evidence/m71/matches-42001.jsonl)跑了 29 分 15 秒，[逐組](evidence/m71/matches.txt)與[逐回合](evidence/m71/full-coverage.txt)檢查通過。144 場死鬥都達到分數上限。144 場爆破共 740 回合，CT 贏 377 回合，T 贏 363 回合。A 啟動 100 次、B 啟動 195 次、CT 解除 130 次。1,038 次任務交接，沒有因停滯重查、路徑失效改道、任務逾時、出界回復或搜尋擴展出生點。
+- 同 seed 換邊的 6 組相鄰難度都取得 40 / 40。明顯的難度差距仍需真人試玩檢查。40 場同級對照中包含 6 組與本輪相同的 seed 及陣營組合，結果相同，未併入這 288 場。
+- 改完回合提示後，以 `0ea5a0d` 重跑 `--resume`，先比對遊戲邏輯、地圖、專案設定和對局程式相同，再由引擎對相同的模擬簽章[重驗 36 批的 288 筆紀錄](evidence/m71/resume.txt)。整併前後的 JSONL 逐位元組一致。此步驟未增加對局場數。
