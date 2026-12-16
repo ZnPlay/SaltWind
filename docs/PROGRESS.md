@@ -399,3 +399,7 @@
 - [10 場連續斷網死鬥](evidence/m71/play/soak71.txt)。同一 Windows Release 程序在 Wine 10 和 Compatibility 執行，CT 對中等、1280 × 720。開局確認 ADS、退鏡、移動、補充、Tab、Alt+Tab 暫停 10.5 秒與繼續。以外部輸入操作玩家，約每 32 秒再次移動、開鏡、蹲下或跳躍、發射和補充。從[第一場結算](evidence/m71/play/soak71-result.png)到[第十次再戰](evidence/m71/play/soak71-replay.png)，每次都核對有 10 位角色和 20 個統計欄，確認最後可回首頁和結束。
 - [各場時鐘與程序 RSS](evidence/m71/play/soak71-clocks.txt)。自首次繼續後至最後結算為 2,043.7 秒，扣除各場之間操作再戰及確認新開局的時間後為 1,969.0 秒。以外部 OCR 另外讀取每張結算畫面，程式顯示的遊戲時間合計 1,831 秒，即 30 分 31 秒。每場結算 RSS 介於 574.35–606.43 MiB，中位數 592.52 MiB，首尾分別為 589.86 和 591.46 MiB。
 - 全程沒有崩潰、腳本錯誤、節點洩漏訊息、停滯重查、重生搜尋擴大或任務逾時紀錄。這組結果只適用於 Wine 軟體渲染環境。
+
+### M7　0.7.1 Compatibility 爆破
+
+- 同一版本重開後，以 CT 對困難 Bot [斷網執行完整一場爆破](evidence/m71/play/demo71gl.txt)。用外部鍵鼠確認右鍵開合、Tab 及切換視窗暫停 10.6 秒。[最後一回合因 CT 全員出局，由 T 以 5 比 0 勝出](evidence/m71/play/demo71gl-result.png)。結算顯示 3 分 17 秒。[再戰後十人都在場](evidence/m71/play/demo71gl-replay.png)，恢復第 1 回合與 105 秒倒數。可回首頁正常結束，未出現腳本錯誤、停滯重查或任務逾時。

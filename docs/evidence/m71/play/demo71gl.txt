@@ -1,0 +1,25 @@
+Saltwind 0.7.1, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+EXE a82408c3e11aec4a593b795016dc7476709d9f65db65d258d5b57ce3a860b7db
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 78addd376e2911bba579186289870e12ab9be9f3a4a6631af65f562d7efebd6a
+Focus lost, no change during pause, resume, home, quit OK
+   4.0 Window bounds (18874371, 1280, 720, 160, 140)
+  13.5 match 1 0 2
+  32.5 Focus window 0x1200003 game 0x1200003
+  34.4 Focus window 0x200020 game 0x1200003
+  36.5 Focus window 0x1200003 game 0x1200003
+  37.5 08_pause confirmed
+  48.1 09_pause_10
+  50.2 10_resume confirmed
+ 295.3 sustained complete 1 matches 242.6 seconds
+ 298.6 14_home
+ 299.6 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [112, 209, 169, 222, 251, 252, 266, 187, 244, 234]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 242.6 242.6 555.0 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
