@@ -1,0 +1,89 @@
+extends "res://tests/suite.gd"
+
+
+func run() -> bool:
+	var version := Engine.get_version_info()
+	check(version.major == 4 and version.minor == 8 and version.status == "stable", "Godot 4.8 stable")
+	check(Engine.physics_ticks_per_second == 60, "physics 60 Hz")
+	for glyph in "團隊死鬥設定開始對戰離開白井市集":
+		check(SwUI.FONT.has_char(glyph.unicode_at(0)), "Bundled glyph " + glyph)
+	check(SwUI.TITLE.has_char("鹽".unicode_at(0)) and SwUI.TITLE.has_char("風".unicode_at(0)), "Title glyphs")
+	var scene := load("res://game/main.tscn") as PackedScene
+	var main := scene.instantiate()
+	tree.root.add_child(main)
+	await tree.process_frame
+	check(main.menu.visible and main.prefs.transient, "Home screen uses test settings")
+	main.menu.show_setup()
+	check(main.menu.side == 0, "Default CT")
+	main.menu._choose(1)
+	check(main.menu.side == 1, "Select T")
+	main.menu.show_home()
+	main.show_settings()
+	var panel: SettingsPanel = main.settings
+	panel._tab(1)
+	panel._capture("jump")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_W
+	panel._input(key)
+	check(panel.pending == "jump" and panel.draft.keys.jump == KEY_SPACE, "Duplicate input rejected")
+	key.keycode = KEY_K
+	panel._input(key)
+	panel._save()
+	check(InputMap.action_get_events("sw_jump")[0].physical_keycode == KEY_K, "Key remap applied")
+	main.show_settings()
+	main.settings._defaults()
+	main.settings._save()
+	check(InputMap.action_get_events("sw_jump")[0].physical_keycode == KEY_SPACE, "Restore input defaults")
+	main.queue_free()
+	await tree.process_frame
+	_settings_file()
+	_performance_math()
+	check(MatchFeedback.WIND.loop_mode == AudioStreamWAV.LOOP_FORWARD and MatchFeedback.WIND.get_length() >= 12.0, "Bundled wind loop")
+	return true
+
+
+func _settings_file() -> void:
+	var path := "user://prefs-test-%d.json" % Time.get_ticks_usec()
+	var a := Preferences.new()
+	a.data.team = 1
+	a.data.invert_y = true
+	a.data.volume = 0.42
+	check(a.save_file(path) == OK and a.save_file(path) == OK, "Settings write and replace")
+	var b := Preferences.new()
+	b.load_file(path)
+	check(b.data.team == 1 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
+	a.data.keys.fire = KEY_SPACE
+	a.save_file(path)
+	b.load_file(path)
+	check(b.data.team == 0 and FileAccess.file_exists(b.last_backup), "Invalid binding backup and reset")
+	DirAccess.remove_absolute(b.last_backup)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{")
+	file.close()
+	b.load_file(path)
+	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
+	DirAccess.remove_absolute(b.last_backup)
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}}
+	for field: String in invalid:
+		a.data = Preferences.DEFAULTS.duplicate(true)
+		a.data[field] = invalid[field]
+		a.save_file(path)
+		var saved := FileAccess.get_file_as_string(path)
+		b.load_file(path)
+		check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == saved,
+			"Preserve invalid JSON field type and reset: " + field)
+		DirAccess.remove_absolute(b.last_backup)
+
+
+func _performance_math() -> void:
+	var frames := PackedInt64Array()
+	for i in 100:
+		frames.append((100 - i) * 1000)
+	var result := BenchmarkRun.statistics(frames)
+	check(result.intervals == 100 and is_equal_approx(result.avg_fps, 100.0 / 5.05),
+		"FPS from interval count and elapsed time")
+	check(result.p95_ms == 95 and result.p99_ms == 99 and result.max_ms == 100 and result.over_50_ms == 50,
+		"Nearest-rank percentiles and strictly over 50 ms")
+	check(frames[0] == 100000 and BenchmarkRun.statistics(PackedInt64Array()).is_empty(),
+		"Chronological order unchanged, no false result for empty sample")

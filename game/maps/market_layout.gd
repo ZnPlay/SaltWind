@@ -1,0 +1,240 @@
+class_name MarketLayout
+extends RefCounted
+
+const PATH := "res://data/maps/whitewell.json"
+const LABELS := {
+	"T": "西側起點", "W": "西廊", "M": "白井中庭", "E": "東廊", "CT": "東側起點",
+	"NW": "香料街", "A": "藍釉水塔", "NE": "北拱廊", "SW": "鹽車巷",
+	"B": "陶窯廣場", "SE": "曬鹽場",
+}
+var source: Dictionary
+var size: Vector2i
+var rooms: Dictionary
+var ground := PackedByteArray()
+var safe := PackedByteArray()
+var solids: Array[Rect2i] = []
+var starts: Array[PackedVector3Array] = []
+var candidates := PackedVector3Array()
+var goals := PackedVector3Array()
+var error := ""
+
+
+func read() -> bool:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(PATH)) != OK or not json.data is Dictionary:
+		return _fail("Invalid JSON " + PATH)
+	return parse(json.data)
+
+
+func parse(document: Dictionary) -> bool:
+	error = ""
+	source = document
+	solids.clear()
+	starts.clear()
+	candidates.clear()
+	goals.clear()
+	if not document.has_all(["id", "rooms", "paths", "size_xz", "corridor_width", "solid",
+			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors"]):
+		return _fail("Incomplete map")
+	if not source.id is String or source.id != "whitewell_v1" or not source.rooms is Dictionary:
+		return _fail("Unknown map ID or missing rooms")
+	if not _coordinates(source.size_xz, 2):
+		return _fail("Invalid size")
+	size = Vector2i(source.size_xz[0], source.size_xz[1])
+	if size.x <= 0 or size.y <= 0 or size.x > 512 or size.y > 512:
+		return _fail("Invalid size")
+	if not _whole(source.corridor_width) or int(source.corridor_width) % 2 != 0 or source.corridor_width <= 0:
+		return _fail("Invalid corridor width")
+	for key: String in ["paths", "solid", "zones", "team_spawn_offsets", "tdm_anchors"]:
+		if not source[key] is Array:
+			return _fail("Invalid list " + key)
+	rooms = source.rooms
+	if (not rooms.has_all(LABELS.keys()) or rooms.size() != LABELS.size()
+			or source.paths.size() != 18 or source.solid.size() != 1):
+		return _fail("Invalid room ID or topology")
+	ground.resize(size.x * size.y)
+	ground.fill(0)
+	for id: String in rooms:
+		if not _paint_rect(rooms[id], true):
+			return _fail("Room outside map or invalid dimensions " + id)
+	var half_width := int(source.corridor_width) / 2
+	for path: Variant in source.paths:
+		if not path is Array or path.size() < 2 or not path[0] is String or not path[-1] is String:
+			return _fail("Invalid path endpoints")
+		var points: Array[Vector2i] = []
+		for entry: Variant in path:
+			if entry is String and rooms.has(entry):
+				points.append(_point(rooms[entry]))
+			elif _coordinates(entry, 2):
+				points.append(_point(entry))
+			else:
+				return _fail("Invalid path element " + str(entry))
+		for i in points.size() - 1:
+			var a := points[i]
+			var b := points[i + 1]
+			if (a.x != b.x and a.y != b.y) or a == b:
+				return _fail("Diagonal or empty path segment " + str(path))
+			var shape := Rect2i(a.min(b), (b - a).abs()).grow(half_width)
+			if not _paint(shape, 1):
+				return _fail("Path outside map " + str(path))
+	for raw: Variant in source.solid:
+		if not _paint_rect(raw, false):
+			return _fail("Invalid solid")
+	_inset()
+	if (not _whole(source.zone_radius) or source.zone_radius <= 0
+			or source.zones != ["A", "B"]):
+		return _fail("Invalid zones")
+	for zone: String in source.zones:
+		if not fits(center(zone), source.zone_radius):
+			return _fail("Zone intersects obstacle " + zone)
+	if source.team_spawn_offsets.size() != 5 or source.tdm_anchors.size() != 8:
+		return _fail("Invalid spawn count")
+	for anchor: Variant in source.tdm_anchors:
+		if not anchor is String or not rooms.has(anchor) or anchor in ["A","B","M"]:
+			return _fail("Invalid respawn room " + str(anchor))
+		for offset: Variant in source.team_spawn_offsets:
+			if not _coordinates(offset, 2):
+				return _fail("Invalid spawn offset")
+			var p := center(anchor) + Vector3(offset[0], 0, offset[1])
+			if not fits(p, Tuning.RADIUS):
+				return _fail("Spawn outside map or inside wall " + str(p))
+			for previous in candidates:
+				if previous.distance_to(p) <= Tuning.RADIUS * 2:
+					return _fail("Overlapping spawns " + str(p))
+			candidates.append(p)
+	for team: String in Tuning.TEAM_CODES:
+		var spawns := PackedVector3Array()
+		for offset: Array in source.team_spawn_offsets:
+			spawns.append(center(team) + Vector3(offset[0], 0, offset[1]))
+		starts.append(spawns)
+	for id: String in rooms:
+		if id == "M":
+			var half := Vector2(solids[0].size) * 0.5
+			for x: int in [-1, 1]:
+				for z: int in [-1, 1]:
+					goals.append(center(id) + Vector3(x * (half.x + 2.0), 0, z * (half.y + 2.0)))
+		else:
+			goals.append(center(id))
+	for goal in goals:
+		if not fits(goal, Tuning.RADIUS):
+			return _fail("Unreachable destination " + str(goal))
+	return true
+
+
+func _fail(reason: String) -> bool:
+	error = reason
+	return false
+
+
+static func _whole(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(v) and int(v) == v
+
+
+static func _coordinates(v: Variant, length: int) -> bool:
+	if not v is Array or v.size() != length:
+		return false
+	for item: Variant in v:
+		if not _whole(item):
+			return false
+	return true
+
+
+static func _point(raw: Array) -> Vector2i:
+	return Vector2i(raw[0], raw[1])
+
+
+func _paint_rect(raw: Variant, walkable: bool) -> bool:
+	if not _coordinates(raw, 4):
+		return false
+	var extent := Vector2i(raw[2], raw[3])
+	if extent.x % 2 or extent.y % 2:
+		return false
+	var rect := Rect2i(_point(raw) - extent / 2, extent)
+	if not walkable:
+		solids.append(rect)
+	return _paint(rect, 1 if walkable else 0)
+
+
+func _paint(rect: Rect2i, value: int) -> bool:
+	if not rect.has_area() or not Rect2i(Vector2i.ZERO, size).encloses(rect):
+		return false
+	for z in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			ground[z * size.x + x] = value
+	return true
+
+
+func _inset() -> void:
+	# Erode the eight neighbours as well, leaving a full metre of corner clearance.
+	safe.resize(ground.size())
+	safe.fill(0)
+	for z in range(1, size.y - 1):
+		for x in range(1, size.x - 1):
+			var p := z * size.x + x
+			if not ground[p]:
+				continue
+			safe[p] = 1
+			for dz in [-size.x, 0, size.x]:
+				if not ground[p + dz - 1] or not ground[p + dz] or not ground[p + dz + 1]:
+					safe[p] = 0
+					break
+
+
+func center(id: String) -> Vector3:
+	return Vector3(rooms[id][0], 0, rooms[id][1])
+
+
+func in_zone(point: Vector3, id: String) -> bool:
+	return id in source.zones and Vector3(point.x, 0, point.z).distance_squared_to(center(id)) <= source.zone_radius ** 2
+
+
+func walkable(x: int, z: int) -> bool:
+	return x >= 0 and z >= 0 and x < size.x and z < size.y and ground[z * size.x + x] != 0
+
+
+func fits(point: Vector3, radius: float = Tuning.RADIUS) -> bool:
+	if not point.is_finite() or not walkable(floori(point.x), floori(point.z)):
+		return false
+	for z in range(floori(point.z - radius), floori(point.z + radius) + 1):
+		for x in range(floori(point.x - radius), floori(point.x + radius) + 1):
+			if walkable(x, z):
+				continue
+			var dx := point.x - clampf(point.x, x, x + 1)
+			var dz := point.z - clampf(point.z, z, z + 1)
+			if dx * dx + dz * dz < radius * radius - 0.0001:
+				return false
+	return true
+
+
+func location(point: Vector3) -> String:
+	for id: String in rooms:
+		var room: Array = rooms[id]
+		if absf(point.x - room[0]) <= room[2] / 2.0 and absf(point.z - room[1]) <= room[3] / 2.0:
+			return LABELS[id]
+	return "北街" if point.z < 32 else ("南街" if point.z > 48 else "市集通道")
+
+
+func rectangles() -> Array[Rect2i]:
+	# Merge equal runs in successive rows. Used by both the mesh and radar.
+	var output: Array[Rect2i] = []
+	var last := {}
+	for z in size.y:
+		var next := {}
+		var x := 0
+		while x < size.x:
+			if not walkable(x, z):
+				x += 1
+				continue
+			var start := x
+			while walkable(x, z):
+				x += 1
+			var span := Vector2i(start, x)
+			if last.has(span):
+				var index: int = last[span]
+				output[index].size.y += 1
+				next[span] = index
+			else:
+				next[span] = output.size()
+				output.append(Rect2i(start, z, x - start, 1))
+		last = next
+	return output

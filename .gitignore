@@ -1,0 +1,16 @@
+.godot/
+.import/
+build/
+work/
+output/
+attachments/
+shared/
+scratch/
+library-files/
+*.tmp
+*.log
+*.p12
+*.pfx
+.DS_Store
+Thumbs.db
+generated_images/

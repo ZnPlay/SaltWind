@@ -1,0 +1,111 @@
+class_name FrontMenu
+extends Control
+
+signal play(team: int)
+signal options
+
+const PAINTING := preload("res://assets/ui/whitewell.png")
+var prefs: Preferences
+var page: Control
+var setting_up := false
+var side := 0
+var start_button: Button
+var error: Label
+
+
+func open(settings: Preferences, setup: bool = false) -> void:
+	prefs = settings
+	var scene := TextureRect.new()
+	scene.texture = PAINTING
+	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	SwUI.fill(self, scene)
+	_fade(Vector2.RIGHT, Color("00141c99"), Color("00141c00"), 0.52)
+	_fade(Vector2.UP, Color("03151ed6"), Color("03151e00"), 0.22)
+	page = SwUI.center(self, 1440, 810)
+	side = int(prefs.data.team)
+	if setup:
+		show_setup()
+	else:
+		show_home()
+
+
+func _fade(direction: Vector2, first: Color, last: Color, extent: float) -> void:
+	var gradient := GradientTexture2D.new()
+	gradient.gradient = Gradient.new()
+	gradient.gradient.colors = PackedColorArray([first, last])
+	gradient.fill_from = Vector2.DOWN if direction == Vector2.UP else Vector2.ZERO
+	gradient.fill_to = gradient.fill_from + direction * extent
+	gradient.width = 512
+	gradient.height = 512
+	var overlay := TextureRect.new()
+	overlay.texture = gradient
+	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SwUI.fill(self, overlay)
+
+
+func show_home() -> void:
+	SwUI.clear(page)
+	setting_up = false
+	MenuGlyph.add(page, MenuGlyph.Kind.SUN, 204, 101, 48, SwUI.GOLD)
+	SwUI.box(page, 98, 129, 93, 1, SwUI.GOLD)
+	SwUI.box(page, 264, 129, 93, 1, SwUI.GOLD)
+	SwUI.text(page, "鹽風", 53, 130, 350, 166, 139, SwUI.PAPER, SwUI.TITLE, HORIZONTAL_ALIGNMENT_CENTER)
+	SwUI.text(page, "S  A  L  T  W  I  N  D", 63, 306, 330, 45, 29, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_CENTER)
+	var begin := SwUI.button(page, "開始對戰", 79, 410, 298, 66, show_setup, true, 24)
+	MenuGlyph.add(begin, MenuGlyph.Kind.START, 25, 19, 28, SwUI.INK)
+	var settings := SwUI.button(page, "設定", 79, 489, 298, 60, options.emit, false, 22)
+	MenuGlyph.add(settings, MenuGlyph.Kind.OPTIONS, 26, 17, 26, SwUI.PAPER)
+	var leave := SwUI.button(page, "離開", 79, 561, 298, 60, get_tree().quit.bind(0), false, 22)
+	MenuGlyph.add(leave, MenuGlyph.Kind.EXIT, 26, 17, 26, SwUI.PAPER)
+	SwUI.text(page, "V %s    /    離線單機" % ProjectSettings.get_setting("application/config/version"),
+		79, 732, 320, 28, 15, SwUI.MUTE)
+	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 1137, 718, 31, SwUI.GOLD)
+	SwUI.text(page, "白井市集", 1183, 701, 230, 42, 25)
+	SwUI.text(page, "W H I T E W E L L    M A R K E T", 1184, 742, 230, 22, 15, SwUI.GOLD, SwUI.NUM)
+	error = SwUI.text(page, prefs.error_message, 76, 655, 640, 48, 17, SwUI.GOLD)
+
+
+func show_setup() -> void:
+	SwUI.clear(page)
+	setting_up = true
+	SwUI.box(page, 66, 55, 538, 700, SwUI.PANEL)
+	SwUI.box(page, 66, 55, 538, 3, SwUI.GOLD)
+	SwUI.text(page, "對戰設定", 108, 91, 300, 58, 36)
+	SwUI.text(page, "5  vs  5", 405, 94, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.box(page, 108, 167, 454, 1, SwUI.LINE)
+	SwUI.text(page, "模式", 108, 186, 130, 35, 18, SwUI.MUTE)
+	SwUI.text(page, "團隊死鬥", 287, 183, 275, 41, 23, SwUI.PAPER, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.text(page, "陣營", 108, 255, 200, 32, 18, SwUI.MUTE)
+	for i in 2:
+		var active := side == i
+		var btn := SwUI.button(page, ["    反恐方  CT", "    恐怖方  T"][i], 108 + 233 * i,
+			302, 221, 64, _choose.bind(i), active)
+		var tint := SwUI.CT if i == 0 else SwUI.T
+		if active:
+			btn.add_theme_stylebox_override("normal", SwUI.flat(tint))
+			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
+		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 17, 30, SwUI.INK if active else tint)
+	SwUI.text(page, "對手難度", 108, 398, 200, 35, 18, SwUI.MUTE)
+	SwUI.text(page, "中等", 372, 395, 190, 41, 23, SwUI.PAPER, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.box(page, 108, 462, 454, 1, SwUI.LINE)
+	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 497, 24, SwUI.GOLD)
+	SwUI.text(page, "白井市集", 143, 487, 420, 40, 22, SwUI.GOLD)
+	SwUI.text(page, "先得 50 分獲勝。8 分鐘到時，比較雙方得分。", 108, 535, 460, 32, 17)
+	SwUI.text(page, "出局後 3 秒重生，重生保護持續 1.5 秒。", 108, 570, 460, 32, 17, SwUI.MUTE)
+	SwUI.button(page, "返回", 108, 648, 140, 62, show_home)
+	start_button = SwUI.button(page, "開始", 262, 648, 300, 62, _start, true, 23)
+	error = SwUI.text(page, "", 108, 604, 460, 34, 16, SwUI.GOLD)
+
+
+func _choose(team: int) -> void:
+	side = team
+	show_setup()
+
+
+func _start() -> void:
+	prefs.data.team = side
+	prefs.save_file()
+	start_button.disabled = true
+	play.emit(side)

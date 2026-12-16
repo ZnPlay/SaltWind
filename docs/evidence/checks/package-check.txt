@@ -1,0 +1,13 @@
+Saltwind-Windows-x64.zip entries 12 passed path and length checks
+Saltwind-macOS-Universal.zip entries 16 passed path and length checks
+Bundle metadata games.saltwind.whitewell 0.3.0 {'arm64': '13.0', 'x86_64': '13.0'}
+Verified CodeResources SHA1/SHA256 Resources/PrivacyInfo.xcprivacy
+Verified CodeResources SHA1/SHA256 Resources/icon.icns
+Verified CodeResources SHA1/SHA256 Resources/Saltwind.pck
+Verified Mach-O arm64 ad-hoc CodeDirectory sha256 17049 pages
+Verified Mach-O arm64 ad-hoc CodeDirectory sha1 17049 pages
+Verified Mach-O x86_64 ad-hoc CodeDirectory sha256 18917 pages
+Verified Mach-O x86_64 ad-hoc CodeDirectory sha1 18917 pages
+Verified Godot pack Saltwind.pck 126 file entries 1cefb5b77130b6168fd46f8b6b0e5f89dfad61855c526f545504ae071c25f73e
+Verified Godot pack Saltwind.pck 126 file entries 1cefb5b77130b6168fd46f8b6b0e5f89dfad61855c526f545504ae071c25f73e
+Shared PCK identical: True

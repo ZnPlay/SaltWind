@@ -1,0 +1,211 @@
+"""Build-time helper shared by verify.sh and verify.ps1. Python standard library only."""
+import argparse
+import hashlib
+import json
+import os
+import plistlib
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build"
+REPORTS = BUILD / "reports"
+GODOT = os.environ.get("GODOT_BIN", "godot")
+MAC_RAW = BUILD / "macos" / "Saltwind.zip"
+MAC_MAIN = "Saltwind.app/Contents/MacOS/Saltwind"
+WIN = BUILD / "windows"
+WIN_ZIP = BUILD / "Saltwind-Windows-x64.zip"
+MAC_ZIP = BUILD / "Saltwind-macOS-Universal.zip"
+SOURCE_ZIP = BUILD / "Saltwind-Source.zip"
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def godot(label, args, expected=0, timeout=240):
+    command = [GODOT, *args]
+    print("+", " ".join(str(arg) for arg in command), flush=True)
+    call = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          timeout=timeout, encoding="utf-8", errors="replace")
+    output = re.sub(r"\x1b\[[0-9;]*m", "", call.stdout)
+    log = REPORTS / (label + ".txt")
+    log.write_text(output, encoding="utf-8")
+    errors = re.findall(r"^.*(?:\bERROR:|Parse Error:|orphaned nodes|were leaked).*$", output, re.M)
+    if call.returncode != expected or errors:
+        print(output[-3500:], file=sys.stderr)
+        raise RuntimeError(f"{label} exited {call.returncode}, expected {expected}. Check {log}")
+    return output
+
+
+def test_suite(suite, expected=0, cap=None):
+    args = ["--headless", "--path", "."]
+    args += ["--fixed-fps", "60"] if cap is None else ["--disable-vsync", "--max-fps", str(cap)]
+    args += ["--script", "res://tests/run.gd", "--", "--suite=" + suite, "--seed=42001"]
+    if suite == "self_timeout":
+        args.append("--timeout=1")
+    label = suite if cap is None else f"{suite}-{cap}"
+    output = godot(label, args, expected, timeout=630)
+    summaries = [line[8:] for line in output.splitlines() if line.startswith("SUMMARY ")]
+    require(len(summaries) == 1, f"{label} must emit exactly one SUMMARY")
+    result = json.loads(summaries[0])
+    require(result["exit"] == expected and result["suite"] == suite, f"Unexpected {label} result")
+    if expected == 0:
+        require(result["cases"] > 0 and not result["failures"], f"No passing cases in {label}")
+    print(f"  {label} cases={result['cases']} exit={expected} ({result['result']})", flush=True)
+    return output
+
+
+def test():
+    test_suite("smoke")
+    for name, code in [("self_fail", 1), ("self_empty", 3), ("invalid", 2), ("self_timeout", 124)]:
+        test_suite(name, code)
+    test_suite("controller")
+    distances = []
+    for cap in (30, 60, 120):
+        report = test_suite("movement", cap=cap)
+        movement = re.search(rf"MOVE cap={cap}\b.*distance=([\d.]+)m", report)
+        require(movement, f"Missing movement report for {cap} FPS")
+        distances.append(float(movement[1]))
+    require(min(distances) > 0 and max(distances) / min(distances) <= 1.02, "Movement differs by >2%")
+    for suite in ("navigation", "bots", "rules", "clock", "matches"):
+        test_suite(suite)
+
+
+def add(archive, source, name=None):
+    path = Path(source)
+    name = name or path.as_posix()
+    info = zipfile.ZipInfo.from_file(path, name)
+    info.create_system = 3
+    info.external_attr = (0o100755 if name.endswith((".command", ".sh")) else 0o100644) << 16
+    content = path.read_bytes()
+    if name.endswith((".cmd", ".ps1")):
+        content = content.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    if name.endswith((".command", ".sh")):
+        content = content.replace(b"\r\n", b"\n")
+    archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+
+def add_notices(archive):
+    add(archive, "README.md")
+    add(archive, "assets/SOURCES.csv")
+    for file in sorted(Path("assets/licenses").glob("*.txt")):
+        add(archive, file)
+
+
+def check_zip(path):
+    with zipfile.ZipFile(path) as archive:
+        require(archive.testzip() is None, f"Bad ZIP checksum in {path.name}")
+        files = archive.namelist()
+        require(len(files) == len(set(files)), "Duplicate archive entries")
+        require("assets/licenses/Godot.txt" in files and "assets/SOURCES.csv" in files,
+                "Missing licenses or sources")
+    print(f"{path.name}  SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+
+
+def pack_windows():
+    exe = WIN / "Saltwind.exe"
+    pck = WIN / "Saltwind.pck"
+    with exe.open("rb") as stream:
+        require(stream.read(2) == b"MZ", "Missing Windows PE header")
+        stream.seek(60)
+        stream.seek(int.from_bytes(stream.read(4), "little"))
+        require(stream.read(6) == b"PE\0\0\x64\x86", "Expected x86_64 Windows Release")
+    with pck.open("rb") as stream:
+        require(stream.read(4) == b"GDPC", "Missing external PCK")
+    with zipfile.ZipFile(WIN_ZIP, "w") as archive:
+        add(archive, exe, exe.name)
+        add(archive, pck, pck.name)
+        for name in ("Benchmark.cmd", "Compatibility.cmd"):
+            add(archive, "tools/launch/" + name, name)
+        add(archive, "tools/benchmark.ps1", "benchmark.ps1")
+        add_notices(archive)
+    check_zip(WIN_ZIP)
+
+
+def pack_mac():
+    # Append outside the bundle. Preserve original executable modes, signature and PCK.
+    if os.name == "nt":
+        print(f"Preserved the original Mac export at {MAC_RAW}. Run 'package' on macOS or Linux.")
+        return
+    shutil.copyfile(MAC_RAW, MAC_ZIP)
+    with zipfile.ZipFile(MAC_ZIP, "a") as archive:
+        add(archive, "tools/launch/Compatibility.command", "Compatibility.command")
+        add(archive, "tools/benchmark.sh", "Benchmark.command")
+        add_notices(archive)
+    with zipfile.ZipFile(MAC_ZIP) as archive:
+        for name in (MAC_MAIN, "Compatibility.command", "Benchmark.command"):
+            require((archive.getinfo(name).external_attr >> 16) & 0o111, f"Not executable: {name}")
+        with archive.open(MAC_MAIN) as stream:
+            magic, count = struct.unpack(">II", stream.read(8))
+            require(magic == 0xCAFEBABE and count == 2, "Missing Universal 2 header")
+            types = {struct.unpack(">IIIII", stream.read(20))[0] for _ in range(count)}
+            require(types == {0x01000007, 0x0100000C}, "Expected arm64 and x86_64")
+        plist = plistlib.loads(archive.read("Saltwind.app/Contents/Info.plist"))
+        require(plist["CFBundleIdentifier"] == "games.saltwind.whitewell", "Unexpected Mac identifier")
+        require("Saltwind.app/Contents/_CodeSignature/CodeResources" in archive.namelist(),
+                "Missing ad-hoc signing metadata")
+        if sys.platform == "darwin":
+            with tempfile.TemporaryDirectory() as directory:
+                subprocess.run(["ditto", "-x", "-k", str(MAC_ZIP), directory], check=True)
+                binary = Path(directory) / MAC_MAIN
+                arches = subprocess.check_output(["lipo", "-archs", binary], text=True).split()
+                require(set(arches) == {"arm64", "x86_64"}, "lipo architecture mismatch")
+                subprocess.run(["codesign", "--verify", "--deep", "--strict",
+                                Path(directory) / "Saltwind.app"], check=True)
+    check_zip(MAC_ZIP)
+
+
+def pack_source():
+    with zipfile.ZipFile(SOURCE_ZIP, "w") as archive:
+        for name in (".gitignore", "docs/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
+            add(archive, name)
+        for folder in ("assets", "data", "docs", "game", "settings", "tests", "tools", "ui"):
+            for file in sorted(Path(folder).rglob("*")):
+                if not file.is_file() or any(p.startswith(".") or p == "__pycache__" for p in file.parts):
+                    continue
+                if file.suffix.lower() not in {".log", ".tmp", ".pfx", ".p12", ".pyc", ".key", ".pem"}:
+                    add(archive, file)
+    check_zip(SOURCE_ZIP)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["test", "build", "all", "package", "source"],
+                        nargs="?", default="all")
+    action = parser.parse_args().action
+    os.chdir(ROOT)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (BUILD / ".gdignore").touch()
+    if action == "source":
+        pack_source()
+        return
+    if action != "package":
+        version = godot("version", ["--version"]).strip()
+        require(version.startswith("4.8.stable.official."), f"Need Godot 4.8 stable Standard, got {version}")
+        print(version)
+        godot("import", ["--headless", "--path", ".", "--import"])
+    if action in ("test", "all"):
+        test()
+    if action in ("build", "all"):
+        for preset, target in (("Windows Desktop", WIN / "Saltwind.exe"), ("macOS", MAC_RAW)):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            godot("export-" + target.parent.name,
+                  ["--headless", "--path", ".", "--export-release", preset, str(target.relative_to(ROOT))])
+    if action in ("build", "all", "package"):
+        pack_windows()
+        pack_mac()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+        sys.exit(f"Verification failed: {error}")

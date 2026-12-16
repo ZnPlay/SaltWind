@@ -1,0 +1,143 @@
+extends "res://tests/suite.gd"
+
+const DT := 1.0 / Tuning.HZ
+
+
+func run() -> bool:
+	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
+	tree.root.add_child(main)
+	main.start_match(Tuning.CT, true)
+	await frames(3)
+	var game: MatchController = main.arena
+	var actor := game.player
+	var ready_before := game.ready_left
+	Input.action_press("sw_right")
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await frames(600)
+	check(tree.paused and game.ready_left == ready_before, "R08 Ready frozen for 600 steps")
+	main.resume_game()
+	check(not Input.is_action_pressed("sw_right"), "Focus loss clears held actions")
+	await frames(1)
+	check(game.ready_left == ready_before - 1, "Resume without catching up")
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(120, 5000)
+	game.controls.handle(motion, true)
+	check(is_equal_approx(game.controls.command.yaw, -deg_to_rad(13.8)), "Unscaled mouse delta")
+	check(game.controls.command.pitch == -Tuning.PITCH_LIMIT, "Pitch clamp")
+	game.controls.reset(0)
+	game.ready_left = 1
+	await frames(3)
+	check(game.phase == MatchController.Phase.PLAYING, "Ready to Playing")
+	var snap := actor.position
+	Input.action_press("sw_fire")
+	await frames(1)
+	var energy := actor.energy
+	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var tick := game.tick
+	await frames(60)
+	check(tree.paused and game.tick == tick and energy == Tuning.CAPACITY - 1, "Pause stops play clock")
+	main.resume_game()
+	await frames(20)
+	check(actor.energy == energy and actor.position.distance_to(snap) < 0.025, "No stale fire or movement")
+	game.set_physics_process(false)
+	await _movement(actor)
+	await _pulses(game)
+	main.start_match(Tuning.T, true)
+	await frames(2)
+	check(main.arena.match_id == 2 and main.arena.team == 1 and main.arena.player.hp == 100, "Reset with T")
+	main.show_menu()
+	await frames(2)
+	check(main.arena == null and main.menu.visible and not tree.paused, "Exit to home")
+	main.queue_free()
+	await tree.process_frame
+	return true
+
+
+func _movement(actor: SaltActor) -> void:
+	var cmd := ActorCommand.new()
+	actor.spawn(Vector3(0, 0.001, 8), 0)
+	cmd.move = Vector3(1, 0, -1)
+	for i in 60:
+		await tree.physics_frame
+		actor.simulate(cmd, DT)
+	check(absf(Vector2(actor.position.x, actor.position.z - 8).length() - 5.5) < 0.01, "Diagonal normalized")
+	cmd.move = Vector3.RIGHT
+	cmd.walk = true
+	cmd.jump = true
+	var begin := actor.position.x
+	var peak := 0.0
+	for i in 60:
+		await tree.physics_frame
+		actor.simulate(cmd, DT)
+		cmd.jump = false
+		peak = maxf(peak, actor.position.y)
+	check(peak > 0.8 and actor.is_on_floor(), "Jump and land")
+	check(absf(actor.position.x - begin - 3.0) < 0.01, "Walk speed")
+	cmd.clear()
+	cmd.crouch = true
+	cmd.move = Vector3.FORWARD
+	actor.spawn(Vector3(7, 0.001, 3), 0)
+	for i in 60:
+		await tree.physics_frame
+		actor.simulate(cmd, DT)
+	check(actor.crouched and absf(actor.position.z - 1.0) < 0.01, "Crouch 2 m/s under canopy")
+	cmd.crouch = false
+	await tree.physics_frame
+	actor.simulate(cmd, DT)
+	check(actor.crouched and not actor.can_stand(), "Cannot stand under low ceiling")
+	for i in 115:
+		await tree.physics_frame
+		actor.simulate(cmd, DT)
+	check(not actor.crouched and actor.eye_height == Tuning.EYE, "Stands on reaching clearance")
+	actor.spawn(Vector3(-6, 0.001, 4), 0)
+	for i in 90:
+		await tree.physics_frame
+		actor.simulate(cmd, DT)
+	check(actor.position.z >= 0.69 and actor.position.z < 0.73, "Wall collision")
+
+
+func _pulses(game: MatchController) -> void:
+	var a := game.player
+	var b := game.actors[1]
+	var c := game.actors[2]
+	a.spawn(Vector3(-6, 0.002, 4), 0)
+	await frames(2)
+	game.emit_pulse(a, Vector3.FORWARD)
+	game.resolve_pulses()
+	check(c.hp == 100 and a.pulse_ray(Vector3.FORWARD).target == null, "World occludes target")
+	a.spawn(Vector3(0, 0.002, 8), 0)
+	c.team = a.team
+	var hp_before_cover := b.hp
+	c.spawn(Vector3(0, 0.002, 1), 0)
+	await frames(2)
+	game.emit_pulse(a, Vector3.FORWARD)
+	game.resolve_pulses()
+	check(c.hp == 100 and b.hp == hp_before_cover and a.pulse_ray(Vector3.FORWARD).target == c, "Ally blocks without damage")
+	c.eliminate()
+	b.spawn(Vector3(0, 0.01, -4), PI)
+	await frames(2)
+	var cmd := ActorCommand.new()
+	cmd.fire = true
+	var shots: Array[int] = []
+	for i in 34:
+		await tree.physics_frame
+		if a.simulate(cmd, DT):
+			shots.append(i)
+			game.emit_pulse(a, Vector3.FORWARD)
+			game.resolve_pulses()
+			check(b.hp == 100 - 25 * shots.size(), "Hit %d HP %d" % [shots.size(), b.hp])
+	check(shots == [0, 11, 22, 33] and a.energy == 16, "Pulse interval rounds up to 11 ticks")
+	check(b.hp == 0 and b.collision_layer == 0 and b.shape.disabled, "Immediate elimination")
+	cmd.fire = false
+	cmd.charge = true
+	a.simulate(cmd, DT)
+	cmd.charge = false
+	for i in 89:
+		await tree.physics_frame
+		a.simulate(cmd, DT)
+	check(a.energy == 16 and a.charging == 1, "Charge incomplete at 89 ticks")
+	a.simulate(cmd, DT)
+	check(a.energy == 20 and a.charging == 0, "Charge complete at 90 ticks")
+	a.energy = 0
+	cmd.fire = true
+	check(not a.simulate(cmd, DT) and a.charging == 90, "Empty pulse triggers recharge")

@@ -1,0 +1,239 @@
+class_name BenchmarkRun
+extends Node
+
+# Only the exported game uses these timings for performance reports. The clock
+# below is wall time, independent of the match clock and physics catch-up limit.
+signal finished(code: int)
+
+const ROOMS := ["W", "M", "A", "B"]
+const DIRECTORY := "user://reports/"
+var seed_value := 42001
+var menu_us := 0
+var start_us := 0
+var _quick := false
+var _power := "unknown"
+var _game: MatchController
+var _nav: SaltNavigator
+var _points := PackedVector3Array()
+var _waypoint := 0
+var _visited: Array[Dictionary] = []
+var _frames := PackedInt64Array()
+var _last_us := 0
+var _entry_us := 0
+var _warm_us := 0
+var _sample_us := 0
+var _warmup_duration := 30_000_000
+var _sample_duration := 120_000_000
+var _worst_entry_us := 0
+var _worst_warmup_us := 0
+var _dimensions := Vector2i.ZERO
+var _sample_route_start := 0
+var _countdown := -1
+
+
+func configure(args: PackedStringArray, prefs: Preferences) -> String:
+	var seen := {}
+	for option in args:
+		var arg := option.get_slice("=", 0)
+		if seen.has(arg):
+			return "Duplicate argument: " + arg
+		seen[arg] = true
+		match arg:
+			"--benchmark":
+				if option != arg:
+					return "Use --benchmark without a value."
+			"--quick":
+				if option != arg:
+					return "Use --quick without a value."
+				_quick = true
+				_warmup_duration = 1_000_000
+				_sample_duration = 4_000_000
+			"--mode":
+				if option != "--mode=tdm":
+					return "Only --mode=tdm is available in M3. Demolition starts in M4."
+			"--seed":
+				var value := option.trim_prefix("--seed=")
+				if not value.is_valid_int() or value.length() > 12 or int(value) < 0:
+					return "Invalid seed."
+				seed_value = int(value)
+			"--quality":
+				if option not in ["--quality=low", "--quality=medium"]:
+					return "Use --quality=low or --quality=medium."
+				prefs.data.quality = 1 if option == "--quality=medium" else 0
+			"--scale":
+				var value := option.trim_prefix("--scale=")
+				if not value.is_valid_float() or float(value) < 0.5 or float(value) > 1.0:
+					return "Use a fixed 3D scale between 0.5 and 1."
+				prefs.data.scale = float(value)
+			"--power":
+				_power = option.trim_prefix("--power=")
+				if _power not in ["ac", "battery", "unknown"]:
+					return "Use --power=ac, --power=battery or --power=unknown."
+			_:
+				return "Unknown benchmark option: " + option
+	if DisplayServer.get_name() == "headless" or OS.get_cmdline_args().has("--fixed-fps"):
+		return "Use a real-time window with rendering enabled."
+	if OS.is_debug_build() and not _quick:
+		return "Use an exported Release build. The editor only accepts --quick diagnostics."
+	Engine.max_fps = 0
+	OS.low_processor_usage_mode = false
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	return ""
+
+
+func watch(game: MatchController) -> void:
+	_game = game
+	game.pilot = _drive
+	_last_us = start_us
+	_dimensions = get_window().size
+	RenderingServer.frame_post_draw.connect(_frame)
+
+
+func stop() -> void:
+	if RenderingServer.frame_post_draw.is_connected(_frame):
+		RenderingServer.frame_post_draw.disconnect(_frame)
+
+
+func _drive(game: MatchController) -> ActorCommand:
+	if not _nav:
+		_nav = SaltNavigator.new(game.player)
+		var layout := game.market.layout
+		var corner := Vector2(layout.solids[0].size) * 0.5 + Vector2(2, 2)
+		for room: String in ROOMS:
+			var p := layout.center(room)
+			if room == "M":
+				p -= Vector3(corner.x, 0, corner.y)
+			_points.append(p)
+	if _nav.finished:
+		if game.player.position.distance_squared_to(_points[_waypoint]) < 2.25:
+			_visited.append({"room": ROOMS[_waypoint], "tick": game.tick})
+			_waypoint = (_waypoint + 1) % ROOMS.size()
+		_nav.intend(_points[_waypoint])
+	var cmd := game.controls.command
+	cmd.move = _nav.next_direction()
+	if cmd.move.length_squared() > 0.01:
+		var facing := atan2(-cmd.move.x, -cmd.move.z)
+		cmd.yaw = rotate_toward(cmd.yaw, facing, Tuning.TURN_PER_TICK * 0.55)
+	cmd.pitch = -0.043 + 0.03 * sin(game.tick / 85.0)
+	cmd.fire = game.tick % 108 < 25
+	return cmd
+
+
+func _frame() -> void:
+	var now := Time.get_ticks_usec()
+	var elapsed := now - _last_us
+	_last_us = now
+	if get_window().size != _dimensions:
+		stop()
+		printerr("Window size changed. Repeat with a fixed resolution.")
+		finished.emit.call_deferred(130)
+		return
+	if _warm_us == 0:
+		_worst_entry_us = maxi(_worst_entry_us, elapsed)
+		if _entry_us == 0 and _game.phase != MatchController.Phase.LOADING:
+			_entry_us = now
+		if _game.phase == MatchController.Phase.PLAYING:
+			_warm_us = now
+			print("BENCHMARK warmup / ", _game.bots.size(), " bots / ", _dimensions)
+		return
+	var remaining := _sample_us + _sample_duration - now if _sample_us else _warm_us + _warmup_duration - now
+	var seconds := maxi(0, ceili(remaining * 0.000001))
+	if seconds != _countdown:
+		_countdown = seconds
+		_game.benchmark_status = "%s   %d 秒     /     Esc 停止" % ["採樣" if _sample_us else "暖機", seconds]
+	if not _sample_us:
+		_worst_warmup_us = maxi(_worst_warmup_us, elapsed)
+		if now - _warm_us >= _warmup_duration:
+			_sample_us = now
+			_sample_route_start = _visited.size()
+			print("BENCHMARK sampling ", _sample_duration / 1_000_000, " s")
+		return
+	_frames.append(elapsed)
+	if now - _sample_us >= _sample_duration:
+		stop()
+		_complete.call_deferred()
+
+
+static func statistics(intervals: PackedInt64Array) -> Dictionary:
+	var sorted := intervals.duplicate()
+	sorted.sort()
+	var n := sorted.size()
+	var total := 0
+	var slow := 0
+	for sample in sorted:
+		total += sample
+		if sample > 50_000:
+			slow += 1
+	if n == 0 or total <= 0:
+		return {}
+	return {
+		"intervals": n, "sample_seconds": total * 0.000001,
+		"avg_fps": 1_000_000.0 * n / total,
+		"p95_ms": sorted[ceili(0.95 * n) - 1] * 0.001,
+		"p99_ms": sorted[ceili(0.99 * n) - 1] * 0.001,
+		"max_ms": sorted[n - 1] * 0.001, "over_50_ms": slow,
+	}
+
+
+func _complete() -> void:
+	if not is_instance_valid(_game):
+		return
+	var report := statistics(_frames)
+	var route_ok := _visited.size() - _sample_route_start >= ROOMS.size()
+	var valid := _game.bots.size() == 9 and (route_ok or _quick) and not report.is_empty()
+	var driver := " ".join(OS.get_video_adapter_driver_info()).strip_edges()
+	var scale_3d := get_viewport().scaling_3d_scale
+	var resolution := Vector2i(Vector2(_dimensions) * scale_3d)
+	report.merge({
+		"game": ProjectSettings.get_setting("application/config/version"),
+		"engine": Engine.get_version_info().string, "release": not OS.is_debug_build(),
+		"quick": _quick, "mode": "tdm", "seed": seed_value, "map": _game.market.layout.source.id,
+		"bots": _game.bots.size(), "visited": _visited, "visits_before_sample": _sample_route_start,
+		"route_complete": route_ok, "tick": _game.tick, "pulses": _game.rules.pulses[0],
+		"startup_to_menu_ms": menu_us * 0.001, "first_arena_ms": (_entry_us - start_us) * 0.001,
+		"entry_worst_ms": _worst_entry_us * 0.001, "warmup_worst_ms": _worst_warmup_us * 0.001,
+		"warmup_seconds": (_sample_us - _warm_us) * 0.000001,
+		"platform": OS.get_name(), "os_version": OS.get_version(), "cpu": OS.get_processor_name(),
+		"ram_bytes": OS.get_memory_info().get("physical", -1), "power": _power,
+		"gpu": RenderingServer.get_video_adapter_name(), "gpu_vendor": RenderingServer.get_video_adapter_vendor(),
+		"api": RenderingServer.get_video_adapter_api_version(),
+		"driver": "unknown" if driver.is_empty() else driver,
+		"renderer": RenderingServer.get_current_rendering_method(),
+		"backend": RenderingServer.get_current_rendering_driver_name(),
+		"vsync_mode": DisplayServer.window_get_vsync_mode(), "fps_limit": Engine.max_fps,
+		"quality": "medium" if _game.prefs.data.quality else "low", "scale": scale_3d,
+		"window_px": [_dimensions.x, _dimensions.y], "internal_px": [resolution.x, resolution.y],
+		"utc": Time.get_datetime_string_from_system(true), "completed": valid,
+	})
+	var prefix := "quick" if _quick else "tdm"
+	var base := DIRECTORY + "%s-%d-%d-%d" % [prefix, seed_value, int(Time.get_unix_time_from_system()), OS.get_process_id()]
+	if not _save(base, report):
+		printerr("Unable to save benchmark report: ", ProjectSettings.globalize_path(base))
+		finished.emit(4)
+		return
+	print("BENCHMARK ", JSON.stringify(report))
+	print("REPORT ", ProjectSettings.globalize_path(base), ".json + .csv")
+	finished.emit(0 if valid else 5)
+
+
+func _save(base: String, report: Dictionary) -> bool:
+	if DirAccess.make_dir_recursive_absolute(DIRECTORY) != OK:
+		return false
+	var file := FileAccess.open(base + ".csv", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_line("interval,elapsed_us,frame_us")
+	var elapsed := 0
+	for i in _frames.size():
+		elapsed += _frames[i]
+		file.store_line("%d,%d,%d" % [i + 1, elapsed, _frames[i]])
+	file.flush()
+	if file.get_error() != OK:
+		return false
+	file.close()
+	file = FileAccess.open(base + ".json", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(report, "  "))
+	file.flush()
+	return file.get_error() == OK

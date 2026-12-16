@@ -1,0 +1,20 @@
+Release 0.3.0, Windows x64, Wine 10, Compatibility, Xvfb + xfwm4, 1280x720, low, scale 1, Dummy
+PCK a8859da51b5a2f044419f264c6b1e40ecf53e98bc8e47e631cfe85fbf14217e9
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Pause frames 0a19ba95afcea5f79f839911eb33446c8407c3f7de8611cfc9f860bbaf7d313c same after >10s
+Reference scoreboard 4fae3ac9be8efc38a3b044c7937199ead406ffbb6134a2ee63abc165cb6a26e7
+Compared pixels with red and green both >217. Crop xyxy: roster (240,195,1040,540), score and time (510,20,770,71).
+match elapsed_s rss_at_result_mib roster_changed score_clock_changed
+1 269.5 499.01 0/2952 0/1426
+2 483.9 497.3 0/2952 0/1426
+3 707.8 505.39 0/2952 0/1426
+4 895.8 506.27 0/2952 0/1426
+5 1133.2 499.48 0/2952 0/1426
+6 1336.6 503.5 0/2952 0/1426
+7 1553.4 499.52 0/2952 0/1426
+8 1831.4 498.33 0/2952 0/1426
+9 2030.6 500.39 0/2952 0/1426
+Samples 9 Elapsed after first resume 2030.6 s
+RSS MiB min=497.30 max=506.27 first=499.01 last=500.39
+PATH_REPLAN 0 SPAWN_EXPAND 0
+Confirmed saved broken preferences, restored defaults, returned home, exit 0

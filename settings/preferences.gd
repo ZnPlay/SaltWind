@@ -1,0 +1,148 @@
+class_name Preferences
+extends RefCounted
+
+const PATH := "user://settings.json"
+const FORMAT := 1
+const DEFAULT_KEYS := {
+	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
+	"jump": KEY_SPACE, "walk": KEY_SHIFT, "crouch": KEY_C,
+	"fire": -MOUSE_BUTTON_LEFT, "focus": -MOUSE_BUTTON_RIGHT,
+	"charge": KEY_R, "use": KEY_E, "scores": KEY_TAB,
+}
+const ACTIONS := {
+	"forward": "前進", "back": "後退", "left": "向左", "right": "向右",
+	"jump": "跳躍", "walk": "慢走", "crouch": "蹲下",
+	"fire": "發射脈衝", "focus": "切換聚焦", "charge": "補充能量",
+	"use": "互動", "scores": "記分板",
+}
+const DEFAULTS := {
+	"version": FORMAT, "team": 0, "sensitivity": 0.115, "invert_y": false,
+	"volume": 0.68, "fullscreen": false, "scale": 1.0, "quality": 0,
+	"keys": DEFAULT_KEYS,
+}
+
+var data: Dictionary = DEFAULTS.duplicate(true)
+var transient := false
+var last_backup := ""
+var error_message := ""
+
+
+func load_file(path: String = PATH) -> void:
+	data = DEFAULTS.duplicate(true)
+	if transient or not FileAccess.file_exists(path):
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		error_message = "無法開啟設定檔，已使用預設值"
+		return
+	var parsed := JSON.new()
+	var result := parsed.parse(file.get_as_text())
+	file.close()
+	if result == OK and _valid(parsed.data):
+		data = parsed.data
+		for action: String in DEFAULT_KEYS:
+			data.keys[action] = int(data.keys[action])
+		data.team = int(data.team)
+		data.quality = int(data.quality)
+		return
+	# Preserve the unreadable file before allowing the next save.
+	last_backup = path + ".broken-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
+	if DirAccess.rename_absolute(path, last_backup) != OK:
+		error_message = "無法備份損壞的設定檔，本次暫停寫入"
+		transient = true
+	else:
+		error_message = "設定檔損壞，已保留備份並恢復預設值"
+
+
+func _valid(value: Variant) -> bool:
+	if not value is Dictionary or not value.has_all(DEFAULTS.keys()):
+		return false
+	# JSON numbers may be floats. Comparing other Variant types with an int
+	# raises a script error before the damaged file can be handled cleanly.
+	for field: String in ["version", "team", "quality", "sensitivity", "scale", "volume"]:
+		if typeof(value[field]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value[field]):
+			return false
+	if value.version != FORMAT or not value.invert_y is bool or not value.fullscreen is bool:
+		return false
+	if (value.team != 0 and value.team != 1) or (value.quality != 0 and value.quality != 1):
+		return false
+	if value.scale < 0.5 or value.scale > 1.0 or value.volume < 0.0 or value.volume > 1.0:
+		return false
+	if value.sensitivity < 0.02 or value.sensitivity > 0.5:
+		return false
+	if not value.keys is Dictionary or value.keys.size() != DEFAULT_KEYS.size():
+		return false
+	var seen := {}
+	for action: String in DEFAULT_KEYS:
+		var code: Variant = value.keys.get(action)
+		if typeof(code) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(code) or int(code) != code:
+			return false
+		if seen.has(int(code)) or not valid_key(int(code)):
+			return false
+		seen[int(code)] = true
+	return true
+
+
+func save_file(path: String = PATH) -> Error:
+	if transient:
+		return OK
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
+	if not file:
+		error_message = "設定無法寫入，請檢查磁碟權限"
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(data, "  "))
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	if result == OK:
+		result = DirAccess.rename_absolute(temp, path)
+	error_message = "" if result == OK else "儲存失敗，設定僅套用至本次執行"
+	return result
+
+
+static func valid_key(code: int) -> bool:
+	if code < 0:
+		return -code in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE,
+			MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
+	return code > 0 and code != KEY_ESCAPE and code <= KEY_CODE_MASK \
+		and code != KEY_UNKNOWN and not OS.get_keycode_string(code).is_empty()
+
+
+static func key_name(code: int) -> String:
+	match code:
+		-MOUSE_BUTTON_LEFT: return "滑鼠左鍵"
+		-MOUSE_BUTTON_RIGHT: return "滑鼠右鍵"
+		-MOUSE_BUTTON_MIDDLE: return "滑鼠中鍵"
+		-MOUSE_BUTTON_XBUTTON1: return "滑鼠側鍵 1"
+		-MOUSE_BUTTON_XBUTTON2: return "滑鼠側鍵 2"
+	return OS.get_keycode_string(code)
+
+
+func apply(viewport: Viewport, display: bool = true) -> void:
+	for action: String in DEFAULT_KEYS:
+		var id := "sw_" + action
+		if not InputMap.has_action(id):
+			InputMap.add_action(id)
+		InputMap.action_erase_events(id)
+		var code: int = data.keys[action]
+		if code < 0:
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index = -code as MouseButton
+			InputMap.action_add_event(id, mouse)
+		else:
+			var key := InputEventKey.new()
+			key.physical_keycode = code as Key
+			InputMap.action_add_event(id, key)
+	AudioServer.set_bus_mute(0, data.volume <= 0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(data.volume, 0.001)))
+	viewport.scaling_3d_scale = data.scale
+	if display and DisplayServer.get_name() != "headless":
+		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if data.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != mode:
+			DisplayServer.window_set_mode(mode)
+
+
+static func release_inputs() -> void:
+	for action: String in DEFAULT_KEYS:
+		Input.action_release("sw_" + action)

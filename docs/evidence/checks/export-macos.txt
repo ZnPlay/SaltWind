@@ -1,0 +1,147 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] export | Started Exporting for macOS (3 steps)
+[   0% ] export | Creating app bundle
+[  25% ] export | Making PKG
+[   0% ] savepack | Started Packing (102 steps)
+[   1% ] savepack | Storing File: res://assets/audio/charge.res
+[   2% ] savepack | Storing File: res://assets/audio/credit.res
+[   3% ] savepack | Storing File: res://assets/audio/defeat.res
+[   4% ] savepack | Storing File: res://assets/audio/draw.res
+[   5% ] savepack | Storing File: res://assets/audio/hit.res
+[   6% ] savepack | Storing File: res://assets/audio/hurt.res
+[   7% ] savepack | Storing File: res://assets/audio/out.res
+[   9% ] savepack | Storing File: res://assets/audio/pulse.res
+[  10% ] savepack | Storing File: res://assets/audio/ready.res
+[  11% ] savepack | Storing File: res://assets/audio/spawn.res
+[  12% ] savepack | Storing File: res://assets/audio/step.res
+[  13% ] savepack | Storing File: res://assets/audio/victory.res
+[  14% ] savepack | Storing File: res://assets/audio/wind.res
+[  15% ] savepack | Storing File: res://.godot/imported/BarlowCondensed-Bold.ttf-98705ec00425e586a00a6d7340a3c35a.fontdata
+[  15% ] savepack | Storing File: res://assets/fonts/BarlowCondensed-Bold.ttf.import
+[  17% ] savepack | Storing File: res://.godot/imported/NotoSansTC-SemiBold.ttf-38a560d2d4a8a868a0b293c0fc87d270.fontdata
+[  17% ] savepack | Storing File: res://assets/fonts/NotoSansTC-SemiBold.ttf.import
+[  18% ] savepack | Storing File: res://.godot/imported/Saltwind-Title.ttf-9268038ac694872f84050d7892458d18.fontdata
+[  18% ] savepack | Storing File: res://assets/fonts/Saltwind-Title.ttf.import
+[  19% ] savepack | Storing File: res://.godot/imported/icon.svg-6c8e7c7a8dcdd81e58bcb0386e6e4017.ctex
+[  19% ] savepack | Storing File: res://assets/ui/icon.svg.import
+[  20% ] savepack | Storing File: res://.godot/imported/whitewell.png-44576331aef376ce133680bbeedd0f74.ctex
+[  20% ] savepack | Storing File: res://assets/ui/whitewell.png.import
+[  21% ] savepack | Storing File: res://assets/SOURCES.csv
+[  22% ] savepack | Storing File: res://data/maps/whitewell.json
+[  23% ] savepack | Storing File: res://data/tuning.gdc
+[  25% ] savepack | Storing File: res://game/actors/actor.gdc
+[  26% ] savepack | Storing File: res://game/actors/actor_command.gdc
+[  27% ] savepack | Storing File: res://game/actors/player_controller.gdc
+[  28% ] savepack | Storing File: res://game/bots/bot_brain.gdc
+[  29% ] savepack | Storing File: res://game/bots/bot_controller.gdc
+[  30% ] savepack | Storing File: res://game/bots/navigator.gdc
+[  32% ] savepack | Storing File: res://game/bots/perception.gdc
+[  33% ] savepack | Storing File: res://game/maps/baked/facade_0_0.res
+[  33% ] savepack | Storing File: res://game/maps/baked/facade_0_1.res
+[  34% ] savepack | Storing File: res://game/maps/baked/facade_0_2.res
+[  35% ] savepack | Storing File: res://game/maps/baked/facade_0_3.res
+[  36% ] savepack | Storing File: res://game/maps/baked/facade_1_0.res
+[  37% ] savepack | Storing File: res://game/maps/baked/facade_1_1.res
+[  39% ] savepack | Storing File: res://game/maps/baked/facade_1_2.res
+[  40% ] savepack | Storing File: res://game/maps/baked/facade_1_3.res
+[  41% ] savepack | Storing File: res://game/maps/baked/facade_2_0.res
+[  42% ] savepack | Storing File: res://game/maps/baked/facade_2_1.res
+[  43% ] savepack | Storing File: res://game/maps/baked/facade_2_2.res
+[  44% ] savepack | Storing File: res://game/maps/baked/facade_2_3.res
+[  45% ] savepack | Storing File: res://game/maps/baked/facade_3_0.res
+[  47% ] savepack | Storing File: res://game/maps/baked/facade_3_1.res
+[  48% ] savepack | Storing File: res://game/maps/baked/facade_3_2.res
+[  49% ] savepack | Storing File: res://game/maps/baked/facade_3_3.res
+[  50% ] savepack | Storing File: res://game/maps/baked/facade_4_0.res
+[  51% ] savepack | Storing File: res://game/maps/baked/facade_4_1.res
+[  52% ] savepack | Storing File: res://game/maps/baked/facade_4_2.res
+[  54% ] savepack | Storing File: res://game/maps/baked/facade_4_3.res
+[  55% ] savepack | Storing File: res://game/maps/baked/facade_5_0.res
+[  56% ] savepack | Storing File: res://game/maps/baked/facade_5_1.res
+[  57% ] savepack | Storing File: res://game/maps/baked/facade_5_2.res
+[  58% ] savepack | Storing File: res://game/maps/baked/facade_5_3.res
+[  59% ] savepack | Storing File: res://game/maps/baked/market.res
+[  60% ] savepack | Storing File: res://game/maps/baked/masonry.res
+[  62% ] savepack | Storing File: res://game/maps/baked/navigation_and_spawns.res
+[  63% ] savepack | Storing File: res://game/maps/baked/ornaments.res
+[  64% ] savepack | Storing File: res://game/maps/baked/skyline.res
+[  65% ] savepack | Storing File: res://game/maps/baked/zone_a.res
+[  66% ] savepack | Storing File: res://game/maps/baked/zone_b.res
+[  66% ] savepack | Storing File: res://game/maps/limestone.gdshader
+[  67% ] savepack | Storing File: res://game/maps/market.gdc
+[  69% ] savepack | Storing File: res://game/maps/market_layout.gdc
+[  70% ] savepack | Storing File: res://game/maps/practice_yard.gdc
+[  71% ] savepack | Storing File: res://game/maps/spawn_selector.gdc
+[  72% ] savepack | Storing File: res://.godot/exported/133200997/export-ab8175a4f7c3fcb40948948c29f4003f-whitewell.scn
+[  73% ] savepack | Storing File: res://game/match/deathmatch_rules.gdc
+[  74% ] savepack | Storing File: res://game/match/match_controller.gdc
+[  76% ] savepack | Storing File: res://game/visual/feedback.gdc
+[  77% ] savepack | Storing File: res://game/visual/mesh_batch.gdc
+[  78% ] savepack | Storing File: res://game/visual/pulse_glove.gdc
+[  79% ] savepack | Storing File: res://game/visual/runner_model.gdc
+[  80% ] savepack | Storing File: res://game/visual/world_light.gdc
+[  81% ] savepack | Storing File: res://game/benchmark.gdc
+[  82% ] savepack | Storing File: res://game/main.gdc
+[  84% ] savepack | Storing File: res://.godot/exported/133200997/export-178df499c26bcd3357cc4c21fb1eaa2e-main.scn
+[  85% ] savepack | Storing File: res://settings/preferences.gdc
+[  86% ] savepack | Storing File: res://ui/front_menu.gdc
+[  87% ] savepack | Storing File: res://assets/licenses/Godot.txt
+[  88% ] savepack | Storing File: res://ui/results.gdc
+[  89% ] savepack | Storing File: res://ui/settings_panel.gdc
+[  90% ] savepack | Storing File: res://ui/style.gdc
+[  92% ] savepack | Storing File: res://ui/hud.gdc
+[  93% ] savepack | Storing File: res://ui/menu_glyph.gdc
+[  94% ] savepack | Storing File: res://assets/licenses/NotoSerifTC.txt
+[  95% ] savepack | Storing File: res://assets/licenses/BarlowCondensed.txt
+[  96% ] savepack | Storing File: res://assets/licenses/Godot-Third-Party.txt
+[  97% ] savepack | Storing File: res://assets/licenses/NotoSansTC.txt
+[  97% ] savepack | Storing File: res://data/tuning.gd.remap
+[  97% ] savepack | Storing File: res://game/actors/actor.gd.remap
+[  97% ] savepack | Storing File: res://game/actors/actor_command.gd.remap
+[  97% ] savepack | Storing File: res://game/actors/player_controller.gd.remap
+[  97% ] savepack | Storing File: res://game/bots/bot_brain.gd.remap
+[  97% ] savepack | Storing File: res://game/bots/bot_controller.gd.remap
+[  97% ] savepack | Storing File: res://game/bots/navigator.gd.remap
+[  97% ] savepack | Storing File: res://game/bots/perception.gd.remap
+[  97% ] savepack | Storing File: res://game/maps/market.gd.remap
+[  97% ] savepack | Storing File: res://game/maps/market_layout.gd.remap
+[  97% ] savepack | Storing File: res://game/maps/practice_yard.gd.remap
+[  97% ] savepack | Storing File: res://game/maps/spawn_selector.gd.remap
+[  97% ] savepack | Storing File: res://game/maps/whitewell.tscn.remap
+[  97% ] savepack | Storing File: res://game/match/deathmatch_rules.gd.remap
+[  97% ] savepack | Storing File: res://game/match/match_controller.gd.remap
+[  97% ] savepack | Storing File: res://game/visual/feedback.gd.remap
+[  97% ] savepack | Storing File: res://game/visual/mesh_batch.gd.remap
+[  97% ] savepack | Storing File: res://game/visual/pulse_glove.gd.remap
+[  97% ] savepack | Storing File: res://game/visual/runner_model.gd.remap
+[  97% ] savepack | Storing File: res://game/visual/world_light.gd.remap
+[  97% ] savepack | Storing File: res://game/benchmark.gd.remap
+[  97% ] savepack | Storing File: res://game/main.gd.remap
+[  97% ] savepack | Storing File: res://game/main.tscn.remap
+[  97% ] savepack | Storing File: res://settings/preferences.gd.remap
+[  97% ] savepack | Storing File: res://ui/front_menu.gd.remap
+[  97% ] savepack | Storing File: res://ui/results.gd.remap
+[  97% ] savepack | Storing File: res://ui/settings_panel.gd.remap
+[  97% ] savepack | Storing File: res://ui/style.gd.remap
+[  97% ] savepack | Storing File: res://ui/hud.gd.remap
+[  97% ] savepack | Storing File: res://ui/menu_glyph.gd.remap
+[  97% ] savepack | Storing File: res://.godot/global_script_class_cache.cfg
+[  97% ] savepack | Storing File: res://assets/ui/icon.svg
+[  97% ] savepack | Storing File: res://.godot/uid_cache.bin
+[  97% ] savepack | Storing File: res://project.binary
+[ DONE ] savepack
+
+[  50% ] export | Code signing bundle
+[  75% ] export | Making ZIP
+[ DONE ] export
+

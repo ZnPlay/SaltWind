@@ -1,0 +1,137 @@
+{
+  "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "avg_fps": 17.4439635164251,
+  "backend": "opengl3",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 765.632,
+  "first_arena_ms": 792.921,
+  "fps_limit": 0,
+  "game": "0.3.0",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Mesa",
+  "internal_px": [
+    1280,
+    720
+  ],
+  "intervals": 2094,
+  "map": "whitewell_v1",
+  "max_ms": 231.584,
+  "mode": "tdm",
+  "os_version": "10.0.19043",
+  "over_50_ms": 1586,
+  "p95_ms": 75.856,
+  "p99_ms": 117.979,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 240,
+  "quality": "low",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "gl_compatibility",
+  "route_complete": true,
+  "sample_seconds": 120.041526,
+  "scale": 1.0,
+  "seed": 42001,
+  "startup_to_menu_ms": 2171.026,
+  "tick": 8986,
+  "utc": "2026-12-16T07:51:38",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1269
+    },
+    {
+      "room": "W",
+      "tick": 1754
+    },
+    {
+      "room": "M",
+      "tick": 1962
+    },
+    {
+      "room": "A",
+      "tick": 2327
+    },
+    {
+      "room": "B",
+      "tick": 3034
+    },
+    {
+      "room": "W",
+      "tick": 3519
+    },
+    {
+      "room": "M",
+      "tick": 3727
+    },
+    {
+      "room": "A",
+      "tick": 4075
+    },
+    {
+      "room": "B",
+      "tick": 4796
+    },
+    {
+      "room": "W",
+      "tick": 5281
+    },
+    {
+      "room": "M",
+      "tick": 5489
+    },
+    {
+      "room": "A",
+      "tick": 5837
+    },
+    {
+      "room": "B",
+      "tick": 6544
+    },
+    {
+      "room": "W",
+      "tick": 7029
+    },
+    {
+      "room": "M",
+      "tick": 7237
+    },
+    {
+      "room": "A",
+      "tick": 7585
+    },
+    {
+      "room": "B",
+      "tick": 8292
+    },
+    {
+      "room": "W",
+      "tick": 8793
+    }
+  ],
+  "visits_before_sample": 5,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.070569,
+  "warmup_worst_ms": 194.655,
+  "window_px": [
+    1280,
+    720
+  ]
+}

@@ -1,0 +1,92 @@
+   8.7 Window bounds (18874371, 1280, 720, 160, 140)
+  12.4 01_menu
+  14.7 02_setup
+  18.8 03_ready
+  25.9 04_running
+  27.3 05_charge
+  28.6 06_focus
+  30.0 07_tab
+  30.1 Focus window 0x1200003 game 0x1200003
+  32.0 Focus window 0x200020 game 0x1200003
+  32.5 focusout
+  34.1 Focus window 0x1200003 game 0x1200003
+  35.2 08_pause
+  35.2 pause loss of focus
+  46.0 09_pause_10
+  49.3 10_resume
+  49.3 round 1 start
+ 109.8 playing 1 60 s 494392 KiB
+ 170.3 playing 1 121 s 493600 KiB
+ 228.6 playing 1 179 s 495788 KiB
+ 288.0 playing 1 238 s 493188 KiB
+ 318.8 result-01
+ 318.8 finished {'match': 1, 'elapsed_s': 269.5, 'rss_kib': 510984}
+ 321.3 replay-01
+ 322.2 ten-01
+ 327.5 round 2 start
+ 387.8 playing 2 60 s 509320 KiB
+ 447.9 playing 2 120 s 508664 KiB
+ 507.2 playing 2 179 s 508764 KiB
+ 533.2 result-02
+ 533.2 finished {'match': 2, 'elapsed_s': 483.9, 'rss_kib': 509236}
+ 535.6 replay-02
+ 536.5 ten-02
+ 541.8 round 3 start
+ 601.2 playing 3 59 s 508960 KiB
+ 660.0 playing 3 118 s 509940 KiB
+ 719.7 playing 3 177 s 517448 KiB
+ 757.0 result-03
+ 757.0 finished {'match': 3, 'elapsed_s': 707.8, 'rss_kib': 517516}
+ 759.7 replay-03
+ 761.5 ten-03
+ 766.8 round 4 start
+ 824.9 playing 4 58 s 511200 KiB
+ 884.8 playing 4 117 s 511192 KiB
+ 945.1 result-04
+ 945.1 finished {'match': 4, 'elapsed_s': 895.8, 'rss_kib': 518424}
+ 947.3 replay-04
+ 948.4 ten-04
+ 953.7 round 5 start
+1014.0 playing 5 60 s 515928 KiB
+1074.0 playing 5 120 s 512964 KiB
+1133.1 playing 5 179 s 511504 KiB
+1182.5 result-05
+1182.5 finished {'match': 5, 'elapsed_s': 1133.2, 'rss_kib': 511472}
+1184.9 replay-05
+1185.9 ten-05
+1191.2 round 6 start
+1249.3 playing 6 58 s 519008 KiB
+1307.6 playing 6 116 s 515276 KiB
+1366.0 playing 6 174 s 515524 KiB
+1385.9 result-06
+1385.9 finished {'match': 6, 'elapsed_s': 1336.6, 'rss_kib': 515588}
+1388.3 replay-06
+1389.3 ten-06
+1394.6 round 7 start
+1454.6 playing 7 60 s 510828 KiB
+1513.9 playing 7 119 s 512016 KiB
+1574.0 playing 7 179 s 513880 KiB
+1602.7 result-07
+1602.7 finished {'match': 7, 'elapsed_s': 1553.4, 'rss_kib': 511504}
+1605.5 replay-07
+1606.7 ten-07
+1612.1 round 8 start
+1671.2 playing 8 59 s 513056 KiB
+1730.8 playing 8 118 s 510572 KiB
+1790.0 playing 8 177 s 510572 KiB
+1848.2 playing 8 236 s 511472 KiB
+1880.7 result-08
+1880.7 finished {'match': 8, 'elapsed_s': 1831.4, 'rss_kib': 510292}
+1883.3 replay-08
+1884.4 ten-08
+1889.7 round 9 start
+1949.5 playing 9 59 s 509656 KiB
+2008.8 playing 9 119 s 512400 KiB
+2066.9 playing 9 177 s 512400 KiB
+2079.9 result-09
+2079.9 finished {'match': 9, 'elapsed_s': 2030.6, 'rss_kib': 512400}
+2082.3 replay-09
+2083.4 ten-09
+2083.5 sustained complete 9 matches 2030.6 seconds
+2087.0 14_home
+2088.1 exit 0

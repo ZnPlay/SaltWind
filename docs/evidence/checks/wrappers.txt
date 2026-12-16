@@ -1,0 +1,9 @@
+Shell, emulated arm64 selection: OK, invocations=3, exit=0 --disable-vsync --resolution 1600x900 --rendering-method mobile -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=ac
+Shell, emulated Intel selection: OK, invocations=3, exit=0 --disable-vsync --resolution 1280x720 --rendering-method gl_compatibility -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=battery
+Shell, quick: OK, invocations=1, exit=0 --disable-vsync --resolution 1600x900 --rendering-method mobile -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=ac --quick
+Shell, stop on failure: OK, invocations=1, exit=130 --disable-vsync --resolution 1280x720 --rendering-method gl_compatibility -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=battery
+Shell, invalid runs: OK, invocations=0, exit=2
+Shell, compatibility: OK, invocations=1, exit=0 --rendering-method gl_compatibility --windowed
+Linux PowerShell, defaults: OK, invocations=3, exit=0 --disable-vsync --resolution 1280x720 --rendering-method mobile -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=unknown
+Linux PowerShell, stop on failure: OK, invocations=1, exit=130 --disable-vsync --resolution 1280x720 --rendering-method mobile -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 --power=unknown
+Linux PowerShell, quick: OK, invocations=1, exit=0 --disable-vsync --resolution 1920x1080 --rendering-method gl_compatibility -- --benchmark --mode=tdm --seed=42001 --quality=medium --scale=0.75 --power=unknown --quick

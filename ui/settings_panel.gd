@@ -1,0 +1,143 @@
+class_name SettingsPanel
+extends Control
+
+signal closed
+
+var prefs: Preferences
+var draft: Dictionary
+var pending := ""
+var page := 0
+var hint: Label
+var key_buttons := {}
+
+
+func open(settings: Preferences) -> void:
+	prefs = settings
+	draft = prefs.data.duplicate(true)
+	_build()
+
+
+func _build() -> void:
+	SwUI.clear(self)
+	key_buttons.clear()
+	pending = ""
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("04151dc7")
+	SwUI.fill(self, backdrop)
+	var card := SwUI.center(self, 924, 668)
+	SwUI.box(card, 0, 0, 924, 668, SwUI.PANEL)
+	SwUI.box(card, 0, 0, 924, 3, SwUI.GOLD)
+	SwUI.text(card, "設定", 48, 28, 180, 52, 34)
+	SwUI.text(card, "S E T T I N G S", 140, 37, 200, 42, 18, SwUI.MUTE, SwUI.NUM)
+	for i in 2:
+		SwUI.button(card, ["操作與畫面", "按鍵配置"][i], 48 + 183 * i, 99, 175, 45, _tab.bind(i), page == i, 18)
+	SwUI.box(card, 48, 159, 828, 1, SwUI.LINE)
+	if page == 0:
+		_slider(card, 177, "滑鼠靈敏度", "sensitivity", 0.02, 0.5, 0.005)
+		_toggle(card, 239, "垂直視角", "invert_y", ["一般", "反轉"])
+		_slider(card, 301, "主音量", "volume", 0.0, 1.0, 0.01)
+		_toggle(card, 363, "螢幕模式", "fullscreen", ["視窗", "全螢幕"])
+		_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)
+		_toggle(card, 487, "畫質", "quality", ["低", "中"])
+	else:
+		var i := 0
+		for action: String in Preferences.ACTIONS:
+			var x := 48 + 436 * (i / 6)
+			var y := 177 + 58 * (i % 6)
+			SwUI.text(card, Preferences.ACTIONS[action], x, y, 160, 44)
+			key_buttons[action] = SwUI.button(card, Preferences.key_name(draft.keys[action]),
+				x + 169, y, 223, 44, _capture.bind(action), false, 17)
+			i += 1
+	hint = SwUI.text(card, "" if page == 0 else "點選按鍵後輸入新鍵。Esc 可取消改鍵。", 48, 539, 828, 34, 16, SwUI.MUTE)
+	SwUI.box(card, 48, 581, 828, 1, SwUI.LINE)
+	SwUI.button(card, "恢復預設", 48, 598, 168, 46, _defaults, false, 18)
+	SwUI.button(card, "取消", 540, 598, 152, 46, closed.emit, false, 18)
+	SwUI.button(card, "套用設定", 704, 598, 172, 46, _save, true, 18)
+
+
+func _tab(index: int) -> void:
+	page = index
+	_build()
+
+
+func _slider(card: Control, y: int, caption: String, key: String, low: float, high: float, step: float) -> void:
+	SwUI.text(card, caption, 48, y, 225, 42)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.value = draft[key]
+	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	slider.add_theme_stylebox_override("slider", SwUI.flat(Color("33545c")))
+	slider.add_theme_stylebox_override("grabber_area", SwUI.flat(SwUI.SEA))
+	slider.add_theme_stylebox_override("grabber_area_highlight", SwUI.flat(SwUI.GOLD))
+	SwUI.place(card, slider, 330, y + 2, 435, 38)
+	var label := SwUI.text(card, "", 775, y, 100, 42, 22, SwUI.PAPER, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
+	var update := func(value: float) -> void:
+		draft[key] = value
+		label.text = "%.3f" % value if key == "sensitivity" else "%d%%" % roundi(value * 100)
+	slider.value_changed.connect(update)
+	update.call(slider.value)
+
+
+func _toggle(card: Control, y: int, caption: String, key: String, options: Array) -> void:
+	SwUI.text(card, caption, 48, y, 220, 42)
+	for i in 2:
+		var change := func() -> void:
+			if key == "quality":
+				draft[key] = i
+			else:
+				draft[key] = (i == 1)
+			_build()
+		SwUI.button(card, options[i], 330 + i * 276, y, 268, 42, change, int(draft[key]) == i, 18)
+
+
+func _defaults() -> void:
+	draft = Preferences.DEFAULTS.duplicate(true)
+	draft.team = prefs.data.team
+	_build()
+
+
+func _save() -> void:
+	prefs.data = draft
+	prefs.apply(get_viewport())
+	if prefs.save_file() != OK:
+		hint.text = prefs.error_message
+		return
+	closed.emit()
+
+
+func _capture(action: String) -> void:
+	pending = action
+	key_buttons[action].text = "等待輸入…"
+	hint.text = "輸入新按鍵或滑鼠按鈕，Esc 可取消。"
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo():
+		return
+	var code := 0
+	if event is InputEventKey:
+		code = event.physical_keycode if event.physical_keycode else event.keycode
+	elif event is InputEventMouseButton:
+		code = -event.button_index
+	else:
+		return
+	if pending.is_empty():
+		if code == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			closed.emit()
+		return
+	get_viewport().set_input_as_handled()
+	if code != KEY_ESCAPE:
+		var owner_action: Variant = draft.keys.find_key(code)
+		if not Preferences.valid_key(code):
+			hint.text = "此按鍵無法使用，請換一個按鍵。"
+			return
+		if owner_action != null and owner_action != pending:
+			hint.text = "此按鍵已用於「%s」，請換一個按鍵。" % Preferences.ACTIONS[owner_action]
+			return
+		draft.keys[pending] = code
+	key_buttons[pending].text = Preferences.key_name(draft.keys[pending])
+	pending = ""
+	hint.text = "點選按鍵後輸入新鍵。Esc 可取消改鍵。"

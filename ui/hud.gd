@@ -1,0 +1,241 @@
+class_name GameHUD
+extends Control
+
+const SHADOW := Color("03151dcc")
+const LIGHT := Color("fff6de")
+var game: MatchController
+var _map_rects: Array[Rect2i] = []
+var _cached_zone := ""
+var _zone_tick := -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _label(caption: String, at: Vector2, px: int, color := LIGHT, font: Font = SwUI.FONT,
+		center := true) -> void:
+	if center:
+		at.x -= font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5
+	draw_string(font, at + Vector2(1, 2), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px, SHADOW)
+	draw_string(font, at, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+
+
+func _draw() -> void:
+	if not is_instance_valid(game):
+		return
+	var mid := size * 0.5
+	if game.phase == MatchController.Phase.LOADING:
+		var art := FrontMenu.PAINTING
+		var extent := art.get_size() * maxf(size.x / art.get_width(), size.y / art.get_height())
+		draw_texture_rect(art, Rect2(mid - extent * 0.5, extent), false)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("051f29bf"))
+		_label("W H I T E W E L L    M A R K E T", mid + Vector2(0, -60), 24, SwUI.GOLD, SwUI.NUM)
+		_label("白井市集", mid + Vector2(0, 21), 58)
+		draw_rect(Rect2(mid.x - 65, mid.y + 53, 130, 3), SwUI.GOLD)
+		_label("正在載入對戰…", mid + Vector2(0, 107), 20)
+		return
+	var actor := game.player
+	if game.rules:
+		_top(mid.x)
+		_map()
+		_team_markers()
+		_feed()
+	if actor.hp > 0:
+		_vitals(actor)
+		_crosshair(mid)
+		if game.hurt_ticks > 0:
+			var flash := Color(0.98, 0.18, 0.10, 0.055 * game.hurt_ticks)
+			draw_rect(Rect2(Vector2.ZERO, size), flash, false, 17)
+		if game.credit_ticks > 0:
+			draw_rect(Rect2(mid + Vector2(-105, 112), Vector2(210, 39)), SHADOW)
+			_label("擊敗   " + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
+	elif game.rules:
+		var remaining: int = game.rules.pending.get(0, game.tick) - game.tick
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08152657"))
+		draw_rect(Rect2(mid + Vector2(-192, -75), Vector2(384, 148)), SHADOW)
+		_label("已出局", mid + Vector2(0, -28), 28, SwUI.T)
+		var source := "超出邊界" if game.last_out == "出界" else "遭 " + game.last_out + " 擊敗"
+		_label(source, mid + Vector2(0, 7), 18)
+		_label("%.1f 秒後重生" % (remaining / 60.0), mid + Vector2(0, 49), 22, SwUI.GOLD)
+	if game.phase == MatchController.Phase.READY:
+		_ready_count(mid)
+	if game.benchmarking:
+		draw_rect(Rect2(mid.x - 141, size.y - 59, 282, 34), SHADOW)
+		_label(game.benchmark_status, Vector2(mid.x, size.y - 36), 16, SwUI.GOLD)
+	if game.show_scores and game.rules:
+		_scoreboard(mid)
+
+
+func _ready_count(mid: Vector2) -> void:
+	var at := mid + Vector2(0, -128)
+	draw_circle(at, 44, SHADOW)
+	draw_arc(at, 44, -PI / 2.0, -PI / 2.0 + TAU * game.ready_left / Tuning.READY_TICKS, 90, SwUI.GOLD, 3, true)
+	_label(str(ceili(game.ready_left / 60.0)), at + Vector2(0, 18), 55, SwUI.PAPER, SwUI.NUM)
+	draw_rect(Rect2(at + Vector2(-109, 54), Vector2(218, 38)), SHADOW)
+	_label("準備開始  /  " + Tuning.TEAM_NAMES[game.team], at + Vector2(0, 81), 19)
+
+
+func _vitals(actor: SaltActor) -> void:
+	var left := Vector2(36, size.y - 99)
+	var right := Vector2(size.x - 271, size.y - 99)
+	draw_rect(Rect2(left, Vector2(235, 72)), SHADOW)
+	draw_rect(Rect2(right, Vector2(235, 72)), SHADOW)
+	var color := SwUI.CT if actor.team == Tuning.CT else SwUI.T
+	if actor.hp <= 25:
+		color = Color("ff8462")
+	draw_rect(Rect2(left + Vector2(20, 23), Vector2(23, 7)), color)
+	draw_rect(Rect2(left + Vector2(28, 15), Vector2(7, 23)), color)
+	_label(str(actor.hp), left + Vector2(58, 43), 42, LIGHT, SwUI.NUM, false)
+	_label("生命", left + Vector2(181, 36), 16, SwUI.MUTE, SwUI.FONT, false)
+	for i in 4:
+		draw_rect(Rect2(left + Vector2(19 + 50 * i, 53), Vector2(47, 6)), color if actor.hp > i * 25 else SwUI.LINE)
+	_label("脈衝能量", right + Vector2(20, 35), 16, SwUI.MUTE, SwUI.FONT, false)
+	_label("%02d" % actor.energy, right + Vector2(147, 42), 40, LIGHT, SwUI.NUM)
+	_label("/ %d" % Tuning.CAPACITY, right + Vector2(199, 39), 24, SwUI.MUTE, SwUI.NUM)
+	for i in Tuning.CAPACITY:
+		draw_rect(Rect2(right + Vector2(19 + i * 10, 52), Vector2(7, 8)),
+			SwUI.GOLD if i < actor.energy else SwUI.LINE)
+	var message := ""
+	if actor.charging:
+		message = "補充能量中"
+		var bar := Rect2(size * 0.5 + Vector2(-70, 84), Vector2(140, 4))
+		draw_rect(bar, SHADOW)
+		bar.size.x *= 1.0 - float(actor.charging) / Tuning.CHARGE
+		draw_rect(bar, SwUI.GOLD)
+	elif actor.energy == 0:
+		message = "[ %s ]   補充能量" % Preferences.key_name(game.prefs.data.keys.charge)
+	elif actor.protection:
+		message = "重生保護  %.1f" % (actor.protection / 60.0)
+	if message:
+		draw_rect(Rect2(size * 0.5 + Vector2(-94, 44), Vector2(188, 35)), SHADOW)
+		_label(message, size * 0.5 + Vector2(0, 68), 16, SwUI.GOLD)
+
+
+func _crosshair(mid: Vector2) -> void:
+	for i in 4:
+		var d := Vector2.from_angle(PI * 0.5 * i)
+		var gap := 5 + game.player.cooldown * 0.33
+		draw_line(mid + d * (gap - 1), mid + d * (gap + 9), SHADOW, 4.0)
+		draw_line(mid + d * gap, mid + d * (gap + 8), Color.WHITE, 2.0)
+		if game.hit_ticks:
+			var diagonal := d.rotated(PI * 0.25)
+			var tone := SwUI.T if game.last_hit_was_out else Color.WHITE
+			draw_line(mid + diagonal * 11, mid + diagonal * 21, SHADOW, 5.0, true)
+			draw_line(mid + diagonal * 11, mid + diagonal * 21, tone, 3.0, true)
+	draw_circle(mid, 2.4, SHADOW)
+	draw_circle(mid, 1.25, Color.WHITE)
+
+
+func _top(x: float) -> void:
+	draw_rect(Rect2(x - 182, 20, 364, 61), SHADOW)
+	for side in 2:
+		var team_color := SwUI.CT if side == 0 else SwUI.T
+		var left := x - 182 if side == 0 else x + 67
+		draw_rect(Rect2(left, 20, 115, 61), Color(team_color, 0.16))
+		draw_rect(Rect2(left, 20, 115, 4), team_color)
+		_label(Tuning.TEAM_CODES[side], Vector2(left + (24 if side == 0 else 91), 60), 22, team_color, SwUI.NUM)
+		_label(str(game.rules.score[side]), Vector2(left + (76 if side == 0 else 39), 68), 49, LIGHT, SwUI.NUM)
+	_label(game.clock_text(), Vector2(x, 64), 40, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
+	draw_rect(Rect2(x - 124, 81, 248, 31), SHADOW)
+	_label("團隊死鬥     /     先得 %d 分" % Tuning.SCORE_LIMIT, Vector2(x, 103), 16)
+
+
+func _map() -> void:
+	var layout := game.market.layout
+	if _map_rects.is_empty():
+		_map_rects = layout.rectangles()
+	var corner := Vector2(37, 30)
+	var k := 1.88
+	draw_rect(Rect2(corner - Vector2(8, 6), Vector2(227, 191)), SHADOW)
+	for rect in _map_rects:
+		draw_rect(Rect2(corner + Vector2(rect.position) * k, Vector2(rect.size) * k), Color("628184"))
+	for unit in game.actors:
+		if unit.hp == 0 or unit.team != game.team:
+			continue
+		var pos := corner + Vector2(unit.position.x, unit.position.z) * k
+		if unit == game.player:
+			var ahead := Vector2(-sin(game.controls.command.yaw), -cos(game.controls.command.yaw))
+			var right := ahead.orthogonal()
+			draw_colored_polygon(PackedVector2Array([pos + ahead * 9, pos - ahead * 6 + right * 6,
+				pos - ahead * 3, pos - ahead * 6 - right * 6]), SwUI.GOLD)
+		else:
+			draw_circle(pos, 4.8, SwUI.INK, true, -1, true)
+			draw_circle(pos, 3.4, _color(unit.team), true, -1, true)
+	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6:
+		_cached_zone = layout.location(game.player.position)
+		_zone_tick = game.tick
+	draw_rect(Rect2(corner.x - 8, corner.y + 149, 227, 1), SwUI.LINE)
+	_label(_cached_zone, corner + Vector2(7, 173), 17, LIGHT, SwUI.FONT, false)
+	_label(Tuning.TEAM_CODES[game.team], corner + Vector2(195, 174), 22, _color(game.team), SwUI.NUM)
+
+
+func _team_markers() -> void:
+	if not game.camera or game.show_scores:
+		return
+	for unit in game.actors:
+		if unit.hp <= 0 or unit.team != game.team or unit == game.player:
+			continue
+		var origin := unit.get_global_transform_interpolated().origin
+		var world := origin + Vector3.UP * (1.44 if unit.crouched else 2.12)
+		if game.camera.is_position_behind(world):
+			continue
+		var p := game.camera.unproject_position(world)
+		if not Rect2(Vector2.ZERO, size).has_point(p) or p.distance_to(size * 0.5) < 28.0:
+			continue
+		var points := PackedVector2Array([p + Vector2(-7, -4), p + Vector2(0, 2), p + Vector2(7, -4)])
+		draw_polyline(points, SHADOW, 7, true)
+		draw_polyline(points, _color(unit.team), 3.5, true)
+
+
+func _feed() -> void:
+	var i := 0
+	for event in game.feed:
+		var source: int = event.source
+		var victim: SaltActor = game.actors[event.victim]
+		var pos := Vector2(size.x - 263, 28 + i * 36)
+		draw_rect(Rect2(pos, Vector2(235, 32)), SHADOW)
+		if source >= 0:
+			var credited := game.actors[source]
+			_label(credited.callsign, pos + Vector2(48, 22), 16, _color(credited.team))
+			_label("擊敗", pos + Vector2(117, 22), 14, SwUI.MUTE)
+		else:
+			_label("出界", pos + Vector2(83, 22), 16, SwUI.MUTE)
+		_label(victim.callsign, pos + Vector2(186, 22), 16, _color(victim.team))
+		i += 1
+
+
+func _scoreboard(mid: Vector2) -> void:
+	var corner := mid - Vector2(505, 214)
+	draw_rect(Rect2(corner, Vector2(1010, 428)), SwUI.PANEL)
+	_label("白井市集     /     團隊死鬥", corner + Vector2(505, 49), 25)
+	for side in 2:
+		var base := corner + Vector2(32 + side * 484, 80)
+		draw_rect(Rect2(base, Vector2(462, 3)), _color(side))
+		_label(Tuning.TEAM_NAMES[side], base + Vector2(70, 41), 21, _color(side))
+		_label("擊敗", base + Vector2(246, 41), 16, SwUI.MUTE)
+		_label("出局", base + Vector2(317, 41), 16, SwUI.MUTE)
+		_label("狀態", base + Vector2(404, 41), 16, SwUI.MUTE)
+		var y := 59
+		for actor in game.actors:
+			if actor.team != side:
+				continue
+			var id := actor.actor_id
+			var selected := actor == game.player
+			var origin := base + Vector2(0, y)
+			draw_rect(Rect2(origin, Vector2(462, 47)), Color(_color(side), 0.2 if selected else 0.065))
+			_label(actor.callsign if selected else actor.callsign + "   ·   Bot", origin + Vector2(19, 31), 17,
+				SwUI.GOLD if selected else LIGHT, SwUI.FONT, false)
+			_label(str(game.rules.eliminations[id]), origin + Vector2(246, 33), 25, LIGHT, SwUI.NUM)
+			_label(str(game.rules.deaths[id]), origin + Vector2(317, 33), 25, LIGHT, SwUI.NUM)
+			_label("重生中" if actor.hp == 0 else "在場", origin + Vector2(404, 31), 16, SwUI.MUTE)
+			y += 51
+
+
+func _color(side: int) -> Color:
+	return SwUI.CT if side == Tuning.CT else SwUI.T

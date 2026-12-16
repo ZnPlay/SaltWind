@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+base                  13.22 fps med  74.67 p95  89.41  triangles  213472 calls  98
+one_shadow            14.69 fps med  64.85 p95  78.68  triangles  145116 calls  95
+no_sky_shadows        13.77 fps med  68.32 p95  93.54  triangles  194200 calls  96
+no_prop_shadows       17.60 fps med  55.87 p95  63.68  triangles   78348 calls  94
+no_shadows            21.92 fps med  41.91 p95  66.15  triangles   75152 calls  84
+no_props              22.93 fps med  42.34 p95  51.53  triangles   39694 calls  95
+no_UI                 15.01 fps med  65.27 p95  79.49  triangles  211280 calls  39
+base2                 13.37 fps med  71.34 p95 103.60  triangles  213472 calls  98
+menu                  53.19 fps med  16.68 p95  27.09  triangles    2275 calls  41

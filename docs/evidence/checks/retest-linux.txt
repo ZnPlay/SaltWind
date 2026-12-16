@@ -1,0 +1,304 @@
+Linux x64 Standard, Debian Cloud
+Clean source tree after failure reporting fix. bash tools/verify.sh test
++ godot --version
+4.8.stable.official.6b1d9928d
++ godot --headless --path . --import
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=smoke --seed=42001
+  smoke cases=36 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=self_fail --seed=42001
+  self_fail cases=1 exit=1 (failed checks)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=self_empty --seed=42001
+  self_empty cases=0 exit=3 (no cases)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=invalid --seed=42001
+  invalid cases=0 exit=2 (invalid arguments)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=self_timeout --seed=42001 --timeout=1
+  self_timeout cases=0 exit=124 (timeout)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=controller --seed=42001
+  controller cases=28 exit=0 (ok)
++ godot --headless --path . --disable-vsync --max-fps 30 --script res://tests/run.gd -- --suite=movement --seed=42001
+  movement-30 cases=2 exit=0 (ok)
++ godot --headless --path . --disable-vsync --max-fps 60 --script res://tests/run.gd -- --suite=movement --seed=42001
+  movement-60 cases=2 exit=0 (ok)
++ godot --headless --path . --disable-vsync --max-fps 120 --script res://tests/run.gd -- --suite=movement --seed=42001
+  movement-120 cases=2 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=navigation --seed=42001
+  navigation cases=43 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=bots --seed=42001
+  bots cases=9 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=rules --seed=42001
+  rules cases=37 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=clock --seed=42001
+  clock cases=4 exit=0 (ok)
++ godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=matches --seed=42001
+  matches cases=27 exit=0 (ok)
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Godot 4.8 stable
+PASS physics 60 Hz
+PASS Bundled glyph 團
+PASS Bundled glyph 隊
+PASS Bundled glyph 死
+PASS Bundled glyph 鬥
+PASS Bundled glyph 設
+PASS Bundled glyph 定
+PASS Bundled glyph 開
+PASS Bundled glyph 始
+PASS Bundled glyph 對
+PASS Bundled glyph 戰
+PASS Bundled glyph 離
+PASS Bundled glyph 開
+PASS Bundled glyph 白
+PASS Bundled glyph 井
+PASS Bundled glyph 市
+PASS Bundled glyph 集
+PASS Title glyphs
+PASS Home screen uses test settings
+PASS Default CT
+PASS Select T
+PASS Duplicate input rejected
+PASS Key remap applied
+PASS Restore input defaults
+PASS Settings write and replace
+PASS Settings round trip
+PASS Invalid binding backup and reset
+PASS Truncated JSON preserved
+PASS Preserve invalid JSON field type and reset: version
+PASS Preserve invalid JSON field type and reset: team
+PASS Preserve invalid JSON field type and reset: quality
+PASS FPS from interval count and elapsed time
+PASS Nearest-rank percentiles and strictly over 50 ms
+PASS Chronological order unchanged, no false result for empty sample
+PASS Bundled wind loop
+SUMMARY {"cases":36,"elapsed_ms":1343,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Bundled wind loop","map":"whitewell_v1","result":"ok","seed":42001,"suite":"smoke"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS R08 Ready frozen for 600 steps
+PASS Focus loss clears held actions
+PASS Resume without catching up
+PASS Unscaled mouse delta
+PASS Pitch clamp
+PASS Ready to Playing
+PASS Pause stops play clock
+PASS No stale fire or movement
+PASS Diagonal normalized
+PASS Jump and land
+PASS Walk speed
+PASS Crouch 2 m/s under canopy
+PASS Cannot stand under low ceiling
+PASS Stands on reaching clearance
+PASS Wall collision
+PASS World occludes target
+PASS Ally blocks without damage
+PASS Hit 1 HP 75
+PASS Hit 2 HP 50
+PASS Hit 3 HP 25
+PASS Hit 4 HP 0
+PASS Pulse interval rounds up to 11 ticks
+PASS Immediate elimination
+PASS Charge incomplete at 89 ticks
+PASS Charge complete at 90 ticks
+PASS Empty pulse triggers recharge
+PASS Reset with T
+PASS Exit to home
+SUMMARY {"cases":28,"elapsed_ms":1172,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Exit to home","map":"whitewell_v1","result":"ok","seed":42001,"suite":"controller"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MOVE cap=30 frames=148 wall=4.886s ticks=300 distance=27.500050m
+PASS Five-second flat displacement
+PASS Straight movement
+SUMMARY {"cases":2,"elapsed_ms":4996,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Straight movement","map":"whitewell_v1","result":"ok","seed":42001,"suite":"movement"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MOVE cap=60 frames=294 wall=4.911s ticks=300 distance=27.500050m
+PASS Five-second flat displacement
+PASS Straight movement
+SUMMARY {"cases":2,"elapsed_ms":5001,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Straight movement","map":"whitewell_v1","result":"ok","seed":42001,"suite":"movement"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MOVE cap=120 frames=580 wall=4.938s ticks=300 distance=27.500050m
+PASS Five-second flat displacement
+PASS Straight movement
+SUMMARY {"cases":2,"elapsed_ms":5016,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Straight movement","map":"whitewell_v1","result":"ok","seed":42001,"suite":"movement"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Grid baseline and scene hash
+PASS 11 rooms and 18 paths
+PASS 10 starts / 40 candidates
+PASS Two hidden zones
+PASS Foot projection includes boundary
+PASS Well solid
+PASS Reject non-string map ID with a diagnostic
+PASS Reject unknown room
+PASS Reject diagonal segment
+PASS Reject out-of-range room
+PASS Reject duplicate spawn
+PASS Reject out-of-range spawn
+PASS Region synced
+PASS Physical clearance 40/40
+PASS Actual 1.6 m eye rays blocked 25/25
+PASS 2.5 m well collision
+PASS 3D floor coverage 4576/4576
+PASS R09 stable destination keeps current path
+PASS R09 new destination replaces path
+PASS R09 no retries before two seconds
+PASS R09 one retry after two seconds
+PASS R09 second stall invalidates route
+PATH_REPLAN tick=240 actor=0 at=(30.0, 0.0, 40.0) goal=(63.0, 0.0, 65.0)
+PASS R09 log failure and select reachable destination
+PASS CT0 to A 9.617s
+PASS CT0 to B 10.717s
+PASS CT1 to A 9.067s
+PASS CT1 to B 11.250s
+PASS CT2 to A 10.133s
+PASS CT2 to B 10.167s
+PASS CT3 to A 9.217s
+PASS CT3 to B 11.367s
+PASS CT4 to A 10.283s
+PASS CT4 to B 10.317s
+PASS T0 to A 12.983s
+PASS T0 to B 11.600s
+PASS T1 to A 13.317s
+PASS T1 to B 12.200s
+PASS T2 to A 13.583s
+PASS T2 to B 12.083s
+PASS T3 to A 12.233s
+PASS T3 to B 11.133s
+PASS T4 to A 12.517s
+PASS T4 to B 11.000s
+NAVIGATION runs=20 slowest=13.583s
+SUMMARY {"cases":43,"elapsed_ms":7960,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"T4 to B 11.000s","map":"whitewell_v1","result":"ok","seed":42001,"suite":"navigation"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS 100 medium reactions [21,30] median=25 ticks
+PASS No observation through wall
+PASS Visible event
+PASS First visible to perception lag [0, 1, 2, 3, 4, 5] ticks
+PASS Silent hidden movement not observed
+PASS Memory available before expiry
+PASS Memory expires at 120 ticks
+PASS Behind view cone
+PASS Audible event expires
+SUMMARY {"cases":9,"elapsed_ms":71,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Audible event expires","map":"whitewell_v1","result":"ok","seed":42001,"suite":"bots"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS R01 accept both exits
+PASS R01 same-tick draw
+PASS R01 commit once and clear scheduled respawns
+PASS Ignore post-match event
+PASS Ignore stale match/round
+PASS Reject friendly score
+PASS R02 duplicate eliminated life
+PASS Respawn after exactly 180 ticks
+PASS Out of bounds gives no point
+PASS Still playing at 28799
+PASS Timeout at 8 min
+PASS R02 pending respawns cancelled
+PASS Timeout draw
+PASS Limit reached exactly on deadline
+PASS Ready only after sync
+PASS First load has all 40 synced candidates
+PASS Reserve simultaneous spawns
+SPAWN_EXPAND team=0 candidates=40 reserved=40
+PASS Occupied set expands to nearby valid ground
+PASS Closer hidden spawn preferred to a farther visible one
+PASS All seen, use farthest
+PASS Seeded tie
+PASS Three pending
+PASS R08 respawn, physics and bot paused 600 ticks
+PASS No early respawn
+PASS Spawn and first protected tick
+PASS Reuse actor nodes
+PASS Protection blocks hits
+PASS Pulse cancels protection
+PASS Protection before last step
+PASS Protection ends after 90 steps
+PASS Recover to last safe spot
+PASS Failed recovery no opponent score
+PASS Live session reaches timeout results
+PASS Time frozen and pending cleared
+DUEL tick=2 hits=[1, 0, 0, 0, 0, 1, 0, 0, 0, 0] score=[50, 50]
+PASS R01 two physical contacts committed in one tick
+PASS R01 live game draws on simultaneous 50
+PASS R02 no respawn after results
+SUMMARY {"cases":37,"elapsed_ms":2318,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"R02 no respawn after results","map":"whitewell_v1","result":"ok","seed":42001,"suite":"rules"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Full 180-tick countdown
+CLOCK 3600 07:00 actors=10 score=[0, 0]
+CLOCK 7200 06:00 actors=10 score=[0, 0]
+CLOCK 10800 05:00 actors=10 score=[0, 0]
+CLOCK 14400 04:00 actors=10 score=[0, 0]
+CLOCK 18000 03:00 actors=10 score=[0, 0]
+CLOCK 21600 02:00 actors=10 score=[0, 0]
+CLOCK 25200 01:00 actors=10 score=[0, 0]
+CLOCK 28800 00:00 actors=10 score=[0, 0]
+PASS All 28,800 ticks in order
+PASS Timeout produces one draw
+PASS Results stay frozen for 200 more ticks without recovery
+SUMMARY {"cases":4,"elapsed_ms":92324,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v1","result":"ok","seed":42001,"suite":"clock"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":15,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,49],"seed":42001,"signals":1,"team":"CT","tick":10355}
+PASS Complete CT 42001
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":9,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,48],"seed":42002,"signals":1,"team":"CT","tick":9746}
+PASS Complete CT 42002
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":7,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[45,50],"seed":42003,"signals":1,"team":"CT","tick":10324}
+PASS Complete CT 42003
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":10,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,48],"seed":42001,"signals":1,"team":"T","tick":10171}
+PASS Complete T 42001
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":11,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,47],"seed":42002,"signals":1,"team":"T","tick":11326}
+PASS Complete T 42002
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+MATCH {"actors":10,"expanded":0,"mode":"tdm","player":6,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,44],"seed":42003,"signals":1,"team":"T","tick":9832}
+PASS Complete T 42003
+PASS Valid score and no escape
+PASS Simulated player plus nine
+PASS Replay has ten and resets
+CYCLES nodes=[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24] bytes=[121725094, 121726878, 121726590, 121727298, 121727034, 121728426, 121728330, 121728882, 121728666, 121729314, 121729002, 121729554, 121729386, 121730082, 121729770, 121730546, 121730234, 121730786, 121730690, 121731458]
+PASS R10 twenty returns, one live session and connection
+PASS R10 no node or timer growth
+PASS R10 static memory delta <2 MiB after warm-up
+SUMMARY {"cases":27,"elapsed_ms":203242,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.3.0","last":"R10 static memory delta <2 MiB after warm-up","map":"whitewell_v1","result":"ok","seed":42001,"suite":"matches"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+FAIL intentional failure
+SUMMARY {"cases":1,"elapsed_ms":1,"engine":"4.8-stable (official)","exit":1,"failures":["intentional failure"],"game":"0.3.0","last":"intentional failure","map":"whitewell_v1","result":"failed checks","seed":42001,"suite":"self_fail"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SUMMARY {"cases":0,"elapsed_ms":1,"engine":"4.8-stable (official)","exit":2,"failures":[],"game":"0.3.0","last":"init","map":"whitewell_v1","result":"invalid arguments","seed":42001,"suite":"invalid"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SUMMARY {"cases":0,"elapsed_ms":1002,"engine":"4.8-stable (official)","exit":124,"failures":[],"game":"0.3.0","last":"start","map":"whitewell_v1","result":"timeout","seed":42001,"suite":"self_timeout"}
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SUMMARY {"cases":0,"elapsed_ms":1,"engine":"4.8-stable (official)","exit":3,"failures":[],"game":"0.3.0","last":"start","map":"whitewell_v1","result":"no cases","seed":42001,"suite":"self_empty"}
+
+PASS 190 checks and four negative tests

@@ -1,0 +1,32 @@
+Saltwind 0.3.0 Windows x64 Release, Wine 10 on Linux. Only for this VM, Mobile runs preload the system libm.so.6.
+window 1280x720, --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility or mobile
+-- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1 or 0.5
+5f67eed5d15528a405f3555a64fd1042e1fbd1f5185c428a85e71eae1c42aa74  Saltwind.exe
+1cefb5b77130b6168fd46f8b6b0e5f89dfad61855c526f545504ae071c25f73e  Saltwind.pck
+
+Wed Dec 16 09:08:41 UTC 2026 START compatibility-1 gl_compatibility 1
+settings.json: OK
+compatibility-1 gl_compatibility intervals=1517 scale=1.0 avg_fps=12.636 p95_ms=132.37 p99_ms=187.83 max_ms=364.994 over_50_ms=1503 tick=8844
+Wed Dec 16 09:11:21 UTC 2026 START compatibility-2 gl_compatibility 1
+settings.json: OK
+compatibility-2 gl_compatibility intervals=1625 scale=1.0 avg_fps=13.525 p95_ms=121.071 p99_ms=185.777 max_ms=410.44 over_50_ms=1602 tick=8810
+Wed Dec 16 09:13:59 UTC 2026 START compatibility-3 gl_compatibility 1
+settings.json: OK
+compatibility-3 gl_compatibility intervals=1699 scale=1.0 avg_fps=14.151 p95_ms=93.102 p99_ms=120.211 max_ms=208.766 over_50_ms=1685 tick=8993
+Wed Dec 16 09:16:39 UTC 2026 START mobile-1 mobile 1
+settings.json: OK
+mobile-1 mobile intervals=1055 scale=1.0 avg_fps=8.785 p95_ms=198.576 p99_ms=268.588 max_ms=472.037 over_50_ms=1055 tick=8461
+Wed Dec 16 09:19:21 UTC 2026 START mobile-2 mobile 1
+settings.json: OK
+mobile-2 mobile intervals=1101 scale=1.0 avg_fps=9.169 p95_ms=157.917 p99_ms=214.189 max_ms=339.442 over_50_ms=1101 tick=8736
+Wed Dec 16 09:22:04 UTC 2026 START mobile-3 mobile 1
+settings.json: OK
+mobile-3 mobile intervals=1082 scale=1.0 avg_fps=9.009 p95_ms=194.245 p99_ms=292.592 max_ms=592.997 over_50_ms=1082 tick=8333
+Wed Dec 16 09:24:50 UTC 2026 START compatibility-half gl_compatibility 0.5
+settings.json: OK
+compatibility-half gl_compatibility intervals=2380 scale=0.5 avg_fps=19.833 p95_ms=80.61 p99_ms=151.484 max_ms=466.576 over_50_ms=803 tick=8886
+Wed Dec 16 09:27:34 UTC 2026 START mobile-half mobile 0.5
+settings.json: OK
+mobile-half mobile intervals=2597 scale=0.5 avg_fps=21.638 p95_ms=64.07 p99_ms=102.619 max_ms=290.064 over_50_ms=497 tick=8994
+
+Config SHA-256 checked against pre-benchmark file after each run.
