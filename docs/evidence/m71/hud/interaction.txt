@@ -1,0 +1,64 @@
+Windows editor 4.8 Standard under Wine 10 with the unmodified player PCK a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+1280x720, software rendering. Scripts pre-position the player, CT case starts with B active.
+X11 events to the game window, default controls. No changes to actor count, rules or HUD code.
+Controlled test only. These are not full matches or hardware results.
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE T actors=10 bots=9 initial_site=-1
+CENTERED fov=48.0 dial=true tick=26
+HOLD T tick=59 offset=58 duration=180
+CLOSED fov=75.0 tick=74
+RELEASE reset=0 held_before=48 tick=107
+HOLD T tick=139 offset=138 duration=180
+RESULT T ticks=180 reset_after=48 site=0 left=2100 valid=true
+COMPLETE T zone=0 actor=0 tick=322
+lens HUD arm samples: 24 (255, 150, 98) bar: 0
+first HUD arm samples: 8 (255, 255, 255) bar: 33
+released HUD arm samples: 8 (255, 255, 255) bar: 0
+second hold in pixels [11, 33, 56, 78, 101, 123, 146, 168, 191, 213, 235]
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE CT actors=10 bots=9 initial_site=1
+CENTERED fov=48.0 dial=true tick=26
+HOLD CT tick=59 offset=58 duration=300
+CLOSED fov=75.0 tick=74
+RELEASE reset=0 held_before=32 tick=91
+HOLD CT tick=123 offset=122 duration=300
+RESULT CT ticks=300 reset_after=32 site=1 left=1678 valid=true
+COMPLETE CT zone=1 actor=0 tick=422 reason=目標已解除
+lens HUD arm samples: 24 (98, 200, 255) bar: 0
+first HUD arm samples: 8 (255, 255, 255) bar: 20
+released HUD arm samples: 8 (255, 255, 255) bar: 0
+second hold in pixels [7, 27, 47, 67, 87, 107, 128, 148, 168, 188, 208, 229, 249]
+CT winner band pixels: 395 caption gold / light pixels: 0 285
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE T actors=10 bots=9 initial_site=-1
+CENTERED fov=48.0 dial=true tick=26
+HOLD T tick=35 offset=34 duration=180
+CLOSED fov=75.0 tick=50
+RELEASE reset=0 held_before=32 tick=67
+HOLD T tick=99 offset=98 duration=180
+RESULT T ticks=180 reset_after=32 site=0 left=2100 valid=true
+COMPLETE T zone=0 actor=0 tick=282
+lens HUD arm samples: 24 (255, 150, 98) bar: 0
+first HUD arm samples: 8 (255, 255, 255) bar: 33
+released HUD arm samples: 8 (255, 255, 255) bar: 0
+second hold in pixels [11, 33, 56, 78, 101, 123, 146, 168, 191, 213, 235]
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE CT actors=10 bots=9 initial_site=1
+CENTERED fov=48.0 dial=true tick=26
+HOLD CT tick=35 offset=34 duration=300
+CLOSED fov=75.0 tick=58
+RELEASE reset=0 held_before=40 tick=75
+HOLD CT tick=99 offset=98 duration=300
+RESULT CT ticks=300 reset_after=40 site=1 left=1702 valid=true
+COMPLETE CT zone=1 actor=0 tick=398 reason=目標已解除
+lens HUD arm samples: 24 (98, 200, 255) bar: 0
+first HUD arm samples: 8 (255, 255, 255) bar: 20
+released HUD arm samples: 8 (255, 255, 255) bar: 0
+second hold in pixels [7, 27, 47, 67, 87, 107, 128, 148, 168, 188, 208, 229, 249]
+CT winner band pixels: 395 caption gold / light pixels: 0 282
+
+Verified all four controlled interaction sequences.

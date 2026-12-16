@@ -354,3 +354,8 @@
 
 - 由修正版 Windows 包[執行 Compatibility.cmd](evidence/m71/input/compatibility-final.txt)。相同 Wine 10、Xvfb 與 120 dpi，切換中畫質、90% 3D、全螢幕，再回到視窗改為低畫質。以 F [按住開鏡](evidence/m71/input/ads-final.png)與[放開](evidence/m71/input/return-final.png)。開鏡時準星四臂在螢幕中心外 24 px 取樣，皆為 T 隊色。退鏡後在 8 px 處皆為白色。[開鏡與讀檔](evidence/m71/input/ads-final.txt)及[暫停與恢復](evidence/m71/input/focus-final.txt)符合預期。
 - 用相同 M3 設定在修正版[重做升級、改鍵及 CT 對戰操作](evidence/m71/input/migration-final.txt)。所有既有偏好均保留，新欄位套用預設。此處核對遊戲資料與畫面，原生 DPI、鍵鼠硬體與實際聲音仍待驗。
+
+### M7　0.7.1 目標互動複驗
+
+- Windows 編輯器經 Wine 10 載入 `016eded` 的 `Saltwind.pck`，以相同預設鍵和受控開場，重跑 [4 次視窗互動](evidence/m71/hud/interaction.txt)。兩個 renderer 上，T 在 [A 區開鏡](evidence/m71/hud/t-lens.png)後按 E 都回到一般視角，[顯示進度](evidence/m71/hud/t-first.png)，[放開清空](evidence/m71/hud/t-released.png)。再次按住滿 180 個物理步[成功啟動](evidence/m71/hud/t-complete.png)，倒數有完整的 2,100 個物理步。
+- CT 在 [B 區重新按住 E](evidence/m71/hud/ct-progress.png)滿 300 個物理步即解除成功。等到勝方橫條實際出現在畫面後，核對 [Compatibility](evidence/m71/hud/after.png) 與 [Mobile](evidence/m71/hud/after-vulkan.png) 畫面。頂端顯示「回合結束」和「第 1 回合 ／ 目標已解除」，小地圖不再顯示已啟動提示。
