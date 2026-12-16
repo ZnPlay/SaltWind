@@ -154,12 +154,16 @@ func _top(x: float) -> void:
 		draw_rect(Rect2(left, 20, 115, 4), team_color)
 		_label(Tuning.TEAM_CODES[side], Vector2(left + (24 if side == 0 else 91), 60), 22, team_color, SwUI.NUM)
 		_label(str(game.rules.score[side]), Vector2(left + (76 if side == 0 else 39), 68), 49, LIGHT, SwUI.NUM)
-	_label(game.clock_text(), Vector2(x, 64), 40, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
+	var round_over := game.phase == MatchController.Phase.ROUND_END
+	if round_over:
+		_label("回合結束", Vector2(x, 59), 23, LIGHT)
+	else:
+		_label(game.clock_text(), Vector2(x, 64), 40, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
 	if game.demolition:
 		var rules := game.demolition
 		var caption := "第 %d 回合   /   %s" % [rules.round_id, _objective_caption()]
 		draw_rect(Rect2(x - 182, 81, 364, 34), SHADOW)
-		_label(caption, Vector2(x, 105), 17, SwUI.GOLD if rules.site >= 0 else LIGHT)
+		_label(caption, Vector2(x, 105), 17, SwUI.GOLD if rules.site >= 0 and not round_over else LIGHT)
 		for side in 2:
 			for i in 5:
 				var at := Vector2(x + (-168 if side == 0 else 77) + i * 19, 72)
@@ -278,6 +282,8 @@ func _color(side: int) -> Color:
 
 
 func _objective_caption() -> String:
+	if game.phase == MatchController.Phase.ROUND_END:
+		return game.demolition.reason_text()
 	var site := game.demolition.site
 	if site < 0:
 		return "在 A 或 B 啟動目標" if game.team == Tuning.T else "守住 A 與 B"
@@ -286,7 +292,7 @@ func _objective_caption() -> String:
 
 
 func _zone_color(index: int) -> Color:
-	if index == game.demolition.site:
+	if index == game.demolition.site and game.phase != MatchController.Phase.ROUND_END:
 		return SwUI.GOLD
 	if game.demolition.site >= 0:
 		return Color("748e93")

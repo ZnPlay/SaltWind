@@ -172,6 +172,8 @@ func _player_round(main: Node) -> void:
 	await frames(180)
 	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 2100 and game.director.assigned.actor.team == 0,
 		"Player activation switches Bot task on same step")
+	check(main.hud._objective_caption().contains("保護目標") and main.hud._zone_color(0) == SwUI.GOLD,
+		"Active T objective has a live instruction and marker")
 	stamp = game.tick
 	main.pause_game()
 	await frames(600)
@@ -199,6 +201,8 @@ func _player_round(main: Node) -> void:
 	r.deadline = game.tick + 1
 	await frames(1)
 	check(game.phase == MatchController.Phase.ROUND_END and game.round_left == 240, "Round break starts with four seconds")
+	check(main.hud._objective_caption() == r.reason_text() and main.hud._zone_color(0) != SwUI.GOLD,
+		"Expired site replaces the T instruction with the result")
 	await frames(239)
 	check(game.round_left == 1 and game.player.hp == 0, "No early respawn")
 	await frames(1)
@@ -208,6 +212,8 @@ func _player_round(main: Node) -> void:
 		"Eliminated player returns next round, persistent score and stats")
 	await frames(180)
 	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 6300, "Fresh 105s")
+	check(main.hud._objective_caption().contains("啟動目標") and main.hud._zone_color(0) == SwUI.SEA,
+		"Next round restores the T objective and inactive site colours")
 	check(game.director.chosen == 1 - first_site, "Both scheduled sites in a round pair")
 	main.show_menu()
 	await frames(3)
@@ -244,6 +250,8 @@ func _bot_objectives(main: Node) -> void:
 	var r := game.demolition
 	check(r.activated_by >= 0 and r.disarmed_by >= 0 and r.activations == 1 and r.disarms == 1
 		and r.reason == DemolitionRules.Reason.DISARMED, "Bots reach, activate, and disarm under their own control")
+	check(main.hud._objective_caption() == r.reason_text() and main.hud._zone_color(r.site) != SwUI.GOLD,
+		"Disarmed site replaces the CT instruction with the result")
 	print("TASKS ", JSON.stringify(r.history))
 	main.show_menu()
 	await frames(3)

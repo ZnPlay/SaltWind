@@ -332,3 +332,9 @@
 - 以公開 M3 的[舊設定](evidence/m71/input/legacy_keys.png)啟動 0.7.1。Windows Release 在 Wine 10 保留原有偏好，版本欄位升級並補足 4 個預設值。[F 鍵開鏡](evidence/m71/input/migrated-ads.png)與再次按 F 退鏡，都在 CT 死鬥的遊戲視窗核對。[比對紀錄](evidence/m71/input/migration.txt)。
 - 以 Xvfb 對未修改的 Windows 版送出鍵鼠事件，T 側從中庭抵達 B。[ADS 和區內互動提示](evidence/m71/input/arrival.png)同時可見。另一次在第一回合出局後，隊友啟動 B。按 ← 觀戰[風鈴，75 HP](evidence/m71/input/view-left.png)，按 → 切換到[琥珀，100 HP](evidence/m71/input/view-right.png)，倒數繼續，之後正常暫停回首頁。
 - [Windows 啟動參數](evidence/m71/input/windows-batch.txt)在 Wine 的 `cmd.exe` 驗證。下載版 `Benchmark.cmd` 配合獨立的 Godot 參數記錄程式，兩模式各跑 3 次。低畫質、VSync、解析度、seed 與參數相符。無效模式回傳 2，失敗時中止並回傳 1。這項檢查不計入幀率數據。
+
+### M7　0.7.1 回合結束提示
+
+- 用 Windows 編輯器在 Wine 10 載入第一批候選包 PCK，將玩家預先置於目標區，配合外部鍵鼠事件測試 E。CT 成功解除時，[舊畫面](evidence/m71/hud/before.png)中央顯示正確勝因，但頂端與小地圖仍顯示啟動中的狀態。
+- 在 `tests/demolition.gd` 加入 4 個 HUD 檢查。`godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=demolition --seed=42001` [確認兩項失敗](evidence/m71/hud/before.txt)。`ui/hud.gd` 於回合休息時顯示「回合結束」及實際勝因，同時取消金色區域標記。下一回合恢復提示。相同指令[重跑 62 項全數通過](evidence/m71/hud/after.txt)。
+- 規則、Bot、場景及輸入均未修改。先前的 `f326c71` 下載保留為比對用的早期候選包。下一步會另行匯出，更新下載分支並在新的版本上完成長測和效能量測。
