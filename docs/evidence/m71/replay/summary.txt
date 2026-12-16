@@ -1,0 +1,31 @@
+Windows x64 Godot 4.8 Standard editor via Wine 10, 1280x720. Loaded the released PCK with --main-pack.
+PCK SHA-256 a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+TDM, T vs Medium, seed 42001, 9 bots. Force the last tick, wait 12 drawn frames, record the result, replay.
+replays=0 is the first result. 1..40 are subsequent results. -1 is the menu, following 40 restarts.
+Godot counters in bytes. Linux /proc status from the corresponding Wine process in KiB.
+For each result, check a single end and replay connection, ten actors, nine bots, previous WeakRef null.
+No full games counted here. RSS includes software rendering and Wine.
+
+mobile
+OK. 41 results. Each: 592 nodes, 0 orphans, 413 resources. Final menu: 24 nodes.
+  static_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 119,271,169 / 124,923,865 / 124,930,249 / 124,922,665 / 124,958,293 / 6,384
+  objects: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 2,861 / 2,895 / 2,895 / 2,894 / 2,895 / 0
+  video_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 111,926,048 / 116,120,352 / 116,120,352 / 116,120,352 / 116,120,352 / 0
+  texture_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 59,124,224 / 61,483,520 / 61,483,520 / 61,483,520 / 61,483,520 / 0
+  buffer_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 20,273,432 / 21,190,936 / 21,190,936 / 21,190,936 / 21,190,936 / 0
+  VmRSS_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 891,796 / 1,295,208 / 1,331,128 / 1,292,200 / 1,341,964 / 35,920
+  Program RSS at replays 0 / 10 / 20 / 30 / 40 / home (MiB): 870.89 / 1264.85 / 1282.23 / 1285.70 / 1299.93 / 1244.72
+  RssAnon_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 705,844 / 1,095,932 / 1,131,836 / 1,092,924 / 1,142,704 / 35,904
+  VmSwap_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 0 / 0 / 0 / 0 / 0 / 0
+
+gl_compatibility
+OK. 41 results. Each: 592 nodes, 0 orphans, 413 resources. Final menu: 24 nodes.
+  static_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 110,981,349 / 116,520,161 / 116,499,337 / 116,499,281 / 116,520,161 / -20,824
+  objects: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 2,856 / 2,889 / 2,889 / 2,889 / 2,889 / 0
+  video_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 69,427,943 / 72,136,763 / 72,136,763 / 72,136,763 / 72,136,763 / 0
+  texture_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 48,339,427 / 51,048,247 / 51,048,247 / 51,048,247 / 51,048,247 / 0
+  buffer_bytes: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 21,088,516 / 21,088,516 / 21,088,516 / 21,088,516 / 21,088,516 / 0
+  VmRSS_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 509,056 / 611,424 / 587,240 / 583,624 / 611,488 / -24,184
+  Program RSS at replays 0 / 10 / 20 / 30 / 40 / home (MiB): 497.12 / 597.09 / 569.95 / 573.36 / 573.48 / 548.54
+  RssAnon_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 433,564 / 535,916 / 511,732 / 508,116 / 535,980 / -24,184
+  VmSwap_KiB: start / 10 / 40 / min 10-40 / max 10-40 / change 10-40 = 0 / 0 / 0 / 0 / 0 / 0

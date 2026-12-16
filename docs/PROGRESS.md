@@ -425,3 +425,8 @@
 - [GitHub 下載的 Windows 版，T 對中等 Bot](evidence/m71/play/soak71vk.txt)。用空白設定從 1280 × 720、Mobile 進場。確認 ADS、移動、Tab、Alt+Tab 暫停 10.6 秒與恢復。連續完成 10 場死鬥，[第一場 50 比 43](evidence/m71/play/soak71vk-result.png)，[第十次再戰](evidence/m71/play/soak71vk-replay.png)仍見 10 個角色及歸零的統計。可回首頁和正常結束。沒有腳本錯誤、停滯重查、任務逾時或重生點擴大搜尋。
 - [各場的時鐘與程序 RSS](evidence/m71/play/soak71vk-clocks.txt)。第一場繼續至第十場結束為 2,297.6 秒，場內觀察 2,216 秒，畫面時鐘共 1,895 秒，即 31 分 35 秒。程序常駐記憶體從第 1 場的 1,118.30 MiB 上升至第 8 場的 1,289.49 MiB，第 9、10 場分別降至 1,279.83、1,275.89 MiB。另用有畫面的受控再戰檢查節點與資源計數。
 - 5 次啟動共 [23 場離線結算](evidence/m71/play/scores.txt)，分別讀出 CT 與 T 的分數及時鐘，並核對勝負顏色。每次結算後都成功再戰。最後一次執行的[退鏡顏色檢查](evidence/m71/play/ads.txt)因第一幀為 RGB (255, 253, 252)，外部校驗程式要求純白而失敗。重新套用與 200% 顯示縮放相同的測法，退鏡四臂均在 6 / 255 容許範圍內，暫停後繼續時四臂均為純白。5 組[星盤居中及反例](evidence/m71/play/centering.txt)皆符合。
+
+### M7　0.7.1 有畫面的再戰記憶體檢查
+
+- 因 Vulkan 連玩前幾場的 RSS 持續上升，另在 Wine 10 使用 Godot Windows 編輯器，以 `--main-pack` 指定公開包 PCK，載入 [sessions.gd](evidence/m71/replay/sessions.gd) 模擬再戰。這次啟用實際視窗與 renderer，以死鬥最後一步觸發結算，從結算訊號直達新對局。每次等 12 個渲染幀後讀取資源和記憶體，與完整對局分開統計。
+- [Mobile](evidence/m71/replay/mobile.csv) 和 [Compatibility](evidence/m71/replay/gl_compatibility.csv) 各有 41 個結算取樣。每次都有 10 個角色、9 名 Bot、592 個節點、413 份資源及 0 個孤立節點。全部 80 次再戰都釋放了上一場，兩次返回首頁皆為 24 個節點。沒有重複的結算與再戰訊號，設定檔未變。[第 10 到 40 次再戰](evidence/m71/replay/summary.txt)的 Godot 靜態記憶體分別改變 +6,384 及 −20,824 bytes，顯示記憶體、貼圖與 buffer 計數皆未改變。Mobile 的程序 RSS 同期間仍增加 35.08 MiB，需再拉長觀察。
