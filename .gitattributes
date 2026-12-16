@@ -1,0 +1,6 @@
+# Keep the map hash and Godot imports identical on Windows and macOS.
+* text=auto eol=lf
+
+# Preserve the CRLF bytes already stored for Windows launchers.
+*.cmd -text !eol
+*.ps1 -text !eol

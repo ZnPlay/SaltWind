@@ -203,7 +203,7 @@ def pack_mac():
 
 def pack_source():
     with zipfile.ZipFile(SOURCE_ZIP, "w") as archive:
-        for name in (".gitignore", "docs/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
+        for name in (".gitattributes", ".gitignore", "docs/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
             add(archive, name)
         for folder in ("assets", "data", "docs", "game", "settings", "tests", "tools", "ui"):
             for file in sorted(Path(folder).rglob("*")):

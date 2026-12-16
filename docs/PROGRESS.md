@@ -309,3 +309,8 @@
 - [R09 轉角測試](evidence/m71/tests/obstruction.txt)最慢仍為 161 tick，無停滯重查。[雙陣營爆破](evidence/m71/tests/rounds.txt)從選隊到結算再戰，CT 欄位的場次打滿 9 回合。連續 20 次切換和回首頁均為 24 個節點。第 3 至 20 次記憶體淨增 5,628 bytes。
 - Windows x64 和 macOS Universal 2 的[封包內容](evidence/m71/tests/packages.txt)均有 179 項，兩份 PCK 的 SHA-256 同為 `28a89593e9ce69627867212f63ebdaa101dd34b199306fcb2d28386d20d22672`。Info.plist、兩架構及 ad hoc 簽章的每頁雜湊都核對過。未使用 Developer ID 或 Apple 公證服務。
 - 啟動腳本檢查初次執行時 PowerShell 嘗試在唯讀的預設家目錄建立快取。改用測試環境的獨立資料與快取路徑後，[Bash、PowerShell 傳參及效能門檻檢查](evidence/m71/input/launcher-check.txt)通過。
+
+### M7　Windows 常用 Git 設定的換行驗證
+
+- 在 Linux 以 `git clone -c core.autocrlf=true` 模擬 Windows 常用換行設定。匯入後，`navigation` 於地圖雜湊驗證回傳 1。原因是 `data/maps/whitewell.json` 從 1,075 bytes 變成 1,098 bytes。原有玩家包及 ZIP 原始碼不受這項 Git 設定影響。
+- 加入 `.gitattributes`，以 LF 取出文字，保留 `.cmd` 和 `.ps1` 已有的 CRLF。`tools/verify.py` 的 `source` 同步收錄這份設定。遊戲代碼與地圖都未變更。
