@@ -128,8 +128,8 @@ func _begin() -> void:
 			demolition = DemolitionRules.new(match_id, teams)
 		rules = demolition
 		_site_intents.resize(actors.size())
-		director = ObjectiveDirector.new(layout, _controllers)
-		director.start(seed_value % 2, tick)
+		director = ObjectiveDirector.new(layout, _controllers, seed_value)
+		director.start(tick)
 		market.get_node("Zones").visible = true
 		if not simulation_only:
 			for index in 2:
@@ -438,7 +438,7 @@ func _resolve_objective() -> void:
 		switch_view(1)
 	if ended_round and benchmarking:
 		demolition.next_round()
-		director.start((seed_value + demolition.round_id - 1) % 2, tick)
+		director.start(tick)
 		return
 	if ended_round:
 		phase = Phase.ROUND_END
@@ -456,7 +456,7 @@ func _next_round() -> void:
 		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
 	for bot in _controllers:
 		bot.reset()
-	director.start((seed_value + demolition.round_id - 1) % 2, tick)
+	director.start(tick)
 	for beacon in _beacons:
 		beacon.refresh(-1, tick)
 	controls.reset(player.yaw)

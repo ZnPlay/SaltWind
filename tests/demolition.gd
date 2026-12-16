@@ -142,6 +142,7 @@ func _player_round(main: Node) -> void:
 	check(r != null and game.market.get_node("Zones").visible and game.team == 1, "Menu starts T with zones")
 	if not r:
 		return
+	var first_site := game.director.chosen
 	var point := game.market.layout.zone_center(0)
 	game.player.position = point
 	game.ready_left = 2
@@ -207,6 +208,7 @@ func _player_round(main: Node) -> void:
 		"Eliminated player returns next round, persistent score and stats")
 	await frames(180)
 	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 6300, "Fresh 105s")
+	check(game.director.chosen == 1 - first_site, "Both scheduled sites in a round pair")
 	main.show_menu()
 	await frames(3)
 
@@ -216,6 +218,17 @@ func _bot_objectives(main: Node) -> void:
 	await frames(8)
 	var game: MatchController = main.arena
 	var old := game.director.assigned
+	var selected := game.market.layout.zone_center(game.director.chosen)
+	var helpers := 0
+	for bot: BotController in game.director.squads[Tuning.T]:
+		if bot.objective != selected:
+			helpers += 1
+	check(old.objective == selected and old.operator and helpers in [1, 2], "T covers both sites with one operator")
+	var ct: Array = game.director.squads[Tuning.CT]
+	var independent := true
+	for i in ct.size():
+		independent = independent and not ct[i].operator and ct[i].objective == game.market.layout.zone_center(i % 2)
+	check(independent, "CT assignments are independent of the hidden choice")
 	old.actor.eliminate()
 	game._record_exit(old.actor, null)
 	game.director.update(-1, game.tick)

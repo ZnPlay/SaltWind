@@ -9,6 +9,9 @@ const POSTS := [Vector2(-5.3, -2.7), Vector2(5.3, 2.7), Vector2(-4.8, 3.1),
 var layout: MarketLayout
 var squads: Array[Array] = [[], []]
 var chosen := 0
+var _rng := RandomNumberGenerator.new()
+var _paired_round := false
+var _spread := true
 var public_site := -2
 var assigned: BotController
 var handoffs := 0
@@ -18,14 +21,19 @@ var _best_distance := INF
 var _last_try := -100
 
 
-func _init(data: MarketLayout, members: Array[BotController]) -> void:
+func _init(data: MarketLayout, members: Array[BotController], match_seed: int) -> void:
 	layout = data
+	_rng.seed = match_seed
 	for bot in members:
 		squads[bot.actor.team].append(bot)
 
 
-func start(site: int, now: int) -> void:
-	chosen = site
+func start(now: int) -> void:
+	# Pick the first site of each pair from the seed, then visit the other.
+	# Assignments do not depend on score, player position or opposing roles.
+	chosen = 1 - chosen if _paired_round else _rng.randi_range(0, 1)
+	_paired_round = not _paired_round
+	_spread = _rng.randi_range(0, 2) != 0
 	assigned = null
 	public_site = -2
 	_last_try = now - Tuning.HZ
@@ -87,12 +95,22 @@ func _assign(side: int, target: Vector3, now: int) -> void:
 
 func _position_team(side: int) -> void:
 	var row := 0
+	var support := 0
 	for bot: BotController in squads[side]:
 		if bot.actor.hp <= 0:
 			continue
 		var site := public_site
 		if site < 0:
-			site = chosen if side == Tuning.T else (row % 2)
+			if side == Tuning.CT:
+				site = row % 2
+			elif bot == assigned:
+				site = chosen
+			else:
+				# Send one or two helpers to the other site, always leaving
+				# the first helper with the selected courier.
+				var other := support == 1 or (support == 3 and _spread)
+				site = 1 - chosen if other else chosen
+				support += 1
 		var offset: Vector2 = POSTS[row % POSTS.size()]
 		var center := layout.zone_center(site)
 		bot.assign_post(center, center + Vector3(offset.x, 0, offset.y),
