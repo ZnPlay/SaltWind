@@ -6,6 +6,9 @@ assets/ui/icon.svg,Saltwind,專案自製,原創,專案自有,向量夕陽與鹽�
 Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godot/tree/4.8-stable,MIT 及各第三方授權,assets/licenses/Godot.txt 和 Godot-Third-Party.txt,官方標準範本
 assets/ui/whitewell.png,Saltwind,OpenAI ImageGen 為本專案生成的白井市集插畫,專案生成素材,無額外第三方素材,主選單背景
 data/maps/whitewell.json,使用者,Saltwind-Plan.md 第 06 節,使用者提供,保留原文,原樣取出
-game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創灰盒與街景,依地圖資料產生
-game/visual/*.gd 及 game/maps/limestone.gdshader,Saltwind,專案內程式化建模,專案自製,角色及場景,自製幾何與噪聲材質
+game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
+game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊跑者與第一人稱,手套和星盤及動畫
+game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
+assets/materials/*.res,Saltwind,tools/build_surfaces.gd,專案自製,FastNoiseLite 隨 Godot 發行,兩張 1K 表面含粗糙度與切線法線
+game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/*.res,Saltwind,tools/build_audio.gd,專案自製,原創合成音效,22050 Hz 單聲道 PCM

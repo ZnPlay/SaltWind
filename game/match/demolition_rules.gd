@@ -99,12 +99,7 @@ func finish_tick(session: int, event_round: int, now: int, intents: PackedInt32A
 			disarmed_by = completed
 			disarms += 1
 			return _award(Tuning.CT, Reason.DISARMED)
-		activated_by = completed
-		activations += 1
-		site = intents[completed]
-		deadline = now + Tuning.ACTIVE_TICKS
-		progress.fill(0)
-		working_site.fill(NONE)
+		_activate(completed, intents[completed], now)
 	if site == NONE and remaining[Tuning.T] == 0:
 		return _award(Tuning.CT, Reason.ELIMINATION)
 	if remaining[Tuning.CT] == 0:
@@ -112,6 +107,15 @@ func finish_tick(session: int, event_round: int, now: int, intents: PackedInt32A
 	if now >= deadline:
 		return _award(Tuning.CT, Reason.TIME) if site == NONE else _award(Tuning.T, Reason.EXPIRED)
 	return false
+
+
+func _activate(actor_id: int, zone: int, now: int) -> void:
+	activated_by = actor_id
+	activations += 1
+	site = zone
+	deadline = now + Tuning.ACTIVE_TICKS
+	progress.fill(0)
+	working_site.fill(NONE)
 
 
 func _award(team: int, why: Reason) -> bool:
@@ -125,7 +129,10 @@ func _award(team: int, why: Reason) -> bool:
 
 func reason_text() -> String:
 	match reason:
-		Reason.ELIMINATION: return "對方全員出局"
+		Reason.ELIMINATION:
+			if remaining[0] + remaining[1] == 0:
+				return "雙方全員出局，目標已啟動" if site != NONE else "雙方全員出局，目標未啟動"
+			return Tuning.TEAM_NAMES[1 - winner] + "全員出局"
 		Reason.TIME: return "時間到，目標未啟動"
 		Reason.EXPIRED: return "目標倒數結束"
 		Reason.DISARMED: return "目標已解除"

@@ -1,0 +1,113 @@
+{
+  "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "avg_fps": 5.17239535411285,
+  "backend": "opengl3",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 1629.45,
+  "first_arena_ms": 1658.779,
+  "fps_limit": 0,
+  "game": "0.6.0",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Mesa",
+  "internal_px": [
+    640,
+    360
+  ],
+  "intervals": 621,
+  "map": "whitewell_v1",
+  "max_ms": 401.301,
+  "mode": "tdm",
+  "os_version": "10.0.19043",
+  "over_50_ms": 621,
+  "p95_ms": 252.037,
+  "p99_ms": 311.695,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 166,
+  "quality": "low",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "gl_compatibility",
+  "route_complete": true,
+  "sample_seconds": 120.060428,
+  "scale": 0.5,
+  "seed": 42001,
+  "startup_to_menu_ms": 2102.893,
+  "tick": 6181,
+  "utc": "2026-12-16T15:20:29",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1269
+    },
+    {
+      "room": "W",
+      "tick": 1754
+    },
+    {
+      "room": "M",
+      "tick": 1977
+    },
+    {
+      "room": "A",
+      "tick": 2325
+    },
+    {
+      "room": "B",
+      "tick": 3032
+    },
+    {
+      "room": "W",
+      "tick": 3517
+    },
+    {
+      "room": "M",
+      "tick": 3725
+    },
+    {
+      "room": "A",
+      "tick": 4073
+    },
+    {
+      "room": "B",
+      "tick": 4780
+    },
+    {
+      "room": "W",
+      "tick": 5265
+    },
+    {
+      "room": "M",
+      "tick": 5473
+    },
+    {
+      "room": "A",
+      "tick": 5821
+    }
+  ],
+  "visits_before_sample": 3,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.082654,
+  "warmup_worst_ms": 343.58,
+  "window_px": [
+    1280,
+    720
+  ]
+}

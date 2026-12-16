@@ -68,7 +68,7 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	shape.disabled = false
 	visible = true
 	if model:
-		model.pose(0.0, false, facing, 0, false)
+		model.respawn(facing)
 	reset_physics_interpolation()
 
 
@@ -119,7 +119,7 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 			stepped = not (cmd.walk or crouched)
 	var emitted := _energy(cmd)
 	if model:
-		model.pose(travelled, crouched, yaw, cooldown, protection > 0)
+		model.pose(travelled, crouched, yaw, cooldown, protection > 0, pitch, charging, not is_on_floor())
 	return emitted
 
 
@@ -167,4 +167,7 @@ func eliminate() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	shape.disabled = true
-	visible = false
+	if model:
+		model.retire()
+	else:
+		visible = false

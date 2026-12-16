@@ -87,10 +87,8 @@ func _close_settings() -> void:
 	layer.remove_child(settings)
 	settings.queue_free()
 	settings = null
-	if arena and arena.light:
-		arena.light.apply_quality(prefs.data.quality)
-		if arena.market:
-			arena.market.show_medium_detail(prefs.data.quality > 0)
+	if arena:
+		arena.apply_quality(prefs.data.quality)
 
 
 func start_match(team: int, practice := false, game_seed := -1) -> void:

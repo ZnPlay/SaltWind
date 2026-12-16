@@ -76,13 +76,29 @@ func column(center: Vector3, height: float, bottom: float, top: float,
 			triangle(low, a, d, color)
 
 
-func mesh(material: Material = null) -> ArrayMesh:
+func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
+	if tiled:
+		var coords := PackedVector2Array()
+		var tangents := PackedFloat32Array()
+		coords.resize(vertices.size())
+		tangents.resize(vertices.size() * 4)
+		for i in vertices.size():
+			var axis := normals[i]
+			var u := (Vector3.RIGHT if absf(axis.y) > 0.99 else Vector3.UP.cross(axis)).normalized()
+			var v := axis.cross(u)
+			coords[i] = Vector2(vertices[i].dot(u), -vertices[i].dot(v))
+			tangents[4*i] = u.x
+			tangents[4*i+1] = u.y
+			tangents[4*i+2] = u.z
+			tangents[4*i+3] = 1.0
+		arrays[Mesh.ARRAY_TEX_UV] = coords
+		arrays[Mesh.ARRAY_TANGENT] = tangents
 	var output := ArrayMesh.new()
 	output.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if material == null:

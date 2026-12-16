@@ -122,7 +122,10 @@ func _begin() -> void:
 		_controllers.append(BotController.new(player, layout.goals, seed_value, levels[team]))
 	_controllers.append_array(bots)
 	if prefs.data.mode == Tuning.DEMOLITION:
-		demolition = DemolitionRules.new(match_id, teams)
+		if benchmarking:
+			demolition = preload("res://game/match/benchmark_demolition.gd").new(match_id, teams)
+		else:
+			demolition = DemolitionRules.new(match_id, teams)
 		rules = demolition
 		_site_intents.resize(actors.size())
 		director = ObjectiveDirector.new(layout, _controllers)
@@ -143,10 +146,22 @@ func _begin() -> void:
 func _add_actor(side: int, title: String, at: Vector3, facing: float) -> SaltActor:
 	var actor := SaltActor.new()
 	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only)
+	if actor.model:
+		actor.model.set_full_shadows(prefs.data.quality > 0)
 	add_child(actor)
 	actor.spawn(at, facing)
 	actors.append(actor)
 	return actor
+
+
+func apply_quality(quality: int) -> void:
+	if light:
+		light.apply_quality(quality)
+	if market:
+		market.show_medium_detail(quality > 0)
+	for actor in actors:
+		if actor.model:
+			actor.model.set_full_shadows(quality > 0)
 
 
 func _setup_view() -> void:
@@ -195,7 +210,10 @@ func _process(delta: float) -> void:
 	show_scores = Input.is_action_pressed("sw_scores")
 	if player.hp <= 0 or player.charging > 0 or phase != Phase.PLAYING:
 		controls.command.focus = false
+	var opening := controls.aim < 0.40
 	controls.advance_view(delta)
+	if feedback and opening and controls.aim >= 0.40:
+		feedback.cue(MatchFeedback.DIAL, -10.0)
 	if not camera:
 		return
 	if demolition and player.hp == 0:
@@ -205,7 +223,8 @@ func _process(delta: float) -> void:
 	camera.rotation = Vector3(controls.command.pitch, controls.command.yaw, 0)
 	camera.fov = lerpf(Tuning.FOV, Tuning.ADS_FOV, controls.aim)
 	glove.visible = player.hp > 0
-	glove.update_view(player, controls.aim, delta)
+	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
+	glove.update_view(player, controls.aim, delta, progress)
 
 
 func _physics_process(delta: float) -> void:
@@ -316,8 +335,9 @@ func resolve_pulses() -> void:
 	for shot in _pending:
 		var target: SaltActor = shot.target
 		var source: SaltActor = shot.source
-		# The performance camera must keep moving even during a full match.
-		if benchmarking and target == player and target.hp <= Tuning.PULSE_VALUE:
+		# Keep the scripted camera alive. In the single-life mode also keep
+		# all nine bots in play instead of sending them to spectate.
+		if benchmarking and target and (target == player or demolition) and target.hp <= Tuning.PULSE_VALUE:
 			target.hp = Tuning.HP
 		if target and target.take_hit(source):
 			if rules:
@@ -410,19 +430,21 @@ func clock_text() -> String:
 func _resolve_objective() -> void:
 	var previous := demolition.site
 	var ended_round := demolition.finish_tick(match_id, demolition.round_id, tick, _site_intents)
+	if feedback:
+		feedback.objective(demolition, previous, tick, team)
 	for beacon in _beacons:
 		beacon.refresh(demolition.site, tick)
 	if player.hp == 0 and ((watching < 0 and demolition.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
 		switch_view(1)
+	if ended_round and benchmarking:
+		demolition.next_round()
+		director.start((seed_value + demolition.round_id - 1) % 2, tick)
+		return
 	if ended_round:
 		phase = Phase.ROUND_END
 		round_left = Tuning.ROUND_BREAK
 		clear_input()
-		if feedback:
-			feedback.cue(MatchFeedback.VICTORY if demolition.winner == team else MatchFeedback.DEFEAT)
 		return
-	if feedback and previous != demolition.site:
-		feedback.cue(MatchFeedback.READY)
 	director.update(demolition.site, tick)
 
 

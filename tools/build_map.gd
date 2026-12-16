@@ -56,14 +56,21 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(BAKED)
 	var detail := Node3D.new()
 	_child(world, detail, "Detail")
-	_store(world, "Masonry", art.shell, art.stone_material())
+	_store(world, "Masonry", art.shell, art.stone_material(), 0.17)
+	var ornament := art.stone_material(false)
+	_store(world, "Well", art.basin, ornament, 0.09)
+	_store(world, "Awnings", art.shades, null, 0.28)
 	_store(world, "Market", art.props)
 	var facades := Node3D.new()
 	_child(world, facades, "Facades")
 	for cell: Vector2i in art.facades:
-		_store(facades, "Facade_%d_%d" % [cell.x, cell.y], art.facades[cell])
+		_store(facades, "Facade_%d_%d" % [cell.x, cell.y], art.facades[cell], ornament)
 	_store(world, "Skyline", art.skyline)
-	_store(detail, "Ornaments", art.details)
+	_store(detail, "Ornaments", art.scattered)
+	var fittings := Node3D.new()
+	_child(world, fittings, "Fittings")
+	for cell: Vector2i in art.fittings:
+		_store(fittings, "Trim_%d_%d" % [cell.x, cell.y], art.fittings[cell])
 	var markers := Node3D.new()
 	_child(world, markers, "Inspection")
 	markers.visible = false
@@ -71,6 +78,7 @@ func _initialize() -> void:
 	if mesh_error != OK:
 		_finish(mesh_error)
 		return
+	_lightmap()
 	var packed := PackedScene.new()
 	var status := packed.pack(world)
 	if status == OK:
@@ -108,10 +116,17 @@ func _box(center: Vector3, extent: Vector3) -> void:
 	_child(body, collision, "Block%03d" % body.get_child_count())
 
 
-func _store(parent: Node, label: String, batch: MeshBatch, material: Material = null) -> void:
+func _store(parent: Node, label: String, batch: MeshBatch, material: Material = null, texel := 0.0) -> void:
 	if batch.vertices.is_empty():
 		return
-	var mesh := batch.mesh(material)
+	var mesh := batch.mesh(material, material is ShaderMaterial)
+	if texel > 0.0:
+		var unwrap := mesh.lightmap_unwrap(Transform3D.IDENTITY, texel)
+		if unwrap != OK:
+			printerr("UV2 ", label, " ", error_string(unwrap))
+			mesh_error = unwrap
+			return
+		print("UV2 ", label, " ", mesh.get_lightmap_size_hint())
 	faces += batch.indices.size() / 3
 	var path := BAKED + label.to_snake_case() + ".res"
 	var status := ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
@@ -121,6 +136,8 @@ func _store(parent: Node, label: String, batch: MeshBatch, material: Material = 
 	mesh.take_over_path(path)
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
+	instance.gi_mode = (GeometryInstance3D.GI_MODE_STATIC if texel > 0.0
+		else GeometryInstance3D.GI_MODE_DISABLED)
 	_child(parent, instance, label)
 
 
@@ -195,3 +212,27 @@ func _debug_navigation(nav: NavigationMesh) -> void:
 		elif data.starts[1].has(point):
 			color = Color("ec5940")
 		debug.column(point + Vector3.UP * 0.46, 0.9, Tuning.RADIUS, Tuning.RADIUS, color, 8)
+
+
+func _lightmap() -> void:
+	# The editor uses the same sun vector as the runtime. Direct lighting stays
+	# dynamic so couriers and awnings share the same shadow boundaries.
+	var lamp := DirectionalLight3D.new()
+	lamp.editor_only = true
+	lamp.rotation_degrees = WorldLight.SUN_DIRECTION
+	lamp.light_color = WorldLight.SUN_COLOR
+	lamp.light_energy = 0.95
+	lamp.light_bake_mode = Light3D.BAKE_DYNAMIC
+	lamp.shadow_enabled = true
+	_child(world, lamp, "BakeSun")
+	var light := LightmapGI.new()
+	light.directional = false
+	light.quality = LightmapGI.BAKE_QUALITY_LOW
+	light.bounces = 1
+	light.use_denoiser = true
+	light.environment_mode = LightmapGI.ENVIRONMENT_MODE_CUSTOM_COLOR
+	light.environment_custom_color = Color("b9d7fa")
+	light.environment_custom_energy = 0.37
+	light.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
+	light.max_texture_size = 2048
+	_child(world, light, "Lightmap")

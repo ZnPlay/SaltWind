@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS awaken.res Hz=22050 n=23968 peak=13971 stereo=(0.426712, 0.426712) delta=0.000153
+PASS charge.res Hz=22050 n=12215 peak=10691 stereo=(0.326273, 0.326273) delta=0.000336
+PASS countdown.res Hz=22050 n=3285 peak=12467 stereo=(0.386321, 0.386321) delta=0.000061
+PASS credit.res Hz=22050 n=9040 peak=12135 stereo=(0.370342, 0.370342) delta=0.000183
+PASS defeat.res Hz=22050 n=34287 peak=14742 stereo=(0.449293, 0.449293) delta=0.000122
+PASS dial.res Hz=22050 n=4189 peak=14535 stereo=(0.444084, 0.444084) delta=0.000214
+PASS draw.res Hz=22050 n=27342 peak=12962 stereo=(0.396266, 0.396266) delta=0.000122
+PASS expire.res Hz=22050 n=28510 peak=22637 stereo=(0.690909, 0.690909) delta=0.000366
+PASS hit.res Hz=22050 n=3594 peak=10593 stereo=(0.326809, 0.326809) delta=0.000275
+PASS hold.res Hz=22050 n=4299 peak=12339 stereo=(0.376568, 0.376568) delta=0.000122
+PASS hurt.res Hz=22050 n=3792 peak=7694 stereo=(0.234811, 0.234811) delta=0.000122
+PASS out.res Hz=22050 n=13891 peak=10027 stereo=(0.306009, 0.306009) delta=0.000153
+PASS pulse.res Hz=22050 n=7056 peak=25032 stereo=(0.766638, 0.766638) delta=0.000214
+PASS ready.res Hz=22050 n=13230 peak=11220 stereo=(0.342418, 0.342418) delta=0.000031
+PASS rest.res Hz=22050 n=29546 peak=12582 stereo=(0.368389, 0.368389) delta=0.000092
+PASS spawn.res Hz=22050 n=7276 peak=10008 stereo=(0.306974, 0.306974) delta=0.000275
+PASS step.res Hz=22050 n=4630 peak=20274 stereo=(0.618732, 0.618732) delta=0.001282
+PASS victory.res Hz=22050 n=34949 peak=16627 stereo=(0.437401, 0.437401) delta=0.000122
+Wind: expected PCM at wrap including 1s crossfade, max_abs_err=0 LSB. first-last abs=1218 neighbor p50=1066 p95=2353 max=2933
+PASS wind.res Hz=22050 n=264600 peak=15112 stereo=(0.2931, 0.2931) delta=0.037170
+Audio 19/19 passed, rate=44100.0 captured on internal mix bus using Dummy output

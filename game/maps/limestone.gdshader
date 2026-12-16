@@ -1,33 +1,41 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
-varying vec3 world;
-varying vec3 axis;
+// Each packed texture contains pigment, roughness and two normal components.
+// UV is authored in metres. Keeping the pattern in map space avoids seams
+// across the merged floor rectangles.
+uniform sampler2D lime : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D travertine : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform bool street = true;
+varying vec3 stone;
+varying float height;
+varying float horizontal;
 
 void vertex() {
-	world = VERTEX;
-	axis = abs(NORMAL);
+	stone = OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2));
+	height = VERTEX.y;
+	horizontal = abs(NORMAL.y);
 }
 
 void fragment() {
-	bool paving = axis.y > 0.9;
-	vec2 uv = paving ? world.xz : vec2(axis.x > 0.9 ? world.z : world.x, world.y);
-	float pigment = texture(grain, uv / 5.2).r;
-	float grains = texture(grain, uv * 1.64).r;
-	float tone = 0.91 + 0.13 * pigment + 0.07 * grains;
-	if (paving) {
-		vec2 p = uv / vec2(1.60, 0.86);
-		p.x += mod(floor(p.y), 2.0) * 0.5;
-		vec2 seam = abs(fract(p + (pigment - 0.5) * 0.023) - 0.5);
-		float line = smoothstep(0.473, 0.499, max(seam.x, seam.y));
-		float fade = 1.0 - smoothstep(5.0, 15.0, length(VERTEX));
-		tone -= line * fade * 0.14;
-	} else {
-		tone -= 0.12 * (1.0 - smoothstep(0.0, 1.4, world.y + grains * 0.22));
-		tone -= 0.10 * smoothstep(4.45, 4.88, world.y);
+	bool paving = street && horizontal > 0.9;
+	vec4 material = paving ? texture(travertine, UV / 5.76) : texture(lime, UV / (street ? 4.8 : 3.0));
+	vec2 detail_uv = UV * vec2(0.37, 0.041);
+	float runoff = texture(lime, detail_uv).r;
+	float patina = 1.0;
+	vec3 pigment = stone;
+	if (street && !paving) {
+		float foot = 1.0 - smoothstep(0.1, 1.27, height + 0.7 * (material.r - 0.7));
+		float roof = smoothstep(3.25, 4.85, height - 2.0 * (runoff - 0.7));
+		float damp = 1.0 - smoothstep(0.50, 0.81, runoff);
+		patina -= 0.16 * foot + (0.10 + 0.26 * damp) * roof;
+		pigment = mix(pigment, vec3(0.40, 0.29, 0.18), damp * foot * 0.26);
 	}
-	vec3 base = OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2));
-	ALBEDO = base * tone;
-	ROUGHNESS = 1.0;
+	float grain = street ? 0.53 : 0.32;
+	float shade = 1.0 + grain * (material.r - 0.73) + 0.10 * (runoff - 0.73);
+	ALBEDO = pigment * (OUTPUT_IS_SRGB ? sqrt(shade * patina) : shade * patina);
+	ROUGHNESS = material.g;
+	SPECULAR = 0.28;
+	NORMAL_MAP = vec3(material.ba, 1.0);
+	NORMAL_MAP_DEPTH = street ? 0.96 : 0.48;
 }

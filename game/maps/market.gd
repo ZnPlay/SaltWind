@@ -28,6 +28,12 @@ func navigation_ready() -> bool:
 
 func show_medium_detail(enabled: bool) -> void:
 	$Detail.visible = enabled
+	# Never remove collision or a landmark. Only the thin inlays, shutters,
+	# hooks and individual tile ornaments are range limited.
+	for trim: MeshInstance3D in $Fittings.get_children():
+		trim.visibility_range_end = 46.0 if enabled else 26.0
+		trim.visibility_range_end_margin = 3.0
+		trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for front: MeshInstance3D in $Facades.get_children():
 		front.cast_shadow = (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if enabled
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

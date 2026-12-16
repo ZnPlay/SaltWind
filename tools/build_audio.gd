@@ -23,6 +23,12 @@ func _initialize() -> void:
 	_chord("victory", [392.0, 493.88, 587.33, 784.0], 0.145, 1.15)
 	_chord("defeat", [392.0, 329.63, 293.66, 196.0], 0.145, 1.12)
 	_chord("draw", [392.0, 523.25, 392.0], 0.145, 0.95)
+	_chord("awaken", [440.0, 659.25, 880.0, 1318.51], 0.119, 0.73)
+	_chord("rest", [987.77, 739.99, 493.88, 659.25], 0.17, 0.83)
+	_chord("expire", [196.0, 146.83, 98.0, 293.66], 0.051, 1.14)
+	_chord("hold", [587.33, 880.0], 0.021, 0.174)
+	_chord("countdown", [880.0, 1760.0], 0.01, 0.139)
+	_dial()
 	quit(1 if failed else 0)
 
 
@@ -83,6 +89,19 @@ func _chord(label: String, notes: Array, gap: float, tail: float) -> void:
 			sound += ring * exp(-6.8 * t / tail) * smoothstep(0.0, 0.004, t)
 		samples.append(sound * 0.29)
 	_save(label, samples)
+
+
+func _dial() -> void:
+	var samples := PackedFloat32Array()
+	var air := 0.0
+	for i in int(RATE * 0.19):
+		var t := float(i) / RATE
+		air = lerpf(air, rng.randf_range(-1.0, 1.0), 0.32)
+		var slide := air * sin(PI * t / 0.19) * 0.34
+		var elapsed := maxf(t - 0.058, 0.0)
+		var click := (sin(TAU * 1760.0 * elapsed) + 0.61 * sin(TAU * 2447.0 * elapsed))
+		samples.append(slide + click * exp(-elapsed * 47.0) * 0.205)
+	_save("dial", samples)
 
 
 func _save(label: String, samples: PackedFloat32Array, looped := false) -> void:

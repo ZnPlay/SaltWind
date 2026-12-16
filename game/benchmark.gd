@@ -8,6 +8,7 @@ signal finished(code: int)
 const ROOMS := ["W", "M", "A", "B"]
 const DIRECTORY := "user://reports/"
 var seed_value := 42001
+var mode := "tdm"
 var menu_us := 0
 var start_us := 0
 var _quick := false
@@ -49,8 +50,10 @@ func configure(args: PackedStringArray, prefs: Preferences) -> String:
 				_warmup_duration = 1_000_000
 				_sample_duration = 4_000_000
 			"--mode":
-				if option != "--mode=tdm":
-					return "Only --mode=tdm is available in M3. Demolition starts in M4."
+				if option not in ["--mode=tdm", "--mode=demolition"]:
+					return "Use --mode=tdm or --mode=demolition."
+				mode = option.trim_prefix("--mode=")
+				prefs.data.mode = Tuning.DEMOLITION if mode == "demolition" else Tuning.TDM
 			"--seed":
 				var value := option.trim_prefix("--seed=")
 				if not value.is_valid_int() or value.length() > 12 or int(value) < 0:
@@ -116,6 +119,7 @@ func _drive(game: MatchController) -> ActorCommand:
 		cmd.yaw = rotate_toward(cmd.yaw, facing, Tuning.TURN_PER_TICK * 0.55)
 	cmd.pitch = -0.043 + 0.03 * sin(game.tick / 85.0)
 	cmd.fire = game.tick % 108 < 25
+	cmd.focus = game.tick % 480 < 72 and game.player.charging == 0
 	return cmd
 
 
@@ -180,14 +184,17 @@ func _complete() -> void:
 		return
 	var report := statistics(_frames)
 	var route_ok := _visited.size() - _sample_route_start >= ROOMS.size()
-	var valid := _game.bots.size() == 9 and (route_ok or _quick) and not report.is_empty()
+	var loaded := _game.bots.size() == 9 and _game.phase == MatchController.Phase.PLAYING
+	if mode == "demolition":
+		loaded = loaded and _game.demolition != null and (_quick or _game.demolition.activations > 0)
+	var valid := loaded and (route_ok or _quick) and not report.is_empty()
 	var driver := " ".join(OS.get_video_adapter_driver_info()).strip_edges()
 	var scale_3d := get_viewport().scaling_3d_scale
 	var resolution := Vector2i(Vector2(_dimensions) * scale_3d)
 	report.merge({
 		"game": ProjectSettings.get_setting("application/config/version"),
 		"engine": Engine.get_version_info().string, "release": not OS.is_debug_build(),
-		"quick": _quick, "mode": "tdm", "seed": seed_value, "map": _game.market.layout.source.id,
+		"quick": _quick, "mode": mode, "seed": seed_value, "map": _game.market.layout.source.id,
 		"bots": _game.bots.size(), "visited": _visited, "visits_before_sample": _sample_route_start,
 		"route_complete": route_ok, "tick": _game.tick, "pulses": _game.rules.pulses[0],
 		"startup_to_menu_ms": menu_us * 0.001, "first_arena_ms": (_entry_us - start_us) * 0.001,
@@ -205,7 +212,10 @@ func _complete() -> void:
 		"window_px": [_dimensions.x, _dimensions.y], "internal_px": [resolution.x, resolution.y],
 		"utc": Time.get_datetime_string_from_system(true), "completed": valid,
 	})
-	var prefix := "quick" if _quick else "tdm"
+	if _game.demolition:
+		report["activations"] = _game.demolition.activations
+		report["objective_cycles"] = _game.demolition.history.size()
+	var prefix := ("quick-" if _quick else "") + mode
 	var base := DIRECTORY + "%s-%d-%d-%d" % [prefix, seed_value, int(Time.get_unix_time_from_system()), OS.get_process_id()]
 	if not _save(base, report):
 		printerr("Unable to save benchmark report: ", ProjectSettings.globalize_path(base))

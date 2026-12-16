@@ -15,6 +15,12 @@ const SPAWN := preload("res://assets/audio/spawn.res")
 const VICTORY := preload("res://assets/audio/victory.res")
 const DEFEAT := preload("res://assets/audio/defeat.res")
 const DRAW := preload("res://assets/audio/draw.res")
+const DIAL := preload("res://assets/audio/dial.res")
+const HOLD := preload("res://assets/audio/hold.res")
+const COUNTDOWN := preload("res://assets/audio/countdown.res")
+const AWAKEN := preload("res://assets/audio/awaken.res")
+const REST := preload("res://assets/audio/rest.res")
+const EXPIRE := preload("res://assets/audio/expire.res")
 const TRAIL_TIME := 0.085
 
 var _wind := AudioStreamPlayer.new()
@@ -126,6 +132,25 @@ func _process(delta: float) -> void:
 		else:
 			var width := _remaining[i] / TRAIL_TIME
 			trail.scale = Vector3(width, trail.scale.y, width)
+
+
+# Only personal progress and public round events are audible.
+func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> void:
+	if rules.reason != DemolitionRules.Reason.NONE:
+		match rules.reason:
+			DemolitionRules.Reason.DISARMED: cue(REST)
+			DemolitionRules.Reason.EXPIRED: cue(EXPIRE)
+			_: cue(VICTORY if rules.winner == side else DEFEAT)
+		return
+	if rules.site != previous:
+		cue(AWAKEN)
+		return
+	var held := rules.progress[0]
+	if held > 0 and (held == 1 or held % Tuning.HZ == 0):
+		cue(HOLD, -10.0, 0.84 + 0.44 * held / rules.duration())
+	var left := rules.deadline - now
+	if rules.site >= 0 and left <= 10 * Tuning.HZ and left % Tuning.HZ == 0:
+		cue(COUNTDOWN, -12.0, 1.18 if left <= 3 * Tuning.HZ else 1.0)
 
 
 func finish(winner: int, side: int) -> void:

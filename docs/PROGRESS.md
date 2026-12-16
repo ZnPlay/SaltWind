@@ -1,8 +1,12 @@
 # 《鹽風》開發紀錄
 
+**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。Windows 與 macOS 已匯出 0.6.0 測試包，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
+
+## 首版 M0 到 M3
+
 規格為根目錄的 [Saltwind-Plan.md](../Saltwind-Plan.md) v1.0。這次目標為 M0–M3。工作區起初沒有專案、版本歷史或既有程式。完整閱讀 01–10 節後，將附件原文保留在根目錄，並原樣取出第 06 節的 JSON 作為唯一地圖座標來源。平面圖供對照。
 
-**目前狀態**　M0–M3 的遊戲功能已實作。Windows x64、macOS Universal 2 測試包皆已匯出，目標硬體實機驗收待驗。操作請見 [README](../README.md)，可重跑測試與證據請見 [QA](QA.md)，逐幀數據請見 [PERFORMANCE](PERFORMANCE.md)。
+**首版狀態**　M0–M3 的遊戲功能已實作。Windows x64、macOS Universal 2 測試包皆已匯出，目標硬體實機驗收待驗。操作請見 [README](../README.md)，可重跑測試與證據請見 [QA](QA.md)，逐幀數據請見 [PERFORMANCE](PERFORMANCE.md)。
 
 ## 環境與驗收界線
 
@@ -155,9 +159,9 @@
 - 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
 - 以 `git clone --single-branch --branch main` 取得 `52138ee`，核對全部 291 個檔案與原始碼 ZIP 一致。在 Linux 上使用 Godot 4.8.stable.official.6b1d9928d，執行 `bash tools/verify.sh test`。乾淨匯入及 190 項檢查通過，四組負向測試分別回傳預期的 1、3、2、124。涵蓋 6 場模擬對局、20 次重開及完整 28,800 個對戰 tick。原生 Windows 與兩種 Mac 的驗收狀態維持待驗。
 
-## M4–M7　第二階段
+## M4–M7 第二階段
 
-2026-12-16 從 GitHub main 的 878a042 接續。使用者已實際遊玩 M3 並回報操作正常，未指定該次硬體。保留原始 map JSON、輸入名稱和舊存檔。新增 ADS，先依原來右鍵切換，另提供按住模式。
+2026-12-16 從 GitHub main 的 878a042 接續。依擁有者要求更新計畫文件的專案名稱、帳號和進度連結，規則與第 06 節地圖資料未更動。使用者已實際遊玩 M3 並回報操作正常，未指定該次硬體。保留原始 map JSON、輸入名稱和舊存檔。新增 ADS，先依原來右鍵切換，另提供按住模式。
 
 ### M4 開始
 
@@ -178,7 +182,13 @@
 
 - 0.5.0。開局可選簡單、中等、困難及專家。只影響 5 個對手，4 名隊友固定中等。模式、陣營與難度可保存，舊存檔預設死鬥、中等。`data/tuning.gd`、`game/bots/`、`game/match/match_controller.gd`、`ui/` 與 `tests/` 已更新。
 - Godot 4.8 Standard headless 的 [bots](evidence/m5/bots.txt) 32、[smoke](evidence/m5/smoke.txt) 39、[navigation](evidence/m5/navigation.txt) 43 及 [transitions](evidence/m5/transitions.txt) 3 項通過。四級各 100 次首次事件，反應中位數為 38、25、17、11 tick。聲音、遮擋、記憶失效、目的地更換與兩段卡住重試已查。20 次交錯模式重開與退出後回首頁的節點數皆為 24。
-- `tests/run.gd -- --suite=matches` 專門跑 288 場，支援從 0 起算的 `--offset`、`--count` 與 `--resume=1`。已核對最後一場正常寫檔與再次取用，同時確認 5 組無效批次參數都退出 2。另可用 `python3 tools/matches.py --workers 4 --resume` 分組跑，保留每場的 JSONL。完整資料在獨立副本執行中，待驗。
+- `tests/run.gd -- --suite=matches` 專門跑 288 場，支援從 0 起算的 `--offset`、`--count` 與 `--resume=1`。已核對最後一場正常寫檔與再次取用，同時確認 5 組無效批次參數都退出 2。另可用 `python3 tools/matches.py --workers 4 --resume` 分組跑，保留每場的 JSONL。完整資料在獨立的 0.5.0 副本執行，結果見下方。
+
+### M5　完整對局驗收
+
+- 執行 `python3 tools/matches.py --workers 4 --resume`，用時 31 分 51 秒。[288 場逐場紀錄](evidence/m5/matches-42001.jsonl) 已以 `python3 tools/matches.py --check docs/evidence/m5/matches-42001.jsonl` 重讀核對，[摘要](evidence/m5/matches.txt) 全部通過。每場 10 人，正常規則結算一次。16 組模式、陣營與難度各用 42001–42003 三個 seed，共 48 場，操作玩家欄位的測試 Bot 為中等。
+- 其餘 240 場為 6 組相鄰難度對照。每組對 42001–42020 同一批 seed 互換陣營，較高級隊伍各為 CT 20 勝、T 20 勝，40/40 分，達到 24 分目標。難度差異明顯，需要真人試玩判斷各級之間的跨度。
+- 144 場爆破共 785 回合，698 次啟動、261 次解除。全批 14 次重新尋路，0 次放棄路徑、任務逾期、越界復原或擴大重生搜尋。單機邏輯已驗，跨系統操作體感與效能另驗。
 
 ### ADS　開鏡瞄準
 
@@ -188,3 +198,42 @@
 ### M6 開始
 
 先建立西廊至中庭的兩級畫質樣板，確認視認、光照及成本，再套用至全圖。保留 M3 的地圖輸入和捷徑，進一步完成跑者、手部、動畫、音效和對照量測。
+
+### M6　西廊樣板與全圖
+
+- 新增 `tools/build_surfaces.gd`，產生 1024 × 1024 灰泥、石灰岩地磚。每張使用 RGBA 四通道存色調、粗糙度及切線法線 XY，配合頂點色和商區水痕。固定西廊視角放入兩名移動角色，比較 Compatibility [低](evidence/m6/study-low.png) 與 [中](evidence/m6/study-medium.png)。樣板用於決定材質密度，截圖仍為舊角色。
+- 決定保留 1K 材質，增加天際線層次與門窗花磚，用 20 m 分區和可見距離收掉小飾件。加入立面、汲水井、遮陽棚、棕櫚、旗線及地標。地圖生成時已修正兩個型別推斷和 LightmapGI 最小圖集尺寸問題。重建成功，可通行格 4,576、安全格 3,444、導航多邊形 884、碰撞 230。
+- Godot 4.8 編輯器以 Vulkan llvmpipe 對簡化實驗場景成功烘焙、儲存並匯入 LightmapGI。實際地圖烘焙及相容模式待比對。下一步製作正式角色，並驗證兩級畫質下的輪廓和互動。
+
+### M6　角色、光照與初次匯出
+
+- `game/visual/` 的兩隊機巧跑者有不同頭飾、胸章、肩甲、輪廓和織紋，跑步、慢走、蹲姿、跳躍與出局分別處理。完成第一人稱手套、指節、鹽晶、星盤和互動動作。新增 6 種提示音，合計 19 個本機音效。來源和授權列在[資產清單](../assets/SOURCES.csv)。
+- `tools/build_map.gd` 對主石牆、地面、井座與布棚建立 UV2。Godot 4.8 編輯器使用 Vulkan 軟體渲染於完整場景烘焙 1 次反射的 LightmapGI，耗時 376.42 秒。比對來源網格後保存 `.exr`、匯入參數、`.lmbake` 與 `whitewell.tscn`。重新匯入後通過 [presentation 27 項](evidence/m6/presentation.txt)、[navigation 43 項](evidence/m6/navigation.txt)，20 條路線最久 13.583 秒。
+- 兩模式的基準視角均走西廊、中庭、A、B，加入開鏡。爆破專用量測場景保持 9 位 Bot 活動與目標循環。[benchmark 8 項](evidence/m6/benchmark.txt) 只驗邏輯，正式報表另用帶畫面的 Release。執行 `bash tools/verify.sh build` 從無快取的副本成功匯出 0.6.0 兩包。PCK 各 179 項均驗證通過且跨平台一致。Mac 兩架構的程式頁及資源簽章雜湊一致，未使用 Developer ID。下一步比對不同畫質與渲染路徑，量測與調整。
+
+### M6　找出渲染瓶頸
+
+- 在西廊相同鏡位，Godot 4.8 編輯器、OpenGL Compatibility、llvmpipe、1280 × 720、低畫質，每項等待 7 幀後取 13 幀。使用[原始 BC6H 光照貼圖](evidence/m6/lighting-bc6h.csv)時，平均 541.607 ms。只關掉陰影為 488.315 ms，只改三線性取樣為 539.762 ms，3D 比例改 50% 為 186.452 ms。關閉光照貼圖為 107.032 ms，指向光照取樣。
+- 保持烘焙的 EXR、光線、鏡位、貼圖內容、127 次 draw call 和 212,015 個圖元一致，只將 EXR 的匯入設為 VRAM Uncompressed。[改後 RGBH](evidence/m6/lighting-rgbh.csv) 平均 106.618 ms，第二次同鏡位 109.206 ms。保留間接光，PCK 由 23,133,384 bytes 增加約 10 MiB，減少依賴 BC6H 解碼。這是靜態診斷，未換算成正式 FPS。相關命令為 `godot --disable-vsync --resolution 1280x720 --rendering-method gl_compatibility --script res://tools/profile_market.gd -- --materials`。
+- 低畫質改用角色接地陰影，中畫質保留各關節完整投影。設定套用時一起更新目前在場的所有模型。[presentation 複測](evidence/m6/shadows.txt) 31 項通過。接著以匯出的 Windows 版量測動態路徑，並比較遮蔽剔除和建築裝飾批次。
+
+### M6　同一條對戰路徑與繪製數量
+
+- Windows x64 Release 0.6.0 透過 Wine 10、Xvfb、Mesa llvmpipe 在 Linux 以軟體渲染。Compatibility，團隊死鬥，低畫質，1280 × 720，每組暖機 30 秒後量 120 秒。此對照固定同一版角色投影及程式，只換光照貼圖的匯入方式。BC6H 平均 1.769 FPS、p95 758.289 ms。把內部解析度降至 640 × 360，平均 5.172 FPS、p95 252.037 ms。換成 RGBH 並維持全解析度，平均 8.300 FPS、p95 197.391 ms。PCK 由 23,133,384 增至 33,619,088 bytes。`python3 tools/check_frames.py docs/evidence/m6/frames` 核對 [3 組共 1,830 個幀間隔](evidence/m6/frames) 通過。這些是調整過程的對照，硬體表現待驗。
+- 固定鏡位比較時發現轉角的小飾件會沿用上一鏡位的可見狀態。`tools/profile_market.gd` 現在僅在靜態比較時將可見距離的緩衝設為 0，並要求分開或合併繪製時圖元數完全相同。遊戲中保留 3 m 緩衝，避免在距離邊界反覆切換。
+- 1280 × 720、低畫質，各變形等待 7 幀後取 36 幀。[Compatibility](evidence/m6/scene-gl_compatibility.csv) 與 [Mobile](evidence/m6/scene-mobile.csv) 皆通過。西廊、東側、轉角的建築飾件採分區批次時，draw call 相對同圖元的拆分版本分別由 139、188、82 降為 127、182、67。開啟遮蔽剔除時，轉角由 148 次及 239,853 個圖元降為 67 次及 193,721 個圖元。短樣本的幀時間受軟體渲染影響，兩項處理各有較快與較慢的鏡位。保留分區批次及剔除。重跑時使用上一節的命令，移除 `-- --materials` 並指定 renderer。
+- [19 種音效檢查](evidence/m6/audio.txt) 驗證單聲道 PCM、Godot 內部立體聲混音均非靜音、沒有單檔截波。第一次用固定首尾樣本差測風聲未通過。重建長於 12 秒的原始風聲，包含 1 秒淡接，對齊循環處前後共 512 個樣本與包內 PCM，最大差 0。首尾差 1,218 落在鄰近樣本變化範圍內。從循環點前 150 ms 實際播放跨越接點。確認誤報源於原測試門檻，保留原音檔。此檢查使用 Dummy 音訊驅動，實際揚聲器及聽感待驗。
+
+### M6　正式畫面與操作複測
+
+- Mobile 中畫質的屋頂及水塔失去亮部。固定鏡位分別測試光照、MSAA、陰影層數、距離及交界混合。保留兩層陰影及 2× MSAA，只在 Mobile 關閉陰影層混合，調整光強和邊緣濾波。[同亮度混合開啟](evidence/m6/skyline-blend.png)及[關閉](evidence/m6/skyline-separate.png)。調整後重新通過 presentation 31 與 ADS 30 項。
+- 使用 `godot --path . --fixed-fps 60 --resolution 1280x720 --rendering-method mobile --script res://tools/capture.gd`，另換 `gl_compatibility`。擷取兩種 renderer 各 14 張畫面，含選單、開局、正常視角、開鏡、雙方角色及地標。截圖測試將角色移到固定位置，使用相同的移動姿勢。下列為 Linux 軟體渲染實際輸出，原生畫面待驗。
+
+| renderer／畫質 | 西廊與雙方跑者 | A | B |
+|---|---|---|---|
+| Mobile 低 | [西廊](evidence/m6/mobile-low-west.png) | [水塔](evidence/m6/mobile-low-A.png) | [陶窯](evidence/m6/mobile-low-B.png) |
+| Mobile 中 | [西廊](evidence/m6/mobile-medium-west.png) | [水塔](evidence/m6/mobile-medium-A.png) | [陶窯](evidence/m6/mobile-medium-B.png) |
+| Compatibility 低 | [西廊](evidence/m6/gl_compatibility-low-west.png) | [水塔](evidence/m6/gl_compatibility-low-A.png) | [陶窯](evidence/m6/gl_compatibility-low-B.png) |
+| Compatibility 中 | [西廊](evidence/m6/gl_compatibility-medium-west.png) | [水塔](evidence/m6/gl_compatibility-medium-A.png) | [陶窯](evidence/m6/gl_compatibility-medium-B.png) |
+
+- 0.6.0 Windows x64 測試匯出於 Wine 輸入實驗。斷網、1280 × 720 視窗切換至 1600 × 1000 全螢幕、恢復視窗、K 跳躍、F 按住開鏡、靈敏度 53%、90% 渲染比例。切換視窗後暫停，10 秒兩張圖相同。按繼續後測試以單一顏色判斷失敗，檢視發現已返回遊戲，誤把沙牆當按鈕。改以 6 個位置識別。重新啟動確認設定保留、恢復預設與退出碼 0。下一步在 M7 候選包重跑整段。

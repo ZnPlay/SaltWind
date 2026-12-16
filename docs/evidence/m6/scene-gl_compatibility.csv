@@ -1,0 +1,16 @@
+renderer,view,variant,width,height,draws,primitives,mean_ms,p95_ms
+gl_compatibility,west,normal,1280,720,127,212015,114.912,213.474
+gl_compatibility,west,no_occlusion,1280,720,155,215151,103.849,153.702
+gl_compatibility,west,split_trim,1280,720,139,212015,99.924,115.314
+gl_compatibility,west,no_trim,1280,720,123,199188,98.885,118.039
+gl_compatibility,west,no_shadows,1280,720,122,143817,77.496,96.609
+gl_compatibility,east,normal,1280,720,182,227377,118.966,143.950
+gl_compatibility,east,no_occlusion,1280,720,185,236841,140.461,267.337
+gl_compatibility,east,split_trim,1280,720,188,227377,144.993,227.960
+gl_compatibility,east,no_trim,1280,720,180,214534,137.700,228.974
+gl_compatibility,east,no_shadows,1280,720,178,161111,97.978,132.033
+gl_compatibility,arch,normal,1280,720,67,193721,113.297,195.434
+gl_compatibility,arch,no_occlusion,1280,720,148,239853,153.421,215.618
+gl_compatibility,arch,split_trim,1280,720,82,193721,127.589,173.318
+gl_compatibility,arch,no_trim,1280,720,62,171658,160.330,264.598
+gl_compatibility,arch,no_shadows,1280,720,62,125523,105.583,151.140
