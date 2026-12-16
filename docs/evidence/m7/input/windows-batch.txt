@@ -1,0 +1,32 @@
+Windows Benchmark.cmd via Wine 10 cmd.exe on Linux. Folder includes Chinese text and spaces.
+Separate argument-recording test project, actual launcher from the public 0.7.0 player ZIP.
+Profile path replaced with the portable environment variable.
+Checking invalid
+Exit 2 (expected 2).
+Usage: Benchmark.cmd [tdm / demolition]
+Checking tdm
+Exit 0 (expected 0).
+Mode: tdm
+Reports: "%APPDATA%\Godot\app_userdata\Saltwind\reports"
+Run 1/3 - keep the window focused. Esc cancels.
+Run 2/3 - keep the window focused. Esc cancels.
+Run 3/3 - keep the window focused. Esc cancels.
+All three runs complete.
+Argument sets: 3 - all identical: {'user': ['--benchmark', '--mode=tdm', '--seed=42001', '--quality=low'], 'vsync': 0, 'window': [1280, 720]}
+Checking demolition
+Exit 0 (expected 0).
+Mode: demolition
+Reports: "%APPDATA%\Godot\app_userdata\Saltwind\reports"
+Run 1/3 - keep the window focused. Esc cancels.
+Run 2/3 - keep the window focused. Esc cancels.
+Run 3/3 - keep the window focused. Esc cancels.
+All three runs complete.
+Argument sets: 3 - all identical: {'user': ['--benchmark', '--mode=demolition', '--seed=42001', '--quality=low'], 'vsync': 0, 'window': [1280, 720]}
+Checking interrupted
+Exit 1 (expected 1).
+Mode: tdm
+Reports: "%APPDATA%\Godot\app_userdata\Saltwind\reports"
+Run 1/3 - keep the window focused. Esc cancels.
+Benchmark stopped. Check the Saltwind logs.
+Argument sets: 1 - all identical: {'user': ['--benchmark', '--mode=tdm', '--seed=42001', '--quality=low'], 'vsync': 0, 'window': [1280, 720]}
+Launcher checks passed using a separate Godot argv stub. No FPS measurements in this test.

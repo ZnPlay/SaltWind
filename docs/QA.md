@@ -21,6 +21,8 @@
 - [跨編輯器比較](evidence/m7/windows-editor/comparison.txt)顯示 176 項逐位元組相同，另外 3 項差異為 31 個類別與 46 個 UID 的快取順序，以及主場景匯出資料 4 bytes。兩邊的類別屬性、UID 和路徑都相符。所有遊戲腳本、資料、白井市集場景、圖像、音效和授權完全一致。重建時請核對內容，時間戳記、簽章與封裝雜湊可能變動。
 - 將兩份玩家包解壓到含繁體中文及空白的路徑，檢查 Windows PE x64、Mac 兩種 Mach-O、Info.plist、啟動權限、相容模式、授權及[靜態相依項目](evidence/m7/tests/deps.txt)。Mac 的 ad hoc 簽章以程式核對 CodeResources、arm64 的 17,049 個頁面和 x86_64 的 18,917 個頁面，各含 SHA-1 和 SHA-256。此步驟仍需在 Mac 上重驗 Gatekeeper 政策。
 - [啟動參數及門檻工具](evidence/m7/input/launcher-check.txt)在 Linux 用 Bash 和 PowerShell 測試替身驗證傳參。效能檢查工具接受 4 組符合目標的合成數據，拒絕 32 組不合條件或低於目標的數據。這項測試未代替實際量測。
+- 從 GitHub 重新下載 [Windows 及 Mac 的兩個 ZIP](evidence/m7/tests/public-packages.txt)。逐項比對乾淨建置時解壓的檔案和公開版。Windows 的 14 項和 Mac 的 18 項在內容和權限上都一致。重包後部分項目的 ZIP 時間戳記有變，請以[下載清單](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.7.0/SHA256SUMS.txt)的 SHA-256 核對。
+- [Windows 批次腳本](evidence/m7/input/windows-batch.txt)另用 Wine 10 的 `cmd.exe` 從中文及空白路徑啟動 GitHub 下載的 `Benchmark.cmd`。用獨立的 Godot 小程式記錄傳入參數、實際視窗及 VSync。兩種模式各啟動 3 次，皆收到指定模式、seed、低畫質及 1280 × 720、VSync 關閉。無效模式回傳 2，模擬量測失敗時只跑 1 次並回傳 1。這項測試只驗證啟動與錯誤處理。
 
 ```sh
 godot --version
