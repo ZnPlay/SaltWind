@@ -172,6 +172,9 @@ func _setup_view() -> void:
 func clear_input() -> void:
 	controls.reset(controls.command.yaw, controls.command.pitch)
 	show_scores = false
+	if camera and player:
+		camera.fov = Tuning.FOV
+		glove.update_view(player, 0.0, 0.0)
 	Preferences.release_inputs()
 
 
@@ -190,6 +193,9 @@ func _process(delta: float) -> void:
 	if phase == Phase.LOADING or phase == Phase.RESULTS:
 		return
 	show_scores = Input.is_action_pressed("sw_scores")
+	if player.hp <= 0 or player.charging > 0 or phase != Phase.PLAYING:
+		controls.command.focus = false
+	controls.advance_view(delta)
 	if not camera:
 		return
 	if demolition and player.hp == 0:
@@ -197,10 +203,9 @@ func _process(delta: float) -> void:
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
 	camera.rotation = Vector3(controls.command.pitch, controls.command.yaw, 0)
-	var focused := controls.command.focus and player.hp > 0
-	camera.fov = move_toward(camera.fov, Tuning.FOCUS_FOV if focused else Tuning.FOV, delta * 190.0)
+	camera.fov = lerpf(Tuning.FOV, Tuning.ADS_FOV, controls.aim)
 	glove.visible = player.hp > 0
-	glove.update_view(player, focused, delta)
+	glove.update_view(player, controls.aim, delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -269,9 +274,14 @@ func _physics_process(delta: float) -> void:
 
 func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 	var fired := actor.simulate(cmd, delta)
+	if actor == player and actor.charging > 0:
+		controls.command.focus = false
 	if demolition and cmd.interact and actor.charging == 0 and not (cmd.fire or cmd.charge or cmd.jump) \
 			and cmd.move.is_zero_approx() and actor.is_on_floor():
-		_site_intents[actor.actor_id] = market.layout.zone_index(actor.position)
+		var zone := market.layout.zone_index(actor.position)
+		_site_intents[actor.actor_id] = zone
+		if actor == player and demolition.eligible(team, zone):
+			controls.command.focus = false
 	if market and not _inside_or_recover(actor):
 		actor.eliminate()
 		_record_exit(actor, null)

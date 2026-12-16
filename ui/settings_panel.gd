@@ -29,8 +29,8 @@ func _build() -> void:
 	SwUI.box(card, 0, 0, 924, 3, SwUI.GOLD)
 	SwUI.text(card, "設定", 48, 28, 180, 52, 34)
 	SwUI.text(card, "S E T T I N G S", 140, 37, 200, 42, 18, SwUI.MUTE, SwUI.NUM)
-	for i in 2:
-		SwUI.button(card, ["操作與畫面", "按鍵配置"][i], 48 + 183 * i, 99, 175, 45, _tab.bind(i), page == i, 18)
+	for i in 3:
+		SwUI.button(card, ["操作與畫面", "按鍵配置", "開鏡瞄準"][i], 48 + 183 * i, 99, 175, 45, _tab.bind(i), page == i, 18)
 	SwUI.box(card, 48, 159, 828, 1, SwUI.LINE)
 	if page == 0:
 		_slider(card, 177, "滑鼠靈敏度", "sensitivity", 0.02, 0.5, 0.005)
@@ -39,6 +39,13 @@ func _build() -> void:
 		_toggle(card, 363, "螢幕模式", "fullscreen", ["視窗", "全螢幕"])
 		_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)
 		_toggle(card, 487, "畫質", "quality", ["低", "中"])
+	elif page == 2:
+		_toggle(card, 188, "開鏡方式", "ads_hold", ["按一下切換", "按住開鏡"])
+		_slider(card, 250, "開鏡靈敏度", "ads_scale", 0.2, 1.0, 0.01)
+		SwUI.box(card, 48, 321, 828, 1, SwUI.LINE)
+		SwUI.text(card, "瞄準鍵     /     " + Preferences.key_name(draft.keys.focus), 48, 351, 810, 42, 22, SwUI.GOLD)
+		SwUI.text(card, "在「按鍵配置」可更換瞄準鍵。靈敏度以一般視角為基準。", 48, 404, 810, 38, 18)
+		SwUI.text(card, "補充能量、操作目標、暫停及出局時會自動退出開鏡。", 48, 446, 810, 38, 18, SwUI.MUTE)
 	else:
 		var i := 0
 		for action: String in Preferences.ACTIONS:
@@ -48,7 +55,7 @@ func _build() -> void:
 			key_buttons[action] = SwUI.button(card, Preferences.key_name(draft.keys[action]),
 				x + 169, y, 223, 44, _capture.bind(action), false, 17)
 			i += 1
-	hint = SwUI.text(card, "" if page == 0 else "點選按鍵後輸入新鍵。Esc 可取消改鍵。", 48, 539, 828, 34, 16, SwUI.MUTE)
+	hint = SwUI.text(card, "" if page != 1 else "點選按鍵後輸入新鍵。Esc 可取消改鍵。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	SwUI.box(card, 48, 581, 828, 1, SwUI.LINE)
 	SwUI.button(card, "恢復預設", 48, 598, 168, 46, _defaults, false, 18)
 	SwUI.button(card, "取消", 540, 598, 152, 46, closed.emit, false, 18)

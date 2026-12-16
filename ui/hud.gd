@@ -125,18 +125,24 @@ func _vitals(actor: SaltActor) -> void:
 
 
 func _crosshair(mid: Vector2) -> void:
+	var aim := game.controls.aim
+	var tint := SwUI.CT if game.team == Tuning.CT else SwUI.T
 	for i in 4:
 		var d := Vector2.from_angle(PI * 0.5 * i)
-		var gap := 5 + game.player.cooldown * 0.33
-		draw_line(mid + d * (gap - 1), mid + d * (gap + 9), SHADOW, 4.0)
-		draw_line(mid + d * gap, mid + d * (gap + 8), Color.WHITE, 2.0)
+		var gap := lerpf(5.0 + game.player.cooldown * 0.33, 20.0, aim)
+		var length := lerpf(8.0, 16.0, aim)
+		draw_line(mid + d * (gap - 1), mid + d * (gap + length + 1), SHADOW, 3.5)
+		draw_line(mid + d * gap, mid + d * (gap + length), Color.WHITE.lerp(tint, aim), 1.75)
+		if aim >= 0.95:
+			for r in [49, 67, 85]:
+				draw_line(mid + d * r - d.orthogonal() * 3, mid + d * r + d.orthogonal() * 3, SHADOW, 2.0)
 		if game.hit_ticks:
 			var diagonal := d.rotated(PI * 0.25)
 			var tone := SwUI.T if game.last_hit_was_out else Color.WHITE
 			draw_line(mid + diagonal * 11, mid + diagonal * 21, SHADOW, 5.0, true)
 			draw_line(mid + diagonal * 11, mid + diagonal * 21, tone, 3.0, true)
-	draw_circle(mid, 2.4, SHADOW)
-	draw_circle(mid, 1.25, Color.WHITE)
+	draw_circle(mid, 2.4 + aim, SHADOW)
+	draw_circle(mid, 1.25 + aim * 0.5, Color.WHITE.lerp(tint.lightened(0.6), aim))
 
 
 func _top(x: float) -> void:

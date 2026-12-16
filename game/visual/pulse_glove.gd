@@ -8,7 +8,7 @@ var core_material := StandardMaterial3D.new()
 var field: Color
 var spin := 0.0
 var kick := 0.0
-var focus := 0.0
+var dial := preload("res://game/visual/sun_dial.gd").new()
 
 
 func build(team: int) -> void:
@@ -18,6 +18,8 @@ func build(team: int) -> void:
 	var gold := Color("ffbf62")
 	var accent := Color("198da4") if team == Tuning.CT else Color("d25228")
 	field = Color("4cf9fd") if team == Tuning.CT else Color("ffb03f")
+	add_child(dial)
+	dial.build(field)
 	var arm := MeshBatch.new()
 	var axis := Basis(Vector3.RIGHT, -0.65) * Basis(Vector3.BACK, 0.29)
 	arm.column(Vector3(0, -0.104, 0), 0.154, 0.066, 0.045, accent, 10)
@@ -60,15 +62,17 @@ func build(team: int) -> void:
 	crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func update_view(actor: SaltActor, focused: bool, dt: float) -> void:
+func update_view(actor: SaltActor, aim: float, dt: float) -> void:
 	spin = fmod(spin + dt * 1.8, TAU)
 	kick = move_toward(kick, 0.0, dt * 8.0)
-	focus = move_toward(focus, 1.0 if focused else 0.0, dt * 6.5)
 	var charge := sin(PI * actor.charging / Tuning.CHARGE)
-	position = Vector3(0.166, -0.153, -0.222) + Vector3(-0.036, -0.025, -0.021) * focus
-	position += Vector3(0.0, 0.012, 0.024) * kick + Vector3(-0.029, -0.052, 0.021) * charge
-	rotation.z = charge * 0.55
-	crystal.position = Vector3(-0.031, 0.085 + 0.003 * sin(spin * 2.0), -0.056)
+	# The dial is anchored in camera space while the hand and crystal animate under it.
+	var base := Vector3(0.166, -0.153, -0.222).lerp(Vector3(0.034, -0.164, -0.205), aim)
+	cuff.position = base + Vector3(0.0, 0.009, 0.026) * kick + Vector3(-0.029, -0.052, 0.021) * charge
+	cuff.rotation.z = 0.29 - 0.24 * aim + charge * 0.55
+	dial.pose(aim)
+	crystal.position = cuff.position + Vector3(-0.031, 0.085 + 0.003 * sin(spin * 2.0), -0.056)
+	crystal.position = crystal.position.lerp(Vector3(0, -0.078 + 0.003 * kick, -0.253), aim)
 	crystal.rotation.y = spin
-	crystal.scale = Vector3.ONE * (0.76 + 0.24 * actor.energy / Tuning.CAPACITY + 0.15 * kick)
+	crystal.scale = Vector3.ONE * (0.76 + 0.24 * actor.energy / Tuning.CAPACITY + 0.15 * kick) * (1.0 - 0.68 * aim)
 	core_material.emission_energy_multiplier = 0.25 + kick * 2.0 + charge * 0.9

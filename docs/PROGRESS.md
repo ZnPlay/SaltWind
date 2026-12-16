@@ -179,3 +179,12 @@
 - 0.5.0。開局可選簡單、中等、困難及專家。只影響 5 個對手，4 名隊友固定中等。模式、陣營與難度可保存，舊存檔預設死鬥、中等。`data/tuning.gd`、`game/bots/`、`game/match/match_controller.gd`、`ui/` 與 `tests/` 已更新。
 - Godot 4.8 Standard headless 的 [bots](evidence/m5/bots.txt) 32、[smoke](evidence/m5/smoke.txt) 39、[navigation](evidence/m5/navigation.txt) 43 及 [transitions](evidence/m5/transitions.txt) 3 項通過。四級各 100 次首次事件，反應中位數為 38、25、17、11 tick。聲音、遮擋、記憶失效、目的地更換與兩段卡住重試已查。20 次交錯模式重開與退出後回首頁的節點數皆為 24。
 - `tests/run.gd -- --suite=matches` 專門跑 288 場，支援從 0 起算的 `--offset`、`--count` 與 `--resume=1`。已核對最後一場正常寫檔與再次取用，同時確認 5 組無效批次參數都退出 2。另可用 `python3 tools/matches.py --workers 4 --resume` 分組跑，保留每場的 JSONL。完整資料在獨立副本執行中，待驗。
+
+### ADS　開鏡瞄準
+
+- 右鍵切換，設定中也可選按住、改綁鍵盤或側鍵，靈敏度調整範圍 20–100%，預設 68%。保留 M3 聚焦鍵。相機垂直視野從 75° 在 160 ms 內移到 48°，退出 130 ms，中途可反轉。使用單一相機，手套的星盤、準星和輸入倍率共用過渡曲線。補充能量、目標互動、暫停及出局皆會退出。
+- 新增 `game/visual/sun_dial.gd`、`tests/ads.gd`，更新控制器、HUD 與設定。相同命令換成 `--suite=ads` [30 項通過](evidence/m5/ads.txt)。包含 30、60、120 Hz 輸入時間步、中心投影、實際碰撞、消耗與傷害。smoke 42、controller 28 亦通過。Compatibility 1280 × 720 實際畫面確認星盤及設定頁，原生鍵鼠手感待驗。
+
+### M6 開始
+
+先建立西廊至中庭的兩級畫質樣板，確認視認、光照及成本，再套用至全圖。保留 M3 的地圖輸入和捷徑，進一步完成跑者、手部、動畫、音效和對照量測。

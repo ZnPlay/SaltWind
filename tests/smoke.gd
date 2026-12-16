@@ -64,10 +64,13 @@ func _settings_file() -> void:
 	a.data.volume = 0.42
 	a.data.mode = 1
 	a.data.difficulty = 3
+	a.data.ads_hold = true
+	a.data.ads_scale = 0.42
 	check(a.save_file(path) == OK and a.save_file(path) == OK, "Settings write and replace")
 	var b := Preferences.new()
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
+	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42), "ADS hold and gain persisted")
 	var old := a.data.duplicate(true)
 	old.version = 1
 	old.keys.focus = KEY_J
@@ -91,7 +94,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
 	DirAccess.remove_absolute(b.last_backup)
-	var invalid := {"version": "1", "team": [], "quality": {"value": 1}}
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "ads_hold": "true", "ads_scale": 0.1}
 	for field: String in invalid:
 		a.data = Preferences.DEFAULTS.duplicate(true)
 		a.data[field] = invalid[field]

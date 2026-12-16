@@ -12,7 +12,7 @@ const DEFAULT_KEYS := {
 const ACTIONS := {
 	"forward": "前進", "back": "後退", "left": "向左", "right": "向右",
 	"jump": "跳躍", "walk": "慢走", "crouch": "蹲下",
-	"fire": "發射脈衝", "focus": "切換聚焦", "charge": "補充能量",
+	"fire": "發射脈衝", "focus": "開鏡瞄準", "charge": "補充能量",
 	"use": "互動", "scores": "記分板",
 }
 const DEFAULTS := {
