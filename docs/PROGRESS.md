@@ -264,3 +264,7 @@
 
 - 以 Windows x64 Godot 4.8.stable.official.6b1d9928d 搭配同版官方範本，在 Wine 10 的 `Windows 實驗 7` 目錄執行 `bash tools/verify.sh all`。Bash、Python 及最後的打包工作在 Linux 上，Godot 的匯入、測試、匯出由 Windows 程式執行。相同 [15 組 330 項及 4 種負向退出碼](evidence/m7/windows-editor)均通過。20 條導航路徑、四級反應、中等雙方的兩場爆破及節點計數與 Linux 相符。
 - [Windows 編輯器各匯出包](evidence/m7/windows-editor/packages.txt)的 Windows 和 Mac PCK 都有 179 個項目，雜湊相同。[跨編輯器核對](evidence/m7/windows-editor/comparison.txt)發現主場景節點資料 4 bytes、31 個類別及 46 個 UID 的快取順序有差異，其餘 176 個項目相同。已比對兩份快取解析後的字典一致。另核對 Mac 的兩種架構與 ad hoc 簽章內容。玩家包採用上節 Linux 編輯器的同一次匯出。
+
+### M7　實際升級與批次對局
+
+- 2026-12-17（UTC+8）另從 `v0.3.0` 公開下載的 Windows 版，以舊介面實際儲存 K 跳躍、F 聚焦、反轉 Y 軸、音量 51% 與 90% 3D。舊版正常結束後，由 0.7.0 在同一個 Wine 個人資料夾中讀入，設定格式從 1 變成 2。逐項比對舊有偏好值相同，新增死鬥、中等、切換開鏡及 68% 開鏡靈敏度。使用原 F 鍵在 CT 死鬥完成開鏡、退鏡、10 人記分板、Alt+Tab 暫停、繼續、回首頁與退出。兩個 Windows 程序退出 0。[遷移測試結果](evidence/m7/input/migration.txt) · [實際畫面](evidence/m7/input/migrated-ads.png)。

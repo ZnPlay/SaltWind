@@ -77,6 +77,7 @@ python3 tools/matches.py --workers 4 --resume
 - Windows Release 在 Wine 10 的 120 dpi 顯示環境，切換 1280 × 720 視窗與 1600 × 1000 [全螢幕設定](evidence/m7/input/fullscreen_panel.png)，測試中畫質、3D 90%，再切回視窗。改為低畫質、K 跳躍、F 按住開鏡、開鏡靈敏度 53%、音量 51%、反轉垂直。選 T、爆破、困難，核對[開鏡](evidence/m7/input/04_ads.png)、[退鏡](evidence/m7/input/04_return.png)、[10 人記分板](evidence/m7/input/07_tab.png)與[失焦暫停](evidence/m7/input/08_pause.png)。[重新啟動的按鍵頁](evidence/m7/input/remap_restored.png)及[開鏡頁](evidence/m7/input/ads-restored.png)與設定檔相符。恢復預設仍保留這場的模式、陣營及對手等級。
 - 首次檢查時，測試程序在高負載下提早截圖，沒有捕捉到記分板。改為檢查雙方隊色、兩隊姓名及分數欄，準星四臂完全變色後才核對星盤。以畫面中心分別向右、下、左、上，在各 60° 區間每度量取一次深藍外圈半徑。四區中位數依序為 152、152、152.5、152.5 px。[ADS 與設定紀錄](evidence/m7/input/ads.txt) · [暫停與恢復](evidence/m7/input/focus.txt) · [字型 cmap 檢查](evidence/m7/input/fonts.txt)
 - Linux 編輯器實際渲染的[兩種畫質與兩個 renderer 對照](PROGRESS.md)包括定點的雙方角色、A 水塔與 B 陶窯。兩張 README 圖有預排的角色與鏡位。玩家包操作截圖則取自正常規則。另有[模型、動畫、材質檢查](evidence/m7/tests/presentation.txt)和[19 種音效及風聲循環驗證](evidence/m6/audio.txt)。聲音使用引擎內部的混音輸出與 Dummy 驅動，實體喇叭與耳機聽感待驗。
+- 升級測試從公開的 M3 Windows ZIP 開始，在獨立 Wine 設定檔中用舊版的[按鍵頁](evidence/m7/input/legacy_keys.png)綁定 K 跳躍、F 聚焦，另設垂直反轉、音量 51%、3D 90%。退出後以同一資料夾的設定開啟 0.7.0。[新版按鍵頁](evidence/m7/input/new_keys.png)顯示保留的按鍵，實際進入 CT 死鬥按 F [開鏡](evidence/m7/input/migrated-ads.png)再按一次離開。原有設定逐欄相同，只升級版本欄位並加入 4 個新欄位。[操作及設定比對](evidence/m7/input/migration.txt)
 
 ## 解壓、離線對局與穩定性
 

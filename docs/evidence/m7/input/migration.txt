@@ -1,0 +1,35 @@
+Saltwind 0.7.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a68716f4edb5e314e9a2e35705f8a0cb8a21ab81abf2ffe6e06223c90d7babd7
+EXE 34de8adaa1dda343766c6374fa84862dde29d8b9d274d6c5f249e7906000c30c
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 6985c3da0e1b7f5b0d14fa8ca2eb9df8c7633b74602b249718c9801c023bc4c4
+Focus lost, no change during pause, resume, home, quit OK
+   4.6 Window bounds (18874371, 1280, 720, 160, 140)
+  22.1 match 0 0 1
+  46.9 Focus window 0x1200003 game 0x1200003
+  48.8 Focus window 0x200020 game 0x1200003
+  51.4 Focus window 0x1200003 game 0x1200003
+  52.9 08_pause confirmed
+  63.7 09_pause_10
+  66.5 10_resume confirmed
+  70.9 11_home
+  72.0 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [112, 209, 169, 222, 251, 252, 266, 187, 243, 233]
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+  20.0 Old settings from M3 {'fullscreen': False, 'invert_y': True, 'keys': {'back': 83, 'charge': 82, 'crouch': 67, 'fire': -1, 'focus': 70, 'forward': 87, 'jump': 75, 'left': 65, 'right': 68, 'scores': 4194306, 'use': 69, 'walk': 4194325}, 'quality': 0, 'scale': 0.9, 'sensitivity': 0.115, 'team': 0, 'version': 1, 'volume': 0.51}
+  21.0 exit 0
+  13.8 New settings from M7 {'ads_hold': False, 'ads_scale': 0.68, 'difficulty': 1, 'fullscreen': False, 'invert_y': True, 'keys': {'back': 83, 'charge': 82, 'crouch': 67, 'fire': -1, 'focus': 70, 'forward': 87, 'jump': 75, 'left': 65, 'right': 68, 'scores': 4194306, 'use': 69, 'walk': 4194325}, 'mode': 0, 'quality': 0, 'scale': 0.9, 'sensitivity': 0.115, 'team': 0, 'version': 2, 'volume': 0.51}
+  13.8 M3 to M7 preserved all prior preferences and supplied the four new defaults
+  72.0 exit 0
+migrate7  1280 x 720, mode=0, side=0, skill=1
+normal HUD arms (255, 255, 255) at centre +/- 8
+ADS HUD arms (98, 200, 255) at centre +/- 24
+normal HUD arms (255, 255, 255) at centre +/- 8
+Median radius of blue band in 60-degree sectors (px, R D L U) [152.0, 152.0, 152.5, 152.5]
+36.2 03_play confirmed
+38.5 04_ads confirmed
+40.8 04_return confirmed
+46.5 07_tab confirmed
