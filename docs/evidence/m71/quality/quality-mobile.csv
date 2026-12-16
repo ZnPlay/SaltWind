@@ -1,0 +1,15 @@
+renderer,pass,variant,width,height,draws,primitives,mean_ms,p95_ms
+mobile,forward,low,1280,720,211,240690,144.075,162.675
+mobile,forward,medium,1280,720,259,404389,176.657,249.366
+mobile,forward,no_msaa,1280,720,259,404389,166.745,197.701
+mobile,forward,atlas_1k,1280,720,259,404389,164.846,192.444
+mobile,forward,contact_only,1280,720,233,393229,169.758,208.571
+mobile,forward,near_detail,1280,720,254,391135,167.312,187.095
+mobile,forward,baseline,1280,720,259,404389,170.012,197.344
+mobile,reverse,baseline,1280,720,259,404389,169.678,204.995
+mobile,reverse,near_detail,1280,720,254,391135,177.947,214.605
+mobile,reverse,contact_only,1280,720,233,393229,185.276,228.716
+mobile,reverse,atlas_1k,1280,720,259,404389,156.925,187.391
+mobile,reverse,no_msaa,1280,720,259,404389,171.400,207.203
+mobile,reverse,medium,1280,720,259,404389,174.190,226.924
+mobile,reverse,low,1280,720,211,240690,149.024,188.317

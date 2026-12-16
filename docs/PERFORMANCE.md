@@ -110,6 +110,49 @@
 - Compatibility 在中畫質下變慢。Mobile 的中畫質反而比低畫質快，但兩批的[虛擬機 CPU 排程](evidence/m71/scheduler.csv)有明顯差別。Mobile 的 6 輪低畫質在遊戲程序執行期間，Linux `/proc/stat` 記錄的 CPU steal time 比例中位數為 21.72%，6 輪中畫質為 9.58%。這是虛擬機等待主機提供 CPU 的時間比例，涵蓋遊戲啟動和關閉，屬於整個環境。各組的差異可能同時受渲染設定及排程波動影響。
 - 進場最慢的一幀為 4,643.59 ms。正式採樣最慢的一幀為 1,003.01 ms。進場的重點是素材上傳與 shader 準備。原生驗收時應分開記錄冷啟動和已有快取兩種情況。若硬體上同樣出現長幀，可依序檢查陰影、透明材質疊畫、抗鋸齒與可見距離，保留角色及目標的辨識度。若降解析度無效，再用 CPU profiler 檢查尋路、感知和逐幀配置。每次單獨修改並重測。
 
+## 追加檢查
+
+### 改變測試順序
+
+原本 28 輪先跑低畫質，再跑中畫質。為了釐清 Vulkan 的結果，使用相同的 Windows Release 和測試參數，在 1280 × 720 的 Mobile 上另做 4 對比較。每個模式有一對先低後中、另一對先中後低。每次都重新啟動，暖機至少 30 秒，再採樣 120 秒。這 8 輪有[獨立的逐幀檢查](evidence/m71/quality/paired.txt)和[排程資訊](evidence/m71/quality/scheduling.csv)，與前面 28 輪分開。
+
+| 順序 | 模式 | 畫質 | 平均 FPS | p95 ms | p99 ms | 最長 ms | > 50 ms | 節點 | CPU steal % |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [1 JSON](evidence/m71/quality/paired/tdm-mobile-low-1.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-low-1.csv) | 死鬥 | 低 | 7.347 | 179.092 | 218.985 | 272.639 | 882 | 15 | 6.37 |
+| [2 JSON](evidence/m71/quality/paired/tdm-mobile-medium-1.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-medium-1.csv) | 死鬥 | 中 | 6.408 | 195.452 | 228.928 | 358.952 | 770 | 14 | 5.57 |
+| [3 JSON](evidence/m71/quality/paired/demolition-mobile-medium-1.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-medium-1.csv) | 爆破 | 中 | 6.117 | 200.600 | 230.930 | 298.238 | 735 | 12 | 7.08 |
+| [4 JSON](evidence/m71/quality/paired/demolition-mobile-low-1.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-low-1.csv) | 爆破 | 低 | 6.710 | 203.112 | 274.013 | 454.949 | 806 | 14 | 8.56 |
+| [5 JSON](evidence/m71/quality/paired/tdm-mobile-medium-2.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-medium-2.csv) | 死鬥 | 中 | 5.900 | 225.256 | 282.222 | 365.860 | 708 | 12 | 9.39 |
+| [6 JSON](evidence/m71/quality/paired/tdm-mobile-low-2.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-low-2.csv) | 死鬥 | 低 | 6.742 | 191.626 | 229.480 | 292.513 | 810 | 15 | 9.75 |
+| [7 JSON](evidence/m71/quality/paired/demolition-mobile-low-2.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-low-2.csv) | 爆破 | 低 | 6.480 | 215.094 | 295.903 | 373.132 | 778 | 14 | 10.41 |
+| [8 JSON](evidence/m71/quality/paired/demolition-mobile-medium-2.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-medium-2.csv) | 爆破 | 中 | 6.173 | 200.337 | 259.628 | 362.271 | 741 | 12 | 6.89 |
+
+8 輪共採樣 960.74 秒，6,230 個間隔。每對都是低畫質的平均 FPS 較高。這次低與中畫質各 4 輪的平均 FPS 中位數分別為 6.73 和 6.15。p95 在死鬥的兩對都是低畫質較短，在爆破的兩對則是中畫質較短。先前中畫質平均幀率較高的現象無法穩定重現。考慮到排程、不同路段的可見物件和每輪的幀數均有差異，保留預設的低畫質。
+
+### 固定鏡位拆開比較
+
+以 Godot 4.8 Linux 編輯器檢查一個畫面。凍結在東側 CT 起點，攝影機朝西，10 位角色留在原位。除了低畫質整組，其餘都從中畫質開始，每次只改一項。正序跑一次，再按相反順序跑一次。每次先等 7 幀，再取 36 幀。下表為兩次的平均幀時間，單位 ms，數值愈小愈好。這組資料只用來比較各設定的渲染成本，沒有正常移動與對戰負載。
+
+| 單一變更 | Mobile 平均 ms | Compatibility 平均 ms |
+|---|---:|---:|
+| 低畫質整組 | 146.55 | 111.29 |
+| 中畫質整組 | 175.42 | 425.92 |
+| 中畫質第二次對照 | 169.84 | 407.80 |
+| 中畫質關閉 2× MSAA | 169.07 | 140.47 |
+| 中畫質陰影貼圖改為 1024 | 160.89 | 397.15 |
+| 中畫質角色只留接地陰影 | 177.52 | 397.78 |
+| 中畫質飾件距離從 46 改為 26 m | 172.63 | 398.67 |
+| 中畫質關閉陰影分割混合 | 原已關閉 | 402.97 |
+
+Compatibility 的差異集中在 2× MSAA。只關閉這個選項，正序及反序的每幀平均時間分別降到 142.63 與 138.30 ms。兩次的 draw call 及圖元數與中畫質相同。Mobile 關閉 MSAA 的差異小得多，單獨降低陰影貼圖尺寸帶來的改善較明顯。軟體渲染與真正的 GPU 對多重取樣的成本不同。Intel Mac 及 Windows 內顯若出現同樣的狀況，建議先切回低畫質，後續再用實機比較獨立控制抗鋸齒的效果。
+
+[使用的 GDScript](evidence/m71/quality/compare.gd)沿用專案的 `tools/profile_market.gd` 及同一份場景。原始紀錄包含 [Mobile](evidence/m71/quality/quality-mobile.csv) 及 [Compatibility](evidence/m71/quality/quality-gl_compatibility.csv) 的 draw call、圖元、平均和 p95。匯入專案後，在原始碼根目錄執行下列命令即可重測。請維持 1280 × 720 的視窗。
+
+```sh
+godot --path . --disable-vsync --resolution 1280x720 --audio-driver Dummy --rendering-method mobile --script res://docs/evidence/m71/quality/compare.gd
+godot --path . --disable-vsync --resolution 1280x720 --audio-driver Dummy --rendering-method gl_compatibility --script res://docs/evidence/m71/quality/compare.gd
+```
+
 ## M6 對照與做出的選擇
 
 - 保留 1K 材質及預先烘焙的 LightmapGI。西廊固定鏡位在同一個 OpenGL 軟體 renderer，以 1280 × 720、低畫質，等待 7 幀取 13 幀。[光照貼圖 BC6H](evidence/m6/lighting-bc6h.csv) 每幀平均 541.607 ms，關閉光照貼圖為 107.032 ms。只把光照貼圖改為 [RGBH](evidence/m6/lighting-rgbh.csv)，平均 106.618 ms。保留烘焙結果，接受 PCK 增加約 10 MiB。
