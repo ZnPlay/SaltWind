@@ -1,0 +1,64 @@
+Saltwind 0.7.1 Windows Release under Wine 10. Xvfb 3072x1920, 192 dpi.
+Public player ZIP ba5b9e181a4314d531c2f4d904cc724ce33f49ce7d872c6bbe67dcbe23562af0
+DPI and monitor scale queried in a separate Godot Windows editor process using the same private Wine display configuration.
+The actual game runs from the public ZIP. All input comes from the display server. No results are claimed for macOS Retina.
+3D scale 0.5, UI at window resolution, low quality. Launch, ADS, Tab, pause and resume only.
+Initial settings probe hit the button text. Rechecked 5 points on the two yellow backgrounds.
+
+QA os=Windows screen=(3072, 1920) dpi=192 window=(2560, 1600) scale=2.0
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+23.4 Window bounds (16777219, 2560, 1600, 256, 160)
+46.7 settings confirmed
+60.1 saved confirmed
+60.1 3D scale 0.5 window 2560 1600 UI scale 1.7777777777777777 offset 0.0 80.0
+65.9 02_setup confirmed
+97.1 03_ready confirmed
+135.8 03_play confirmed
+142.9 04_ads confirmed
+148.7 04_return confirmed
+152.7 07_tab confirmed
+156.3 08_pause confirmed
+161.9 10_resume confirmed
+165.1 pause_exit confirmed
+171.6 home confirmed
+173.8 exit 0
+Scoreboard, name glyph coverage (10 rows) [290, 304, 345, 325, 309, 207, 287, 302, 291, 280]
+Scoreboard, numeric glyph coverage (20 fields) [110, 106, 113, 109, 110, 103, 110, 106, 113, 109, 106, 96, 111, 99, 105, 95, 106, 96, 111, 99]
+hd71b-vk  2560 x 1600, mode=1, side=1, skill=0
+normal HUD arms (255, 255, 255) at centre +/- 16
+ADS HUD arms (255, 150, 98) at centre +/- 48
+First returning frame (within 6/255). Later post-pause frame all four arms = (255,255,255).
+returning HUD arms (255, 255, 255) at centre +/- 16
+Matched angular samples (of 60 in each sector) [60, 60, 60, 60]
+Median radius of blue band in 60-degree sectors (px, R D L U) [337.5, 338.0, 339.0, 339.0]
+ADS frame SHA-256 1b21630c2bc5a4c156e452e89047f5f782e0a8e1f3845e63698b205ff2e63642
+
+QA os=Windows screen=(3072, 1920) dpi=192 window=(1920, 1080) scale=2.0
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+6.0 Window bounds (16777219, 1920, 1080, 576, 420)
+14.8 settings confirmed
+22.0 saved confirmed
+22.0 3D scale 0.5 window 1920 1080 UI scale 1.3333333333333333 offset 0.0 0.0
+25.4 02_setup confirmed
+39.2 03_ready confirmed
+54.9 03_play confirmed
+57.8 04_ads confirmed
+60.1 04_return confirmed
+61.8 07_tab confirmed
+64.2 08_pause confirmed
+67.7 10_resume confirmed
+69.5 pause_exit confirmed
+74.1 home confirmed
+75.8 exit 0
+Scoreboard, name glyph coverage (10 rows) [149, 229, 249, 290, 277, 213, 282, 238, 256, 243]
+Scoreboard, numeric glyph coverage (20 fields) [105, 106, 102, 106, 102, 106, 102, 106, 102, 106, 92, 102, 92, 102, 92, 102, 92, 102, 92, 102]
+hd71b-gl  1920 x 1080, mode=0, side=0, skill=0
+normal HUD arms (255, 255, 255) at centre +/- 12
+ADS HUD arms (98, 200, 255) at centre +/- 36
+First returning frame (within 6/255). Later post-pause frame all four arms = (255,255,255).
+returning HUD arms (252, 254, 255) at centre +/- 12
+Matched angular samples (of 60 in each sector) [60, 60, 60, 60]
+Median radius of blue band in 60-degree sectors (px, R D L U) [228.0, 228.0, 228.5, 228.5]
+ADS frame SHA-256 2868d1cfc43cdbfc809d74430833ff865442a38e3ea7381230a8b7a30979bf21
+
+All high-DPI checks complete.

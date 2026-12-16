@@ -1,6 +1,6 @@
 # 《鹽風》開發紀錄
 
-**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 首批 0.7.0 試玩包已公開。0.7.1 正在驗證轉角繞行修正。原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
+**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 首批 0.7.0 試玩包與 0.7.1 修正版雙平台玩家包已公開。轉角繞行與回合提示已修正。完整離線長測與效能量測尚在進行，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
 
 ## 首版 M0 到 M3
 
@@ -372,3 +372,8 @@
 - 由 `0ea5a0d` 乾淨取出。用 Wine 10 與 Godot Windows x64 4.8 stable Standard 重新匯入、執行 `bash tools/verify.sh all`。[16 組共 347 項](evidence/m71/windows-final)通過，4 組負向測試退出碼都正確。20 次回首頁各 24 個節點，第 3 次至第 20 次靜態記憶體從 140,834,961 增至 140,840,589 bytes。[1,824 次轉角通行](evidence/m71/windows-final/obstruction.txt)無停滯重查，最慢 161 個物理步。
 - [Windows 編輯器的兩份匯出](evidence/m71/windows-final/packages.txt)共用相同的 PCK。[與 Linux 編輯器封裝內容相比](evidence/m71/windows-final/comparison.txt)有 176 / 179 項位元組完全相同。其餘為 31 個腳本類別及 46 個 UID 的快取排列，及主場景的 4 bytes。[4 份刻意破壞的資料包](evidence/m71/linux-final/damaged.txt)都在檢查階段被拒絕。
 - 以 GitHub 重新下載的 Windows Release 執行兩次斷網測試，分別是預設 Mobile 與 Compatibility。同一執行檔使用 WASAPI，音訊輸出到 Wine 連接的獨立 PulseAudio 17.0 虛擬裝置，只有 Saltwind 一條播放串流。從首頁進入 CT 死鬥簡單，於對局中切換 68%、0%、100% 和恢復預設 68%。兩次各在七個狀態[擷取 4 秒的數值](evidence/m71/input/audio.txt)，每次 192,000 個雙聲道取樣。暫停、靜音、回首頁都沒有輸出訊號。恢復音量後左右聲道皆有訊號。未測喇叭、耳機、裝置切換及端到端延遲。
+
+### M7　0.7.1 高 DPI 與 3D 縮放
+
+- 以 Wine 的獨立測試設定和 Xvfb 進行 [200% 顯示縮放](evidence/m71/input/scale200.txt)。Godot Windows 版回報 192 dpi、比例 2.0。用公開版 Windows 玩家包在設定頁將 3D 比例調至 50%。測試兩組視窗，分別為 [2560 × 1600 的 Mobile 爆破 T](evidence/m71/input/scale200.png) 及 1920 × 1080 的 Compatibility 死鬥 CT。兩組均可開局、開鏡、退鏡、顯示十人記分板、暫停、繼續和回首頁。
+- 首次設定頁探測落在按鈕文字，改為對照五個底色位置。星盤深藍邊帶在受光處的紅色分量達 20，將外部判色條件從只接受紅色分量小於 20 改為辨識深藍色範圍。開鏡時每個方向都測得邊帶，相對兩側的半徑中位數相差最多 1.5 px。[反例測試](evidence/m71/input/centering.txt)故意將取樣中心偏移 6 px，以及使用一般和退鏡畫面，全部正確排除。Compatibility 退鏡剛達一般視角判定時，準星四臂均為 RGB (252, 254, 255)，未通過初版的純白判定。核對原先允許 6 / 255 的畫面觸發條件，繼續對戰後四臂均為純白。這些是視窗定位與輸出檢查，未當成 Mac Retina 或效能成績。
