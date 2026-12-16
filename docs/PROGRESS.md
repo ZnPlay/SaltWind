@@ -326,3 +326,9 @@
 - 以 ZnPlay 建立 `downloads-v0.7.1` 分支，先上傳 Windows x64 和 macOS Universal 2 兩個玩家 ZIP。以未登入的 HTTP 請求按 [f326c71](https://github.com/ZnPlay/saltwind/commit/f326c71c60845bb8103904af2b5bc981ddcc7462) 下載，各回傳 200。[重驗兩包](evidence/m71/tests/public-packages.txt)的 ZIP 雜湊與乾淨建置相符，32 項內容、時間戳記及權限也相同。
 - [Windows Compatibility 啟動](evidence/m71/input/compatibility.txt)在 Wine 10、120 dpi、Xvfb 上斷網執行。切換 1280 × 720 視窗和 [1600 × 1000 全螢幕](evidence/m71/input/fullscreen_panel.png)，改為 K 跳躍、F 按住開鏡、開鏡靈敏度 53%、音量 51%、反轉垂直。進入爆破 T 困難，核對[按住與放開](evidence/m71/input/ads.txt)、[失焦暫停](evidence/m71/input/focus.txt)、恢復、回首頁、重新啟動及恢復預設。失焦後間隔超過 10 秒的兩次畫面完全相同。字型表[覆蓋 308 個所需非 ASCII 字元](evidence/m71/input/fonts.txt)。
 - 使用另一批 seed 57203–57205，3 組相鄰難度各跑兩模式並交換陣營，對照[原版](evidence/m71/pace-reference.jsonl)及[實驗版](evidence/m71/pace-pause.jsonl)各 36 場。實驗版讓 Bot 每次發出遊戲脈衝後有 33% 機率額外等 12 至 30 tick。兩版的較高難度都贏 36 場，爆破以 5 比 0 結束的次數從 16 / 18 變成 17 / 18。[對照紀錄](evidence/m71/pace.txt)不足以支持調整。交付版保留既有節奏，後續優先收集真人的失敗原因與兩隊勝差。
+
+### M7　0.7.1 舊設定、觀戰與啟動腳本
+
+- 以公開 M3 的[舊設定](evidence/m71/input/legacy_keys.png)啟動 0.7.1。Windows Release 在 Wine 10 保留原有偏好，版本欄位升級並補足 4 個預設值。[F 鍵開鏡](evidence/m71/input/migrated-ads.png)與再次按 F 退鏡，都在 CT 死鬥的遊戲視窗核對。[比對紀錄](evidence/m71/input/migration.txt)。
+- 以 Xvfb 對未修改的 Windows 版送出鍵鼠事件，T 側從中庭抵達 B。[ADS 和區內互動提示](evidence/m71/input/arrival.png)同時可見。另一次在第一回合出局後，隊友啟動 B。按 ← 觀戰[風鈴，75 HP](evidence/m71/input/view-left.png)，按 → 切換到[琥珀，100 HP](evidence/m71/input/view-right.png)，倒數繼續，之後正常暫停回首頁。
+- [Windows 啟動參數](evidence/m71/input/windows-batch.txt)在 Wine 的 `cmd.exe` 驗證。下載版 `Benchmark.cmd` 配合獨立的 Godot 參數記錄程式，兩模式各跑 3 次。低畫質、VSync、解析度、seed 與參數相符。無效模式回傳 2，失敗時中止並回傳 1。這項檢查不計入幀率數據。
