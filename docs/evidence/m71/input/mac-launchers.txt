@@ -1,0 +1,13 @@
+SHA-256 2f650c7d7ce987b7d28183e2ae8a43217fcaaa775d7ded1ae1a0e8189386c8e4 Saltwind-macOS-Universal.zip
+Godot 4.8 official template, games.saltwind.whitewell 0.7.1. macOS minimum 13.0 on both architectures.
+LLVM 19.1.7 object library on Debian. Read both slices independently of the export checks.
+arm64 Mach-O 64-bit executable, 33 sections, 70730464 bytes, SHA-256 cc789a069b34fcf647afc3db082d6f3ca92b64bde62d27792001144097bae73c
+x86_64 Mach-O 64-bit executable, 34 sections, 78481792 bytes, SHA-256 4464171f1e918728206ed6a14d2f6eb81e813d8988561b03bff2cb0340597528
+Launcher harness, Linux sh and Bash. Test doubles for uname, pmset and the program. No macOS runtime or hardware.
+Same scripts, Chinese and spaces in working paths. Invoked from outside the launchers directory.
+Compatibility.command: default renderer, extra arguments and nonzero exit propagation OK.
+Benchmark.command: arm64 tdm mobile 1600x900 3 power conditions x 3 runs: OK.
+Benchmark.command: arm64 demolition mobile 1600x900 3 power conditions x 3 runs: OK.
+Benchmark.command: x86_64 tdm gl_compatibility 1280x720 3 power conditions x 3 runs: OK.
+Benchmark.command: x86_64 demolition gl_compatibility 1280x720 3 power conditions x 3 runs: OK.
+Check default mode, quick option, overrides, early failure, invalid runs and missing execute bit: OK.

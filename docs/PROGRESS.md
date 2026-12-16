@@ -388,3 +388,8 @@
 
 - 使用 `launch71` 乾淨匯出並解壓的 Windows Release。Wine 10、Xvfb、Mobile / Vulkan、低畫質 1280 × 800、100% 3D、Dummy 音訊。外部測試程序限制遊戲使用 IPv4 / IPv6 TCP 及 UDP，並用 XTest 操作正式選單。以 T 對中等 Bot 進入爆破。核對右鍵開鏡與退鏡、移動、補充、Tab 和 Alt+Tab。切回暫停後相隔 10.7 秒的兩張畫面完全相同，恢復後繼續對戰。
 - [第一次離線檢查](evidence/m71/play/demo71.txt)在繼續後觀察 532.1 秒。[第 6 回合結算](evidence/m71/play/demo71-result.png)顯示雙方比數 CT 5 比 T 1，勝因為目標已解除，遊戲時間 5 分 25 秒。[再戰的記分板](evidence/m71/play/demo71-replay.png)顯示 1 位玩家及 9 名 Bot，比分歸零，所有擊敗數與出局數歸零。可回首頁並正常結束。未記錄停滯重查、額外搜尋重生點、任務逾時或腳本錯誤。
+
+### M7　0.7.1 Mac 玩家包獨立檢查
+
+- 核對來自 GitHub 公開連結的 `Saltwind-macOS-Universal.zip`，SHA-256 為 `2f650c7d7ce987b7d28183e2ae8a43217fcaaa775d7ded1ae1a0e8189386c8e4`。另解壓至中文和空白路徑，在 Linux [用 LLVM 19.1.7 分別讀取兩種架構](evidence/m71/input/mac-launchers.txt)。arm64 有 33 個 section，x86_64 有 34 個，均為 64 位元可執行檔。應用程式版本、識別碼、最低系統版本 13.0 和高解析度宣告均相符。
+- 在另一目錄使用包內相同的兩個 `.command`。用 Linux sh 和 Bash 自外部目錄啟動，另用替身回傳系統架構和電源狀態，記錄本應傳入主程式的參數。兩種架構 × 兩模式 × 三種電源狀態 × 三輪，36 次皆符合。預設 arm64 使用 Mobile 1600 × 900、x86_64 使用 Compatibility 1280 × 720。另驗證快速模式、覆寫預設、失敗時停止、錯誤退出碼、相容模式及任意參數中的空格。未在 Mac 上執行遊戲。
