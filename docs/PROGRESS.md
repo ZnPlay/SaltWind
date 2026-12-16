@@ -338,3 +338,9 @@
 - 用 Windows 編輯器在 Wine 10 載入第一批候選包 PCK，將玩家預先置於目標區，配合外部鍵鼠事件測試 E。CT 成功解除時，[舊畫面](evidence/m71/hud/before.png)中央顯示正確勝因，但頂端與小地圖仍顯示啟動中的狀態。
 - 在 `tests/demolition.gd` 加入 4 個 HUD 檢查。`godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=demolition --seed=42001` [確認兩項失敗](evidence/m71/hud/before.txt)。`ui/hud.gd` 於回合休息時顯示「回合結束」及實際勝因，同時取消金色區域標記。下一回合恢復提示。相同指令[重跑 62 項全數通過](evidence/m71/hud/after.txt)。
 - 規則、Bot、場景及輸入均未修改。先前的 `f326c71` 下載保留為比對用的早期候選包。下一步會另行匯出，更新下載分支並在新的版本上完成長測和效能量測。
+
+### M7　0.7.1 對照組與修正後檢查
+
+- 早期候選包在 960 × 540、120 dpi 的 [16 組開局](evidence/m71/input/first-launches.txt)都能進場、開鏡、退鏡、看 10 人記分板、暫停與回首頁。首次擷取視窗清單時，暫時的視窗已消失。外部測試程式改為只在 X11 回傳視窗消失時重讀清單，仍要求逐頁畫面及結束碼符合。
+- 在 Godot Windows 編輯器開啟相同 PCK，分別用相容模式與 Vulkan 做[四次受控 E 鍵測試](evidence/m71/hud/first-interactions.txt)。使用真實視窗輸入。場內有 9 名 Bot，預先將玩家放在 A 或 B 圈內，CT 場預設 B 已啟動。T 與 CT 皆能開鏡、按住自動退鏡、放開歸零、重新按住 180 或 300 tick 完成目標。第一批 Vulkan 的 CT 最後一幀仍是 0.1 秒，只有引擎記錄到勝因。修正後將等到結果真的呈現在視窗，另存畫面驗證。
+- 由 [0ea5a0d](https://github.com/ZnPlay/saltwind/commit/0ea5a0da111778d1f6a893b46e54b991aa76b76e) 重新匯入，Linux 編輯器 16 組共 347 項通過。失敗、參數、無案例及逾時分別回傳 1、2、3、124。20 次交錯開局後每次回到 24 個節點。第 3–20 次記憶體淨增加 5,628 bytes。
