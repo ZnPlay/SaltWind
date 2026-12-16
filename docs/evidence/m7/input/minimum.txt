@@ -1,0 +1,27 @@
+Saltwind 0.7.0, offline Windows x64 player under Wine 10, Compatibility, 120 dpi.
+Actual public ZIP, re-extracted to a folder with spaces and Chinese characters.
+ZIP SHA-256 209b4712b29a34a4aa42278b2d6f5b4c3de47f3e4918a25dfe37ffb5b78f5089
+One process. Match options via external events. Saved options checked at each launch.
+Game settings: first-run defaults, right-click toggle, low, 100% 3D. Start only, not results.
+ID  mode         side   skill    size     aim colour        min ink (name,stat)  IoU  pause home
+Glyph masks vs visually checked CT 01 and T 16: names, 9 Bot suffixes, 20 stats, gold player.
+IoU is the smallest pairwise intersection over union within a frame. Both swapped-side controls must fail.
+01 tdm          CT     Easy     960x540 (98, 200, 255)       73      52     1.000 OK  OK
+02 demolition   CT     Easy     960x540 (98, 200, 255)       73      52     1.000 OK  OK
+03 tdm          T      Easy     960x540 (255, 150, 98)       101     52     0.990 OK  OK
+04 demolition   T      Easy     960x540 (255, 150, 98)       101     52     1.000 OK  OK
+05 tdm          CT     Expert   960x540 (98, 200, 255)       73      52     1.000 OK  OK
+06 demolition   CT     Expert   960x540 (98, 200, 255)       73      52     1.000 OK  OK
+07 tdm          T      Expert   960x540 (255, 150, 98)       100     52     0.980 OK  OK
+08 demolition   T      Expert   960x540 (255, 150, 98)       101     52     1.000 OK  OK
+09 tdm          CT     Medium   960x540 (98, 200, 255)       73      52     1.000 OK  OK
+10 demolition   CT     Medium   960x540 (98, 200, 255)       73      52     1.000 OK  OK
+11 tdm          T      Medium   960x540 (255, 150, 98)       101     52     1.000 OK  OK
+12 demolition   T      Medium   960x540 (255, 150, 98)       101     52     1.000 OK  OK
+13 tdm          CT     Hard     960x540 (98, 200, 255)       73      52     1.000 OK  OK
+14 demolition   CT     Hard     960x540 (98, 200, 255)       73      52     1.000 OK  OK
+15 tdm          T      Hard     960x540 (255, 150, 98)       100     52     0.980 OK  OK
+16 demolition   T      Hard     960x540 (255, 150, 98)       101     52     1.000 OK  OK
+16/16 menu launches verified, both team colours, 10 scoreboard rows, pause + return for each.
+Exit code 0. No script errors. The Wine platform warnings are recorded separately.
+All four arms identical. Exact team colour at full ADS. Max normal/return delta from white: 2 of 255, tolerance 6.

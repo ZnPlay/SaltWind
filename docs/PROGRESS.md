@@ -285,3 +285,8 @@
 - 0.7.0 的兩個玩家 ZIP 已用 ZnPlay 上傳至 [downloads-v0.7.0](https://github.com/ZnPlay/saltwind/tree/c623042e3319ccf5daeea91d75c567533de44220)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
 - 斷網的 Windows x64 Release 由外部鍵鼠事件操作，Wine 10、Xvfb、低畫質、100% 3D。以預設 Mobile / Vulkan、1280 × 800、T、中等完成[爆破對局](evidence/m7/play/demo7.txt)。檢查[開鏡](evidence/m7/play/demo7-ads.png)、[第 4 回合 A 點倒數](evidence/m7/play/demo7-countdown.png)、[CT 5 比 0 解除獲勝](evidence/m7/play/demo7-result.png)，按再戰後[10 名角色全數到齊](evidence/m7/play/demo7-replay.png)。改用 Compatibility、1280 × 720、CT、中等打團隊死鬥，首場[45 比 50 結算](evidence/m7/play/soak7-result.png)及[再戰](evidence/m7/play/soak7-replay.png)。[CT 右鍵開鏡](evidence/m7/play/soak7-ads.png)與 T 的星盤四方向半徑中位數各相差最多 1 px。
 - [公開的 ZIP](evidence/m7/tests/public-packages.txt)和實際離線測試包的逐檔雜湊與 Unix 模式一致。用 Wine `cmd.exe` 和下載版的 `Benchmark.cmd` 做[傳參及失敗處理測試](evidence/m7/input/windows-batch.txt)。首次測試以 `OS.get_cmdline_args()` 檢查解析度與 VSync，這兩項參數已由 Godot 解析，清單為空。修正測試替身，讀取啟動後的視窗尺寸與 VSync 模式。死鬥與爆破各 3 次傳參正確，錯誤模式及中途出錯也能正常停止。效能數據另以完整玩家程式取得。
+
+### M7　下載版最小視窗驗證
+
+- 重新解壓 GitHub 的 Windows 包到含中文和空白的路徑。不改動包內檔案，Wine 10、120 dpi、斷網、960 × 540、Compatibility。於同一程序逐一選擇所有模式、陣營與難度。[16 / 16 開局](evidence/m7/input/minimum.txt)均確認選擇已寫入，進場後依序開鏡、退鏡、Tab、暫停、回首頁。第 16 次返回後正常結束。這項檢查未跑到結算。
+- 初次在準備期以固定秒數嘗試開鏡，視窗仍顯示準備倒數，按鍵未生效。改用計時欄顯示變動辨識比賽開始，再測通過。960 × 540 時角色名稱的亮點少於 1280 × 720，沿用大視窗的單一門檻會漏掉玩家。改為分開檢查玩家金色字、Bot 字樣、各列姓名與數字的字形重疊度。以第 1 及第 16 張檢視過的記分板為參考，最小交並比 0.980，對調 CT 與 T 參考時會判定失敗。

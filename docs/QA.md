@@ -101,6 +101,7 @@ python3 tools/matches.py --workers 4 --resume
 - 首次檢查時，測試程序在高負載下提早截圖，沒有捕捉到記分板。改為檢查雙方隊色、兩隊姓名及分數欄，準星四臂完全變色後才核對星盤。以畫面中心分別向右、下、左、上，在各 60° 區間每度量取一次深藍外圈半徑。四區中位數依序為 152、152、152.5、152.5 px。[ADS 與設定紀錄](evidence/m7/input/ads.txt) · [暫停與恢復](evidence/m7/input/focus.txt) · [字型 cmap 檢查](evidence/m7/input/fonts.txt)
 - Linux 編輯器實際渲染的[兩種畫質與兩個 renderer 對照](PROGRESS.md)包括定點的雙方角色、A 水塔與 B 陶窯。兩張 README 圖有預排的角色與鏡位。玩家包操作截圖則取自正常規則。另有[模型、動畫、材質檢查](evidence/m7/tests/presentation.txt)和[19 種音效及風聲循環驗證](evidence/m6/audio.txt)。聲音使用引擎內部的混音輸出與 Dummy 驅動，實體喇叭與耳機聽感待驗。
 - 升級測試從公開的 M3 Windows ZIP 開始，在獨立 Wine 設定檔中用舊版的[按鍵頁](evidence/m7/input/legacy_keys.png)綁定 K 跳躍、F 聚焦，另設垂直反轉、音量 51%、3D 90%。退出後以同一資料夾的設定開啟 0.7.0。[新版按鍵頁](evidence/m7/input/new_keys.png)顯示保留的按鍵，實際進入 CT 死鬥按 F [開鏡](evidence/m7/input/migrated-ads.png)再按一次離開。原有設定逐欄相同，只升級版本欄位並加入 4 個新欄位。[操作及設定比對](evidence/m7/input/migration.txt)
+- 下載 GitHub 的 Windows ZIP 再解壓，Wine 10、120 dpi、Compatibility、低畫質、100% 3D、遊戲允許的最小視窗 960 × 540。[16 組開局](evidence/m7/input/minimum.txt)使用同一程序，逐一點選 [2 模式 × 2 陣營 × 4 難度](evidence/m7/input/min-02-selection.png)，確認設定寫入。等比賽時鐘變動後，逐組檢查[開鏡](evidence/m7/input/min-02-dial.png)、退鏡、Tab、Esc 和回首頁。開鏡時四臂均為對應的隊色。退鏡回到小準星時每通道與純白最多差 2 / 255，預設取樣允差為 6。記分板以 [CT](evidence/m7/input/min-01-roster.png) 和 [T](evidence/m7/input/min-16-roster.png) 實際畫面為比對基準，核對 10 組姓名、9 處 Bot 字樣、20 個統計欄與玩家顏色。故意對調兩側的測試都被拒絕。16 組全通過，正常退出。這些是選單與操作檢查，不計入完整對局。
 
 ## 解壓、離線對局與穩定性
 
