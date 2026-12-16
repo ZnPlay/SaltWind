@@ -1,0 +1,8 @@
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+ERROR: CreateDispatcherQueueController failed with error 0x80004001.
+   at: create_queue (platform/windows/winrt_utils.cpp:328)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Failed to get SDR white level for adapterId: 0x00000000000003F4, id: 0
+   at: _get_sdr_white_level_for_hmonitor (platform/windows/display_server_windows.cpp:1821)

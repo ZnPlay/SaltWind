@@ -320,3 +320,9 @@
 
 - 另在 Wine 10 用 [Godot 4.8 Windows x64 編輯器](evidence/m71/windows-editor)重做 16 組、343 項測試與 4 組預期非零退出碼，全數符合。分別匯出 Windows、macOS，兩個 PCK 相同。[與 Linux 編輯器匯出比較](evidence/m71/windows-editor/comparison.txt)，179 個項目中有 176 個逐位元組一致。其餘差別限於兩個快取的排列和主場景中 4 bytes。兩份原始 PCK 通過檢查，另[故意破壞的 4 份副本](evidence/m71/tests/damaged.txt)均遭拒絕。
 - 用 seed 42001–42020 各交換陣營，跑[額外 40 場中等對中等爆破](evidence/m71/equal-42001.jsonl)。CT 贏 23 場、T 贏 17 場，10 場打滿 9 回合。297 回合內 CT 贏 164 次、T 贏 133 次。A 成功啟動 87 次、B 128 次，CT 解除 103 次。路徑失效、停滯重查、任務逾時及出界回復皆為 0。此組用來檢查陣營與場地差異，與規定的 288 場分開統計。
+
+### M7　0.7.1 公開下載與輸入
+
+- 以 ZnPlay 建立 `downloads-v0.7.1` 分支，先上傳 Windows x64 和 macOS Universal 2 兩個玩家 ZIP。以未登入的 HTTP 請求按 [f326c71](https://github.com/ZnPlay/saltwind/commit/f326c71c60845bb8103904af2b5bc981ddcc7462) 下載，各回傳 200。[重驗兩包](evidence/m71/tests/public-packages.txt)的 ZIP 雜湊與乾淨建置相符，32 項內容、時間戳記及權限也相同。
+- [Windows Compatibility 啟動](evidence/m71/input/compatibility.txt)在 Wine 10、120 dpi、Xvfb 上斷網執行。切換 1280 × 720 視窗和 [1600 × 1000 全螢幕](evidence/m71/input/fullscreen_panel.png)，改為 K 跳躍、F 按住開鏡、開鏡靈敏度 53%、音量 51%、反轉垂直。進入爆破 T 困難，核對[按住與放開](evidence/m71/input/ads.txt)、[失焦暫停](evidence/m71/input/focus.txt)、恢復、回首頁、重新啟動及恢復預設。失焦後間隔超過 10 秒的兩次畫面完全相同。字型表[覆蓋 308 個所需非 ASCII 字元](evidence/m71/input/fonts.txt)。
+- 使用另一批 seed 57203–57205，3 組相鄰難度各跑兩模式並交換陣營，對照[原版](evidence/m71/pace-reference.jsonl)及[實驗版](evidence/m71/pace-pause.jsonl)各 36 場。實驗版讓 Bot 每次發出遊戲脈衝後有 33% 機率額外等 12 至 30 tick。兩版的較高難度都贏 36 場，爆破以 5 比 0 結束的次數從 16 / 18 變成 17 / 18。[對照紀錄](evidence/m71/pace.txt)不足以支持調整。交付版保留既有節奏，後續優先收集真人的失敗原因與兩隊勝差。

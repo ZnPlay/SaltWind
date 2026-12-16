@@ -1,0 +1,16 @@
+pause168 matches 6 scores [[5, 0], [0, 5], [5, 0], [1, 5], [5, 0], [0, 5]]
+reference168 matches 6 scores [[5, 1], [0, 5], [5, 0], [0, 5], [5, 1], [0, 5]]
+reference208 matches 6 scores [[5, 0], [0, 5], [5, 0], [0, 5], [5, 0], [0, 5]]
+pause208 matches 6 scores [[5, 0], [0, 5], [5, 0], [0, 5], [5, 0], [0, 5]]
+reference248 matches 6 scores [[5, 0], [0, 5], [5, 0], [0, 5], [5, 0], [0, 5]]
+pause248 matches 6 scores [[5, 0], [0, 5], [5, 0], [0, 5], [5, 0], [0, 5]]
+reference48 matches 6 scores [[50, 27], [28, 50], [50, 26], [27, 50], [50, 26], [25, 50]]
+pause48 matches 6 scores [[50, 27], [28, 50], [50, 25], [30, 50], [50, 31], [25, 50]]
+reference88 matches 6 scores [[50, 27], [23, 50], [50, 30], [31, 50], [50, 31], [28, 50]]
+pause88 matches 6 scores [[50, 29], [29, 50], [50, 27], [28, 51], [50, 30], [26, 50]]
+reference128 matches 6 scores [[50, 27], [35, 50], [50, 34], [27, 50], [50, 27], [32, 50]]
+pause128 matches 6 scores [[50, 29], [31, 50], [50, 33], [28, 50], [50, 33], [32, 50]]
+reference 0 18 secs 137.5 lower score mean 28.39 ties 0 sweeps 0 higher wins 18
+reference 1 18 secs 97.1 lower score mean 0.11 ties 0 sweeps 16 higher wins 18
+pause 0 18 secs 142.0 lower score mean 28.94 ties 0 sweeps 0 higher wins 18
+pause 1 18 secs 94.8 lower score mean 0.06 ties 0 sweeps 17 higher wins 18
