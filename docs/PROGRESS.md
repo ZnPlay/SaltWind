@@ -349,3 +349,8 @@
 
 - [Linux 編輯器的完整 347 項檢查](evidence/m71/linux-final)與 Windows / macOS Release 匯出均已完成。PCK 各 179 個檔案，SHA-256 同為 `a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a`。[與第一批比較](evidence/m71/hud/delta.txt)共有 177 項逐位元組相同，只有 `ui/hud.gdc` 和序列化的主場景 4 bytes 有變。
 - [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 [Windows](https://github.com/ZnPlay/saltwind/commit/14a143b80883c09f9037f2a88061b8bdf2ff10d2) 與 [macOS](https://github.com/ZnPlay/saltwind/commit/016eded8418f9b049babc2775a376e6bd54c6897)，保留原有提交歷史。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
+
+### M7　0.7.1 玩家設定複驗
+
+- 由修正版 Windows 包[執行 Compatibility.cmd](evidence/m71/input/compatibility-final.txt)。相同 Wine 10、Xvfb 與 120 dpi，切換中畫質、90% 3D、全螢幕，再回到視窗改為低畫質。以 F [按住開鏡](evidence/m71/input/ads-final.png)與[放開](evidence/m71/input/return-final.png)。開鏡時準星四臂在螢幕中心外 24 px 取樣，皆為 T 隊色。退鏡後在 8 px 處皆為白色。[開鏡與讀檔](evidence/m71/input/ads-final.txt)及[暫停與恢復](evidence/m71/input/focus-final.txt)符合預期。
+- 用相同 M3 設定在修正版[重做升級、改鍵及 CT 對戰操作](evidence/m71/input/migration-final.txt)。所有既有偏好均保留，新欄位套用預設。此處核對遊戲資料與畫面，原生 DPI、鍵鼠硬體與實際聲音仍待驗。

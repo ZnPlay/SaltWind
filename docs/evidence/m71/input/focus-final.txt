@@ -1,0 +1,23 @@
+Saltwind 0.7.1, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+EXE a82408c3e11aec4a593b795016dc7476709d9f65db65d258d5b57ce3a860b7db
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: fb6ddec3572bee8d0b4d9dd13dba2732e8935c74ed06b8a5375383b867678998
+Focus lost, no change during pause, resume, home, quit OK
+   6.1 Window bounds (18874371, 1280, 720, 160, 140)
+  20.4 fullscreen config True 1 0.9
+  28.5 restored window False 1 0.9
+  55.7 match 1 1 2
+  80.5 Focus window 0x1200003 game 0x1200003
+  82.4 Focus window 0x200020 game 0x1200003
+  85.3 Focus window 0x1200003 game 0x1200003
+  86.8 08_pause confirmed
+  99.4 09_pause_10
+ 102.5 10_resume confirmed
+ 107.5 11_home
+ 108.8 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [207, 212, 169, 226, 252, 138, 266, 187, 242, 233]
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
