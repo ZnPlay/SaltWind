@@ -344,3 +344,8 @@
 - 早期候選包在 960 × 540、120 dpi 的 [16 組開局](evidence/m71/input/first-launches.txt)都能進場、開鏡、退鏡、看 10 人記分板、暫停與回首頁。首次擷取視窗清單時，暫時的視窗已消失。外部測試程式改為只在 X11 回傳視窗消失時重讀清單，仍要求逐頁畫面及結束碼符合。
 - 在 Godot Windows 編輯器開啟相同 PCK，分別用相容模式與 Vulkan 做[四次受控 E 鍵測試](evidence/m71/hud/first-interactions.txt)。使用真實視窗輸入。場內有 9 名 Bot，預先將玩家放在 A 或 B 圈內，CT 場預設 B 已啟動。T 與 CT 皆能開鏡、按住自動退鏡、放開歸零、重新按住 180 或 300 tick 完成目標。第一批 Vulkan 的 CT 最後一幀仍是 0.1 秒，只有引擎記錄到勝因。修正後將等到結果真的呈現在視窗，另存畫面驗證。
 - 由 [0ea5a0d](https://github.com/ZnPlay/saltwind/commit/0ea5a0da111778d1f6a893b46e54b991aa76b76e) 重新匯入，Linux 編輯器 16 組共 347 項通過。失敗、參數、無案例及逾時分別回傳 1、2、3、124。20 次交錯開局後每次回到 24 個節點。第 3–20 次記憶體淨增加 5,628 bytes。
+
+### M7　0.7.1 更新公開玩家包
+
+- [Linux 編輯器的完整 347 項檢查](evidence/m71/linux-final)與 Windows / macOS Release 匯出均已完成。PCK 各 179 個檔案，SHA-256 同為 `a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a`。[與第一批比較](evidence/m71/hud/delta.txt)共有 177 項逐位元組相同，只有 `ui/hud.gdc` 和序列化的主場景 4 bytes 有變。
+- [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 [Windows](https://github.com/ZnPlay/saltwind/commit/14a143b80883c09f9037f2a88061b8bdf2ff10d2) 與 [macOS](https://github.com/ZnPlay/saltwind/commit/016eded8418f9b049babc2775a376e6bd54c6897)，保留原有提交歷史。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
