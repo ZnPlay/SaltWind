@@ -1,141 +1,159 @@
 extends "res://tests/suite.gd"
 
-const MAIN := preload("res://game/main.tscn")
-const MAX_PHYSICS_FRAMES := Tuning.GAME_TICKS + Tuning.READY_TICKS + 120
-var pilot: BotController
-var pilot_life := -1
-var report: FileAccess
-var result_signals := 0
-var previous_energy := Tuning.CAPACITY
+# One normal 60 Hz match per row. Do not shortcut movement, clocks, damage, or objective holds.
+const MAX_STEPS := 9 * (Tuning.READY_TICKS + Tuning.ROUND_TICKS + Tuning.ACTIVE_TICKS + Tuning.ROUND_BREAK) + 180
+const DIRECTORY := "user://reports"
+var offset: int
+var end: int
+var resume: bool
+var signals := 0
+var signature: String
+
+
+func configure(start: int, count: int, continue_batch: bool) -> void:
+	offset = start
+	end = start + count
+	resume = continue_batch
+
+
+# First 48: the player's slot uses medium AI. Final 240: hold every seed and
+# actor index fixed while swapping the two adjacent skill profiles.
+func _spec(index: int) -> Dictionary:
+	if index < 48:
+		var side := (index / 12) % 2
+		var levels := [Tuning.MEDIUM, Tuning.MEDIUM]
+		levels[1 - side] = (index / 3) % 4
+		return {"index": index, "group": "play", "mode": index / 24, "side": side,
+			"levels": levels, "seed": seed_value + index % 3}
+	var slot := index - 48
+	var lower := (slot / 40) % 3
+	var high_side := slot % 2
+	return {"index": index, "group": "pair", "mode": slot / 120, "side": Tuning.CT,
+		"levels": [lower + 1 - high_side, lower + high_side], "seed": seed_value + (slot / 2) % 20}
+
+
+func _signature() -> String:
+	var files := PackedStringArray(["res://tests/matches.gd", "res://project.godot", MarketLayout.PATH])
+	for dir: String in ["res://game/match", "res://game/bots", "res://game/actors", "res://game/maps", "res://data"]:
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".gd") or file == "whitewell.tscn":
+				files.append(dir.path_join(file))
+	files.sort()
+	var text: String = Engine.get_version_info().string
+	for file in files:
+		text += FileAccess.get_sha256(file)
+	return text.sha256_text()
+
+
+func _completed(path: String) -> Dictionary:
+	var done := {}
+	if resume and FileAccess.file_exists(path):
+		var old := FileAccess.open(path, FileAccess.READ)
+		if old:
+			while old.get_position() < old.get_length():
+				var row: Variant = JSON.parse_string(old.get_line())
+				if row is Dictionary and row.get("signature") == signature and row.get("ok") == true:
+					var index: int = int(row.get("index", -1))
+					if index >= offset and index < end and row.get("seed") == _spec(index).seed:
+						done[index] = true
+	return done
 
 
 func run() -> bool:
-	DirAccess.make_dir_recursive_absolute("user://reports")
-	report = FileAccess.open("user://reports/tdm-%d.jsonl" % seed_value, FileAccess.WRITE)
-	if not report:
-		check(false, "Cannot create match report")
+	if DisplayServer.get_name() != "headless":
+		check(false, "Run batch simulations with --headless --fixed-fps 60")
 		return false
-	var main := MAIN.instantiate()
+	signature = _signature()
+	var path := DIRECTORY + "/matches-%d-%d-%d.jsonl" % [seed_value, offset, end - offset]
+	DirAccess.make_dir_recursive_absolute(DIRECTORY)
+	var done := _completed(path)
+	var append := resume and FileAccess.file_exists(path)
+	var file := FileAccess.open(path, FileAccess.READ_WRITE if append else FileAccess.WRITE)
+	if not file:
+		check(false, "Cannot write " + path)
+		return false
+	if append:
+		file.seek_end()
+		file.store_string("\n") # A previous process may have stopped during a write.
+	print("BATCH ", JSON.stringify({"path": ProjectSettings.globalize_path(path), "signature": signature}))
+	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
-	for side in 2:
-		for i in 3:
-			await _full_match(main, side, seed_value + i)
-			if not failures.is_empty():
-				break
+	for index in range(offset, end):
+		if done.has(index):
+			check(true, "Resume verified row %d" % index)
+			continue
+		var spec := _spec(index)
+		last_event = "Simulating %d seed %d" % [index, spec.seed]
+		var row := await _play(main, spec)
+		row.signature = signature
+		var line := JSON.stringify(row)
+		file.store_line(line)
+		file.flush()
+		print("MATCH ", line)
+		check(row.ok and file.get_error() == OK, "Match %d seed %d" % [index, spec.seed])
 		if not failures.is_empty():
 			break
-	if failures.is_empty():
-		await _cycles(main)
-	report.close()
 	main.queue_free()
+	file.close()
 	await tree.process_frame
 	return true
 
 
-func _drive(game: MatchController) -> ActorCommand:
-	if pilot_life != game.player.life:
-		pilot_life = game.player.life
-		pilot.reset()
-		previous_energy = Tuning.CAPACITY
-	if previous_energy > game.player.energy:
-		pilot.brain.new_error()
-	previous_energy = game.player.energy
-	if BotPerception.scheduled(game.player.actor_id, game.tick):
-		pilot.brain.perceive(BotPerception.observe(game.player, game.actors, game.tick),
-			BotPerception.listen(game.player, game.sounds, game.tick), game.tick)
-	return pilot.sample(game.tick)
+func _ended(_id: int) -> void:
+	signals += 1
 
 
-func _on_end(_serial: int) -> void:
-	result_signals += 1
-
-
-func _full_match(main: Node, side: int, value: int) -> void:
-	last_event = "TDM %s %d" % [Tuning.TEAM_CODES[side], value]
-	main.start_match(side, false, value)
+func _play(main: Node, spec: Dictionary) -> Dictionary:
+	main.prefs.data.mode = spec.mode
+	main.prefs.data.team = spec.side
+	main.prefs.data.difficulty = spec.levels[1 - spec.side]
+	main.start_match(spec.side, false, spec.seed)
 	var game: MatchController = main.arena
-	await frames(8)
-	if game.phase != MatchController.Phase.READY:
-		check(false, "Map not ready")
-		return
-	game.ended.connect(_on_end)
-	result_signals = 0
-	pilot_life = -1
-	pilot = BotController.new(game.player, game.market.layout.goals, value + 3511)
-	game.pilot = _drive
-	for i in MAX_PHYSICS_FRAMES:
+	game.automated_player = true
+	if spec.group == "pair":
+		game.levels = PackedInt32Array(spec.levels)
+	signals = 0
+	game.ended.connect(_ended)
+	for i in MAX_STEPS:
 		await tree.physics_frame
-		if game.phase == MatchController.Phase.RESULTS:
+		if not is_instance_valid(game) or game.phase == MatchController.Phase.RESULTS:
 			break
-	var rules := game.rules
-	var kills := PackedInt32Array([0, 0])
-	var repaths := pilot.navigator.repaths
-	var failures_to_move := pilot.lost_paths
-	for bot in game.bots:
+	spec.ok = false
+	if not is_instance_valid(game) or not game.rules:
+		spec.error = "Map load failed"
+		return spec
+	var result := game.rules
+	var repaths := 0
+	var replans := 0
+	var roster_ok := game.actors.size() == 10 and game.bots.size() == 9 and game._controllers.size() == 10
+	for bot in game._controllers:
 		repaths += bot.navigator.repaths
-		failures_to_move += bot.lost_paths
+		replans += bot.lost_paths
+		roster_ok = roster_ok and bot.brain.level == spec.levels[bot.actor.team]
+	var kills := [0, 0]
 	for actor in game.actors:
-		kills[actor.team] += rules.eliminations[actor.actor_id]
-	var summary := {
-		"mode": "tdm", "team": Tuning.TEAM_CODES[side], "seed": value,
-		"score": Array(rules.score), "tick": game.tick, "reason": rules.reason_text(),
-		"recovery": game.recovery_count, "expanded": game.spawns.fallback_count,
-		"repaths": repaths, "replans": failures_to_move, "player": rules.eliminations[0],
-		"signals": result_signals, "actors": game.actors.size(),
-	}
-	print("MATCH ", JSON.stringify(summary))
-	report.store_line(JSON.stringify(summary))
-	report.flush()
-	check(game.tick <= Tuning.GAME_TICKS and game.tick > 0 and game.phase == MatchController.Phase.RESULTS and
-		(result_signals == 1 and main.results != null), "Complete %s %d" % [summary.team, value])
-	check(rules.score == kills and game.tdm.pending.is_empty() and game.recovery_count == 0, "Valid score and no escape")
-	check(game.bots.size() == 9 and game.actors.size() == 10 and rules.pulses[0] > 0, "Simulated player plus nine")
-	if main.results:
-		game.pilot = Callable()
-		pilot = null
-		main.results.replay_button.pressed.emit()
-		await frames(6)
-		var fresh: MatchController = main.arena
-		check(fresh.phase == MatchController.Phase.READY and fresh.actors.size() == 10 and fresh.bots.size() == 9 and
-			fresh.team == side and fresh.rules.score == PackedInt32Array([0,0]), "Replay has ten and resets")
+		kills[actor.team] += result.eliminations[actor.actor_id]
+	var valid_result := false
+	if game.demolition:
+		var r := game.demolition
+		valid_result = (r.match_over() and r.round_id == r.history.size() and r.round_id <= 9
+			and r.score[0] + r.score[1] == r.round_id and r.score[r.winner] == 5)
+		spec.rounds = r.history
+		spec.activations = r.activations
+		spec.disarms = r.disarms
+		spec.handoffs = game.director.handoffs
+		spec.expired_tasks = game.director.expired_tasks
+	else:
+		valid_result = (Array(result.score) == kills and game.tdm.pending.is_empty()
+			and game.tick <= Tuning.GAME_TICKS and (game.tick == Tuning.GAME_TICKS
+			or result.score[0] >= Tuning.SCORE_LIMIT or result.score[1] >= Tuning.SCORE_LIMIT))
+	spec.merge({"score": Array(result.score), "winner": result.winner, "reason": result.reason_text(),
+		"kills": kills, "tick": game.tick, "signals": signals, "repaths": repaths, "replans": replans,
+		"expanded": game.spawns.fallback_count, "recovery": game.recovery_count, "players": game.actors.size()})
+	spec.ok = (roster_ok and valid_result and game.phase == MatchController.Phase.RESULTS
+		and signals == 1 and main.results != null and game.recovery_count == 0)
+	if not spec.ok:
+		spec.error = "Invalid roster, clock, recovery, score or completion"
 	main.show_menu()
 	await frames(3)
-
-
-func _cycles(main: Node) -> void:
-	var counts: Array[int] = []
-	var usage: Array[int] = []
-	var valid := true
-	var twenty_signals := 0
-	for i in 20:
-		var side := i % 2
-		main.menu.show_setup()
-		main.menu._choose(side)
-		main.menu.start_button.pressed.emit()
-		await frames(6)
-		var session: MatchController = main.arena
-		valid = valid and session.actors.size() == 10 and session.bots.size() == 9 and session.team == side
-		valid = valid and session.ended.get_connections().size() == 1 and session.spawns._candidates.size() == 40
-		var weak_session: WeakRef = weakref(session)
-		session.ready_left = 1
-		await frames(3)
-		if i % 3 == 0:
-			main.pause_game()
-			main.resume_game()
-		session.tick = Tuning.GAME_TICKS - 1
-		await frames(2)
-		twenty_signals += int(main.results != null)
-		if i % 2:
-			main.results.setup.emit()
-			valid = valid and main.menu.setting_up and main.menu.side == side
-			main.menu.show_home()
-		else:
-			main.results.home.emit()
-		await frames(4)
-		valid = valid and weak_session.get_ref() == null and not tree.paused
-		counts.append(tree.get_node_count())
-		usage.append(OS.get_static_memory_usage())
-	print("CYCLES nodes=",counts," bytes=",usage)
-	check(valid and twenty_signals == 20, "R10 twenty returns, one live session and connection")
-	check(counts.min() == counts.max(), "R10 no node or timer growth")
-	check(usage[-1] - usage[2] < 2 * 1024 * 1024, "R10 static memory delta <2 MiB after warm-up")
+	return spec

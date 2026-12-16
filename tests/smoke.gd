@@ -17,6 +17,19 @@ func run() -> bool:
 	check(main.menu.side == 0, "Default CT")
 	main.menu._choose(1)
 	check(main.menu.side == 1, "Select T")
+	main.menu._mode(Tuning.DEMOLITION)
+	main.menu._difficulty(3)
+	main.menu.start_button.pressed.emit()
+	await frames(8)
+	var arena: MatchController = main.arena
+	var medium := 0
+	var expert := 0
+	for bot in arena.bots:
+		medium += int(bot.actor.team == arena.team and bot.brain.level == 1)
+		expert += int(bot.actor.team != arena.team and bot.brain.level == 3)
+	check(arena.demolition != null and medium == 4 and expert == 5, "Exact 4 medium allies / 5 expert enemies")
+	main.show_menu(true)
+	check(main.menu.difficulty == 3 and main.menu.mode == Tuning.DEMOLITION and main.menu.side == 1, "Repeat all settings")
 	main.menu.show_home()
 	main.show_settings()
 	var panel: SettingsPanel = main.settings
@@ -49,10 +62,12 @@ func _settings_file() -> void:
 	a.data.team = 1
 	a.data.invert_y = true
 	a.data.volume = 0.42
+	a.data.mode = 1
+	a.data.difficulty = 3
 	check(a.save_file(path) == OK and a.save_file(path) == OK, "Settings write and replace")
 	var b := Preferences.new()
 	b.load_file(path)
-	check(b.data.team == 1 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
+	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
 	var old := a.data.duplicate(true)
 	old.version = 1
 	old.keys.focus = KEY_J

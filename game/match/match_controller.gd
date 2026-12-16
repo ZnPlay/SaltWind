@@ -27,6 +27,7 @@ var _spawn_points := PackedVector3Array()
 var _controllers: Array[BotController] = []
 # Test-only player adapter uses exactly the movement and perception path of a teammate.
 var automated_player := false
+var levels := PackedInt32Array([Tuning.MEDIUM, Tuning.MEDIUM])
 var spawns: SpawnSelector
 var feed: Array[Dictionary] = []
 var last_out := ""
@@ -62,6 +63,7 @@ func setup(settings: Preferences, side: int, serial: int) -> void:
 	match_id = serial
 	prefs = settings
 	team = side
+	levels[1 - side] = prefs.data.difficulty
 	controls = PlayerController.new(prefs)
 	simulation_only = DisplayServer.get_name() == "headless"
 
@@ -113,11 +115,11 @@ func _begin() -> void:
 			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing)
 			teams.append(side)
 			_spawn_points.append(at)
-			var bot := BotController.new(actor, layout.goals, seed_value + actor.actor_id * 7919)
+			var bot := BotController.new(actor, layout.goals, seed_value + actor.actor_id * 7919, levels[side])
 			bot.initial_goal = initial[i] if i > 0 else layout.center("E" if team == Tuning.CT else "W")
 			bots.append(bot)
 	if automated_player:
-		_controllers.append(BotController.new(player, layout.goals, seed_value))
+		_controllers.append(BotController.new(player, layout.goals, seed_value, levels[team]))
 	_controllers.append_array(bots)
 	if prefs.data.mode == Tuning.DEMOLITION:
 		demolition = DemolitionRules.new(match_id, teams)

@@ -15,10 +15,11 @@ var radius_squared := 0.0
 var operator := false
 
 
-func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int) -> void:
+func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int,
+		difficulty: int = Tuning.MEDIUM) -> void:
 	actor = body
 	patrol = goals
-	brain = BotBrain.new(random_seed)
+	brain = BotBrain.new(random_seed, difficulty)
 	navigator = SaltNavigator.new(actor)
 	reset()
 
@@ -90,7 +91,7 @@ func _objective_step(tick: int) -> void:
 	cmd.move = navigator.next_direction()
 	var look := cmd.move
 	if cmd.move.is_zero_approx():
-		var toward := brain.last_point if tick >= brain.response_at and brain.last_point.is_finite() else brain.heard
+		var toward := brain.attention(tick)
 		if toward.is_finite():
 			look = toward - actor.position
 		else:
@@ -110,7 +111,7 @@ func _roam(tick: int) -> void:
 		navigator.intend(brain.pick_goal(actor.position, patrol, navigator.goal))
 		brain.state = BotBrain.State.ROAM
 	if BotPerception.scheduled(actor.actor_id, tick):
-		var chase := brain.last_point if brain.last_point.is_finite() and tick >= brain.response_at else brain.heard
+		var chase := brain.attention(tick)
 		if chase.is_finite():
 			chase.y = 0
 			if chase.distance_squared_to(_last_chase) > 4.0 and chase.distance_squared_to(actor.position) > 4.0:

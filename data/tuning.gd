@@ -43,12 +43,14 @@ const MAP_LIMIT := 160.0
 const WORLD := 1
 const BODY := 2
 
-# M3 uses one shared medium preset. Reaction time is measured from perception.
+# Physical movement, vision cone and turn rate are shared by every level.
+# Millisecond ranges are rounded up once by BotBrain.
 const THINK_EVERY := 6
-const REACT_MIN := ceili(0.35 * HZ)
-const REACT_MAX := ceili(0.50 * HZ)
-const MEMORY := 2 * HZ
-const MAX_ERROR := deg_to_rad(4.0)
+const MEDIUM := 1
+const LEVELS := ["簡單", "中等", "困難", "專家"]
+const RESPONSE_MS := [Vector2i(550, 750), Vector2i(350, 500), Vector2i(230, 320), Vector2i(150, 210)]
+const MEMORY_TICKS := [HZ, 2 * HZ, 3 * HZ, 4 * HZ]
+const ERROR_DEGREES := [6.0, 4.0, 2.5, 1.5]
 const VIEW_COS := cos(deg_to_rad(59.0))
 const TURN_PER_TICK := deg_to_rad(270.0) / HZ
 const HEARING := 23.0

@@ -1,10 +1,13 @@
 extends SceneTree
 
 const Suite = preload("res://tests/suite.gd")
-const SUITES := ["smoke", "controller", "movement", "navigation", "bots", "rules", "clock", "matches", "demolition", "rounds"]
+const SUITES := ["smoke", "controller", "movement", "navigation", "bots", "rules", "clock", "matches", "demolition", "rounds", "transitions"]
 var selected := ""
 var seed_value := 42001
 var timeout := 600
+var offset := 0
+var count := 0
+var resume := false
 var start_ms := 0
 var active: Suite
 var done := false
@@ -35,10 +38,29 @@ func _options() -> bool:
 					return false
 				seed_value = int(pair[1])
 			"--timeout":
-				if not pair[1].is_valid_int() or int(pair[1]) < 1 or int(pair[1]) > 7200:
+				if not pair[1].is_valid_int() or int(pair[1]) < 1 or int(pair[1]) > 86400:
 					return false
 				timeout = int(pair[1])
+			"--offset", "--count":
+				if not pair[1].is_valid_int() or pair[1].length() > 3:
+					return false
+				if pair[0] == "--offset":
+					offset = int(pair[1])
+				else:
+					count = int(pair[1])
+			"--resume":
+				if pair[1] not in ["0", "1"]:
+					return false
+				resume = pair[1] == "1"
 			_: return false
+	if selected == "matches":
+		if not seen.has("--timeout"):
+			timeout = 86400
+		if not seen.has("--count"):
+			count = 288 - offset
+		return offset >= 0 and count > 0 and offset + count <= 288
+	if seen.has("--offset") or seen.has("--count") or seen.has("--resume"):
+		return false
 	return selected in SUITES or selected in ["self_fail", "self_empty", "self_timeout"]
 
 
@@ -59,6 +81,8 @@ func _start() -> void:
 		active = script.new()
 		active.tree = self
 		active.seed_value = seed_value
+		if selected == "matches":
+			active.call("configure", offset, count, resume)
 		var complete: Variant = await active.call("run")
 		if complete != true:
 			_finish(1, "incomplete test")
@@ -90,7 +114,10 @@ func _finish(code: int, reason: String) -> void:
 	}
 	var dir := "user://reports"
 	DirAccess.make_dir_recursive_absolute(dir)
-	var file := FileAccess.open(dir + "/test-%s.json" % (selected if code != 2 else "invalid"), FileAccess.WRITE)
+	var report_name := selected if code != 2 else "invalid"
+	if report_name == "matches":
+		report_name += "-%d-%d-%d" % [seed_value, offset, count]
+	var file := FileAccess.open(dir + "/test-%s.json" % report_name, FileAccess.WRITE)
 	var saved := false
 	if file:
 		file.store_string(JSON.stringify(result, "  "))

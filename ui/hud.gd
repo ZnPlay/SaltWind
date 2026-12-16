@@ -242,7 +242,7 @@ func _feed() -> void:
 func _scoreboard(mid: Vector2) -> void:
 	var corner := mid - Vector2(505, 214)
 	draw_rect(Rect2(corner, Vector2(1010, 428)), SwUI.PANEL)
-	_label("白井市集     /     " + Tuning.MODES[game.prefs.data.mode], corner + Vector2(505, 49), 25)
+	_label("白井市集     /     " + Tuning.MODES[game.prefs.data.mode] + "    /    " + Tuning.LEVELS[game.prefs.data.difficulty], corner + Vector2(505, 49), 25)
 	for side in 2:
 		var base := corner + Vector2(32 + side * 484, 80)
 		draw_rect(Rect2(base, Vector2(462, 3)), _color(side))

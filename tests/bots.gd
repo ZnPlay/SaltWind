@@ -2,20 +2,39 @@ extends "res://tests/suite.gd"
 
 func run() -> bool:
 	var rng := BotBrain.new(seed_value)
-	var delays: Array[int] = []
-	var errors_ok := true
-	for i in 100:
-		rng.clear()
-		var contact := {"id": 0, "point": Vector3(1, 1, 1), "tick": 7}
-		rng.perceive(contact, Vector3.INF, 7)
-		delays.append(rng.response_at - 7)
-		rng.advance(rng.response_at - 1)
-		errors_ok = errors_ok and rng.state == BotBrain.State.OBSERVE
-		rng.advance(rng.response_at)
-		errors_ok = errors_ok and rng.state == BotBrain.State.ENGAGE and rng.error.length() <= Tuning.MAX_ERROR + 0.0001
-	delays.sort()
-	check(delays.min() >= 21 and delays.max() <= 30 and errors_ok, "100 medium reactions [%d,%d] median=%d ticks" %
-		[delays[0], delays[-1], delays[50]])
+	var previous_median := 1000
+	for level in 4:
+		var brain := BotBrain.new(seed_value, level)
+		var delays: Array[int] = []
+		var errors_ok := true
+		var peak := 0.0
+		for i in 100:
+			brain.clear()
+			var contact := {"id": 0, "point": Vector3(1, 1, 1), "tick": 7}
+			brain.perceive(contact, Vector3.INF, 7)
+			delays.append(brain.response_at - 7)
+			brain.advance(brain.response_at - 1)
+			errors_ok = errors_ok and brain.state == BotBrain.State.OBSERVE
+			brain.advance(brain.response_at)
+			peak = maxf(peak, rad_to_deg(brain.error.length()))
+			errors_ok = errors_ok and brain.state == BotBrain.State.ENGAGE and brain.error.length() > 0.0
+		delays.sort()
+		var times: Vector2i = Tuning.RESPONSE_MS[level]
+		check(delays.min() * 1000 >= times.x * 60 and delays.max() * 1000 <= times.y * 60 + 1000
+			and delays[50] < previous_median, "R09 level %d n=100 delays [%d,%d] median=%d ticks" %
+			[level, delays[0], delays[-1], delays[50]])
+		previous_median = delays[50]
+		check(errors_ok and peak <= Tuning.ERROR_DEGREES[level] + 0.0001,
+			"R09 level %d no early reaction, peak error %.4f deg" % [level, peak])
+		var expiry := 7 + (level + 1) * 60
+		brain.perceive({}, Vector3.INF, 9)
+		brain.advance(expiry - 1)
+		var before := brain.last_id
+		brain.advance(expiry)
+		check(before == 0 and brain.last_id == -1 and not brain.last_point.is_finite(), "R09 memory level %d" % level)
+		brain.perceive({}, Vector3.ONE, expiry)
+		check(not brain.attention(expiry).is_finite() and brain.attention(brain.listen_at) == Vector3.ONE,
+			"R09 delayed sound response %d" % level)
 	var yard := PracticeYard.new()
 	tree.root.add_child(yard)
 	var watcher := SaltActor.new()
@@ -42,13 +61,27 @@ func run() -> bool:
 					lags.append(observation.tick - onset)
 	lags.sort()
 	check(lags == [0, 1, 2, 3, 4, 5], "First visible to perception lag %s ticks" % str(lags))
+	var observers: Array[BotBrain] = []
+	for level in 4:
+		var observer := BotBrain.new(seed_value, level)
+		observer.perceive(snapshot, Vector3.INF, 6)
+		observers.append(observer)
 	rng.clear()
 	rng.perceive(snapshot, Vector3.INF, 6)
 	var previous := rng.last_point
 	for i in 5:
 		runner.position = Vector3(-6 + 0.18 * i, 0.01, -3 - i)
 		await frames(2)
-		rng.perceive(BotPerception.observe(watcher, actors, 12 + i * 6), Vector3.INF, 12 + i * 6)
+		var hidden := BotPerception.observe(watcher, actors, 12 + i * 6)
+		rng.perceive(hidden, Vector3.INF, 12 + i * 6)
+		for observer in observers:
+			observer.perceive(hidden, Vector3.INF, 12 + i * 6)
+	for observer in observers:
+		check(not observer.visible and observer.last_point == previous and observer.last_seen == 6,
+			"R09 silent behind cover level %d" % observer.level)
+		observer.advance(6 + observer.memory)
+		check(observer.last_id == -1 and not observer.last_point.is_finite(),
+			"R09 forget unobserved actor level %d" % observer.level)
 	check(not rng.visible and rng.last_point == previous and rng.last_seen == 6, "Silent hidden movement not observed")
 	rng.advance(125)
 	check(rng.last_point == previous, "Memory available before expiry")

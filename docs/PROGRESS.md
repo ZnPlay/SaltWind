@@ -169,3 +169,13 @@
 - `game/match/` 共用統計帳本、獨立回合與死鬥規則，先收齊同 tick 的命中，再結算存活角色的個人進度、全滅及期限。`game/bots/objective_director.gd` 為兩隊分別指派可達目標，執行者出局或停滯就重選。`game/visual/zone_beacon.gd` 與 `ui/` 顯示晶體、互動、回合及比分。`settings/preferences.gd` 升級舊設定時保留改鍵，修正 JSON 數值型別驗證。
 - `godot --headless --path . --import` 後使用 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=demolition --seed=42001` 通過 [55 項檢查](evidence/m4/demolition.txt)。包括 R03–R08、R11、無對手干擾的雙階段互動。換成 `--suite=rounds` 通過 [8 項檢查](evidence/m4/rounds.txt)，兩側玩家欄位由相同 Bot 操作，分別 6、8 回合正常結算與再戰。另跑 smoke 37、controller 28、rules 37、navigation 43、bots 9，全通過。
 - Linux Compatibility 軟體渲染檢視 1280 × 720 的選邊、圈內提示、玩家出局、隊友觀戰、固定鏡頭、下一回合。觀戰雷達地名已跟隨鏡頭，測試程式改經正常退出讓音效結束，重跑無資源洩漏訊息。尚待原生 Windows / macOS 驗證。下一步為四級難度與對照測試。
+
+### M5 開始
+
+加入四級對手與量化的反應、視覺記憶、聲音及方向誤差，支援連續 seed、同場景交換兩隊難度、分段紀錄與續跑。共用玩家與 Bot 的移動、能量、生命、互動時間和碰撞。
+
+### M5　選單與反應測試
+
+- 0.5.0。開局可選簡單、中等、困難及專家。只影響 5 個對手，4 名隊友固定中等。模式、陣營與難度可保存，舊存檔預設死鬥、中等。`data/tuning.gd`、`game/bots/`、`game/match/match_controller.gd`、`ui/` 與 `tests/` 已更新。
+- Godot 4.8 Standard headless 的 [bots](evidence/m5/bots.txt) 32、[smoke](evidence/m5/smoke.txt) 39、[navigation](evidence/m5/navigation.txt) 43 及 [transitions](evidence/m5/transitions.txt) 3 項通過。四級各 100 次首次事件，反應中位數為 38、25、17、11 tick。聲音、遮擋、記憶失效、目的地更換與兩段卡住重試已查。20 次交錯模式重開與退出後回首頁的節點數皆為 24。
+- `tests/run.gd -- --suite=matches` 專門跑 288 場，支援從 0 起算的 `--offset`、`--count` 與 `--resume=1`。已核對最後一場正常寫檔與再次取用，同時確認 5 組無效批次參數都退出 2。另可用 `python3 tools/matches.py --workers 4 --resume` 分組跑，保留每場的 JSONL。完整資料在獨立副本執行中，待驗。

@@ -10,6 +10,7 @@ var page: Control
 var setting_up := false
 var side := 0
 var mode := Tuning.TDM
+var difficulty := Tuning.MEDIUM
 var start_button: Button
 var error: Label
 
@@ -26,6 +27,7 @@ func open(settings: Preferences, setup: bool = false) -> void:
 	page = SwUI.center(self, 1440, 810)
 	side = int(prefs.data.team)
 	mode = prefs.data.mode
+	difficulty = prefs.data.difficulty
 	if setup:
 		show_setup()
 	else:
@@ -91,11 +93,14 @@ func show_setup() -> void:
 			btn.add_theme_stylebox_override("normal", SwUI.flat(tint))
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
 		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 13, 30, SwUI.INK if active else tint)
-	SwUI.text(page, "對手難度", 108, 398, 200, 35, 18, SwUI.MUTE)
-	SwUI.text(page, "中等", 372, 395, 190, 41, 23, SwUI.PAPER, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
-	SwUI.box(page, 108, 462, 454, 1, SwUI.LINE)
-	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 497, 24, SwUI.GOLD)
-	SwUI.text(page, "白井市集", 143, 487, 420, 40, 22, SwUI.GOLD)
+	SwUI.text(page, "對手難度", 108, 385, 200, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "隊友固定中等", 307, 385, 255, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	for index in 4:
+		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 425, 106, 46,
+			_difficulty.bind(index), difficulty == index, 18)
+	SwUI.box(page, 108, 484, 454, 1, SwUI.LINE)
+	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 504, 24, SwUI.GOLD)
+	SwUI.text(page, "白井市集", 143, 495, 420, 40, 22, SwUI.GOLD)
 	var goal := "先得 50 分獲勝。8 分鐘到時，比較雙方得分。"
 	var detail := "出局後 3 秒重生，重生保護持續 1.5 秒。"
 	if mode == Tuning.DEMOLITION:
@@ -113,6 +118,11 @@ func _mode(index: int) -> void:
 	show_setup()
 
 
+func _difficulty(index: int) -> void:
+	difficulty = index
+	show_setup()
+
+
 func _choose(team: int) -> void:
 	side = team
 	show_setup()
@@ -121,6 +131,7 @@ func _choose(team: int) -> void:
 func _start() -> void:
 	prefs.data.team = side
 	prefs.data.mode = mode
+	prefs.data.difficulty = difficulty
 	prefs.save_file()
 	start_button.disabled = true
 	play.emit(side)

@@ -19,7 +19,7 @@ func open(game: MatchController) -> void:
 	var card := SwUI.center(self, 812, 632)
 	SwUI.box(card, 0, 0, 812, 632, SwUI.PANEL)
 	SwUI.box(card, 0, 0, 812, 3, color)
-	SwUI.text(card, "白井市集    /    " + Tuning.MODES[game.prefs.data.mode], 0, 35, 812, 32, 18, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_CENTER)
+	SwUI.text(card, "白井市集    /    " + Tuning.MODES[game.prefs.data.mode] + "    /    " + Tuning.LEVELS[game.prefs.data.difficulty], 0, 35, 812, 32, 18, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_CENTER)
 	SwUI.text(card, title, 0, 63, 812, 99, 68, color, SwUI.FONT, HORIZONTAL_ALIGNMENT_CENTER)
 	var elapsed := game.tick / Tuning.HZ
 	var why := "先得五勝  ·  " + result.reason_text() if game.demolition else result.reason_text()
