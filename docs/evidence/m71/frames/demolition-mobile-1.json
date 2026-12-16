@@ -1,0 +1,119 @@
+{
+  "activations": 11,
+  "api": "1.4.305",
+  "avg_fps": 6.09820595862536,
+  "backend": "vulkan",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 4643.589,
+  "first_arena_ms": 4686.089,
+  "fps_limit": 0,
+  "game": "0.7.1",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Unknown",
+  "internal_px": [
+    1280,
+    720
+  ],
+  "intervals": 732,
+  "map": "whitewell_v1",
+  "max_ms": 446.215,
+  "mode": "demolition",
+  "objective_cycles": 10,
+  "os_version": "10.0.19043",
+  "over_50_ms": 732,
+  "p95_ms": 269.885,
+  "p99_ms": 330.015,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 195,
+  "quality": "low",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "mobile",
+  "route_complete": true,
+  "sample_seconds": 120.035303,
+  "scale": 1.0,
+  "seed": 42001,
+  "startup_to_menu_ms": 4183.688,
+  "tick": 7271,
+  "utc": "2026-12-16T19:31:40",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1316
+    },
+    {
+      "room": "W",
+      "tick": 1801
+    },
+    {
+      "room": "M",
+      "tick": 2009
+    },
+    {
+      "room": "A",
+      "tick": 2357
+    },
+    {
+      "room": "B",
+      "tick": 3064
+    },
+    {
+      "room": "W",
+      "tick": 3549
+    },
+    {
+      "room": "M",
+      "tick": 3776
+    },
+    {
+      "room": "A",
+      "tick": 4141
+    },
+    {
+      "room": "B",
+      "tick": 5044
+    },
+    {
+      "room": "W",
+      "tick": 5529
+    },
+    {
+      "room": "M",
+      "tick": 5737
+    },
+    {
+      "room": "A",
+      "tick": 6126
+    },
+    {
+      "room": "B",
+      "tick": 6901
+    }
+  ],
+  "visits_before_sample": 4,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.147183,
+  "warmup_worst_ms": 304.981,
+  "window_px": [
+    1280,
+    720
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "activations": 7,
+  "api": "1.4.305",
+  "avg_fps": 4.47745745398004,
+  "backend": "vulkan",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 1830.1,
+  "first_arena_ms": 3290.314,
+  "fps_limit": 0,
+  "game": "0.7.1",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Unknown",
+  "internal_px": [
+    1280,
+    720
+  ],
+  "intervals": 538,
+  "map": "whitewell_v1",
+  "max_ms": 543.494,
+  "mode": "demolition",
+  "objective_cycles": 7,
+  "os_version": "10.0.19043",
+  "over_50_ms": 538,
+  "p95_ms": 372.874,
+  "p99_ms": 483.374,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 138,
+  "quality": "medium",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "mobile",
+  "route_complete": true,
+  "sample_seconds": 120.157479,
+  "scale": 1.0,
+  "seed": 42001,
+  "startup_to_menu_ms": 2490.628,
+  "tick": 5099,
+  "utc": "2026-12-16T20:04:37",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1316
+    },
+    {
+      "room": "W",
+      "tick": 1801
+    },
+    {
+      "room": "M",
+      "tick": 2009
+    },
+    {
+      "room": "A",
+      "tick": 2357
+    },
+    {
+      "room": "B",
+      "tick": 3064
+    },
+    {
+      "room": "W",
+      "tick": 3549
+    },
+    {
+      "room": "M",
+      "tick": 3776
+    },
+    {
+      "room": "A",
+      "tick": 4141
+    },
+    {
+      "room": "B",
+      "tick": 5044
+    }
+  ],
+  "visits_before_sample": 3,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.30314,
+  "warmup_worst_ms": 825.309,
+  "window_px": [
+    1280,
+    720
+  ]
+}

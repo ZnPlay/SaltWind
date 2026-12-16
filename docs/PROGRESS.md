@@ -408,3 +408,9 @@
 
 - [T 對專家 Bot](evidence/m71/play/tdm71vk.txt)，Wine 10、Vulkan、1280 × 800。與前幾場相同的外部輸入測試，切回後暫停 10.7 秒。恢復後 142.4 秒觀察到結算，遊戲時間 2 分鐘。[CT 以 50 比 15 達到上限](evidence/m71/play/tdm71vk-result.png)。[再戰確認十人及歸零的記分板](evidence/m71/play/tdm71vk-replay.png)，可返回首頁、正常退出。
 - 至此，兩個 renderer 都從標準選單進入兩種模式、不同陣營。共完成 13 場、再戰 13 次，未記錄停滯重查、額外搜尋重生點、任務逾時或腳本錯誤。接著依第 07 節實跑兩種畫質及 50% 解析度對照。
+
+### M7　0.7.1 Windows Release 效能量測
+
+- 由 0.7.1 Windows 包執行帶畫面的測試。Debian 13.7、Wine 10、Xvfb、4 vCPU、16 GiB、Mesa 軟體渲染，Godot 4.8 Release。使用 `--disable-vsync --resolution 1280x720 --rendering-method mobile --audio-driver Dummy -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1`，另切換 `gl_compatibility`、`demolition` 和 `medium`。兩模式 × 兩個 renderer × 兩級畫質各 3 輪。再以低畫質和 `--scale=0.5` 做 4 輪對照。
+- [28 輪的 FPS、p95、p99、最長幀、啟動與進場時間](PERFORMANCE.md)均已記錄。每輪暖機 30 秒以上，取 120 秒以上，保留 9 名 Bot。共 22,097 個間隔，採樣時間 3,363.54 秒。全程 311 次抵達路線節點。沒有半途失焦、解析度變化或玩家設定被改寫。控制連線重接後核對原有程序持續執行，無重複輪次。`python3 tools/check_frames.py docs/evidence/m71/frames` [28 輪重算一致](evidence/m71/frame-check.txt)。額外指定 `--target iris-xe` [正確拒絕軟體渲染結果](evidence/m71/renderer-check.txt)。
+- 全解析度、低畫質的平均 FPS 範圍為 Compatibility 6.16–9.88、Mobile 3.95–6.10。低畫質、50% 解析度的 4 輪為 12.28–15.16 FPS。這台虛擬機未達 30 FPS。實體 GPU 的幀率仍待驗。Mobile 中畫質的平均 FPS 中位數高於低畫質，但兩組[主機排程紀錄](evidence/m71/scheduler.csv)有差異，需排除時間順序影響。
