@@ -419,3 +419,9 @@
 
 - 在同一個 Windows Release 和環境追加 [8 輪 1280 × 720 的 Vulkan 比較](PERFORMANCE.md#追加檢查)。兩個模式分別依低至中、中至低的順序配對。每輪仍暖機 30 秒後採樣 120 秒。`python3 tools/check_frames.py docs/evidence/m71/quality/paired` [重算 6,230 個幀間隔](evidence/m71/quality/paired.txt)，所有結果一致。4 對都是低畫質平均 FPS 較高，兩級中位數為 6.73 與 6.15，未重現原先中畫質平均 FPS 較高的排序。保留預設低畫質。[前後兩組](PERFORMANCE.md)皆受 CPU 可用時間影響。
 - 為了區分個別渲染成本，以 [固定鏡位診斷](evidence/m71/quality/compare.gd)在 Linux Godot 編輯器各測正序與反序。每項先等 7 幀，再測 36 幀。[Compatibility](evidence/m71/quality/quality-gl_compatibility.csv) 中畫質只關閉 2× MSAA，平均每幀從 425.92 降至 140.47 ms，draw call 和圖元都相同。[Mobile](evidence/m71/quality/quality-mobile.csv) 同樣調整從 175.42 降至 169.07 ms。低畫質已關閉 MSAA。這是靜態 CPU 軟體渲染比較，保留兩個畫質選項供實體 GPU 實測。
+
+### M7　0.7.1 公開版 Vulkan 死鬥長測
+
+- [GitHub 下載的 Windows 版，T 對中等 Bot](evidence/m71/play/soak71vk.txt)。用空白設定從 1280 × 720、Mobile 進場。確認 ADS、移動、Tab、Alt+Tab 暫停 10.6 秒與恢復。連續完成 10 場死鬥，[第一場 50 比 43](evidence/m71/play/soak71vk-result.png)，[第十次再戰](evidence/m71/play/soak71vk-replay.png)仍見 10 個角色及歸零的統計。可回首頁和正常結束。沒有腳本錯誤、停滯重查、任務逾時或重生點擴大搜尋。
+- [各場的時鐘與程序 RSS](evidence/m71/play/soak71vk-clocks.txt)。第一場繼續至第十場結束為 2,297.6 秒，場內觀察 2,216 秒，畫面時鐘共 1,895 秒，即 31 分 35 秒。程序常駐記憶體從第 1 場的 1,118.30 MiB 上升至第 8 場的 1,289.49 MiB，第 9、10 場分別降至 1,279.83、1,275.89 MiB。另用有畫面的受控再戰檢查節點與資源計數。
+- 5 次啟動共 [23 場離線結算](evidence/m71/play/scores.txt)，分別讀出 CT 與 T 的分數及時鐘，並核對勝負顏色。每次結算後都成功再戰。最後一次執行的[退鏡顏色檢查](evidence/m71/play/ads.txt)因第一幀為 RGB (255, 253, 252)，外部校驗程式要求純白而失敗。重新套用與 200% 顯示縮放相同的測法，退鏡四臂均在 6 / 255 容許範圍內，暫停後繼續時四臂均為純白。5 組[星盤居中及反例](evidence/m71/play/centering.txt)皆符合。

@@ -1,0 +1,41 @@
+Result-screen values. Xvfb, Wine 10, unmodified Windows Release, no networking.
+Read scores and clock via Tesseract digit regions and TSV on the original frames, checked against mode limits and banner colour.
+Team refers to the player slot. Each row has a separate result screen and a ten-player replay screen.
+
+ demo71 mode= demolition team= T level= Medium
+match  CT   T  clock winner  SHA-256 of result PNG
+    1   5   1  05:25     CT  14cd42193c76e9b644c2992f68cb3de8fae1d3fbea338798574b9967fce6defa
+
+ soak71 mode= TDM team= CT level= Medium
+match  CT   T  clock winner  SHA-256 of result PNG
+    1  36  50  02:44      T  d3ec7152842dba0b285de4dbcb61628883c515006fac38b6247cfd67162db80b
+    2  38  50  03:03      T  d41d4437f4c107df6bd56c55f00943d783aa16a62267902e0252fb75fa489048
+    3  43  50  03:07      T  549633d9031ba03ed0e42459b809c0c4d9adad7dcc105d005b87fd623797bb05
+    4  38  50  03:02      T  f1c45fe0d9712d185354be23999a1c35ee9174820ff811813289d13651c6ff49
+    5  39  50  02:51      T  7377505738afb2b5bdfd6023f4a690f1972974ef6beb0ce80db9c79056c95b68
+    6  40  50  03:12      T  102668ab0ac3305710f302bd9c1b1a2142baf31bca36f2e71ff1d1053326e80b
+    7  50  48  03:00     CT  ac74f7a98e5538cd254a72cc00b7082d7a61ab9c7d76cf1a67e2b257e493b68a
+    8  50  49  03:25     CT  7697f84c250457af693497d50204cd900a233cdd73664138415fa8d7cb9ed031
+    9  42  50  03:06      T  d4b65b3e3b8b7e0974cac683052807b71208bd19d39a282998e0251f501e8858
+   10  50  40  03:01     CT  4ab612790bb66b5ae15da98c8454df856cb07b54eaa3e3eeb6416629eb755553
+
+ demo71gl mode= demolition team= CT level= Hard
+match  CT   T  clock winner  SHA-256 of result PNG
+    1   0   5  03:17      T  5b6d9184f210e85d8eb5b807f4e3932d029130fbf40ed24b7c83a33102bd6122
+
+ tdm71vk mode= TDM team= T level= Expert
+match  CT   T  clock winner  SHA-256 of result PNG
+    1  50  15  02:00     CT  cd2a698fd9b7ed7928b2b8904208764bab60bb66a8f6b4e33e7b27210683e402
+
+ soak71vk mode= TDM team= T level= Medium
+match  CT   T  clock winner  SHA-256 of result PNG
+    1  50  43  03:06     CT  9536a457012042ea2966e6537dfc7a426d520f01ce344cc51ad1b1e74e3ec2df
+    2  50  48  03:15     CT  7b6eb372aa0cf309b748c77462d2981a553e89f84f4173018b1c658b417766c0
+    3  50  48  03:02     CT  eea34f524d697b566cc3f517622096b9c64ea5ce0952e97971d682ed0252a261
+    4  50  44  03:17     CT  3a86d5d11ca9b4ca37f969616cee89236635724855d35ac41b463cb9ed02e1ea
+    5  50  44  02:58     CT  b4087e9f3596fb422d8abd097ea1e24732bb1b757be3f743b239a2785e4b02dd
+    6  50  46  03:17     CT  8b765f82252f318acc437a28b7806bda33dfbb60600ce175e60b82443a1786fa
+    7  43  50  02:52      T  4edfa93e4413ba0009e5d0a1a5444c08775bc95aceefe80cc7284c186113a102
+    8  50  45  03:19     CT  625141a57abad7d5a305c1bc28cef10acd0c402b2bc8b9f2ca2f511dd8b10254
+    9  50  45  03:10     CT  e1c482d3a09baf9001d7e38af478c606b0b1e3d72b75a38ca7adb19064817298
+   10  50  49  03:19     CT  eaacf82dbe2304a726ef55b739c8f2e2d85c8e7d52e15ebde224e0b7dd8bbc2e
