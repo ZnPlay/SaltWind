@@ -1,0 +1,14 @@
+Godot 4.8 Standard Linux (Linux) / Windows x64 (Wine 10), fixed 60 Hz, 288 matches in each environment.
+Simulation signature: cb06b442eeac767973e71ca899b8138353dae35daa3528218c85b77a06593828
+Equal per-match records 288 of 288.
+Equal scores {'tdm': 144, 'demolition': 144}
+Equal winning side or draw {'tdm': 144, 'demolition': 144}
+Differences by property {}
+Indices with at least one difference []
+Linux {'activations': 295, 'disarms': 130, 'handoffs': 1038, 'replans': 0, 'repaths': 0, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Linux played demolition rounds 740
+Windows {'activations': 295, 'disarms': 130, 'handoffs': 1038, 'replans': 0, 'repaths': 0, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Windows played demolition rounds 740
+Linux actual physics matches: 36 batches x 8 MATCH records, 288 new, 0 resumed. SHA-256 c12da77fb6d054b4e19cd3f88cbb57ef22a044876c0d85794719d0a7c177ef30
+Windows actual physics matches: 36 batches x 8 MATCH records, 288 new, 0 resumed. SHA-256 c12da77fb6d054b4e19cd3f88cbb57ef22a044876c0d85794719d0a7c177ef30
+No additional matches are inferred from checking the Linux resume functionality.

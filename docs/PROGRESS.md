@@ -377,3 +377,9 @@
 
 - 以 Wine 的獨立測試設定和 Xvfb 進行 [200% 顯示縮放](evidence/m71/input/scale200.txt)。Godot Windows 版回報 192 dpi、比例 2.0。用公開版 Windows 玩家包在設定頁將 3D 比例調至 50%。測試兩組視窗，分別為 [2560 × 1600 的 Mobile 爆破 T](evidence/m71/input/scale200.png) 及 1920 × 1080 的 Compatibility 死鬥 CT。兩組均可開局、開鏡、退鏡、顯示十人記分板、暫停、繼續和回首頁。
 - 首次設定頁探測落在按鈕文字，改為對照五個底色位置。星盤深藍邊帶在受光處的紅色分量達 20，將外部判色條件從只接受紅色分量小於 20 改為辨識深藍色範圍。開鏡時每個方向都測得邊帶，相對兩側的半徑中位數相差最多 1.5 px。[反例測試](evidence/m71/input/centering.txt)故意將取樣中心偏移 6 px，以及使用一般和退鏡畫面，全部正確排除。Compatibility 退鏡剛達一般視角判定時，準星四臂均為 RGB (252, 254, 255)，未通過初版的純白判定。核對原先允許 6 / 255 的畫面觸發條件，繼續對戰後四臂均為純白。這些是視窗定位與輸出檢查，未當成 Mac Retina 或效能成績。
+
+### M7　0.7.1 跨編輯器對局結果
+
+- 在 Wine 10 以 Godot 4.8 Windows x64 編輯器和 `0ea5a0d` 重做 288 場實際物理對局。`python3 tools/matches.py --workers 4 --resume` 從空白的對局報表開始，Linux 端的啟動程式僅為 Wine 轉換日誌與輸出路徑。第一次排程在匯出檢查尚未寫完時提前結束，未開始對局。待兩包核驗通過後重新執行，耗時 26 分 22 秒。
+- [Windows 逐場 JSONL](evidence/m71/windows-matches-42001.jsonl)以 `python3 tools/matches.py --check docs/evidence/m71/windows-matches-42001.jsonl` [核對成功](evidence/m71/windows-matches.txt)。另驗證[角色和事件](evidence/m71/windows-full-coverage.txt)與[原始批次紀錄](evidence/m71/cross-platform.txt)。兩邊各 36 批 × 8 場都有引擎新產生的 `MATCH` 記錄，無續跑資料。對應的 288 場結果每欄都相符，兩檔 SHA-256 均為 `c12da77fb6d054b4e19cd3f88cbb57ef22a044876c0d85794719d0a7c177ef30`。
+- [勝差分析](evidence/m71/margins.txt)。三組相鄰難度的死鬥勝差中位數分別為 23、23、20 分。爆破 120 場中有 112 場以 5 比 0 結束。相鄰等級的 6 組各達到 40 / 40 分，超過規格希望的 24 分。兩次執行是同一組 seed，未當作 576 組獨立條件。
