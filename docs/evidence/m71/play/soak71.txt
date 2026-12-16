@@ -1,0 +1,34 @@
+Saltwind 0.7.1, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
+EXE a82408c3e11aec4a593b795016dc7476709d9f65db65d258d5b57ce3a860b7db
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 6c2eeda17eb925a4d1d88aa56f7b1b6299d02fbd71268d5a0349d8f995b9e61e
+Focus lost, no change during pause, resume, home, quit OK
+   4.3 Window bounds (18874371, 1280, 720, 160, 140)
+  14.6 match 0 0 1
+  32.4 Focus window 0x1200003 game 0x1200003
+  34.3 Focus window 0x200020 game 0x1200003
+  36.3 Focus window 0x1200003 game 0x1200003
+  37.3 08_pause confirmed
+  47.8 09_pause_10
+  49.9 10_resume confirmed
+2096.5 sustained complete 10 matches 2043.7 seconds
+2099.7 14_home
+2100.7 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [112, 209, 169, 222, 251, 252, 267, 187, 244, 233]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 169.4 169.4 589.86 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+2 384.4 376.2 598.49 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+3 609.5 593.1 588.04 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+4 821.3 795.8 574.35 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+5 1019.8 986.1 606.43 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+6 1230.2 1188.0 588.23 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+7 1424.2 1373.8 594.15 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+8 1648.6 1590.3 593.57 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+9 1849.0 1782.3 593.7 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+10 2043.7 1969.0 591.46 [112, 209, 169, 223, 252, 250, 267, 189, 244, 233] 78
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.

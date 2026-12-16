@@ -393,3 +393,9 @@
 
 - 核對來自 GitHub 公開連結的 `Saltwind-macOS-Universal.zip`，SHA-256 為 `2f650c7d7ce987b7d28183e2ae8a43217fcaaa775d7ded1ae1a0e8189386c8e4`。另解壓至中文和空白路徑，在 Linux [用 LLVM 19.1.7 分別讀取兩種架構](evidence/m71/input/mac-launchers.txt)。arm64 有 33 個 section，x86_64 有 34 個，均為 64 位元可執行檔。應用程式版本、識別碼、最低系統版本 13.0 和高解析度宣告均相符。
 - 在另一目錄使用包內相同的兩個 `.command`。用 Linux sh 和 Bash 自外部目錄啟動，另用替身回傳系統架構和電源狀態，記錄本應傳入主程式的參數。兩種架構 × 兩模式 × 三種電源狀態 × 三輪，36 次皆符合。預設 arm64 使用 Mobile 1600 × 900、x86_64 使用 Compatibility 1280 × 720。另驗證快速模式、覆寫預設、失敗時停止、錯誤退出碼、相容模式及任意參數中的空格。未在 Mac 上執行遊戲。
+
+### M7　0.7.1 Compatibility 死鬥長測
+
+- [10 場連續斷網死鬥](evidence/m71/play/soak71.txt)。同一 Windows Release 程序在 Wine 10 和 Compatibility 執行，CT 對中等、1280 × 720。開局確認 ADS、退鏡、移動、補充、Tab、Alt+Tab 暫停 10.5 秒與繼續。以外部輸入操作玩家，約每 32 秒再次移動、開鏡、蹲下或跳躍、發射和補充。從[第一場結算](evidence/m71/play/soak71-result.png)到[第十次再戰](evidence/m71/play/soak71-replay.png)，每次都核對有 10 位角色和 20 個統計欄，確認最後可回首頁和結束。
+- [各場時鐘與程序 RSS](evidence/m71/play/soak71-clocks.txt)。自首次繼續後至最後結算為 2,043.7 秒，扣除各場之間操作再戰及確認新開局的時間後為 1,969.0 秒。以外部 OCR 另外讀取每張結算畫面，程式顯示的遊戲時間合計 1,831 秒，即 30 分 31 秒。每場結算 RSS 介於 574.35–606.43 MiB，中位數 592.52 MiB，首尾分別為 589.86 和 591.46 MiB。
+- 全程沒有崩潰、腳本錯誤、節點洩漏訊息、停滯重查、重生搜尋擴大或任務逾時紀錄。這組結果只適用於 Wine 軟體渲染環境。
