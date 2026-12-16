@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 import plistlib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import struct
@@ -75,7 +75,7 @@ def test():
         require(movement, f"Missing movement report for {cap} FPS")
         distances.append(float(movement[1]))
     require(min(distances) > 0 and max(distances) / min(distances) <= 1.02, "Movement differs by >2%")
-    for suite in ("navigation", "bots", "rules", "demolition", "clock", "rounds", "transitions", "ads"):
+    for suite in ("navigation", "bots", "rules", "demolition", "clock", "rounds", "transitions", "ads", "presentation", "benchmark"):
         test_suite(suite)
 
 
@@ -95,6 +95,8 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
+    for screenshot in ("market", "ads"):
+        add(archive, f"docs/evidence/m7/{screenshot}.png")
     add(archive, "assets/SOURCES.csv")
     for file in sorted(Path("assets/licenses").glob("*.txt")):
         add(archive, file)
@@ -110,6 +112,41 @@ def check_zip(path):
     print(f"{path.name}  SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
 
 
+def check_pack(content, platform):
+    """Read the unencrypted Godot 4.8 PCK index and verify each payload before shipping."""
+    header, version, major, minor, _, _, base, index = struct.unpack_from("<4s5IQQ", content)
+    require((header, version, major, minor) == (b"GDPC", 4, 4, 8), f"Unexpected {platform} PCK format")
+    count, = struct.unpack_from("<I", content, index)
+    index += 4
+    names = set()
+    entries = memoryview(content)
+    for _ in range(count):
+        length, = struct.unpack_from("<I", content, index)
+        index += 4
+        name = content[index:index+length].rstrip(b"\0").decode("utf-8")
+        index += length
+        offset, size, digest, flags = struct.unpack_from("<QQ16sI", content, index)
+        index += 36
+        rel = PurePosixPath(name)
+        require(name and not flags and name not in names and not rel.is_absolute() and ".." not in rel.parts,
+                f"Invalid {platform} PCK entry {name!r}")
+        require(not name.startswith(("build/", "docs/", "tools/", "tests/", "work/", "output/", "attachments/")),
+                f"Unexpected development file in PCK: {name}")
+        data = entries[base+offset:base+offset+size]
+        require(len(data) == size and hashlib.md5(data).digest() == digest, f"Corrupt {platform} entry: {name}")
+        if name == "data/maps/whitewell.json" or name == "assets/SOURCES.csv" or name.startswith("assets/licenses/"):
+            require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
+        names.add(name)
+    required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
+                "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/sun_dial.gdc",
+                "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
+    for folder in ("assets/audio", "assets/materials", "assets/licenses"):
+        required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt"))
+    require(not required - names, f"Missing {platform} resources: {sorted(required - names)}")
+    require(any("whitewell.exr-" in n and n.endswith(".ctexarray") for n in names), "Missing baked lighting")
+    print(f"{platform} PCK verified {count} files, SHA-256 {hashlib.sha256(content).hexdigest()}")
+
+
 def pack_windows():
     exe = WIN / "Saltwind.exe"
     pck = WIN / "Saltwind.pck"
@@ -118,8 +155,7 @@ def pack_windows():
         stream.seek(60)
         stream.seek(int.from_bytes(stream.read(4), "little"))
         require(stream.read(6) == b"PE\0\0\x64\x86", "Expected x86_64 Windows Release")
-    with pck.open("rb") as stream:
-        require(stream.read(4) == b"GDPC", "Missing external PCK")
+    check_pack(pck.read_bytes(), "Windows")
     with zipfile.ZipFile(WIN_ZIP, "w") as archive:
         add(archive, exe, exe.name)
         add(archive, pck, pck.name)
@@ -132,6 +168,8 @@ def pack_windows():
 
 def pack_mac():
     # Append outside the bundle. Preserve original executable modes, signature and PCK.
+    with zipfile.ZipFile(MAC_RAW) as archive:
+        check_pack(archive.read("Saltwind.app/Contents/Resources/Saltwind.pck"), "macOS")
     if os.name == "nt":
         print(f"Preserved the original Mac export at {MAC_RAW}. Run 'package' on macOS or Linux.")
         return
@@ -207,5 +245,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, KeyError, RuntimeError, struct.error, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         sys.exit(f"Verification failed: {error}")

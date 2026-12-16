@@ -6,7 +6,7 @@
 
 規格為根目錄的 [Saltwind-Plan.md](../Saltwind-Plan.md) v1.0。這次目標為 M0–M3。工作區起初沒有專案、版本歷史或既有程式。完整閱讀 01–10 節後，將附件原文保留在根目錄，並原樣取出第 06 節的 JSON 作為唯一地圖座標來源。平面圖供對照。
 
-**首版狀態**　M0–M3 的遊戲功能已實作。Windows x64、macOS Universal 2 測試包皆已匯出，目標硬體實機驗收待驗。操作請見 [README](../README.md)，可重跑測試與證據請見 [QA](QA.md)，逐幀數據請見 [PERFORMANCE](PERFORMANCE.md)。
+**首版狀態**　M0–M3 的遊戲功能已實作。Windows x64、macOS Universal 2 測試包皆已匯出，目標硬體實機驗收待驗。操作請見 [README](../README.md)，可重跑測試與證據請見 [QA](M3-QA.md)，逐幀數據請見 [PERFORMANCE](M3-PERFORMANCE.md)。
 
 ## 環境與驗收界線
 
@@ -111,7 +111,7 @@
 
 ### M3 最終建置
 
-- 從更新後的原始碼 ZIP 另解壓到空白的中文目錄，使用獨立的 XDG_DATA_HOME、XDG_CONFIG_HOME 與 XDG_CACHE_HOME。Linux PowerShell 7.6.11 執行 `pwsh -NoProfile -File tools/verify.ps1 all` 成功。Godot 4.8 Standard 的 smoke 36、controller 28、三種 FPS 上限各 2、navigation 43、bots 9、rules 37、clock 4、matches 27，共 190/190。另有 4 個故意失敗的退出碼符合預期。5 模擬秒平移三次都是 27.500050 m。完整超時測試全程未跳時。詳見 [QA](QA.md)。
+- 從更新後的原始碼 ZIP 另解壓到空白的中文目錄，使用獨立的 XDG_DATA_HOME、XDG_CONFIG_HOME 與 XDG_CACHE_HOME。Linux PowerShell 7.6.11 執行 `pwsh -NoProfile -File tools/verify.ps1 all` 成功。Godot 4.8 Standard 的 smoke 36、controller 28、三種 FPS 上限各 2、navigation 43、bots 9、rules 37、clock 4、matches 27，共 190/190。另有 4 個故意失敗的退出碼符合預期。5 模擬秒平移三次都是 27.500050 m。完整超時測試全程未跳時。詳見 [QA](M3-QA.md)。
 - Release 輸出為 Saltwind-Windows-x64.zip 及 Saltwind-macOS-Universal.zip。兩平台共用 PCK 屬於同一個建置，共 126 項，SHA-256 為 1cefb5b77130b6168fd46f8b6b0e5f89dfad61855c526f545504ae071c25f73e。個別檔案校驗、兩種架構 CodeDirectory 與資源簽章檢查通過。[與長測版的差異](evidence/checks/rc-revision.txt)為地圖輸入型別驗證及重新匯出的主場景二進位檔。Windows 主程式、主場景來源碼、物理、渲染、規則及 Bot 程式未變。
 - 以起始 seed 42001、42004、42007、42010、42013、42016、42019 跑 matches，每批三個連續 seed，玩家欄位各選一次 CT、T，共 42 場。最終建置重跑前六場的逐場結果和前版一致，同樣的 seed 未重複計數。42 場都達到 50 分上限，CT 勝 22 場、T 勝 20 場。seed 42013 玩家方 T 時有 1 次停滯重查，之後順利完成。沒有出界回復、持續受阻改道或擴展重生。
 - 補查三個字型。隨附 Noto Sans TC 包含遊戲、UI、數據和設定程式內使用的 271 個不同非 ASCII 字元，另驗標題與數字字型。保留[實際場景俯視圖](evidence/screens/whitewell-layout.png)與水塔、中庭、陶窯檢查圖。使用 Wine cmd.exe 啟動 Compatibility.cmd，實際回報 OpenGL。Shell 與 PowerShell 啟動參數另用記錄器做 9 項分支檢查。目標平台原生啟動待驗。
@@ -142,14 +142,14 @@
 
 - Mobile / Vulkan 第二次重跑時，以 HUD 出現為準按 Tab，得到 10 人、0–0、08:00。結算後剛進暫停選單就由腳本點擊回首頁，未離開暫停頁。改成等待 Tab 頁收起和暫停頁顯示，確認「回首頁」按鈕反白再點擊。第三輪從 1280 × 800 到全螢幕再切回，選 T、Alt+Tab、暫停設定恢復預設、繼續、CT 43–T 50 結算、再戰 10 人、回首頁、結束都順利，退出 0。記分板與時鐘區域的亮色字形相較基準的差異分別為 0/2900 與 0/1426。詳細[事件](evidence/checks/final-t.txt)和[再戰](evidence/screens/final-t-replay.png)。
 - 最終 Windows Release 執行檔使用 Compatibility 1280 × 720、CT 方。在失焦暫停測試後，連續 1,910.4 秒完成 8 場，8 次再戰皆核對 5+5 名單、0–0 和 08:00，最後回首頁退出 0。沒有強制改道或重生候選區擴展，結算時 RSS 範圍 474.89–487.25 MiB。[執行事件](evidence/checks/final-ct.txt)、[記分板與記憶體](evidence/checks/ct-end.txt)。上述長測使用真實時間與鍵鼠事件，未修改規則或注入比分，原生平台仍待驗。
-- 關閉其他測試程序後，以同一個交付版 PCK 重新進行兩組各 3 輪全解析度和各 1 輪半解析度對照。測試方法與逐幀資料整理於 [PERFORMANCE](PERFORMANCE.md)。
+- 關閉其他測試程序後，以同一個交付版 PCK 重新進行兩組各 3 輪全解析度和各 1 輪半解析度對照。測試方法與逐幀資料整理於 [PERFORMANCE](M3-PERFORMANCE.md)。
 
 ### M3 交付包效能與結案
 
 - 使用 Windows x64 Release，低畫質視窗 1280 × 720，9 名中等 Bot，seed 42001，西廊、中庭、A、B 循環。每輪至少暖機 30 秒、採樣 120 秒。Compatibility / OpenGL 三輪平均 12.64–14.15 FPS、p95 93.10–132.37 ms，Mobile / Vulkan 三輪平均 8.79–9.17 FPS、p95 157.92–198.58 ms。另固定 3D 比例 50% 各一輪，分別 19.83 與 21.64 FPS。均為 Wine 10 的 CPU 軟體渲染數據。
-- 8 輪共 13,056 個間隔、960.565 秒。以 `python3 tools/check_frames.py docs/evidence/frames/*.json` 核對逐幀資料，交付版 8 輪、調整前 2 輪皆通過。另重算 integration/ 下的 8 輪。所有交付版跑次後設定檔 SHA-256 都未變。[數據](PERFORMANCE.md)附逐幀 CSV、JSON、首次進場時間、慢幀和 VM 排程紀錄。整合版與最終版的效能差距無法單獨歸因於程式或平台。這部虛擬機未達參考幀率門檻，不推算實機 FPS。
+- 8 輪共 13,056 個間隔、960.565 秒。以 `python3 tools/check_frames.py docs/evidence/frames/*.json` 核對逐幀資料，交付版 8 輪、調整前 2 輪皆通過。另重算 integration/ 下的 8 輪。所有交付版跑次後設定檔 SHA-256 都未變。[數據](M3-PERFORMANCE.md)附逐幀 CSV、JSON、首次進場時間、慢幀和 VM 排程紀錄。整合版與最終版的效能差距無法單獨歸因於程式或平台。這部虛擬機未達參考幀率門檻，不推算實機 FPS。
 - M0–M3 的功能、專案原始碼、階段快照、測試工具、素材授權、Windows x64 和 macOS Universal 2 測試包已備妥。原生 Windows 10/11、Apple Silicon 和 Intel Mac 的首次啟動、離線完整對局、30 分鐘遊玩、鍵鼠與聲音、系統縮放和參考機數據待驗。macOS 使用 ad-hoc，尚未完成正式簽署與公證。
-- 接續建議先依 [實機驗收表](QA.md)測試，再進 M4 爆破流程與目標互動、M5 四級難度。M6 待補正式雙陣營造型、移動及出局動畫、第一人稱手部和動作、PBR 材質與貼圖、UV2、LightmapGI、LOD、環境音效和混音。M7 再做正式簽署、公證和完整發行驗收。
+- 接續建議先依 [實機驗收表](M3-QA.md)測試，再進 M4 爆破流程與目標互動、M5 四級難度。M6 待補正式雙陣營造型、移動及出局動畫、第一人稱手部和動作、PBR 材質與貼圖、UV2、LightmapGI、LOD、環境音效和混音。M7 再做正式簽署、公證和完整發行驗收。
 
 ### M3　GitHub 交付驗證
 
@@ -237,3 +237,12 @@
 | Compatibility 中 | [西廊](evidence/m6/gl_compatibility-medium-west.png) | [水塔](evidence/m6/gl_compatibility-medium-A.png) | [陶窯](evidence/m6/gl_compatibility-medium-B.png) |
 
 - 0.6.0 Windows x64 測試匯出於 Wine 輸入實驗。斷網、1280 × 720 視窗切換至 1600 × 1000 全螢幕、恢復視窗、K 跳躍、F 按住開鏡、靈敏度 53%、90% 渲染比例。切換視窗後暫停，10 秒兩張圖相同。按繼續後測試以單一顏色判斷失敗，檢視發現已返回遊戲，誤把沙牆當按鈕。改以 6 個位置識別。重新啟動確認設定保留、恢復預設與退出碼 0。下一步在 M7 候選包重跑整段。
+
+### M7　候選版驗收啟動
+
+- 檢查前期記錄時發現，同為中等 Bot 的六場爆破全由 T 勝。以 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=matches --offset=27 --count=3 --seed=42001` 分別使用 offset 27 和 39（兩個玩家陣營）。seed 依序 42001、42004、42007、42010、42013、42016、42019，最後一批 count 2。[初始 40 場](evidence/m7/balance-before.jsonl) T 40 勝、回合 200 比 26。確認 T 全員每回合前往同一個區域，CT 要分開。兩側 Bot 的反應與視野條件相同。正在試驗雙區任務，保留所有組別。
+- `tools/verify.py` 現在讀取 Godot 4.8 的 PCK 索引，比對每項內容長度與內部 MD5、版本、必要資源、地圖及授權原文，攔截異常路徑、重複項目及開發檔案。以兩種光照設定的 Windows 包測試，均能讀出 179 個項目。故意改壞標頭或第一項資料的 4 份副本均被拒絕。外部下載另用 SHA-256。
+- 更新 `tools/check_frames.py` 和效能啟動腳本，支援兩個模式及四種參考機的數字檢查。Linux Bash、PowerShell 使用測試替身驗證 4 組傳參。4 組合成數據符合目標，32 組不合情境或低於標準的數據被拒絕。這是工具測試，實測報表另外列出。
+
+- 固定派一名協助者分走另一區，首六個 seed（交換玩家位置）[12 場](evidence/m7/balance-one.jsonl) CT 2 勝、T 10 勝。固定兩名協助者的 [40 場](evidence/m7/balance-two.jsonl) 為 CT 35 勝、T 5 勝，回合 193 比 99。兩種固定分配都偏向一方。改用獨立的 seeded RNG 在每對回合先選區域、次回合換另一區，非任務執行者的分工也隨回合變化。兩地圖點及 9 名 Bot 仍遵守共同規則。未以比分、玩家輸入或未公開的對方動態修正勝負。
+- 0.6.0 修改後 [58 個爆破檢查](evidence/m7/assignments.txt)、8 個完整對局流程、32 個 Bot 檢查、8 個量測路徑檢查均通過。重新匯出 0.7.0 預檢包，Windows 與 macOS 同一 PCK，各 179 項。Universal 2 兩架構的 ad hoc 簽章、圖示與資源雜湊檢查通過。接著從版本庫乾淨重建並重跑完整驗收。

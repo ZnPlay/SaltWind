@@ -24,6 +24,9 @@ if [[ $(uname -m) == x86_64 ]]; then
     size="${RESOLUTION:-1280x720}"
 fi
 [[ $runs =~ ^[1-9][0-9]?$ ]] || { echo 'RUNS must be between 1 and 99.' >&2; exit 2; }
+case "${1:-}" in
+    tdm|demolition) MODE="$1"; shift ;;
+esac
 if [[ "${1:-}" == --quick ]]; then runs=1; fi
 echo "Reports: $HOME/Library/Application Support/Godot/app_userdata/Saltwind/reports"
 for ((i=1; i<=runs; i++)); do
