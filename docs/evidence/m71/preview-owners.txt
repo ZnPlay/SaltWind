@@ -1,0 +1,29 @@
+ZnPlay/saltwind public main
+5066a29ec9 ZnPlay ZnPlay Record twelve offline replays and reproduce a blocked spawn exit
+e3b6765aa4 ZnPlay ZnPlay Exercise all sixteen menu combinations in the downloaded Windows build
+444b127c1b ZnPlay ZnPlay Validate public player packages and Windows benchmark launcher behavior
+958e1e5b4a ZnPlay ZnPlay Verify archived milestones and the first offline release replays
+ab1b082931 ZnPlay ZnPlay Verify all 288 release match simulations and report round outcomes
+0e614c9fee ZnPlay ZnPlay Confirm settings and aim bindings survive an upgrade from the public 0.3.0 build
+ff403e356b ZnPlay ZnPlay Cross-check Windows and Linux editor builds and document regression coverage
+30fe9905c5 ZnPlay ZnPlay Verify public archives, offline input, and centered aim at 125 percent scaling
+2585c9a570 ZnPlay ZnPlay Record clean release checks and the same-skill demolition comparison
+d55ed68c59 ZnPlay ZnPlay Prepare Saltwind 0.7.0 builds, release checks, and platform instructions
+a917344bb4 ZnPlay ZnPlay Vary seeded site assignments to reduce the demolition side bias
+57af36f349 ZnPlay ZnPlay Finish Whitewell Market art, courier animation, baked lighting, audio, and renderer diagnostics
+f7f21abcc7 ZnPlay ZnPlay Record all 288 match simulations and verify six difficulty comparisons
+d402fa8f26 ZnPlay ZnPlay Add animated aim down sights with rebindable toggle and hold controls
+95de0c0c55 ZnPlay ZnPlay Add four opponent skill profiles and resumable side-swapped match simulations
+ec68a7029c ZnPlay ZnPlay Implement demolition rounds, objective handoffs, spectator views, and timing tests
+878a042257 ZnPlay ZnPlay Document playtest downloads, a fallback archive, and GitHub verification
+52138ee05e ZnPlay ZnPlay Import Saltwind 0.3.0 for Godot 4.8 with tests and M0 through M3 reports
+main 18 verified
+4dc97b7ea4 ZnPlay ZnPlay Add the macOS Universal 2 build and SHA-256 checksums
+5c8d1997be ZnPlay ZnPlay Add the Windows x64 offline playtest build
+ad762537a5 ZnPlay ZnPlay Preserve the Saltwind 0.3.0 source archive and M0 through M2 snapshots
+downloads 3 verified
+bb478d73ff ZnPlay ZnPlay Publish the initial playtest source and SHA-256 checksums
+c623042e33 ZnPlay ZnPlay Add the Saltwind 0.7.0 macOS Universal 2 test build
+197a1aaaa8 ZnPlay ZnPlay Add the Saltwind 0.7.0 Windows x64 offline build
+downloads-v0.7.0 3 verified
+Verified 24 commits

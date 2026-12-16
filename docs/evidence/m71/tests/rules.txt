@@ -1,0 +1,42 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS R01 accept both exits
+PASS R01 same-tick draw
+PASS R01 commit once and clear scheduled respawns
+PASS Ignore post-match event
+PASS Ignore stale match/round
+PASS Reject friendly score
+PASS R02 duplicate eliminated life
+PASS Respawn after exactly 180 ticks
+PASS Out of bounds gives no point
+PASS Still playing at 28799
+PASS Timeout at 8 min
+PASS R02 pending respawns cancelled
+PASS Timeout draw
+PASS Limit reached exactly on deadline
+PASS Ready only after sync
+PASS First load has all 40 synced candidates
+PASS Reserve simultaneous spawns
+SPAWN_EXPAND team=0 candidates=40 reserved=40
+PASS Occupied set expands to nearby valid ground
+PASS Closer hidden spawn preferred to a farther visible one
+PASS All seen, use farthest
+PASS Seeded tie
+PASS Three pending
+PASS R08 respawn, physics and bot paused 600 ticks
+PASS No early respawn
+PASS Spawn and first protected tick
+PASS Reuse actor nodes
+PASS Protection blocks hits
+PASS Pulse cancels protection
+PASS Protection before last step
+PASS Protection ends after 90 steps
+PASS Recover to last safe spot
+PASS Failed recovery no opponent score
+PASS Live session reaches timeout results
+PASS Time frozen and pending cleared
+DUEL tick=2 hits=[1, 0, 0, 0, 0, 1, 0, 0, 0, 0] score=[50, 50]
+PASS R01 two physical contacts committed in one tick
+PASS R01 live game draws on simultaneous 50
+PASS R02 no respawn after results
+SUMMARY {"cases":37,"elapsed_ms":2100,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.7.1","last":"R02 no respawn after results","map":"whitewell_v1","result":"ok","seed":42001,"suite":"rules"}

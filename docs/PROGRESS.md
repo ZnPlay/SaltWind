@@ -302,3 +302,10 @@
 - 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0 試玩包](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.0)。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
 - `game/bots/navigator.gd` 只在角色正面接觸另一個角色時，沿碰撞切線檢查兩側通行空間。優先通往後續路徑的方向，卡在牆角時沿牆側移。繞過後重新取得一次路徑。途中仍使用相同碰撞、速度與 2 秒停滯檢查，沒有取得對手的隱藏位置。保留舊路徑的對照組會折返，第一個轉角 152 組有 22 組未通過。另測純側移及貼牆情境，找出一組無法繞過的狹窄位置，再調整檢查順序。
 - 新增 `tests/obstruction.gd`，納入 `tests/run.gd`、`tools/verify.py`。以 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=obstruction` 在隔離目錄檢查[兩名角色迎面通過、兩方出生區共 12 個轉角](evidence/m71/corner-lab.txt)，每處 152 種合法站位。1,824 / 1,824 在 6 秒內通過，最慢 161 tick，停滯重查 0 次。另跑[修改角度和距離的 594 組](evidence/m71/corner-angles.txt)及[隨機偏移 1,627 組](evidence/m71/corner-jitter.txt)，皆通過。原有 `navigation` 43 項全通過，20 條路線最慢 13.583 秒。
+
+### M7　0.7.1 乾淨匯出
+
+- 本次遊戲、測試與匯出設定採 [6dd433e](https://github.com/ZnPlay/saltwind/commit/6dd433ee1fa8fa35aa97ee5ab2bc46fb58f9ca34)。在 Debian 13 用 `git archive` 取出新目錄，執行 `bash tools/verify.sh all`。[Linux 編輯器](evidence/m71/tests)的 16 組、343 項全部通過。另有故意失敗、無案例、無效參數及逾時，分別回傳 1、3、2、124。
+- [R09 轉角測試](evidence/m71/tests/obstruction.txt)最慢仍為 161 tick，無停滯重查。[雙陣營爆破](evidence/m71/tests/rounds.txt)從選隊到結算再戰，CT 欄位的場次打滿 9 回合。連續 20 次切換和回首頁均為 24 個節點。第 3 至 20 次記憶體淨增 5,628 bytes。
+- Windows x64 和 macOS Universal 2 的[封包內容](evidence/m71/tests/packages.txt)均有 179 項，兩份 PCK 的 SHA-256 同為 `28a89593e9ce69627867212f63ebdaa101dd34b199306fcb2d28386d20d22672`。Info.plist、兩架構及 ad hoc 簽章的每頁雜湊都核對過。未使用 Developer ID 或 Apple 公證服務。
+- 啟動腳本檢查初次執行時 PowerShell 嘗試在唯讀的預設家目錄建立快取。改用測試環境的獨立資料與快取路徑後，[Bash、PowerShell 傳參及效能門檻檢查](evidence/m71/input/launcher-check.txt)通過。
