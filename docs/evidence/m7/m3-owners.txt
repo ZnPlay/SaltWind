@@ -1,0 +1,9 @@
+ZnPlay/saltwind public main
+878a042257 ZnPlay ZnPlay Document playtest downloads, a fallback archive, and GitHub verification
+52138ee05e ZnPlay ZnPlay Import Saltwind 0.3.0 for Godot 4.8 with tests and M0 through M3 reports
+main 2 verified
+4dc97b7ea4 ZnPlay ZnPlay Add the macOS Universal 2 build and SHA-256 checksums
+5c8d1997be ZnPlay ZnPlay Add the Windows x64 offline playtest build
+ad762537a5 ZnPlay ZnPlay Preserve the Saltwind 0.3.0 source archive and M0 through M2 snapshots
+downloads 3 verified
+Verified 5 commits

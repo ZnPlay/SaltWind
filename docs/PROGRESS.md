@@ -253,3 +253,9 @@
 - 在乾淨目錄解開 `git archive d55ed68` 後執行 `bash tools/verify.sh all`。Godot 4.8 Standard 在 Linux 取得 [15 組 330 項成功結果](evidence/m7/tests)，另 4 組驗證錯誤處理的程式皆傳回預期的 1、3、2、124。R01–R11 通過。30、60、120 FPS 上限各走 300 個物理步，皆為 27.500050 m。相對 5 秒 27.5 m 差異小於 0.001%。導航 20 次最慢 13.583 秒，開場 25 組視線均阻隔。20 次切換後每次回首頁皆 24 個節點，第 20 次靜態記憶體比第 3 次多 5,628 bytes。
 - Windows x64、macOS 13+ Universal 2 的 [Release 解壓檢查](evidence/m7/tests/packages.txt) 與[相依檔清單](evidence/m7/tests/deps.txt)皆完成。兩份 [PCK](evidence/m7/tests/pck-files.txt) 檔案完全相同，共 179 項。分別驗證 arm64、x86_64 主程式的 ad hoc 簽章頁面與 CodeResources。預檢版與乾淨重建版的匯出主場景有識別資料差異，因此針對乾淨包重跑操作、完整離線遊玩和效能測試。
 - 下一步在 Windows 版編輯器的 Wine 測試環境重驗專案，執行 `python3 tools/matches.py --workers 4 --resume`，在玩家包檢查離線連玩、重啟及兩個 renderer。原生 Windows、Apple Silicon、Intel Mac 及參考機效能皆待驗。
+
+### M7　帳號、下載與 Windows 操作
+
+- 取得擁有者同意並保留 Git 備份後，統一 `main` 和 `downloads` 原本共 5 個 commit 的作者及提交者為 ZnPlay，訊息為英文。[GitHub API 核對](evidence/m7/m3-owners.txt)。歷史的 `Saltwind-Plan.md` 也統一改為 ZnPlay，包含 M0、M1、M2 和 M3 下載檔內的版本。對照初次封存，4 份規格各修訂 5 行，所有遊戲內容與地圖不變。兩個原始碼 ZIP 的 SHA-256 已更新，兩個舊遊戲 ZIP 保留原雜湊。[逐一從 GitHub 重抓](evidence/m7/m3-final-downloads.txt)並核對 `v0.3.0`、合併下載及版本頁的連結。舊 clone 請先備份本機修改，再依 README 下載到新目錄。
+- 在 Wine 10 的獨立 120 dpi 測試環境，對從 0.7.0 最終匯出解開的程式禁止 IPv4 與 IPv6 網路。使用 [Compatibility.cmd](evidence/m7/input/compatibility.txt) 實際啟動 OpenGL，另以外部鍵鼠事件檢查[首頁](evidence/m7/input/01_menu.png)、[開局](evidence/m7/input/02_team.png)、125% 顯示、切到全螢幕再切回、改鍵、按住 ADS、開鏡靈敏度、Alt+Tab、10 秒暫停、繼續、回首頁、重啟及還原。兩次皆退出 0。遊戲未見腳本錯誤，Wine 出現 WinRT 與 SDR 訊息。原生 Windows 待驗。
+- 第一次外部檢查在高負載下依固定秒數截取記分板，沒有得到分數欄，故不列為成功。改成檢查畫面狀態，並等到準星四臂完全變成隊色。再跑後，確認[記分板 10 列](evidence/m7/input/focus.txt)，[全開時星盤四方向半徑中位數](evidence/m7/input/ads.txt)相差 0.5 px。以 120 dpi、1280 × 720、90% 3D 渲染檢查。[詞彙與字型核對](evidence/m7/input/fonts.txt)讀取遊戲程式的非 ASCII 字元及標題字、數字，未見缺字。
