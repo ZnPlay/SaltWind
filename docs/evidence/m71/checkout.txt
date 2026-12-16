@@ -1,0 +1,31 @@
+Godot 4.8 Standard on Linux x86_64. Local Git checkouts with core.autocrlf=true.
+Only the checkout policy is being simulated. This is not Windows hardware.
+
+ before 2c5ef8b82cfc4a46188bdc6479438de62ace0023
+i/lf    w/crlf  attr/                 	data/maps/whitewell.json
+i/crlf  w/crlf  attr/                 	tools/verify.ps1
+i/lf    w/crlf  attr/                 	tools/verify.sh
+Bytes 1098 SHA-256 41736ec136e931e78d31649f2aacd3d82c5d5281adcd52abf38770bddcdaac1c
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ERROR: Whitewell JSON has changed. Run tools/build_map.gd.
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://game/maps/market.gd:14)
+       [1] run (res://tests/navigation.gd:10)
+       [2] _start (res://tests/run.gd:89)
+FAIL Scene hash mismatch, rebuild the map
+SUMMARY {"cases":1,"elapsed_ms":417,"engine":"4.8-stable (official)","exit":1,"failures":["Scene hash mismatch, rebuild the map"],"game":"0.7.1","last":"Scene hash mismatch, rebuild the map","map":"whitewell_v1","result":"incomplete test","seed":42001,"suite":"navigation"}
+
+ after f945b58fa17ff782e6c677a323e330dd56bd82a1
+i/lf    w/lf    attr/text=auto eol=lf 	data/maps/whitewell.json
+i/crlf  w/crlf  attr/-text            	tools/verify.ps1
+i/lf    w/lf    attr/text=auto eol=lf 	tools/verify.sh
+Bytes 1075 SHA-256 49b1f8ca3d4374ed574490a02c39115ae72e7ee8dc0c5346387c16799111dace
+Every source ZIP file matches the working tree: 556 including .gitattributes.
+Clean import. No working tree differences after import and source packaging.
+NAVIGATION runs=20 slowest=13.583s
+SUMMARY {"cases":43,"elapsed_ms":4434,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.7.1","last":"T4 to B 11.000s","map":"whitewell_v1","result":"ok","seed":42001,"suite":"navigation"}
+DEMOLITION side=0 ticks=12715 rounds=9 score=[4, 5] activated=6 disarmed=2 handoffs=16
+DEMOLITION side=1 ticks=7536 rounds=5 score=[5, 0] activated=3 disarmed=3 handoffs=9
+SUMMARY {"cases":8,"elapsed_ms":33773,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.7.1","last":"Replay keeps mode and side","map":"whitewell_v1","result":"ok","seed":42001,"suite":"rounds"}

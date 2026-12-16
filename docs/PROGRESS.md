@@ -314,3 +314,9 @@
 
 - 在 Linux 以 `git clone -c core.autocrlf=true` 模擬 Windows 常用換行設定。匯入後，`navigation` 於地圖雜湊驗證回傳 1。原因是 `data/maps/whitewell.json` 從 1,075 bytes 變成 1,098 bytes。原有玩家包及 ZIP 原始碼不受這項 Git 設定影響。
 - 加入 `.gitattributes`，以 LF 取出文字，保留 `.cmd` 和 `.ps1` 已有的 CRLF。`tools/verify.py` 的 `source` 同步收錄這份設定。遊戲代碼與地圖都未變更。
+- 重新由 [f945b58](https://github.com/ZnPlay/saltwind/commit/f945b58fa17ff782e6c677a323e330dd56bd82a1) 取出後，556 份原始專案檔與 ZIP 內容一致。地圖回到 1,075 bytes，乾淨匯入後 43 項導航與 8 項爆破對局均通過。[前後紀錄](evidence/m71/checkout.txt)包括先前的失敗。此處只模擬 Git 的換行設定。
+
+### M7　0.7.1 獨立匯出與同級對戰
+
+- 另在 Wine 10 用 [Godot 4.8 Windows x64 編輯器](evidence/m71/windows-editor)重做 16 組、343 項測試與 4 組預期非零退出碼，全數符合。分別匯出 Windows、macOS，兩個 PCK 相同。[與 Linux 編輯器匯出比較](evidence/m71/windows-editor/comparison.txt)，179 個項目中有 176 個逐位元組一致。其餘差別限於兩個快取的排列和主場景中 4 bytes。兩份原始 PCK 通過檢查，另[故意破壞的 4 份副本](evidence/m71/tests/damaged.txt)均遭拒絕。
+- 用 seed 42001–42020 各交換陣營，跑[額外 40 場中等對中等爆破](evidence/m71/equal-42001.jsonl)。CT 贏 23 場、T 贏 17 場，10 場打滿 9 回合。297 回合內 CT 贏 164 次、T 贏 133 次。A 成功啟動 87 次、B 128 次，CT 解除 103 次。路徑失效、停滯重查、任務逾時及出界回復皆為 0。此組用來檢查陣營與場地差異，與規定的 288 場分開統計。

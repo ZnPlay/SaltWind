@@ -1,0 +1,79 @@
+Release ZIP executable SHA-256
+Saltwind.exe a82408c3e11aec4a593b795016dc7476709d9f65db65d258d5b57ce3a860b7db
+Saltwind fc23bd9bdae29f1100edd0fcf8d88d7ce3fa39ab60fc2f82026221a3d8fd98c3
+Windows x64 direct PE imports (case insensitive) 31
+advapi32.dll api-ms-win-core-processthreads-l1-1-0.dll api-ms-win-core-registry-l1-1-0.dll api-ms-win-core-synch-l1-2-0.dll api-ms-win-core-winrt-string-l1-1-0.dll api-ms-win-security-base-l1-1-0.dll api-ms-win-security-lsalookup-l2-1-0.dll avrt.dll bcrypt.dll combase.dll crypt32.dll dwmapi.dll dwrite.dll dxgi.dll gdi32.dll hid.dll imm32.dll iphlpapi.dll kernel32.dll msvcrt.dll ntdll.dll ole32.dll oleaut32.dll shcore.dll shell32.dll shlwapi.dll uiautomationcore.dll user32.dll winmm.dll ws2_32.dll wsock32.dll
+macOS arm64
+  Mach-O minimum: 13.0.0 SDK 26.5.0
+  CodeDirectory: games.saltwind.whitewell sha256 slots 7
+  Info.plist and CodeResources special slots OK
+  CodeDirectory: games.saltwind.whitewell sha1 slots 7
+  Info.plist and CodeResources special slots OK
+  Direct dylibs: 31
+  /System/Library/Frameworks/AVFAudio.framework/Versions/A/AVFAudio
+  /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation
+  /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+  /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+  /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+  /System/Library/Frameworks/Carbon.framework/Versions/A/Carbon
+  /System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa
+  /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+  /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+  /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+  /System/Library/Frameworks/CoreHaptics.framework/Versions/A/CoreHaptics
+  /System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI
+  /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+  /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+  /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+  /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+  /System/Library/Frameworks/ForceFeedback.framework/Versions/A/ForceFeedback
+  /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+  /System/Library/Frameworks/GameController.framework/Versions/A/GameController
+  /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+  /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+  /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+  /System/Library/Frameworks/MetalFX.framework/Versions/A/MetalFX
+  /System/Library/Frameworks/MetalKit.framework/Versions/A/MetalKit
+  /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+  /System/Library/Frameworks/Security.framework/Versions/A/Security
+  /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+  /usr/lib/libSystem.B.dylib
+  /usr/lib/libc++.1.dylib
+  /usr/lib/libobjc.A.dylib
+  /usr/lib/libz.1.dylib
+macOS x86_64
+  Mach-O minimum: 11.0.0 SDK 26.5.0
+  CodeDirectory: games.saltwind.whitewell sha256 slots 7
+  Info.plist and CodeResources special slots OK
+  CodeDirectory: games.saltwind.whitewell sha1 slots 7
+  Info.plist and CodeResources special slots OK
+  Direct dylibs: 28
+  /System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation
+  /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+  /System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices
+  /System/Library/Frameworks/AudioUnit.framework/Versions/A/AudioUnit
+  /System/Library/Frameworks/Carbon.framework/Versions/A/Carbon
+  /System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa
+  /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio
+  /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+  /System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
+  /System/Library/Frameworks/CoreHaptics.framework/Versions/A/CoreHaptics
+  /System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI
+  /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia
+  /System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices
+  /System/Library/Frameworks/CoreText.framework/Versions/A/CoreText
+  /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+  /System/Library/Frameworks/ForceFeedback.framework/Versions/A/ForceFeedback
+  /System/Library/Frameworks/Foundation.framework/Versions/C/Foundation
+  /System/Library/Frameworks/GameController.framework/Versions/A/GameController
+  /System/Library/Frameworks/IOKit.framework/Versions/A/IOKit
+  /System/Library/Frameworks/IOSurface.framework/Versions/A/IOSurface
+  /System/Library/Frameworks/Metal.framework/Versions/A/Metal
+  /System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore
+  /System/Library/Frameworks/Security.framework/Versions/A/Security
+  /System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers
+  /usr/lib/libSystem.B.dylib
+  /usr/lib/libc++.1.dylib
+  /usr/lib/libobjc.A.dylib
+  /usr/lib/libz.1.dylib
+This inspects static load commands only. Native launch, system policy and GPU drivers are untested.
