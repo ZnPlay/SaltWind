@@ -1,6 +1,6 @@
 # 《鹽風》開發紀錄
 
-**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。Windows 與 macOS 已匯出 0.6.0 測試包，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
+**目前狀態**　M4 爆破、M5 四級難度與 ADS 已實作及自動測試。M6 美術、光照、效能調整與兩種 renderer 對照已完成。M7 已從乾淨目錄通過 330 項檢查並匯出 0.7.0 雙平台測試包，離線試跑與逐幀效能測試進行中，原生硬體驗收待驗。可直接看 [M4 起的紀錄](#m4m7-第二階段)。
 
 ## 首版 M0 到 M3
 
@@ -246,3 +246,10 @@
 
 - 固定派一名協助者分走另一區，首六個 seed（交換玩家位置）[12 場](evidence/m7/balance-one.jsonl) CT 2 勝、T 10 勝。固定兩名協助者的 [40 場](evidence/m7/balance-two.jsonl) 為 CT 35 勝、T 5 勝，回合 193 比 99。兩種固定分配都偏向一方。改用獨立的 seeded RNG 在每對回合先選區域、次回合換另一區，非任務執行者的分工也隨回合變化。兩地圖點及 9 名 Bot 仍遵守共同規則。未以比分、玩家輸入或未公開的對方動態修正勝負。
 - 0.6.0 修改後 [58 個爆破檢查](evidence/m7/assignments.txt)、8 個完整對局流程、32 個 Bot 檢查、8 個量測路徑檢查均通過。重新匯出 0.7.0 預檢包，Windows 與 macOS 同一 PCK，各 179 項。Universal 2 兩架構的 ad hoc 簽章、圖示與資源雜湊檢查通過。接著從版本庫乾淨重建並重跑完整驗收。
+
+### M7　0.7.0 乾淨重建與靜態檢查
+
+- 用更新後的相同 20 個 seed，雙方皆中等，交換兩個玩家欄位位置。[40 場原始結果](evidence/m7/balance-after.jsonl) CT 26 勝、T 14 勝，294 回合為 168 比 126。194 次啟動中 A 58 次、B 136 次，解除 97 次。共 569 次任務交接，無超時改派、重新尋路或出界回復。這組是更新版分工的額外診斷，仍使用 0.6.0 版本號，與跨級 240 場分開。CT 在此樣本勝場較多，B 的啟動次數也較高，保留作為後續實玩觀察項目。
+- 在乾淨目錄解開 `git archive d55ed68` 後執行 `bash tools/verify.sh all`。Godot 4.8 Standard 在 Linux 取得 [15 組 330 項成功結果](evidence/m7/tests)，另 4 組驗證錯誤處理的程式皆傳回預期的 1、3、2、124。R01–R11 通過。30、60、120 FPS 上限各走 300 個物理步，皆為 27.500050 m。相對 5 秒 27.5 m 差異小於 0.001%。導航 20 次最慢 13.583 秒，開場 25 組視線均阻隔。20 次切換後每次回首頁皆 24 個節點，第 20 次靜態記憶體比第 3 次多 5,628 bytes。
+- Windows x64、macOS 13+ Universal 2 的 [Release 解壓檢查](evidence/m7/tests/packages.txt) 與[相依檔清單](evidence/m7/tests/deps.txt)皆完成。兩份 [PCK](evidence/m7/tests/pck-files.txt) 檔案完全相同，共 179 項。分別驗證 arm64、x86_64 主程式的 ad hoc 簽章頁面與 CodeResources。預檢版與乾淨重建版的匯出主場景有識別資料差異，因此針對乾淨包重跑操作、完整離線遊玩和效能測試。
+- 下一步在 Windows 版編輯器的 Wine 測試環境重驗專案，執行 `python3 tools/matches.py --workers 4 --resume`，在玩家包檢查離線連玩、重啟及兩個 renderer。原生 Windows、Apple Silicon、Intel Mac 及參考機效能皆待驗。
