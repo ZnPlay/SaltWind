@@ -271,3 +271,16 @@
 
 - 0.7.0 `python3 tools/matches.py --workers 4 --resume` 完成 [288 場模擬](evidence/m7/matches-42001.jsonl)，耗時 21 分 03 秒。使用新的測試資料夾。再跑 `python3 tools/matches.py --check docs/evidence/m7/matches-42001.jsonl`，[六組換邊測試](evidence/m7/matches.txt)全部達標。以另一份程式[逐場核對](evidence/m7/full-coverage.txt)，檢查 seed、角色陣營、不同目標狀態、各回合發生順序及最後勝方。16 組選項各 3 場，120 組難度配對各換邊一次，皆為 10 人、結算 1 次。
 - 144 場死鬥全部達 50 分結算。144 場爆破共 739 回合，314 次啟動、126 次解除、1,095 次交接。全程 16 次重新尋路，0 次出界回復，0 次擴展出生點搜尋，0 次超時改派。較高一級各取得 40 / 40，超過 24 分門檻。134 場爆破打 5 回合便結束。建議後續邀請真人測試不同難度的勝率與局長，特別留意連續跨級的落差。
+
+### M7　各階段重建與公開測試包
+
+下表連到保留當時遊戲、地圖和測試的原始碼。以 `git archive --format=zip` 分別匯出，再從各自的空白使用者目錄執行 `godot --headless --path . --import`、`godot --headless --fixed-fps 60 --path . --quit-after 30`，以及下表所列的 `--suite`。三個版本均能載入主場景並完成 30 幀，地圖原始資料相同。[獨立檢查紀錄](evidence/m7/milestones.txt)只驗證匯入、啟動和指定套件，原生硬體另驗。
+
+| 階段 | 原始碼快照 | 通過的檢查 |
+|---|---|---|
+| M4 爆破 | [0.4.0 · ec68a70](https://github.com/ZnPlay/saltwind/archive/ec68a7029c2b234952968357795566fbc99aadaf.zip) | smoke 37、demolition 55 |
+| M5 四級 Bot 及 ADS | [0.5.0 · f7f21ab](https://github.com/ZnPlay/saltwind/archive/f7f21abcc75ccbef91c8b08832a4580b7c6a39bb.zip) | smoke 42、bots 32、ads 30 |
+| M6 畫面、音效與光照 | [0.6.0 · 57af36f](https://github.com/ZnPlay/saltwind/archive/57af36f34931ef12705bfda8686e6dab080e362e.zip) | smoke 42、presentation 31、benchmark 8 |
+
+- 0.7.0 的兩個玩家 ZIP 已用 ZnPlay 上傳至 [downloads-v0.7.0](https://github.com/ZnPlay/saltwind/tree/c623042e3319ccf5daeea91d75c567533de44220)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
+- 斷網的 Windows x64 Release 由外部鍵鼠事件操作，Wine 10、Xvfb、低畫質、100% 3D。以預設 Mobile / Vulkan、1280 × 800、T、中等完成[爆破對局](evidence/m7/play/demo7.txt)。檢查[開鏡](evidence/m7/play/demo7-ads.png)、[第 4 回合 A 點倒數](evidence/m7/play/demo7-countdown.png)、[CT 5 比 0 解除獲勝](evidence/m7/play/demo7-result.png)，按再戰後[10 名角色全數到齊](evidence/m7/play/demo7-replay.png)。改用 Compatibility、1280 × 720、CT、中等打團隊死鬥，首場[45 比 50 結算](evidence/m7/play/soak7-result.png)及[再戰](evidence/m7/play/soak7-replay.png)。[CT 右鍵開鏡](evidence/m7/play/soak7-ads.png)與 T 的星盤四方向半徑中位數各相差最多 1 px。

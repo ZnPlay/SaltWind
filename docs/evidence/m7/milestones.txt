@@ -1,0 +1,15 @@
+M4: ec68a7029c2b234952968357795566fbc99aadaf
+  Clean import + 30 startup frames (headless): ok
+  0.4.0 4.8-stable (official) smoke 37 passed
+  0.4.0 4.8-stable (official) demolition 55 passed
+M5: f7f21abcc75ccbef91c8b08832a4580b7c6a39bb
+  Clean import + 30 startup frames (headless): ok
+  0.5.0 4.8-stable (official) smoke 42 passed
+  0.5.0 4.8-stable (official) bots 32 passed
+  0.5.0 4.8-stable (official) ads 30 passed
+M6: 57af36f34931ef12705bfda8686e6dab080e362e
+  Clean import + 30 startup frames (headless): ok
+  0.6.0 4.8-stable (official) smoke 42 passed
+  0.6.0 4.8-stable (official) presentation 31 passed
+  0.6.0 4.8-stable (official) benchmark 8 passed
+M4, M5 and M6 source snapshots launched. All map inputs match the release.

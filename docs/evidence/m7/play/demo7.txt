@@ -1,0 +1,25 @@
+Saltwind 0.7.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a68716f4edb5e314e9a2e35705f8a0cb8a21ab81abf2ffe6e06223c90d7babd7
+EXE 34de8adaa1dda343766c6374fa84862dde29d8b9d274d6c5f249e7906000c30c
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 5d04b9b64cd190e6900044ad79a22b1989c703fe5ba74682e68cb14658c1e6a4
+Focus lost, no change during pause, resume, home, quit OK
+   7.6 Window bounds (18874371, 1280, 800, 160, 100)
+  16.7 match 1 1 1
+  37.6 Focus window 0x1200003 game 0x1200003
+  39.5 Focus window 0x200020 game 0x1200003
+  41.7 Focus window 0x1200003 game 0x1200003
+  42.7 08_pause confirmed
+  53.4 09_pause_10
+  55.6 10_resume confirmed
+ 321.7 sustained complete 1 matches 261.4 seconds
+ 325.1 14_home
+ 326.6 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [205, 209, 169, 226, 252, 138, 266, 187, 241, 234]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 261.4 261.4 1122.85 [207, 211, 169, 225, 254, 137, 266, 190, 241, 238] 78
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
