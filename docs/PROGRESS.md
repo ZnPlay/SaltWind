@@ -499,3 +499,7 @@
 - [設定切換與重啟](evidence/v08/play/settings.txt)包含 120 DPI、1280 × 800 視窗、1600 × 1000 全螢幕、手動 90%、F 按住開鏡、K 跳躍、靈敏度、反轉、音量和還原預設。另以 XTest 輸入 Alt+Tab，確認實際焦點移出遊戲、10 秒前後的暫停畫面逐像素一致、可繼續和退出。
 - 用 Windows 編輯器載入原 PCK，預先把玩家置於目標區。實際輸入右鍵後再按 E，兩個 renderer 都從 48° ADS 退出到 75°，放開時進度歸零，[A 點重新啟動](evidence/v08/play/activate.jpg)及 [B 點解除](evidence/v08/play/disarm.jpg)分別耗時 180、300 個物理步。測試結束後設定檔相同。
 - 將 Windows 和 macOS 兩包置於公開的 `downloads-v0.8.0` 分支。GitHub 回報兩筆提交的 author 與 committer 均為 ZnPlay。重新從未登入的 HTTPS 連結下載，ZIP 結構及各自 SHA-256 都與供測試的封存檔相同。
+
+### 0.8.0　聲音與靜音切換
+
+- 在兩種 renderer 中，以相同的 Windows x64 Release 另做兩次[離線 WASAPI 檢查](evidence/v08/play/audio.txt)。各在七個狀態讀取獨立虛擬裝置的 48 kHz 雙聲道輸出，每段 4 秒。遊戲中切到 0% 後無訊號，100% 和還原預設 68% 後左右聲道都有輸出。暫停、開場首頁與結束回首頁均無訊號。關閉後測試用原設定雜湊不變。實體裝置與輸入至發聲的延遲仍待驗。
