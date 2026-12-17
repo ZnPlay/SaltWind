@@ -1,0 +1,132 @@
+{
+  "api": "1.4.305",
+  "auto_scale": true,
+  "avg_fps": 7.07627298196558,
+  "backend": "vulkan",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 2369.908,
+  "first_arena_ms": 2397.537,
+  "fps_limit": 0,
+  "game": "0.9.0",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Unknown",
+  "internal_px": [
+    1280,
+    720
+  ],
+  "intervals": 850,
+  "lod_threshold": 1.0,
+  "map": "whitewell_v2",
+  "max_ms": 338.405,
+  "mode": "tdm",
+  "msaa_3d": 0,
+  "os_version": "10.0.19043",
+  "over_50_ms": 850,
+  "p95_ms": 192.231,
+  "p99_ms": 248.57,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 270,
+  "quality": "medium",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "mobile",
+  "route_complete": true,
+  "sample_seconds": 120.11973,
+  "scale": 1.0,
+  "seed": 42001,
+  "startup_to_menu_ms": 2057.662,
+  "tick": 8215,
+  "utc": "2026-12-17T16:29:46",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1303
+    },
+    {
+      "room": "W",
+      "tick": 1818
+    },
+    {
+      "room": "M",
+      "tick": 2026
+    },
+    {
+      "room": "A",
+      "tick": 2374
+    },
+    {
+      "room": "B",
+      "tick": 3104
+    },
+    {
+      "room": "W",
+      "tick": 3625
+    },
+    {
+      "room": "M",
+      "tick": 3833
+    },
+    {
+      "room": "A",
+      "tick": 4181
+    },
+    {
+      "room": "B",
+      "tick": 4944
+    },
+    {
+      "room": "W",
+      "tick": 5459
+    },
+    {
+      "room": "M",
+      "tick": 5667
+    },
+    {
+      "room": "A",
+      "tick": 6044
+    },
+    {
+      "room": "B",
+      "tick": 6775
+    },
+    {
+      "room": "W",
+      "tick": 7369
+    },
+    {
+      "room": "M",
+      "tick": 7577
+    },
+    {
+      "room": "A",
+      "tick": 7925
+    }
+  ],
+  "visits_before_sample": 4,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.077091,
+  "warmup_worst_ms": 242.645,
+  "window_px": [
+    1280,
+    720
+  ]
+}

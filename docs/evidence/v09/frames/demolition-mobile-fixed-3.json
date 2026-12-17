@@ -1,0 +1,118 @@
+{
+  "activations": 15,
+  "api": "1.4.305",
+  "auto_scale": false,
+  "avg_fps": 11.7971109858288,
+  "backend": "vulkan",
+  "bots": 9,
+  "completed": true,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "driver": "unknown",
+  "engine": "4.8-stable (official)",
+  "entry_worst_ms": 1374.47,
+  "first_arena_ms": 1400.631,
+  "fps_limit": 0,
+  "game": "0.9.0",
+  "gpu": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gpu_vendor": "Unknown",
+  "internal_px": [
+    1280,
+    720
+  ],
+  "intervals": 1416,
+  "lod_threshold": 2.0,
+  "map": "whitewell_v2",
+  "max_ms": 405.844,
+  "mode": "demolition",
+  "msaa_3d": 0,
+  "objective_cycles": 14,
+  "os_version": "10.0.19043",
+  "over_50_ms": 1416,
+  "p95_ms": 108.045,
+  "p99_ms": 140.08,
+  "platform": "Windows",
+  "power": "unknown",
+  "pulses": 296,
+  "quality": "low",
+  "quick": false,
+  "ram_bytes": 18882633728,
+  "release": true,
+  "renderer": "mobile",
+  "route_complete": true,
+  "sample_seconds": 120.029387,
+  "scale": 1.0,
+  "seed": 42001,
+  "startup_to_menu_ms": 2627.596,
+  "tick": 8968,
+  "utc": "2026-12-17T16:40:23",
+  "visited": [
+    {
+      "room": "W",
+      "tick": 1
+    },
+    {
+      "room": "M",
+      "tick": 214
+    },
+    {
+      "room": "A",
+      "tick": 562
+    },
+    {
+      "room": "B",
+      "tick": 1292
+    },
+    {
+      "room": "W",
+      "tick": 1807
+    },
+    {
+      "room": "M",
+      "tick": 2015
+    },
+    {
+      "room": "A",
+      "tick": 2363
+    },
+    {
+      "room": "B",
+      "tick": 3095
+    },
+    {
+      "room": "W",
+      "tick": 3619
+    },
+    {
+      "room": "M",
+      "tick": 3827
+    },
+    {
+      "room": "A",
+      "tick": 4195
+    },
+    {
+      "room": "B",
+      "tick": 4937
+    },
+    {
+      "room": "W",
+      "tick": 5452
+    },
+    {
+      "room": "M",
+      "tick": 5660
+    },
+    {
+      "room": "A",
+      "tick": 8258
+    }
+  ],
+  "visits_before_sample": 4,
+  "vsync_mode": 0,
+  "warmup_seconds": 30.033829,
+  "warmup_worst_ms": 137.431,
+  "window_px": [
+    1280,
+    720
+  ]
+}
