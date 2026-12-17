@@ -638,3 +638,8 @@
 
 - Windows 版 Godot 4.8 在 Wine 10 由空白目錄開始，36 批各 8 場正常結束。逐批核對退出碼、引擎原始日誌、測試摘要和 JSONL。[逐場資料](evidence/v09/windows-matches-42001.jsonl)與 Linux 的 288 筆[所有欄位相同](evidence/v09/cross-platform.txt)，包括計時、比分、目標、擊破和路徑。報表均重新通過 `tools/matches.py --check`。
 - 兩邊再用最終程式各開 6 個獨立程序[抽查相同種子](evidence/v09/recheck.txt)，資料吻合。測試完成後恢復隔離 Wine 環境既有資料。此處未使用原生 Windows。
+
+### 0.9.0　五個固定鏡位與長幀複查
+
+- 低畫質、固定 1280 × 720，在 0.8.0 和 0.9.0 Windows 玩家包的遊戲資料上各跑 GL、Mobile 三輪，用 Linux Godot 繪製。五個視角共 [3,600 個間隔](evidence/v09/views/timing.csv)。相機位置和 FOV 相同，五個視角的 draw calls 都比前版少。A、B 的幾何量分別增 12.3%、14.1%，開鏡增 15.5%。
+- [短測](evidence/v09/views/summary.csv)的 GL／CT 起點與 Mobile／開鏡 p95 偏高。兩個視角再各跑四對、每輪 300 個間隔，重算[另 4,800 筆](evidence/v09/views/steady-frames.csv)。[長測](evidence/v09/views/steady-summary.csv)的 p95 中位數分別增加 1.9% 與 4.0%，平均幀時間下降約 3.4% 與 0.7%。兩版波動範圍有重疊。正式驗收待實體 GPU。
