@@ -1,0 +1,178 @@
+class_name Loadout
+extends RefCounted
+
+# The same fixed-step state drives local input, bots and tests. Neither rendering
+# nor sound consumes the shot RNG. Ammo and cooldown belong to each weapon.
+enum Cue { NONE, DRAW, EJECT, INSERT, RACK, DRY, SLASH }
+var primary := Weapons.Kind.RIFLE
+var kind := Weapons.Kind.RIFLE
+var slot := Weapons.Slot.PRIMARY
+var magazines := PackedInt32Array()
+var reserves := PackedInt32Array()
+var delays := PackedInt32Array()
+var ammo: int:
+	get: return magazines[kind]
+var reserve: int:
+	get: return reserves[kind]
+var cooldown: int:
+	get: return delays[kind]
+var reload_left := 0
+var draw_left := 0
+var slash_left := 0
+var cue := Cue.NONE
+var recoil := Vector2.ZERO
+var spread := 0.0
+var shot_direction := Vector3.FORWARD
+var _sight := 0.0
+var _bloom := 0.0
+var _kick_hold := 0
+var _buffer := 0
+var _rng := RandomNumberGenerator.new()
+
+
+func reset(random_seed: int) -> void:
+	_rng.seed = random_seed
+	magazines = PackedInt32Array(Weapons.CAPACITY)
+	reserves = PackedInt32Array(Weapons.RESERVE)
+	delays.resize(Weapons.CAPACITY.size())
+	delays.fill(0)
+	kind = primary
+	slot = Weapons.Slot.PRIMARY
+	reload_left = 0
+	draw_left = 0
+	slash_left = 0
+	cue = Cue.NONE
+	recoil = Vector2.ZERO
+	_kick_hold = 0
+	_sight = 0.0
+	_bloom = 0.0
+	_buffer = 0
+	spread = Weapons.HIP_CONE[kind]
+
+
+func can_aim() -> bool:
+	return kind != Weapons.Kind.KNIFE and reload_left == 0 and draw_left == 0
+
+
+func cancel_aim() -> void:
+	_sight = 0.0
+	_buffer = 0
+
+
+func busy() -> bool:
+	return reload_left > 0 or draw_left > 0 or slash_left > 0
+
+
+func draw(index: int) -> void:
+	if index == slot or index < 0 or index > Weapons.Slot.BLADE:
+		return
+	slot = index as Weapons.Slot
+	kind = primary if index == 0 else (Weapons.Kind.PISTOL if index == 1 else Weapons.Kind.KNIFE)
+	# A swap interrupts a reload before any transfer. Cooldowns keep counting
+	# in the holster, so drawing after a shot cannot skip the action cycle.
+	reload_left = 0
+	slash_left = 0
+	draw_left = Weapons.DRAW[kind]
+	_bloom = 0.0
+	cancel_aim()
+	cue = Cue.DRAW
+
+
+func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> bool:
+	cue = Cue.NONE
+	for i in delays.size():
+		if delays[i] > 0:
+			delays[i] -= 1
+	if draw_left > 0:
+		draw_left -= 1
+	if cmd.slot >= 0:
+		draw(cmd.slot)
+	if reload_left > 0:
+		_reload_step()
+	elif kind == Weapons.Kind.SNIPER and cooldown == 53:
+		cue = Cue.RACK
+
+	var aiming := cmd.focus and can_aim()
+	if aiming:
+		_sight = minf(_sight + 1.0 / (Tuning.HZ * Weapons.RAISE_TIME[kind]), 1.0)
+	else:
+		_sight = maxf(_sight - 1.0 / (Tuning.HZ * Tuning.ADS_OUT), 0.0)
+	var blend := smoothstep(0.0, 1.0, _sight)
+	_bloom = maxf(_bloom - 0.048, 0.0)
+	spread = _cone(blend, movement, low, grounded)
+	if _kick_hold > 0:
+		_kick_hold -= 1
+	else:
+		recoil = recoil.move_toward(Vector2.ZERO, deg_to_rad(0.135))
+	if draw_left or reload_left:
+		return false
+	if kind == Weapons.Kind.KNIFE:
+		if slash_left > 0:
+			slash_left -= 1
+			if slash_left == 0:
+				shot_direction = cmd.forward()
+				return true
+		elif cmd.fire and cooldown == 0:
+			delays[kind] = Weapons.INTERVAL[kind]
+			slash_left = Weapons.SLASH_CONTACT
+			cue = Cue.SLASH
+		return false
+	if (cmd.reload_weapon or (cmd.fire and ammo == 0)) and reserve > 0 and ammo < Weapons.CAPACITY[kind]:
+		reload_left = Weapons.RELOAD[kind]
+		cancel_aim()
+		return false
+	if cmd.trigger:
+		_buffer = 6
+	elif _buffer > 0:
+		_buffer -= 1
+	if cooldown > 0 or not ((kind == Weapons.Kind.RIFLE and cmd.fire) or _buffer > 0):
+		return false
+	_buffer = 0
+	if ammo == 0:
+		if cmd.trigger:
+			cue = Cue.DRY
+		return false
+	magazines[kind] -= 1
+	delays[kind] = Weapons.INTERVAL[kind]
+	_fire(cmd, blend, low)
+	return true
+
+
+func _reload_step() -> void:
+	reload_left -= 1
+	var elapsed: int = Weapons.RELOAD[kind] - reload_left
+	if elapsed == roundi(Weapons.RELOAD[kind] * 0.22):
+		cue = Cue.EJECT
+	elif elapsed == roundi(Weapons.RELOAD[kind] * 0.64):
+		cue = Cue.INSERT
+	elif elapsed == roundi(Weapons.RELOAD[kind] * 0.81):
+		cue = Cue.RACK
+	if reload_left == 0:
+		var amount := mini(Weapons.CAPACITY[kind] - ammo, reserve)
+		magazines[kind] += amount
+		reserves[kind] -= amount
+
+
+func _cone(blend: float, movement: float, low: bool, grounded: bool) -> float:
+	if kind == Weapons.Kind.KNIFE:
+		return 0.0
+	var angle := lerpf(Weapons.HIP_CONE[kind], Weapons.ADS_CONE[kind], blend)
+	angle += movement * Weapons.MOVING_CONE[kind] * (1.0 - 0.66 * blend)
+	angle += _bloom * (1.0 - 0.70 * blend)
+	if not grounded:
+		return angle + 4.0
+	return angle * (0.73 if low else 1.0)
+
+
+func _fire(cmd: ActorCommand, blend: float, low: bool) -> void:
+	# Uniform disk perpendicular to the current camera axis. Commit the shot
+	# first, then kick the view and the next shot together.
+	var direction := Basis.from_euler(Vector3(
+		clampf(cmd.pitch + recoil.y, -Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), cmd.yaw + recoil.x, 0))
+	var offset := Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * tan(deg_to_rad(spread))
+	shot_direction = (direction * Vector3(offset.x, offset.y, -1)).normalized()
+	var lift: float = Weapons.KICK[kind] * (1.0 - 0.35 * blend) * (0.84 if low else 1.0)
+	recoil.y = minf(deg_to_rad(2.8 - blend), recoil.y + deg_to_rad(lift))
+	recoil.x = clampf(recoil.x + deg_to_rad(lift * _rng.randf_range(-0.30, 0.30)), -0.012, 0.012)
+	_kick_hold = 6
+	_bloom = minf(_bloom + 0.62, 2.1)

@@ -88,7 +88,7 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 			cue(STEP, -11.0, pitch)
 		if fired:
 			cue(PULSE, -8.0, pitch)
-		if actor.charging == Tuning.CHARGE:
+		if actor.weapon.cue == Loadout.Cue.EJECT:
 			cue(CHARGE, -6.0)
 		return
 	if not fired and not actor.stepped:
@@ -153,10 +153,18 @@ func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> vo
 		cue(COUNTDOWN, -12.0, 1.18 if left <= 3 * Tuning.HZ else 1.0)
 
 
-func finish(winner: int, side: int) -> void:
+func _exit_tree() -> void:
+	_stop_playback()
+
+
+func _stop_playback() -> void:
 	_wind.stop()
 	for emitter in _world:
 		emitter.stop()
 	for voice in _local:
 		voice.stop()
+
+
+func finish(winner: int, side: int) -> void:
+	_stop_playback()
 	cue(DRAW if winner < 0 else (VICTORY if winner == side else DEFEAT))

@@ -61,8 +61,11 @@ func sample(tick: int) -> ActorCommand:
 		_engage(tick)
 	else:
 		_roam(tick)
-	if actor.energy == 0 or (actor.energy < 8 and not brain.visible):
-		cmd.charge = true
+	var gear := actor.weapon
+	if gear.kind != Weapons.Kind.KNIFE and gear.ammo == 0 and gear.reserve == 0:
+		cmd.slot = gear.slot + 1
+	elif gear.reserve > 0 and (gear.ammo == 0 or (gear.ammo < 8 and not brain.visible)):
+		cmd.reload_weapon = true
 	return cmd
 
 
@@ -73,7 +76,7 @@ func _objective_step(tick: int) -> void:
 		brain.state = BotBrain.State.INTERACT
 		if not navigator.finished:
 			navigator.stop()
-		cmd.interact = actor.charging == 0
+		cmd.interact = not actor.weapon.busy()
 		return
 	if navigator.failed:
 		lost_paths += 1
@@ -141,10 +144,16 @@ func _engage(tick: int, keep_path := false) -> void:
 	cmd.yaw = rotate_toward(cmd.yaw, desired_yaw, Tuning.TURN_PER_TICK)
 	cmd.pitch = move_toward(cmd.pitch, desired_pitch, Tuning.TURN_PER_TICK)
 	var aligned := absf(angle_difference(cmd.yaw, desired_yaw)) < 0.015 and absf(cmd.pitch - desired_pitch) < 0.015
-	cmd.fire = aligned and actor.energy > 0
+	var blade := actor.weapon.kind == Weapons.Kind.KNIFE
+	cmd.focus = not blade
+	cmd.fire = aligned and (to_contact.length() <= Weapons.REACH if blade else actor.weapon.ammo > 0)
+	cmd.trigger = cmd.fire and actor.weapon.cooldown <= 1
 	if tick >= brain.change_side_at:
 		brain.circle_sign = 1.0 if brain.rng.randi() % 2 == 0 else -1.0
 		brain.change_side_at = tick + brain.rng.randi_range(26, 65)
 	var horizontal := Vector3(to_contact.x, 0, to_contact.z)
+	if blade:
+		cmd.move = horizontal.normalized()
+		return
 	var approach := clampf((horizontal.length() - 5.0) / 9.0, -0.48, 1.0)
 	cmd.move = horizontal.normalized() * approach + horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.35

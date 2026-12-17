@@ -22,7 +22,7 @@ func run() -> bool:
 	# Avoid hitting the score limit. Leave both clocks and the movement of
 	# all nine bots under the normal match controller for the whole game.
 	for actor in game.actors:
-		actor.cooldown = Tuning.GAME_TICKS + 2
+		actor.weapon.delays[actor.weapon.kind] = Tuning.GAME_TICKS + 2
 	var exact := true
 	for i in Tuning.READY_TICKS:
 		await tree.physics_frame

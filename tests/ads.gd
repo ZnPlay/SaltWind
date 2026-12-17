@@ -31,30 +31,30 @@ func run() -> bool:
 	var center := tree.root.get_visible_rect().get_center()
 	_view_model(game, center)
 	var normal := game.camera.project_ray_normal(center)
-	check(normal.is_equal_approx(cmd.forward()) and player.pulse_ray(normal).target == target, "Hip view center")
+	check(normal.is_equal_approx(cmd.forward()) and player.trace(normal).target == target, "Hip view center")
 	game.handle(_right())
 	await frames(14)
-	check(game.camera.fov == Tuning.ADS_FOV and game.equipment.lens.is_visible_in_tree(), "ADS raises window and narrows field")
+	check(game.camera.fov == Weapons.FOV[Weapons.Kind.RIFLE] and game.equipment.lens.is_visible_in_tree(), "ADS raises window and narrows field")
 	var lens_center := game.camera.unproject_position(game.equipment.lens.global_position)
 	check(lens_center.distance_to(center) < 0.1, "Window projection is centered")
 	var zoom := game.camera.project_ray_normal(center)
-	check(zoom.is_equal_approx(normal) and player.pulse_ray(zoom).target == target, "Same target and center ray")
+	check(zoom.is_equal_approx(normal) and player.trace(zoom).target == target, "Same target and center ray")
 	Input.action_press("sw_fire")
 	await frames(1)
 	Input.action_release("sw_fire")
-	check(target.hp == 75 and player.energy == 19 and player.cooldown == Tuning.INTERVAL, "Unchanged energy, interval and HP")
+	check(target.hp == 75 and player.weapon.ammo == 29 and player.weapon.cooldown == 8, "Rifle ammo, delay and damage")
 	main.pause_game()
 	check(game.equipment.lens.position.x > 0.09 and game.controls.aim == 0.0 and game.camera.fov == Tuning.FOV, "Pause restores hip view immediately")
 	main.resume_game()
 	await frames(2)
-	check(not cmd.focus and player.energy == 19, "No stale toggle or shot on resume")
+	check(not cmd.focus and player.weapon.ammo == 29, "No stale toggle or shot on resume")
 	game.handle(_right())
-	game.controls.queued_charge = true
+	game.controls.queued_reload = true
 	await frames(12)
-	check(not cmd.focus and player.charging > 0 and game.controls.aim == 0.0, "Recharge clears ADS")
+	check(not cmd.focus and player.weapon.reload_left > 0 and game.controls.aim == 0.0, "Reload clears ADS")
 	game.handle(_right())
 	await frames(3)
-	check(not cmd.focus, "Cannot open during recharge")
+	check(not cmd.focus, "Cannot open during reload")
 	main.prefs.data.mode = Tuning.DEMOLITION
 	main.start_match(Tuning.T)
 	await frames(8)
@@ -88,7 +88,7 @@ func _inputs(prefs: Preferences) -> void:
 		controls.reset(0.0)
 		controls.handle(_right(), true)
 		controls.handle(_right(false), true)
-		var ticks := ceili(Tuning.ADS_IN * rate)
+		var ticks := ceili(Weapons.RAISE_TIME[Weapons.Kind.RIFLE] * rate)
 		for n in ticks - 1:
 			controls.advance_view(dt)
 		check(controls.aim > 0.0 and controls.aim < 1.0, "Progress before ADS deadline at %d Hz" % rate)
@@ -99,14 +99,14 @@ func _inputs(prefs: Preferences) -> void:
 			controls.advance_view(dt)
 		check(controls.aim == 0.0, "Exit at %d Hz" % rate)
 	controls.handle(_right(), true)
-	controls.advance_view(Tuning.ADS_IN * 0.5)
+	controls.advance_view(Weapons.RAISE_TIME[Weapons.Kind.RIFLE] * 0.5)
 	controls.handle(_right(), true)
 	controls.advance_view(Tuning.ADS_OUT * 0.25)
 	check(is_equal_approx(controls.aim, smoothstep(0.0, 1.0, 0.25)), "Reversal starts from current pose")
 	prefs.data.ads_hold = true
 	controls.reset(0.0)
 	controls.handle(_right(), true)
-	controls.advance_view(Tuning.ADS_IN)
+	controls.advance_view(Weapons.RAISE_TIME[Weapons.Kind.RIFLE])
 	var motion := InputEventMouseMotion.new()
 	motion.screen_relative = Vector2(100, 50)
 	for scale in [0.2, 0.68, 1.0]:
@@ -144,7 +144,7 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 	pawn.velocity = Vector3.RIGHT * Tuning.SPEED
 	for i in 5:
 		view.kick = 1.0 if i == 2 else 0.0
-		pawn.charging = Tuning.CHARGE / 2 if i == 3 else 0
+		pawn.weapon.reload_left = Weapons.RELOAD[Weapons.Kind.RIFLE] / 2 if i == 3 else 0
 		var aim := 1.0 if i in [1,2] else 0.0
 		view.update_view(pawn,aim,DT,1.0 if i == 4 else 0.0)
 		if aim > 0.0:
@@ -161,7 +161,7 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 		"All first person poses inside the collision radius")
 	check(stable,"ADS center stays fixed during a step and kick")
 	pawn.velocity = old_velocity
-	pawn.charging = 0
+	pawn.weapon.reload_left = 0
 	view.kick = 1.0
 	view.update_view(pawn, 1.0, 0.2)
 	var first := view.lens.position.z

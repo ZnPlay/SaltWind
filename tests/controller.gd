@@ -31,17 +31,17 @@ func run() -> bool:
 	var snap := actor.position
 	Input.action_press("sw_fire")
 	await frames(1)
-	var energy := actor.energy
+	var ammo := actor.weapon.ammo
 	main._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
 	var tick := game.tick
 	await frames(60)
-	check(tree.paused and game.tick == tick and energy == Tuning.CAPACITY - 1, "Pause stops play clock")
+	check(tree.paused and game.tick == tick and ammo == Weapons.CAPACITY[Weapons.Kind.RIFLE] - 1, "Pause stops play clock")
 	main.resume_game()
 	await frames(20)
-	check(actor.energy == energy and actor.position.distance_to(snap) < 0.025, "No stale fire or movement")
+	check(actor.weapon.ammo == ammo and actor.position.distance_to(snap) < 0.025, "No stale fire or movement")
 	game.set_physics_process(false)
 	await _movement(actor)
-	await _pulses(game)
+	await _shots(game)
 	main.start_match(Tuning.T, true)
 	await frames(2)
 	check(main.arena.match_id == 2 and main.arena.team == 1 and main.arena.player.hp == 100, "Reset with T")
@@ -96,48 +96,48 @@ func _movement(actor: SaltActor) -> void:
 	check(actor.position.z >= 0.69 and actor.position.z < 0.73, "Wall collision")
 
 
-func _pulses(game: MatchController) -> void:
+func _shots(game: MatchController) -> void:
 	var a := game.player
 	var b := game.actors[1]
 	var c := game.actors[2]
 	a.spawn(Vector3(-6, 0.002, 4), 0)
 	await frames(2)
-	game.emit_pulse(a, Vector3.FORWARD)
-	game.resolve_pulses()
-	check(c.hp == 100 and a.pulse_ray(Vector3.FORWARD).target == null, "World occludes target")
+	game.emit_attack(a, Vector3.FORWARD)
+	game.resolve_attacks()
+	check(c.hp == 100 and a.trace(Vector3.FORWARD).target == null, "World occludes target")
 	a.spawn(Vector3(0, 0.002, 8), 0)
 	c.team = a.team
 	var hp_before_cover := b.hp
 	c.spawn(Vector3(0, 0.002, 1), 0)
 	await frames(2)
-	game.emit_pulse(a, Vector3.FORWARD)
-	game.resolve_pulses()
-	check(c.hp == 100 and b.hp == hp_before_cover and a.pulse_ray(Vector3.FORWARD).target == c, "Ally blocks without damage")
+	game.emit_attack(a, Vector3.FORWARD)
+	game.resolve_attacks()
+	check(c.hp == 100 and b.hp == hp_before_cover and a.trace(Vector3.FORWARD).target == c, "Ally blocks without damage")
 	c.eliminate()
 	b.spawn(Vector3(0, 0.01, -4), PI)
 	await frames(2)
 	var cmd := ActorCommand.new()
 	cmd.fire = true
 	var shots: Array[int] = []
-	for i in 34:
+	for i in 25:
 		await tree.physics_frame
 		if a.simulate(cmd, DT):
 			shots.append(i)
-			game.emit_pulse(a, Vector3.FORWARD)
-			game.resolve_pulses()
+			game.emit_attack(a, Vector3.FORWARD)
+			game.resolve_attacks()
 			check(b.hp == 100 - 25 * shots.size(), "Hit %d HP %d" % [shots.size(), b.hp])
-	check(shots == [0, 11, 22, 33] and a.energy == 16, "Pulse interval rounds up to 11 ticks")
+	check(shots == [0, 8, 16, 24] and a.weapon.ammo == 26, "Rifle interval of eight ticks")
 	check(b.hp == 0 and b.collision_layer == 0 and b.shape.disabled, "Immediate elimination")
 	cmd.fire = false
-	cmd.charge = true
+	cmd.reload_weapon = true
 	a.simulate(cmd, DT)
-	cmd.charge = false
-	for i in 89:
+	cmd.reload_weapon = false
+	for i in 113:
 		await tree.physics_frame
 		a.simulate(cmd, DT)
-	check(a.energy == 16 and a.charging == 1, "Charge incomplete at 89 ticks")
+	check(a.weapon.ammo == 26 and a.weapon.reload_left == 1, "Reload incomplete at 113 ticks")
 	a.simulate(cmd, DT)
-	check(a.energy == 20 and a.charging == 0, "Charge complete at 90 ticks")
-	a.energy = 0
+	check(a.weapon.ammo == 30 and a.weapon.reserve == 86 and a.weapon.reload_left == 0, "Transfer at 114 ticks")
+	a.weapon.magazines[Weapons.Kind.RIFLE] = 0
 	cmd.fire = true
-	check(not a.simulate(cmd, DT) and a.charging == 90, "Empty pulse triggers recharge")
+	check(not a.simulate(cmd, DT) and a.weapon.reload_left == 114, "Trigger with empty magazine reloads")

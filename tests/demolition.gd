@@ -207,7 +207,7 @@ func _player_round(main: Node) -> void:
 	check(game.round_left == 1 and game.player.hp == 0, "No early respawn")
 	await frames(1)
 	check(game.phase == MatchController.Phase.READY and game.ready_left == 180 and game.watching == -1 and r.site == -1
-		and game.player.hp == 100 and game.player.energy == 20 and game.actors.size() == 10 and game.player.life == 2
+		and game.player.hp == 100 and game.player.weapon.ammo == 30 and game.actors.size() == 10 and game.player.life == 2
 		and game.player.position == game.market.layout.starts[Tuning.T][0] and r.deaths[0] == 1 and r.score[1] == 1,
 		"Eliminated player returns next round, persistent score and stats")
 	await frames(180)
@@ -242,7 +242,7 @@ func _bot_objectives(main: Node) -> void:
 	check(replacement != old and replacement.operator and game.director.handoffs == 1, "R06 operator reassigned")
 	# Keep all actors present but disable contacts, so only navigation and interaction can win.
 	for actor in game.actors:
-		actor.cooldown = Tuning.GAME_TICKS
+		actor.weapon.delays[actor.weapon.kind] = Tuning.GAME_TICKS
 	for i in 4500:
 		await tree.physics_frame
 		if game.phase == MatchController.Phase.ROUND_END:

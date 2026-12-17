@@ -46,6 +46,8 @@ func _draw() -> void:
 		return
 	_loading_image = null
 	var actor := game.player
+	if actor.hp > 0 and actor.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85:
+		_scope(mid)
 	if game.rules:
 		_top(mid.x)
 		_map()
@@ -94,34 +96,55 @@ func _ready_count(mid: Vector2) -> void:
 
 func _vitals(actor: SaltActor) -> void:
 	var left := Vector2(31, size.y - 87)
-	var right := Vector2(size.x - 221, size.y - 87)
-	var color := LIGHT if actor.hp > Tuning.PULSE_VALUE else Color("ff8a60")
-	var power := LIGHT if actor.energy > 5 else SwUI.GOLD
+	var right := Vector2(size.x - 279, size.y - 87)
+	var color := LIGHT if actor.hp > 25 else Color("ff8a60")
 	draw_rect(Rect2(left, Vector2(170, 59)), SHADOW)
-	draw_rect(Rect2(right, Vector2(190, 59)), SHADOW)
 	draw_rect(Rect2(left + Vector2(14, 24), Vector2(21, 6)), color)
 	draw_rect(Rect2(left + Vector2(21, 17), Vector2(7, 20)), color)
 	_label(str(actor.hp), left + Vector2(50, 40), 39, color, SwUI.NUM, false)
 	_label("生命", left + Vector2(119, 35), 16, LIGHT, SwUI.FONT, false)
 	for i in 4:
-		var bar := _color(actor.team) if actor.hp > i * Tuning.PULSE_VALUE else SwUI.LINE
-		draw_rect(Rect2(left + Vector2(14 + 36 * i, 49), Vector2(33, 3)), bar)
-	_label("SW–20", right + Vector2(14, 35), 22, SwUI.MUTE, SwUI.NUM, false)
-	_label("%02d" % actor.energy, right + Vector2(105, 40), 39, power, SwUI.NUM)
-	_label("/  %d" % Tuning.CAPACITY, right + Vector2(153, 38), 23, SwUI.MUTE, SwUI.NUM)
-	var width := 164.0 / Tuning.CAPACITY
-	for i in Tuning.CAPACITY:
-		draw_rect(Rect2(right + Vector2(14 + i * width, 49), Vector2(width-2, 3)),
-			SwUI.GOLD if i < actor.energy else SwUI.LINE)
+		var amount := clampf(actor.hp / 25.0 - i, 0, 1)
+		var bar := Rect2(left + Vector2(14 + 36 * i, 49), Vector2(33, 3))
+		draw_rect(bar, SwUI.LINE)
+		bar.size.x *= amount
+		draw_rect(bar, _color(actor.team))
+	var gear := actor.weapon
+	var kind := gear.kind
+	draw_rect(Rect2(right, Vector2(248, 59)), SHADOW)
+	var key := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[gear.slot]])
+	_label(Weapons.CODES[kind], right + Vector2(14, 36), 23, SwUI.MUTE, SwUI.NUM, false)
+	_label(Weapons.NAMES[kind], right + Vector2(78, 35), 16, LIGHT, SwUI.FONT, false)
+	if kind == Weapons.Kind.KNIFE:
+		_label("近戰", right + Vector2(200, 37), 18, SwUI.GOLD)
+	else:
+		var capacity: int = Weapons.CAPACITY[kind]
+		var power := LIGHT if gear.ammo > capacity / 5 else SwUI.GOLD
+		_label("%02d" % gear.ammo, right + Vector2(162, 40), 39, power, SwUI.NUM)
+		_label("/  %d" % gear.reserve, right + Vector2(215, 37), 23, SwUI.MUTE, SwUI.NUM)
+		var width := 220.0 / capacity
+		for i in capacity:
+			draw_rect(Rect2(right + Vector2(14 + i * width, 49), Vector2(width - 1.6, 3)),
+				SwUI.GOLD if i < gear.ammo else SwUI.LINE)
+	if game.phase == MatchController.Phase.READY or gear.draw_left:
+		var names := [Weapons.NAMES[gear.primary], "手槍", "小刀"]
+		for i in 3:
+			var k := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[i]])
+			var at := right + Vector2(0, -35 * (3 - i))
+			draw_rect(Rect2(at, Vector2(248, 32)), SHADOW)
+			_label("[ %s ]   %s" % [k, names[i]], at + Vector2(14, 22), 16,
+				SwUI.GOLD if k == key else SwUI.MUTE, SwUI.FONT, false)
 	var message := ""
-	if actor.charging:
-		message = "補充能量中"
+	if gear.reload_left:
+		message = "換彈中   %.1f" % (gear.reload_left / float(Tuning.HZ))
 		var bar := Rect2(size * 0.5 + Vector2(-70, 84), Vector2(140, 4))
 		draw_rect(bar, SHADOW)
-		bar.size.x *= 1.0 - float(actor.charging) / Tuning.CHARGE
+		bar.size.x *= 1.0 - float(gear.reload_left) / Weapons.RELOAD[kind]
 		draw_rect(bar, SwUI.GOLD)
-	elif actor.energy == 0:
-		message = "[ %s ]   補充能量" % Preferences.key_name(game.prefs.data.keys.charge)
+	elif gear.draw_left == 0 and kind != Weapons.Kind.KNIFE and gear.ammo == 0:
+		message = "[ %s ]   換彈" % Preferences.key_name(game.prefs.data.keys.charge)
+		if gear.reserve == 0:
+			message = "彈藥用盡  ·  滾輪切換"
 	elif actor.protection:
 		message = "重生保護  %.1f" % (actor.protection / 60.0)
 	if message:
@@ -131,27 +154,59 @@ func _vitals(actor: SaltActor) -> void:
 
 func _crosshair(mid: Vector2) -> void:
 	var aim := game.controls.aim
-	for i in 4:
-		var d := Vector2.from_angle(PI * 0.5 * i)
-		if aim < 0.85:
-			var gap := 5.0 + game.player.cooldown * 0.33
+	var gear := game.player.weapon
+	var sniper := gear.kind == Weapons.Kind.SNIPER
+	var blade := gear.kind == Weapons.Kind.KNIFE
+	if aim < 0.85 and not gear.busy():
+		# Project the spread cone to UI space at the current FOV. No precise
+		# dot at the centre of a hip-fire group.
+		var fov := game.camera.fov if game.camera else Tuning.FOV
+		var gap := 5.0 if blade else clampf(mid.y * tan(deg_to_rad(gear.spread)) / tan(deg_to_rad(fov * 0.5)), 5.0, 100.0)
+		for i in 4:
+			var d := Vector2.from_angle(PI * 0.5 * i)
 			var a := mid + d * gap
 			var b := a + d * 7.5
 			draw_line(a - d, b + d, SHADOW, 3.3)
 			draw_line(a, b, LIGHT, 1.45)
-		if game.hit_ticks:
-			var diagonal := d.rotated(PI * 0.25)
-			var tone := SwUI.T if game.last_hit_was_out else Color.WHITE
-			draw_line(mid + diagonal * 11, mid + diagonal * 21, SHADOW, 5.0, true)
-			draw_line(mid + diagonal * 11, mid + diagonal * 21, tone, 3.0, true)
-	if aim < 0.85:
-		draw_circle(mid, 2.05, SHADOW)
-		draw_circle(mid, 1.1, Color.WHITE)
-	else:
+	elif aim >= 0.85 and not sniper and gear.can_aim():
 		draw_circle(mid, 6, Color("fe602425"), true, -1.0, true)
 		draw_circle(mid, 3.15, Color("4a180acc"), true, -1.0, true)
 		draw_circle(mid, 2.35, Color("ff4425"), true, -1.0, true)
 		draw_circle(mid, 1, Color("fff3d4"), true, -1.0, true)
+	if game.hit_ticks:
+		var tone := SwUI.GOLD if game.last_hit_was_out else Color.WHITE
+		tone.a = minf(1, game.hit_ticks / 5.0)
+		var radius := 10.0 + 0.6 * game.hit_ticks
+		for i in 4:
+			var d := Vector2.from_angle(PI * (0.5 * i + 0.25))
+			var a := mid + d * radius
+			var b := a + d * (14 if game.last_hit_was_out else 9)
+			draw_line(a, b, Color(0, 0, 0, tone.a * 0.76), 5.0, true)
+			draw_line(a, b, tone, 2.6, true)
+
+
+# One projection for the world and the optical reticle. The opaque surround
+# masks the view model without a second viewport or an extra 3D scene pass.
+func _scope(mid: Vector2) -> void:
+	var r := minf(mid.x, mid.y) * 0.88
+	var edge := mid.length() - r + 3.0
+	draw_arc(mid, r + edge * 0.5, 0.0, TAU, 128, Color("080a0c"), edge, true)
+	for i in 6:
+		draw_arc(mid, r - i * 4.0, 0.0, TAU, 128, Color(0.01, 0.02, 0.03, 0.65 - i * 0.11), 5.0)
+	draw_arc(mid, r + 4, 0, TAU, 128, Color("404346"), 1.6, true)
+	draw_arc(mid, r + 9, 0, TAU, 128, Color("25292c"), 3.0, true)
+	var ink := Color("101214")
+	for i in 4:
+		var d := Vector2.from_angle(PI * 0.5 * i)
+		draw_line(mid + d * 4, mid + d * r, ink, 1.4, true)
+		if i != 3:
+			draw_line(mid + d * r * 0.43, mid + d * r, ink, 5.5, true)
+		for j in range(1, 8):
+			var tick := mid + d * j * r * 0.05
+			var half := d.orthogonal() * (5.0 if j % 2 == 0 else 2.5)
+			draw_line(tick - half, tick + half, ink, 1.5, true)
+	draw_circle(mid, 2, Color("be2814"), true, -1, true)
+
 
 
 func _top(x: float) -> void:
@@ -338,7 +393,7 @@ func _objectives(mid: Vector2) -> void:
 			draw_arc(pos, 14, 0, TAU, 32, color, 1.8, true)
 			_label(layout.source.zones[index], pos + Vector2(0, 7), 20, color, SwUI.NUM)
 			_label("%d m" % roundi(distance), pos + Vector2(0, 32), 16, LIGHT, SwUI.NUM)
-	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.charging > 0:
+	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.weapon.busy():
 		return
 	var zone := layout.zone_index(game.player.position)
 	if not rules.eligible(game.team, zone):

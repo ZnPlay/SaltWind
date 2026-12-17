@@ -19,6 +19,7 @@ func run() -> bool:
 	check(main.menu.side == 1, "Select T")
 	main.menu._mode(Tuning.DEMOLITION)
 	main.menu._difficulty(3)
+	main.menu._equip(Weapons.Kind.SNIPER)
 	main.menu.start_button.pressed.emit()
 	await frames(8)
 	var arena: MatchController = main.arena
@@ -28,8 +29,10 @@ func run() -> bool:
 		medium += int(bot.actor.team == arena.team and bot.brain.level == 1)
 		expert += int(bot.actor.team != arena.team and bot.brain.level == 3)
 	check(arena.demolition != null and medium == 4 and expert == 5, "Exact 4 medium allies / 5 expert enemies")
+	check(arena.player.weapon.kind == Weapons.Kind.SNIPER and arena.bots[0].actor.weapon.kind == Weapons.Kind.RIFLE, "Player loadout and bot default")
 	main.show_menu(true)
 	check(main.menu.difficulty == 3 and main.menu.mode == Tuning.DEMOLITION and main.menu.side == 1, "Repeat all settings")
+	check(main.menu.primary == Weapons.Kind.SNIPER, "Selected weapon on replay")
 	main.menu.show_home()
 	main.show_settings()
 	var panel: SettingsPanel = main.settings
@@ -81,13 +84,22 @@ func _settings_file() -> void:
 	check(absf(tall.x*tall.y*ratio*ratio-1280*720) < 1, "16:10 preserves area budget")
 	var prior := a.data.duplicate(true)
 	prior.erase("auto_scale")
+	prior.version = 2
+	prior.erase("primary")
+	prior.keys.focus = KEY_1
+	for action in Weapons.SLOT_KEYS:
+		prior.keys.erase(action)
 	prior.scale = 0.65
 	var v2 := FileAccess.open(path, FileAccess.WRITE)
 	v2.store_string(JSON.stringify(prior))
 	v2.close()
 	b.load_file(path)
 	check(not b.data.auto_scale and is_equal_approx(b.data.scale,0.65), "Legacy fixed resolution preserved")
+	check(b.data.keys.focus == KEY_1 and b.data.keys.primary == KEY_4 and b.data.keys.blade == KEY_3, "Preserve occupied legacy slot key")
 	var old := a.data.duplicate(true)
+	for action in Weapons.SLOT_KEYS:
+		old.keys.erase(action)
+	old.erase("primary")
 	old.version = 1
 	old.keys.focus = KEY_J
 	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "auto_scale"]:
@@ -110,7 +122,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
 	DirAccess.remove_absolute(b.last_backup)
-	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1}
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "primary": 2, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1}
 	for field: String in invalid:
 		a.data = Preferences.DEFAULTS.duplicate(true)
 		a.data[field] = invalid[field]

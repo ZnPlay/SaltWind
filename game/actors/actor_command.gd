@@ -9,7 +9,9 @@ var jump := false
 var crouch := false
 var walk := false
 var fire := false
-var charge := false
+var trigger := false
+var reload_weapon := false
+var slot := -1
 var interact := false
 var focus := false
 
@@ -20,7 +22,9 @@ func clear() -> void:
 	crouch = false
 	walk = false
 	fire = false
-	charge = false
+	trigger = false
+	reload_weapon = false
+	slot = -1
 	interact = false
 	focus = false
 

@@ -51,17 +51,17 @@ func _build() -> void:
 		SwUI.box(card, 48, 321, 828, 1, SwUI.LINE)
 		SwUI.text(card, "瞄準鍵     /     " + Preferences.key_name(draft.keys.focus), 48, 351, 810, 42, 22, SwUI.GOLD)
 		SwUI.text(card, "在「按鍵配置」可更換瞄準鍵。靈敏度以一般視角為基準。", 48, 404, 810, 38, 18)
-		SwUI.text(card, "補充能量、操作目標、暫停及出局時會自動退出開鏡。", 48, 446, 810, 38, 18, SwUI.MUTE)
+		SwUI.text(card, "換彈、切換武器、操作目標、暫停及出局時會自動退出開鏡。", 48, 446, 810, 38, 18, SwUI.MUTE)
 	else:
 		var i := 0
 		for action: String in Preferences.ACTIONS:
-			var x := 48 + 436 * (i / 6)
-			var y := 177 + 58 * (i % 6)
-			SwUI.text(card, Preferences.ACTIONS[action], x, y, 160, 44)
+			var x := 48 + 436 * (i / 8)
+			var y := 172 + 45 * (i % 8)
+			SwUI.text(card, Preferences.ACTIONS[action], x, y, 160, 37, 18)
 			key_buttons[action] = SwUI.button(card, Preferences.key_name(draft.keys[action]),
-				x + 169, y, 223, 44, _capture.bind(action), false, 17)
+				x + 169, y, 223, 37, _capture.bind(action), false, 17)
 			i += 1
-	hint = SwUI.text(card, "" if page != 1 else "點選按鍵後輸入新鍵。Esc 可取消改鍵。", 48, 539, 828, 34, 16, SwUI.MUTE)
+	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。也可用滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	if page == 0:
 		hint.text = ("自動依視窗與畫質縮放 3D，介面維持原解析度。關閉自動可手動調整。"
 			if draft.auto_scale else "降低 3D 解析度能減少繪製負擔，按「自動」可依視窗與畫質調整。")
@@ -118,6 +118,7 @@ func _defaults() -> void:
 	draft.team = prefs.data.team
 	draft.mode = prefs.data.mode
 	draft.difficulty = prefs.data.difficulty
+	draft.primary = prefs.data.primary
 	_build()
 
 
@@ -163,4 +164,4 @@ func _input(event: InputEvent) -> void:
 		draft.keys[pending] = code
 	key_buttons[pending].text = Preferences.key_name(draft.keys[pending])
 	pending = ""
-	hint.text = "點選按鍵後輸入新鍵。Esc 可取消改鍵。"
+	hint.text = "點選欄位後輸入新鍵，Esc 取消。也可用滾輪切換武器。"

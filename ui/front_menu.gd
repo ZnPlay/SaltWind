@@ -11,6 +11,7 @@ var setting_up := false
 var side := 0
 var mode := Tuning.TDM
 var difficulty := Tuning.MEDIUM
+var primary := Weapons.Kind.RIFLE
 var start_button: Button
 var error: Label
 
@@ -28,6 +29,7 @@ func open(settings: Preferences, setup: bool = false) -> void:
 	side = int(prefs.data.team)
 	mode = prefs.data.mode
 	difficulty = prefs.data.difficulty
+	primary = prefs.data.primary as Weapons.Kind
 	if setup:
 		show_setup()
 	else:
@@ -73,43 +75,50 @@ func show_home() -> void:
 func show_setup() -> void:
 	SwUI.clear(page)
 	setting_up = true
-	SwUI.box(page, 66, 55, 538, 700, SwUI.PANEL)
-	SwUI.box(page, 66, 55, 538, 3, SwUI.GOLD)
-	SwUI.text(page, "對戰設定", 108, 91, 300, 58, 36)
-	SwUI.text(page, "5  vs  5", 405, 94, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
-	SwUI.box(page, 108, 167, 454, 1, SwUI.LINE)
-	SwUI.text(page, "模式", 108, 177, 200, 32, 18, SwUI.MUTE)
+	SwUI.box(page, 66, 29, 538, 752, SwUI.PANEL)
+	SwUI.box(page, 66, 29, 538, 3, SwUI.GOLD)
+	SwUI.text(page, "對戰設定", 108, 51, 300, 58, 36)
+	SwUI.text(page, "5  vs  5", 405, 54, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.box(page, 108, 120, 454, 1, SwUI.LINE)
+	SwUI.text(page, "模式", 108, 128, 200, 32, 18, SwUI.MUTE)
 	for index in 2:
-		SwUI.button(page, Tuning.MODES[index], 108 + 233 * index, 215, 221, 50,
+		SwUI.button(page, Tuning.MODES[index], 108 + 233 * index, 164, 221, 46,
 			_mode.bind(index), mode == index, 20)
-	SwUI.text(page, "陣營", 108, 276, 200, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "陣營", 108, 221, 200, 32, 18, SwUI.MUTE)
 	for i in 2:
 		var active := side == i
 		var btn := SwUI.button(page, ["    反恐方  CT", "    恐怖方  T"][i], 108 + 233 * i,
-			316, 221, 56, _choose.bind(i), active)
+			258, 221, 52, _choose.bind(i), active)
 		var tint := SwUI.CT if i == 0 else SwUI.T
 		if active:
 			btn.add_theme_stylebox_override("normal", SwUI.flat(tint))
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
-		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 13, 30, SwUI.INK if active else tint)
-	SwUI.text(page, "對手難度", 108, 385, 200, 32, 18, SwUI.MUTE)
-	SwUI.text(page, "隊友固定中等", 307, 385, 255, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 11, 30, SwUI.INK if active else tint)
+	SwUI.text(page, "對手難度", 108, 319, 200, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "隊友固定中等", 307, 319, 255, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
 	for index in 4:
-		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 425, 106, 46,
+		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 357, 106, 46,
 			_difficulty.bind(index), difficulty == index, 18)
-	SwUI.box(page, 108, 484, 454, 1, SwUI.LINE)
-	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 504, 24, SwUI.GOLD)
-	SwUI.text(page, "白井市集", 143, 495, 420, 40, 22, SwUI.GOLD)
+	SwUI.text(page, "主武器", 108, 413, 150, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "另配手槍與小刀", 300, 413, 262, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in 2:
+		SwUI.button(page, "%s    %s" % [Weapons.CODES[i], Weapons.NAMES[i]], 108 + 233 * i, 451,
+			221, 47, _equip.bind(i), primary == i, 18)
+	var handling := "全自動  ·  30 發彈匣  ·  短點射容易控制" if primary == Weapons.Kind.RIFLE else "單發  ·  5 發彈匣  ·  停步開鏡，一擊制敵"
+	SwUI.text(page, handling, 108, 505, 454, 30, 16, SwUI.PAPER)
+	SwUI.box(page, 108, 550, 454, 1, SwUI.LINE)
+	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 570, 24, SwUI.GOLD)
+	SwUI.text(page, "白井市集", 143, 561, 420, 40, 22, SwUI.GOLD)
 	var goal := "先得 50 分獲勝。8 分鐘到時，比較雙方得分。"
 	var detail := "出局後 3 秒重生，重生保護持續 1.5 秒。"
 	if mode == Tuning.DEMOLITION:
 		goal = "先贏 5 回合。每回合一命，倒數 105 秒。"
 		detail = "T 在 A 或 B 啟動，CT 須在 35 秒內解除。"
-	SwUI.text(page, goal, 108, 535, 460, 32, 17)
-	SwUI.text(page, detail, 108, 570, 460, 32, 17, SwUI.MUTE)
-	SwUI.button(page, "返回", 108, 648, 140, 62, show_home)
-	start_button = SwUI.button(page, "開始", 262, 648, 300, 62, _start, true, 23)
-	error = SwUI.text(page, "", 108, 604, 460, 34, 16, SwUI.GOLD)
+	SwUI.text(page, goal, 108, 606, 460, 32, 17)
+	SwUI.text(page, detail, 108, 638, 460, 32, 17, SwUI.MUTE)
+	SwUI.button(page, "返回", 108, 691, 140, 62, show_home)
+	start_button = SwUI.button(page, "開始", 262, 691, 300, 62, _start, true, 23)
+	error = SwUI.text(page, "", 108, 661, 460, 34, 16, SwUI.GOLD)
 
 
 func _mode(index: int) -> void:
@@ -122,6 +131,11 @@ func _difficulty(index: int) -> void:
 	show_setup()
 
 
+func _equip(index: int) -> void:
+	primary = index as Weapons.Kind
+	show_setup()
+
+
 func _choose(team: int) -> void:
 	side = team
 	show_setup()
@@ -131,6 +145,7 @@ func _start() -> void:
 	prefs.data.team = side
 	prefs.data.mode = mode
 	prefs.data.difficulty = difficulty
+	prefs.data.primary = primary
 	prefs.save_file()
 	start_button.disabled = true
 	play.emit(side)

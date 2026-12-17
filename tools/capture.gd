@@ -83,7 +83,7 @@ func _run() -> void:
 		main.hud.visible = true
 		await _snap("hip")
 		game.controls.command.focus = true
-		game.controls.advance_view(Tuning.ADS_IN)
+		game.controls.advance_view(Weapons.RAISE_TIME[Weapons.Kind.RIFLE])
 		await _snap("ads")
 		_place(Vector3(67.8, 0.002, 22.3), 0, 0.19)
 		await _snap("A")

@@ -113,7 +113,8 @@ func pose(
 	pitch := 0.0,
 	recharge := 0,
 	airborne := false,
-	travel := Vector3.FORWARD
+	travel := Vector3.FORWARD,
+	kind := Weapons.Kind.RIFLE
 ) -> void:
 	rotation = Vector3(0, yaw, 0)
 	stride = fmod(stride + distance * 2.87, TAU)
@@ -128,8 +129,8 @@ func pose(
 	torso.position = Vector3(0, _pose_height, 0.042 + 0.066 * drop)
 	torso.scale.y = 1.0 - 0.16 * drop
 	torso.rotation = Vector3(-0.108 - 0.23 * drop - 0.056 * swing, 0.049 * sweep, -0.032 * sweep)
-	var pulse := float(cooldown) / Tuning.INTERVAL
-	var charge := sin(PI * recharge / Tuning.CHARGE)
+	var pulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
+	var charge := sin(PI * recharge / maxi(Weapons.RELOAD[kind], 1))
 	head.rotation = Vector3(pitch * 0.68 - torso.rotation.x - 0.092 - 0.082 * charge, -0.062, -0.027)
 	upper.rotation = Vector3(
 		clampf(pitch, -0.76, 0.57) - torso.rotation.x + 0.052 * pulse - 0.36 * charge,

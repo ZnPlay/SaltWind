@@ -2,21 +2,23 @@ class_name Preferences
 extends RefCounted
 
 const PATH := "user://settings.json"
-const FORMAT := 2
+const FORMAT := 3
 const DEFAULT_KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
 	"jump": KEY_SPACE, "walk": KEY_SHIFT, "crouch": KEY_C,
 	"fire": -MOUSE_BUTTON_LEFT, "focus": -MOUSE_BUTTON_RIGHT,
 	"charge": KEY_R, "use": KEY_E, "scores": KEY_TAB,
+	"primary": KEY_1, "sidearm": KEY_2, "blade": KEY_3,
 }
 const ACTIONS := {
 	"forward": "前進", "back": "後退", "left": "向左", "right": "向右",
 	"jump": "跳躍", "walk": "慢走", "crouch": "蹲下",
-	"fire": "發射脈衝", "focus": "開鏡瞄準", "charge": "補充能量",
+	"fire": "射擊／揮刀", "focus": "開鏡瞄準", "charge": "換彈",
 	"use": "互動", "scores": "記分板",
+	"primary": "主武器", "sidearm": "手槍", "blade": "小刀",
 }
 const DEFAULTS := {
-	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1,
+	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1, "primary": 0,
 	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
 	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": 0,
 	"keys": DEFAULT_KEYS,
@@ -42,9 +44,14 @@ func load_file(path: String = PATH) -> void:
 	if result == OK and parsed.data is Dictionary and typeof(parsed.data.get("version")) in [TYPE_FLOAT, TYPE_INT] \
 			and parsed.data.version == 1:
 		# Preserve existing physical key bindings, including the original focus input.
-		parsed.data.version = FORMAT
+		parsed.data.version = 2
 		for field: String in ["mode", "difficulty", "ads_hold", "ads_scale"]:
 			parsed.data[field] = DEFAULTS[field]
+	if result == OK and parsed.data is Dictionary and typeof(parsed.data.get("version")) in [TYPE_FLOAT, TYPE_INT] \
+			and parsed.data.version == 2 and parsed.data.get("keys") is Dictionary:
+		parsed.data.version = FORMAT
+		parsed.data.primary = Weapons.Kind.RIFLE
+		_add_weapon_keys(parsed.data.keys)
 	# Older saves contain an explicit fixed percentage. Keep it until the
 	# player chooses automatic sizing or restores defaults.
 	if result == OK and parsed.data is Dictionary and not parsed.data.has("auto_scale"):
@@ -57,6 +64,7 @@ func load_file(path: String = PATH) -> void:
 		data.quality = int(data.quality)
 		data.mode = int(data.mode)
 		data.difficulty = int(data.difficulty)
+		data.primary = int(data.primary)
 		return
 	# Preserve the unreadable file before allowing the next save.
 	last_backup = path + ".broken-%d-%d" % [int(Time.get_unix_time_from_system()), Time.get_ticks_usec()]
@@ -67,14 +75,37 @@ func load_file(path: String = PATH) -> void:
 		error_message = "設定檔損壞，已保留備份並恢復預設值"
 
 
+# Do not steal number keys from an older custom layout. Prefer the remaining
+# defaults, then the first unused key in a deterministic list.
+func _add_weapon_keys(keys: Dictionary) -> void:
+	var used := {}
+	for value: Variant in keys.values():
+		if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(value):
+			used[int(value)] = true
+	for action: String in Weapons.SLOT_KEYS:
+		if keys.has(action):
+			continue
+		var code: int = DEFAULT_KEYS[action]
+		if used.has(code):
+			for alternate in [KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_Q, KEY_F,
+					KEY_X, KEY_Z, KEY_V, KEY_B, KEY_N, KEY_M, KEY_L]:
+				if not used.has(alternate):
+					code = alternate
+					break
+		used[code] = true
+		keys[action] = code
+
+
 func _valid(value: Variant) -> bool:
 	if not value is Dictionary or not value.has_all(DEFAULTS.keys()):
 		return false
 	# JSON numbers may be floats. Comparing other Variant types with an int
 	# raises a script error before the damaged file can be handled cleanly.
-	for field: String in ["version", "team", "quality", "sensitivity", "scale", "volume", "mode", "difficulty", "ads_scale"]:
+	for field: String in ["version", "team", "quality", "sensitivity", "scale", "volume", "mode", "difficulty", "ads_scale", "primary"]:
 		if typeof(value[field]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(value[field]):
 			return false
+	if value.primary != Weapons.Kind.RIFLE and value.primary != Weapons.Kind.SNIPER:
+		return false
 	if value.version != FORMAT or not value.invert_y is bool or not value.fullscreen is bool:
 		return false
 	if (value.team != 0 and value.team != 1) or (value.quality != 0 and value.quality != 1):

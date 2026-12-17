@@ -68,6 +68,7 @@ def test():
     for name, code in [("self_fail", 1), ("self_empty", 3), ("invalid", 2), ("self_timeout", 124)]:
         test_suite(name, code)
     test_suite("controller")
+    test_suite("weapons")
     distances = []
     for cap in (30, 60, 120):
         report = test_suite("movement", cap=cap)

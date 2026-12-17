@@ -75,7 +75,7 @@ func test() -> void:
 				place(Vector3(63.2, 0.002, 56.3), PI, 0.09)
 		if view == "ads":
 			game.controls.command.focus = true
-			game.controls.advance_view(Tuning.ADS_IN)
+			game.controls.advance_view(Weapons.RAISE_TIME[Weapons.Kind.RIFLE])
 		# A teleport can leave an interpolated transform from the previous
 		# frame. Let physics see the new pose before locking this view.
 		await physics_frame

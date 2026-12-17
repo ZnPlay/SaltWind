@@ -6,9 +6,8 @@ var team: int
 var callsign: String
 var life := 0
 var hp := 0
-var energy := 0
-var cooldown := 0
-var charging := 0
+var weapon := Loadout.new()
+var shot_seed := 0
 var protection := 0
 var crouched := false
 var eye_height := Tuning.EYE
@@ -50,9 +49,7 @@ func configure(id: int, side: int, title: String, render_body: bool) -> void:
 func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	life += 1
 	hp = Tuning.HP
-	energy = Tuning.CAPACITY
-	cooldown = 0
-	charging = 0
+	weapon.reset(shot_seed + actor_id * 7907 + life * 7919)
 	protection = Tuning.PROTECTION if protected_spawn else 0
 	step_distance = 0.0
 	stepped = false
@@ -88,7 +85,7 @@ func _set_height(low: bool) -> void:
 	shape.position.y = height * 0.5
 
 
-# Called exactly once per live actor and tick. Return true when a pulse was emitted.
+# Called exactly once per live actor and tick. Return true when an attack made contact with the world (or missed).
 func simulate(cmd: ActorCommand, dt: float) -> bool:
 	if hp <= 0:
 		return false
@@ -117,44 +114,39 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		if step_distance >= 2.05:
 			step_distance -= 2.05
 			stepped = not (cmd.walk or crouched)
-	var emitted := _energy(cmd)
+	var emitted := weapon.advance(cmd, clampf(travelled / (Tuning.SPEED * dt), 0.0, 1.0), crouched, is_on_floor())
+	if emitted or weapon.cue == Loadout.Cue.SLASH:
+		protection = 0
 	if model:
-		model.pose(travelled, crouched, yaw, cooldown, protection > 0, pitch, charging, not is_on_floor(),
-			position - before)
+		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
+			position - before, weapon.kind)
 	return emitted
 
 
-func _energy(cmd: ActorCommand) -> bool:
-	cooldown = maxi(cooldown - 1, 0)
-	if charging > 0:
-		charging -= 1
-		if charging == 0:
-			energy = Tuning.CAPACITY
-	if charging > 0:
-		return false
-	if (cmd.charge and energy < Tuning.CAPACITY) or (cmd.fire and energy == 0):
-		charging = Tuning.CHARGE
-		return false
-	if not cmd.fire or cooldown > 0:
-		return false
-	protection = 0
-	cooldown = Tuning.INTERVAL
-	energy -= 1
-	return true
-
-
-func pulse_ray(direction: Vector3) -> Dictionary:
+func trace(direction: Vector3) -> Dictionary:
 	var origin := eye()
-	var end := origin + direction * Tuning.MAP_LIMIT
+	var blade := weapon.kind == Weapons.Kind.KNIFE
+	var length := Weapons.REACH if blade else Tuning.MAP_LIMIT
+	var end := origin + direction * length
 	var query := PhysicsRayQueryParameters3D.create(origin, end, Tuning.WORLD | Tuning.BODY, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return {"origin": origin, "point": hit.get("position", end), "target": hit.get("collider") as SaltActor}
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	# A short arc helps at arm's length. A blocked centre ray cannot hit
+	# anything behind the obstruction, including through a friendly.
+	if blade and hit.is_empty():
+		for angle in [-0.21, 0.21]:
+			query.to = origin + direction.rotated(Vector3.UP, angle) * length
+			hit = space.intersect_ray(query)
+			if not hit.is_empty():
+				break
+	return {"origin": origin, "point": hit.get("position", end), "normal": hit.get("normal", Vector3.ZERO),
+		"target": hit.get("collider") as SaltActor, "damage": Weapons.DAMAGE[weapon.kind]}
 
 
-func take_hit(source: SaltActor) -> bool:
+func take_hit(source: SaltActor, damage: int) -> bool:
 	if hp <= 0 or protection > 0 or source.team == team:
 		return false
-	hp = maxi(0, hp - Tuning.PULSE_VALUE)
+	hp = maxi(0, hp - damage)
 	if hp == 0:
 		eliminate()
 	return true
@@ -163,7 +155,10 @@ func take_hit(source: SaltActor) -> bool:
 func eliminate() -> void:
 	hp = 0
 	velocity = Vector3.ZERO
-	charging = 0
+	weapon.reload_left = 0
+	weapon.draw_left = 0
+	weapon.slash_left = 0
+	weapon.recoil = Vector2.ZERO
 	protection = 0
 	collision_layer = 0
 	collision_mask = 0

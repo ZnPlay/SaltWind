@@ -89,7 +89,7 @@ func _session() -> void:
 	await frames(1)
 	check(game.player.life == 2 and game.player.hp == 100 and game.player.protection == 89, "Spawn and first protected tick")
 	check(game.actors[1].life == 2 and game.actors[2].life == 2 and game.actors.size() == 10, "Reuse actor nodes")
-	check(not game.player.take_hit(enemy), "Protection blocks hits")
+	check(not game.player.take_hit(enemy, 25), "Protection blocks hits")
 	var cmd := ActorCommand.new()
 	cmd.fire = true
 	check(game.actors[1].simulate(cmd, 1.0 / 60) and game.actors[1].protection == 0, "Pulse cancels protection")
@@ -125,8 +125,8 @@ func _last_tick_duel(main: Node) -> void:
 	var enemy := game.bots[4]
 	game.player.spawn(Vector3(26, 0, 40), -PI * 0.5)
 	enemy.actor.spawn(Vector3(33, 0, 40), PI * 0.5)
-	game.player.hp = Tuning.PULSE_VALUE
-	enemy.actor.hp = Tuning.PULSE_VALUE
+	game.player.hp = Weapons.DAMAGE[Weapons.Kind.RIFLE]
+	enemy.actor.hp = Weapons.DAMAGE[Weapons.Kind.RIFLE]
 	# Synchronize the teleported fixtures with the physics broad phase before firing.
 	await frames(4)
 	enemy.reset()

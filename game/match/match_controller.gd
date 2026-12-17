@@ -145,6 +145,9 @@ func _begin() -> void:
 
 func _add_actor(side: int, title: String, at: Vector3, facing: float) -> SaltActor:
 	var actor := SaltActor.new()
+	actor.shot_seed = seed_value
+	if actors.is_empty() and not benchmarking:
+		actor.weapon.primary = prefs.data.primary as Weapons.Kind
 	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only)
 	if actor.model:
 		actor.model.set_full_shadows(prefs.data.quality > 0)
@@ -187,6 +190,8 @@ func _setup_view() -> void:
 func clear_input() -> void:
 	controls.reset(controls.command.yaw, controls.command.pitch)
 	show_scores = false
+	if player:
+		player.weapon.cancel_aim()
 	if camera and player:
 		camera.fov = Tuning.FOV
 		equipment.update_view(player, 0.0, 0.0)
@@ -208,7 +213,9 @@ func _process(delta: float) -> void:
 	if phase == Phase.LOADING or phase == Phase.RESULTS:
 		return
 	show_scores = Input.is_action_pressed("sw_scores")
-	if player.hp <= 0 or player.charging > 0 or phase != Phase.PLAYING:
+	controls.weapon = player.weapon.kind
+	controls.selected_slot = player.weapon.slot
+	if player.hp <= 0 or not player.weapon.can_aim() or phase != Phase.PLAYING:
 		controls.command.focus = false
 	var opening := controls.aim < 0.40
 	controls.advance_view(delta)
@@ -220,8 +227,9 @@ func _process(delta: float) -> void:
 		_spectator_camera()
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
-	camera.rotation = Vector3(controls.command.pitch, controls.command.yaw, 0)
-	camera.fov = lerpf(Tuning.FOV, Tuning.ADS_FOV, controls.aim)
+	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
+		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
+	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], controls.aim)
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
 	equipment.update_view(player, controls.aim, delta, progress)
@@ -278,10 +286,10 @@ func _physics_process(delta: float) -> void:
 		if _move(bot.actor, bot.sample(tick), delta):
 			bot.brain.new_error()
 	for i in _emitters.size():
-		emit_pulse(_emitters[i], _directions[i])
+		emit_attack(_emitters[i], _directions[i])
 	_emitters.clear()
 	_directions.clear()
-	resolve_pulses()
+	resolve_attacks()
 	if demolition:
 		_resolve_objective()
 	elif tdm and not benchmarking and tdm.finish_tick(tick):
@@ -293,53 +301,57 @@ func _physics_process(delta: float) -> void:
 
 func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 	var fired := actor.simulate(cmd, delta)
-	if actor == player and actor.charging > 0:
-		controls.command.focus = false
-	if demolition and cmd.interact and actor.charging == 0 and not (cmd.fire or cmd.charge or cmd.jump) \
+	if actor == player:
+		controls.weapon = actor.weapon.kind
+		controls.selected_slot = actor.weapon.slot
+		if not actor.weapon.can_aim():
+			controls.command.focus = false
+	if demolition and cmd.interact and not actor.weapon.busy() and not (fired or cmd.fire or cmd.reload_weapon or cmd.jump) \
 			and cmd.move.is_zero_approx() and actor.is_on_floor():
 		var zone := market.layout.zone_index(actor.position)
 		_site_intents[actor.actor_id] = zone
 		if actor == player and demolition.eligible(team, zone):
 			controls.command.focus = false
+			actor.weapon.cancel_aim()
 	if market and not _inside_or_recover(actor):
 		actor.eliminate()
 		_record_exit(actor, null)
 		return false
 	if fired:
 		_emitters.append(actor)
-		_directions.append(cmd.forward())
+		_directions.append(actor.weapon.shot_direction)
 		if rules:
 			rules.pulses[actor.actor_id] += 1
 	if fired or actor.stepped:
 		sounds.append({"tick": tick, "point": actor.position, "team": actor.team,
-			"radius": Tuning.HEARING if fired else Tuning.HEARING * 0.52})
-	if feedback and (fired or actor.stepped or actor.charging == Tuning.CHARGE):
+			"radius": Tuning.HEARING if fired and actor.weapon.kind != Weapons.Kind.KNIFE else Tuning.HEARING * 0.52})
+	if feedback and (fired or actor.stepped or actor.weapon.cue != Loadout.Cue.NONE):
 		feedback.movement(actor, view_actor(), fired, tick)
 	return fired
 
 
 # Calculate all contacts first. Disabling a defeated collider cannot change another
-# actor's already committed pulse in the same tick.
-func emit_pulse(source: SaltActor, direction: Vector3) -> void:
-	var pulse := source.pulse_ray(direction)
-	pulse.source = source
-	_pending.append(pulse)
+# actor's already committed attack in the same tick.
+func emit_attack(source: SaltActor, direction: Vector3) -> void:
+	var contact := source.trace(direction)
+	contact.source = source
+	_pending.append(contact)
 	if source == player and equipment:
 		equipment.kick = 1.0
-	if feedback:
+	if feedback and source.weapon.kind != Weapons.Kind.KNIFE:
 		var start := equipment.emitter.global_position if source == player else source.model.hand.global_position
-		feedback.streak(start, pulse.point, source.team)
+		feedback.streak(start, contact.point, source.team)
 
 
-func resolve_pulses() -> void:
+func resolve_attacks() -> void:
 	for shot in _pending:
 		var target: SaltActor = shot.target
 		var source: SaltActor = shot.source
 		# Keep the scripted camera alive. In the single-life mode also keep
 		# all nine bots in play instead of sending them to spectate.
-		if benchmarking and target and (target == player or demolition) and target.hp <= Tuning.PULSE_VALUE:
+		if benchmarking and target and (target == player or demolition) and target.hp <= shot.damage:
 			target.hp = Tuning.HP
-		if target and target.take_hit(source):
+		if target and target.take_hit(source, shot.damage):
 			if rules:
 				rules.hits[source.actor_id] += 1
 				if target.hp == 0:

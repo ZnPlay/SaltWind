@@ -38,7 +38,7 @@ func _attach(part: MeshInstance3D, parent: Node3D, label: String) -> void:
 
 
 func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> void:
-	var cells := ceili(4.0 * actor.energy / Tuning.CAPACITY)
+	var cells := ceili(4.0 * actor.weapon.ammo / maxi(Weapons.CAPACITY[actor.weapon.kind], 1))
 	if cells != _lit_cells:
 		_lit_cells = cells
 		_cell_material.set_shader_parameter("cell_limit", (cells - 2) * 0.0068)
@@ -48,7 +48,7 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	# Only the equipment sways. Camera pose and hit tests never follow its motion.
 	var sway := _motion * (1.0 - aim)
 	var step := Vector3(sin(_stride) * 0.005, sin(_stride * 2.0) * 0.0027, 0.0) * sway
-	var charge := sin(PI * actor.charging / Tuning.CHARGE)
+	var charge := sin(PI * actor.weapon.reload_left / maxi(Weapons.RELOAD[actor.weapon.kind], 1))
 	var task := smoothstep(0.0, 0.095, progress)
 	lens.position = HIP.lerp(RAISED, aim) + step + Vector3(0.028, -0.011, -0.002) * charge
 	lens.position += Vector3(0.016, -0.084, 0.026) * task + Vector3(0, 0.003 * (1.0 - aim), 0.007) * kick

@@ -1,0 +1,218 @@
+extends "res://tests/suite.gd"
+
+
+func run() -> bool:
+	_ammunition()
+	_precision()
+	await _play()
+	return true
+
+
+func _advance(gear: Loadout, ticks: int, cmd: ActorCommand) -> int:
+	var shots := 0
+	for i in ticks:
+		shots += int(gear.advance(cmd, 0.0, false, true))
+	return shots
+
+
+func _ammunition() -> void:
+	var gear := Loadout.new()
+	var cmd := ActorCommand.new()
+	gear.primary = Weapons.Kind.SNIPER
+	gear.reset(seed_value)
+	check(gear.ammo == 5 and gear.reserve == 15, "Scoped primary loadout")
+	cmd.fire = true
+	cmd.trigger = true
+	check(gear.advance(cmd, 0, false, true) and gear.ammo == 4, "Single sniper shot")
+	cmd.clear()
+	gear.draw(Weapons.Slot.SIDEARM)
+	_advance(gear, 14, cmd)
+	check(gear.kind == Weapons.Kind.PISTOL and gear.ammo == 12 and gear.reserve == 48, "Sidearm is independent")
+	gear.draw(Weapons.Slot.PRIMARY)
+	_advance(gear, 24, cmd)
+	check(gear.ammo == 4 and gear.cooldown == 40, "Rapid swap cannot bypass the bolt")
+	cmd.fire = true
+	cmd.trigger = true
+	check(not gear.advance(cmd, 0, false, true), "Bolt blocks early shot")
+	cmd.trigger = false
+	check(_advance(gear, 90, cmd) == 0, "Sniper does not repeat when held")
+	cmd.clear()
+	gear.draw(Weapons.Slot.SIDEARM)
+	_advance(gear, 14, cmd)
+	cmd.fire = true
+	cmd.trigger = true
+	check(gear.advance(cmd, 0, false, true), "Pistol trigger")
+	cmd.trigger = false
+	check(_advance(gear, 60, cmd) == 0 and gear.ammo == 11, "Pistol requires another press")
+	cmd.clear()
+	cmd.reload_weapon = true
+	_advance(gear, 1, cmd)
+	cmd.clear()
+	_advance(gear, 86, cmd)
+	check(gear.reload_left == 1 and gear.ammo == 11 and gear.reserve == 48, "Last incomplete reload tick")
+	cmd.slot = Weapons.Slot.BLADE
+	_advance(gear, 1, cmd)
+	cmd.clear()
+	gear.draw(Weapons.Slot.SIDEARM)
+	_advance(gear, 15, cmd)
+	check(gear.ammo == 11 and gear.reserve == 48 and gear.reload_left == 0, "Cancel without duplicating ammunition")
+	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.SNIPER, Weapons.Kind.PISTOL]:
+		gear.primary = Weapons.Kind.RIFLE if kind == Weapons.Kind.PISTOL else kind
+		gear.reset(seed_value)
+		if kind == Weapons.Kind.PISTOL:
+			gear.draw(Weapons.Slot.SIDEARM)
+			_advance(gear, 14, cmd)
+		gear.magazines[kind] = 1
+		gear.reserves[kind] = 2
+		cmd.reload_weapon = true
+		_advance(gear, 1, cmd)
+		cmd.clear()
+		var action: Array[int] = []
+		var misfire := false
+		for i in Weapons.RELOAD[kind]:
+			cmd.trigger = i < Weapons.RELOAD[kind] - 1
+			cmd.fire = cmd.trigger
+			misfire = gear.advance(cmd, 0, false, true) or misfire
+			if gear.cue:
+				action.append(gear.cue)
+		check(not misfire and gear.ammo == 3 and gear.reserve == 0 and gear.reload_left == 0,
+			"Partial final magazine with no premature shots %s" % kind)
+		check(action == [Loadout.Cue.EJECT, Loadout.Cue.INSERT, Loadout.Cue.RACK], "Synchronized reload cues %s" % kind)
+		gear.magazines[kind] = 0
+		cmd.trigger = true
+		cmd.fire = true
+		check(not gear.advance(cmd, 0, false, true) and gear.cue == Loadout.Cue.DRY and not gear.busy(),
+			"Dry fire, no infinite reload %s" % kind)
+		cmd.clear()
+
+
+func _precision() -> void:
+	var gear := Loadout.new()
+	var cmd := ActorCommand.new()
+	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.SNIPER, Weapons.Kind.PISTOL]:
+		var hip := 0.0
+		var ads := 0.0
+		var count := 0
+		for i in 256:
+			for aimed in [false, true]:
+				cmd.clear()
+				gear.primary = Weapons.Kind.RIFLE if kind == Weapons.Kind.PISTOL else kind
+				gear.reset(seed_value + i)
+				if kind == Weapons.Kind.PISTOL:
+					gear.draw(Weapons.Slot.SIDEARM)
+					_advance(gear, 14, cmd)
+				cmd.focus = aimed
+				_advance(gear, 20, cmd)
+				cmd.trigger = true
+				cmd.fire = true
+				count += int(gear.advance(cmd, 0, false, true))
+				var angle := rad_to_deg(cmd.forward().angle_to(gear.shot_direction))
+				if aimed:
+					ads += angle
+				else:
+					hip += angle
+		print("SPREAD mean degrees ", Weapons.CODES[kind], " hip=", hip / 256, " ads=", ads / 256)
+		check(count == 512 and hip > ads * 6 and hip / 256 > 0.95 and ads / 256 < 0.2,
+			"ADS is materially tighter than hip fire %s" % kind)
+		cmd.clear()
+		_advance(gear, 40, cmd)
+		var rest := gear.spread
+		gear.advance(cmd, 1, false, true)
+		var moving := gear.spread
+		gear.advance(cmd, 0, true, true)
+		var crouched := gear.spread
+		gear.advance(cmd, 1, false, false)
+		check(crouched < rest and rest < moving and moving < gear.spread, "Crouch, run, jump cones %s" % kind)
+	gear.primary = Weapons.Kind.RIFLE
+	gear.reset(seed_value)
+	cmd.clear()
+	cmd.fire = true
+	var trace := PackedVector3Array()
+	var peak := 0.0
+	for i in 180:
+		if gear.advance(cmd, 0, false, true):
+			trace.append(gear.shot_direction)
+		peak = maxf(peak, rad_to_deg(gear.recoil.y))
+	check(trace.size() == 23 and peak > 1 and peak < 2.81 and gear.spread > 3.5, "Bounded automatic kick and bloom")
+	cmd.fire = false
+	_advance(gear, 45, cmd)
+	check(gear.recoil.is_zero_approx() and is_equal_approx(gear.spread, 2.2), "Release restores view and precision")
+	gear.reset(seed_value)
+	cmd.fire = true
+	var replay := PackedVector3Array()
+	for i in 180:
+		if gear.advance(cmd, 0, false, true):
+			replay.append(gear.shot_direction)
+	check(trace == replay, "Deterministic per-life attack stream")
+
+
+func _play() -> void:
+	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
+	tree.root.add_child(main)
+	main.prefs.data.primary = Weapons.Kind.SNIPER
+	main.start_match(Tuning.CT, true, seed_value)
+	await frames(3)
+	var game: MatchController = main.arena
+	var player := game.player
+	var target := game.actors[1]
+	if not game.camera:
+		game.simulation_only = false
+		game._setup_view()
+	game.ready_left = 1
+	await frames(3)
+	game.controls.command.focus = true
+	await frames(20)
+	check(game.camera.fov == 18 and player.weapon.spread < 0.02, "Scoped FOV and settled cone")
+	game.controls.queued_shot = true
+	await frames(1)
+	await tree.process_frame
+	check(target.hp == 0 and player.weapon.ammo == 4 and player.weapon.recoil.y > 0, "Scoped hit, ammo and recoil")
+	check(game.camera.rotation.x > 0 and is_equal_approx(game.camera.rotation.x, player.weapon.recoil.y),
+		"View follows the same recoil as the attack")
+	game.controls.queued_reload = true
+	await frames(11)
+	var remaining := player.weapon.reload_left
+	main.pause_game()
+	await frames(120)
+	check(remaining > 0 and player.weapon.reload_left == remaining, "Pause freezes reload")
+	main.resume_game()
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	game.handle(wheel)
+	await frames(18)
+	check(player.weapon.kind == Weapons.Kind.PISTOL and player.weapon.reload_left == 0, "Wheel selects sidearm and cancels reload")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.physical_keycode = KEY_3
+	game.handle(key)
+	await frames(15)
+	check(player.weapon.kind == Weapons.Kind.KNIFE and not player.weapon.can_aim(), "Blade key and no ADS")
+	target.spawn(player.position + Vector3.FORWARD * 3, PI)
+	await frames(2)
+	check(player.trace(Vector3.FORWARD).target == null, "Blade range")
+	target.spawn(player.position + Vector3.FORWARD * 1.45, PI)
+	await frames(2)
+	game.controls.queued_shot = true
+	await frames(8)
+	check(target.hp == 100 and player.weapon.slash_left == 1, "Blade windup")
+	await frames(1)
+	check(target.hp == 45 and player.weapon.ammo == 0, "Single contact at strike tick")
+	await frames(32)
+	check(target.hp == 45, "No duplicate strike")
+	player.spawn(Vector3(-6, 0.002, 1.0), 0)
+	target.spawn(Vector3(-6, 0.002, -0.95), PI)
+	player.weapon.draw(Weapons.Slot.BLADE)
+	await frames(16)
+	var wall := player.trace(Vector3.FORWARD)
+	check(wall.target == null and not wall.normal.is_zero_approx(), "Blade cannot pass through cover")
+	player.spawn(Vector3(0, 0.01, 8), 0)
+	check(player.weapon.kind == Weapons.Kind.SNIPER and player.weapon.ammo == 5 and player.weapon.reserve == 15
+		and player.weapon.recoil.is_zero_approx() and player.weapon.cooldown == 0, "Spawn resets all weapon state")
+	main.show_menu()
+	main.queue_free()
+	await tree.process_frame
+	# In accelerated runs, allow real-time audio mixing to release its voices.
+	var until := Time.get_ticks_msec() + 160
+	while Time.get_ticks_msec() < until:
+		await tree.process_frame
