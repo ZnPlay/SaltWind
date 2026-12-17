@@ -598,3 +598,8 @@
 
 - 重建後的 Windows ZIP 通過[改鍵與重開](evidence/v09/play/remap.txt)、[按住 F 開鏡](evidence/v09/play/remap9.txt)、[三個舊版逐一升級與重開](evidence/v09/play/settings-upgrade.txt)。還原預設保留模式、對手、陣營與狙擊槍選擇。重新檢查相容啟動器、PowerShell 解析和兩種 Mac 架構的參數傳遞，未執行 Mac 主程式。
 - [WASAPI 的 14 段重測](evidence/v09/play/audio.txt)通過，峰值 18,740／32,767。選單、按下暫停、音量調到零與返回首頁的片段靜音，調高音量及還原預設後雙聲道有輸出。
+
+### 0.9.0　每輪切換裝備、畫質與再戰
+
+- 用 Windows 編輯器載入封裝後的 PCK，輪流切換三種畫質和兩種主武器。透過[正常結算與再戰訊號](evidence/v09/replay/sessions.gd)各測 [GL 40 次](evidence/v09/replay/gl_compatibility.csv)和 [Mobile 40 次](evidence/v09/replay/mobile.csv)，計時直接前進至最後一步，與完整比賽分開計算。
+- 兩邊每次結算都是 548 個節點、首頁 23 個，沒有孤兒節點、舊場景殘留或重複連接。低檔與退出後未快取光照和法線貼圖。後 20 次結算 RSS 在 GL 為 557.64–609.97 MiB，Mobile 為 1,027.34–1,030.98 MiB。回到首頁高於首次結算，仍須在原生系統觀察長時間用量。
