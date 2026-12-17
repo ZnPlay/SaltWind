@@ -25,7 +25,7 @@ func reset(yaw: float, pitch := 0.0) -> void:
 	queued_charge = false
 
 
-# One reversible ease drives the gauntlet, camera and input gain, independent of physics FPS.
+# One reversible ease drives the sight, camera and input gain, independent of physics FPS.
 func advance_view(delta: float) -> void:
 	_aim_time = move_toward(_aim_time, 1.0 if command.focus else 0.0,
 		delta / (Tuning.ADS_IN if command.focus else Tuning.ADS_OUT))

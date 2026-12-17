@@ -12,7 +12,6 @@ const STONE := Color("b3a491")
 const SALT := Color("f1e3cc")
 const OXIDE := Color("774634")
 const SHADE := Color("332f2c")
-const GLASS := Color("253031")
 const ZINC := Color("555655")
 const WOOD := Color("71604b")
 const SHUTTERS := [Color("48625f"), Color("3b5360"), Color("654835"), Color("76816c")]
@@ -24,6 +23,8 @@ var facades: Dictionary[Vector2i, Batch] = {}
 var fittings: Dictionary[Vector2i, Batch] = {}
 var scattered := Batch.new()
 var skyline := Batch.new()
+var fronds := Batch.new()
+var leaf_shadow := MeshBatch.new()
 var rng := RandomNumberGenerator.new()
 var front: Batch
 var detail: Batch
@@ -135,16 +136,12 @@ func _aircon(p: Vector3, b: Basis) -> void:
 	var tin := Color("b7b3a6").darkened(rng.randf_range(0, 0.24))
 	front.box(c, Vector3(0.92, 0.56, 0.39), tin, b)
 	var fan := c + b * Vector3(-0.126, 0, 0.197)
-	front.column(fan, 0.019, 0.246, 0.236, GLASS, 12, b * Basis(Vector3.RIGHT, PI / 2))
-	detail.column(fan + b.z * 0.013, 0.018, 0.048, 0.048, ZINC, 8, b * Basis(Vector3.RIGHT, PI / 2))
-	for i in 12:
-		var a := b.x * (i - 5.5) * 0.037
-		var f := fan + a + b.z * 0.025
-		var h := sqrt(0.059 - a.length_squared())
-		detail.rail(f - b.y * h, f + b.y * h, b.z, 0.011, tin)
-	for i in 3:
-		detail.face(fan + b * Vector3(0.434, -0.18 + 0.063 * i, 0.009), b.x * 0.080, b.y * 0.012, ZINC)
-	front.face(fan + b * Vector3(0.434, 0.145, 0.009), b.x * 0.082, b.y * 0.034, Color("384952"))
+	front.panel(fan + b.x * 0.126, b.x * 0.454, b.y * 0.273, Batch.AIRCON, Color.WHITE.lerp(tin, 0.32))
+	for side: int in [-1, 1]:
+		var pos := c + b.x * 0.461 * side
+		detail.panel(
+			pos, -side * b.z * 0.145, b.y * 0.203, Batch.SLATS, Color("bbb9a9"), Rect2(0.10, 0.14, 0.32, 0.68)
+		)
 	for x in [-0.34, 0.34]:
 		detail.box(c + b * Vector3(x, -0.304, -0.046), Vector3(0.045, 0.05, 0.492), OXIDE, b)
 
@@ -197,18 +194,9 @@ func _window(p: Vector3, b: Basis, w: float, h: float, trim: Color, bars: bool) 
 	var open := rng.randf() < 0.55 or bars
 	front.box(c - dy - b.y * 0.047, Vector3(w + 0.26, 0.095, 0.255), STONE, b)
 	if open:
-		front.face(c + b.z * 0.013, dx * 0.93, dy * 0.94, GLASS)
+		front.panel(c + b.z * 0.013, dx * 0.95, dy * 0.95, Batch.WINDOW)
 		front.face(c + b.z * 0.020, b.x * 0.031, dy, trim)
 		front.face(c + b.z * 0.021 + b.y * h * 0.17, dx, b.y * 0.024, trim)
-		for n: int in [-1, 1]:
-			front.quad(
-				c + b.z * 0.016 + dx * (n * 0.47 - 0.433) - dy * 0.92,
-				c + b.z * 0.016 + dx * (n * 0.47 + 0.433) - dy * 0.92,
-				c + b.z * 0.016 + dx * (n * 0.47 + 0.433) + dy * 0.29,
-				c + b.z * 0.016 + dx * (n * 0.47 - 0.433) + dy * 0.29,
-				GLASS,
-				Color("495658")
-			)
 		if bars:
 			for i in 7:
 				detail.face(c + b.z * 0.088 + dx * (i - 3) * 0.303, b.x * 0.011, dy, SHADE)
@@ -300,14 +288,15 @@ func _roof(mid: Vector3, b: Basis, width: float, plaster: Color, trim: Color) ->
 			for i in count:
 				var at := c + b.x * width * ((i + 0.5) / count - 0.5)
 				front.face(at, b.x * 0.442, b.y * 0.683, coat.darkened(0.31))
-				front.face(at + b.z * 0.013, b.x * 0.391, b.y * 0.614, GLASS)
+				var panel := Batch.SLATS if (i + level + style) % 3 == 1 else Batch.WINDOW
+				front.panel(at + b.z * 0.013, b.x * 0.391, b.y * 0.614, panel, Color.WHITE.lerp(trim, 0.24))
 				front.face(at + b.z * 0.017, b.x * 0.021, b.y * 0.602, trim)
 				front.face(at + b.z * 0.023 + b.y * 0.18, b.x * 0.376, b.y * 0.021, trim)
 				front.face(at + b.z * 0.023 - b.y * 0.647, b.x * 0.519, b.y * 0.051, STONE)
 			for s: float in [-1.0, 1.0]:
 				var side := b.x * s
 				var pos := c + side * half - b.z * depth
-				front.face(pos, -b.z * s * 0.393, b.y * 0.566, GLASS)
+				front.panel(pos, -b.z * s * 0.393, b.y * 0.566, Batch.WINDOW)
 				front.face(pos + side * 0.012, -b.z * s * 0.027, b.y * 0.535, trim)
 	if style in [3, 5]:
 		var tank := roof + b.x * width * 0.16
@@ -339,4 +328,4 @@ func well(p: Vector3, size: Vector2) -> void:
 
 
 func landmarks(data: MarketLayout) -> void:
-	District.new().dress(skyline, props, data)
+	District.new().dress(skyline, props, data, fronds, leaf_shadow)

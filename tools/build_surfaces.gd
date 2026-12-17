@@ -2,6 +2,7 @@ extends SceneTree
 
 # Offline only. The player loads the finished textures directly. Each trim card
 # uses the same 4 x 4 sheet, including shutters, stone, metal and shop signs.
+const Details = preload("res://tools/trim_details.gd")
 const OUT := "res://assets/materials/"
 const TILE := 512
 const TRIM := [
@@ -35,6 +36,10 @@ func _initialize() -> void:
 		return
 	folder = args[0]
 	DirAccess.make_dir_recursive_absolute(OUT)
+	if Details.palm() != OK:
+		printerr("Could not rasterize the frond.")
+		quit(1)
+		return
 	_sheet()
 	_road()
 	_plaster()
@@ -75,6 +80,10 @@ func _sheet() -> void:
 		if i == 12:
 			im = im.get_region(Rect2i(254, 547, 260, 470))
 		im.resize(TILE, TILE, Image.INTERPOLATE_LANCZOS)
+		if i == 5:
+			im = Details.condenser(im)
+		elif i == 8 or i == 11:
+			im = Details.window(im, i == 11)
 		sheet.blit_rect(im, Rect2i(0, 0, TILE, TILE), Vector2i(i % 4, i / 4) * TILE)
 	_save(sheet, "shops", 0.92)
 	var fabric := _scan("denim_fabric_05")

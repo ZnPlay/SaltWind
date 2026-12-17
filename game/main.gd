@@ -66,7 +66,14 @@ func _discard_session() -> void:
 	results = null
 
 
+# Static screens can skip redraws between input events. Capture and
+# benchmarking scripts always need frame_post_draw, even with a frozen UI.
+func _static_screen() -> void:
+	OS.low_processor_usage_mode = not prefs.transient
+
+
 func show_menu(setup := false) -> void:
+	_static_screen()
 	_discard_session()
 	menu = FrontMenu.new()
 	SwUI.fill(layer, menu)
@@ -96,6 +103,7 @@ func start_match(team: int, practice := false, game_seed := -1) -> void:
 	if _transitioning:
 		return
 	_transitioning = true
+	OS.low_processor_usage_mode = false
 	_discard_session()
 	serial += 1
 	arena = MatchController.new()
@@ -125,6 +133,7 @@ func _show_results(session: int) -> void:
 	results.setup.connect(show_menu.bind(true))
 	results.home.connect(show_menu)
 	results.open(arena)
+	_static_screen()
 
 
 func _load_error(reason: String, session: int) -> void:
@@ -147,12 +156,13 @@ func pause_game() -> void:
 	if not arena or get_tree().paused or arena.phase == MatchController.Phase.RESULTS:
 		return
 	get_tree().paused = true
+	_static_screen()
 	arena.clear_input()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	pause_panel = Control.new()
 	SwUI.fill(layer, pause_panel)
 	var overlay := ColorRect.new()
-	overlay.color = Color("04151ba4")
+	overlay.color = Color("0b1017ac")
 	SwUI.fill(pause_panel, overlay)
 	var card := SwUI.center(pause_panel, 408, 450)
 	SwUI.box(card, 0, 0, 408, 450, SwUI.PANEL)
@@ -168,6 +178,7 @@ func pause_game() -> void:
 func resume_game() -> void:
 	if not pause_panel or settings:
 		return
+	OS.low_processor_usage_mode = false
 	layer.remove_child(pause_panel)
 	pause_panel.queue_free()
 	pause_panel = null
@@ -221,5 +232,6 @@ func _quit(code: int) -> void:
 
 
 func _exit_tree() -> void:
+	OS.low_processor_usage_mode = false
 	Input.use_accumulated_input = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

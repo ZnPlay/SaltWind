@@ -43,7 +43,7 @@ func _initialize() -> void:
 	occluder.occluder = occlusion_mesh
 	_child(world, occluder, "BuildingOcclusion")
 	art.landmarks(data)
-	var blockers_for_sun := [art.shell, art.basin, art.shades, art.props, art.skyline]
+	var blockers_for_sun := [art.shell, art.basin, art.shades, art.props, art.skyline, art.leaf_shadow]
 	blockers_for_sun.append_array(art.facades.values())
 	var daylight := SunBake.new()
 	var bake_status := daylight.build(blockers_for_sun)
@@ -78,6 +78,10 @@ func _initialize() -> void:
 	for cell: Vector2i in art.facades:
 		_store(facades, "Facade_%d_%d" % [cell.x, cell.y], art.facades[cell], ornament)
 	_store(world, "Skyline", art.skyline, ornament)
+	var leaves := ShaderMaterial.new()
+	leaves.shader = preload("res://game/maps/palm.gdshader")
+	leaves.set_shader_parameter("pinnae", preload("res://assets/materials/palm.png"))
+	_store(world, "Palms", art.fronds, leaves)
 	_store(detail, "Ornaments", art.scattered, ornament)
 	var fittings := Node3D.new()
 	_child(world, fittings, "Fittings")
@@ -228,7 +232,7 @@ func _debug_navigation(nav: NavigationMesh) -> void:
 
 func _lightmap() -> void:
 	# The editor uses the same sun vector as the runtime. Direct lighting stays
-	# dynamic so couriers and awnings share the same shadow boundaries.
+	# dynamic so actors and awnings share the same shadow boundaries.
 	var lamp := DirectionalLight3D.new()
 	lamp.editor_only = true
 	lamp.rotation_degrees = WorldLight.SUN_DIRECTION

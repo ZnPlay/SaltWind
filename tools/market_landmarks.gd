@@ -48,7 +48,7 @@ func cistern(basin: Batch, p: Vector3, size: Vector2) -> void:
 				basin.face(c + b * Vector3(0, (k - 2.5) * 0.051, 0.014), b.x * 0.217, b.y * 0.012, METAL)
 
 
-func dress(town: Batch, lines: Batch, data: MarketLayout) -> void:
+func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow: MeshBatch) -> void:
 	rng.seed = 840
 	_tower(town, data.center("A") + Vector3(0, 0, -11.3))
 	_kilns(town, data.center("B") + Vector3(0, 0, 12.05))
@@ -72,7 +72,7 @@ func dress(town: Batch, lines: Batch, data: MarketLayout) -> void:
 		Vector3(19.1, 4.0, 72.3),
 		Vector3(73, 4.1, 74.8)
 	]:
-		_palm(town, point)
+		_palm(town, point, foliage, shadow)
 	for pair in [
 		[Vector3(45.37, 6.48, 30.76), Vector3(46.43, 6.84, 49.13)],
 		[Vector3(62.19, 6.33, 30.82), Vector3(64.22, 6.87, 49.24)],
@@ -199,7 +199,7 @@ func _water_house(town: Batch, p: Vector3, h: float) -> void:
 	town.box(top + Vector3(0.474, 4.38, 0.225), Vector3(1.75, 0.042, 0.058), METAL)
 
 
-func _palm(town: Batch, base: Vector3) -> void:
+func _palm(town: Batch, base: Vector3, foliage: Batch, shadow: MeshBatch) -> void:
 	var top := (
 		base + Vector3(rng.randf_range(-0.66, 0.66), rng.randf_range(4.8, 7.1), rng.randf_range(-0.5, 0.5))
 	)
@@ -212,20 +212,20 @@ func _palm(town: Batch, base: Vector3) -> void:
 		var r := f.cross(Vector3.UP)
 		var high := rng.randf_range(0.12, 0.62)
 		var stretch := rng.randf_range(1.9, 3.72)
-		var dye := Color("364431").lerp(Color("8a8845"), rng.randf())
+		var dye := Color("61674d").lerp(Color("b8bf86"), rng.randf())
 		var last := top
-		for j in 8:
-			var t := (j + 1) / 8.0
-			var next := top + f * (t * stretch) + Vector3.UP * stretch * (1.36 * t * high - t * t * 0.793)
-			var half := 0.05 * (1.0 - t * 0.86)
-			town.quad(last - r * half, next - r * half, next + r * half, last + r * half, dye)
-			town.quad(last + r * half, next + r * half, next - r * half, last - r * half, dye)
-			var width := (0.264 + 0.174 * t) * sin(PI * t * 0.89)
-			for side: float in [-1.0, 1.0]:
-				var tip := next + r * side * width + f * 0.36 - Vector3.UP * rng.randf_range(0.095, 0.469)
-				var tint := dye.lightened(rng.randf_range(0.0, 0.105))
-				town.triangle(last, next, tip, tint)
-				town.triangle(next, last, tip, tint)
+		var width := stretch * 0.179
+		# Five strips carry one shared cutout. Fewer, narrower solid strips
+		# proxy the sun occlusion at bake time. They never enter the scene.
+		var bank := r.rotated(f, rng.randf_range(-0.93, 0.93))
+		for j in 5:
+			var t := float(j + 1) / 5.0
+			var next := top + f * (t * stretch) + Vector3.UP * stretch * (1.73 * t * high - t * t * 0.889)
+			var extent := bank * width
+			foliage.panels[foliage.vertices.size()] = Rect2(j * 0.2, 0, 0.2, 1)
+			foliage.quad(last - extent, next - extent, next + extent, last + extent, dye)
+			var low := extent * (sin(0.85 * PI * t) * 0.60)
+			shadow.quad(last - low, next - low, next + low, last + low, dye)
 			last = next
 
 

@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect x="22" y="22" width="468" height="468" rx="111" fill="#102f38"/>
-<path fill="#f8ba5b" d="M118 258a138 138 0 0 1 276 0c-85-34-188-34-276 0Z"/>
-<path fill="#fff2d5" d="M72 303q130-71 268-20Q206 277 84 351Zm49 63q144-115 319-67l-15 38q-175-50-304 29Z"/>
-<path fill="#55c7bb" d="M191 396q111-74 216-35l-25 38q-107-34-191-3Z"/>
+  <defs>
+    <linearGradient id="slate" x2=".2" y2="1">
+      <stop stop-color="#253039"/>
+      <stop offset="1" stop-color="#101419"/>
+    </linearGradient>
+  </defs>
+  <rect x="22" y="22" width="468" height="468" rx="103" fill="url(#slate)"/>
+  <g transform="translate(85 122) scale(4)">
+    <path fill="#f2f3ed" d="M8 17L41 0h47L55 17z"/>
+    <path fill="#f0b14b" d="M4 42L37 25h47L51 42zM0 67l33-17h29L29 67z"/>
+  </g>
 </svg>

@@ -2,8 +2,8 @@ extends SceneTree
 
 # Isolated renderer diagnostics, not the performance acceptance benchmark.
 # Hold every transform still and vary one item at a time on the same view.
-const TESTS := ["normal", "no_occlusion", "split_trim", "no_trim", "no_shadows"]
-const MATERIALS := ["normal", "no_lightmap", "trilinear", "no_shadows", "half", "normal2"]
+const TESTS := ["normal", "no_occlusion", "split_trim", "no_trim", "no_palms", "no_gear", "half", "repeat"]
+const MATERIALS := ["normal", "no_lightmap", "plain_masonry", "no_shadows", "no_palms", "no_gear", "half", "repeat"]
 var main: Node
 var game: MatchController
 var split := Node3D.new()
@@ -28,6 +28,9 @@ func _initialize() -> void:
 func _run() -> void:
 	main = preload("res://game/main.tscn").instantiate()
 	root.add_child(main)
+	main.prefs.data.auto_scale = false
+	main.prefs.data.quality = 1 if materials else 0
+	root.scaling_3d_scale = 1.0
 	main.start_match(Tuning.CT, false, 42001)
 	game = main.arena
 	for i in 900:
@@ -49,8 +52,8 @@ func _run() -> void:
 		for node: MeshInstance3D in details.get_children():
 			node.visibility_range_end_margin = 0
 			_split(node)
-	var stone := preload("res://game/maps/limestone.gdshader")
-	var original := stone.code
+	var masonry: MeshInstance3D = game.market.get_node("Masonry")
+	var original := masonry.material_override
 	var renderer := RenderingServer.get_current_rendering_method()
 	rows.append("renderer,view,variant,width,height,draws,primitives,mean_ms,p95_ms")
 	var views := ["west"] if materials else ["west", "east", "arch"]
@@ -70,13 +73,13 @@ func _run() -> void:
 			root.use_occlusion_culling = variant != "no_occlusion"
 			split.visible = variant == "split_trim"
 			details.visible = variant not in ["split_trim", "no_trim"]
-			game.light.sun.shadow_enabled = variant != "no_shadows"
+			game.equipment.visible = variant != "no_gear"
+			game.market.get_node("Palms").visible = variant != "no_palms"
+			root.scaling_3d_scale = 0.5 if variant == "half" else 1.0
 			if materials:
-				root.scaling_3d_scale = 0.5 if variant == "half" else 1.0
+				game.light.sun.shadow_enabled = variant != "no_shadows"
 				game.market.get_node("Lightmap").visible = variant != "no_lightmap"
-				var code := original.replace("_anisotropic", "") if variant == "trilinear" else original
-				if code != stone.code:
-					stone.code = code
+				masonry.material_override = null if variant == "plain_masonry" else original
 			var primitives := await _measure(renderer, view, variant)
 			if variant == "normal":
 				expected = primitives

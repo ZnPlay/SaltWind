@@ -4,7 +4,7 @@ extends Control
 signal play(team: int)
 signal options
 
-const PAINTING := "res://assets/ui/whitewell.png"
+const COVER := "res://assets/ui/whitewell.jpg"
 var prefs: Preferences
 var page: Control
 var setting_up := false
@@ -18,12 +18,12 @@ var error: Label
 func open(settings: Preferences, setup: bool = false) -> void:
 	prefs = settings
 	var scene := TextureRect.new()
-	scene.texture = load(PAINTING)
+	scene.texture = load(COVER)
 	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	SwUI.fill(self, scene)
-	_fade(Vector2.RIGHT, Color("00141c99"), Color("00141c00"), 0.52)
-	_fade(Vector2.UP, Color("03151ed6"), Color("03151e00"), 0.22)
+	_fade(Vector2.RIGHT, Color("090d13f3"), Color("090d1300"), 0.49)
+	_fade(Vector2.UP, Color("0a0e13d1"), Color("0a0e1300"), 0.23)
 	page = SwUI.center(self, 1440, 810)
 	side = int(prefs.data.team)
 	mode = prefs.data.mode
@@ -40,8 +40,8 @@ func _fade(direction: Vector2, first: Color, last: Color, extent: float) -> void
 	gradient.gradient.colors = PackedColorArray([first, last])
 	gradient.fill_from = Vector2.DOWN if direction == Vector2.UP else Vector2.ZERO
 	gradient.fill_to = gradient.fill_from + direction * extent
-	gradient.width = 512
-	gradient.height = 512
+	gradient.width = 512 if direction.x else 2
+	gradient.height = 512 if direction.y else 2
 	var overlay := TextureRect.new()
 	overlay.texture = gradient
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -52,18 +52,17 @@ func _fade(direction: Vector2, first: Color, last: Color, extent: float) -> void
 func show_home() -> void:
 	SwUI.clear(page)
 	setting_up = false
-	MenuGlyph.add(page, MenuGlyph.Kind.SUN, 204, 101, 48, SwUI.GOLD)
-	SwUI.box(page, 98, 129, 93, 1, SwUI.GOLD)
-	SwUI.box(page, 264, 129, 93, 1, SwUI.GOLD)
-	SwUI.text(page, "鹽風", 53, 130, 350, 166, 139, SwUI.PAPER, SwUI.TITLE, HORIZONTAL_ALIGNMENT_CENTER)
-	SwUI.text(page, "S  A  L  T  W  I  N  D", 63, 306, 330, 45, 29, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_CENTER)
+	MenuGlyph.add(page, MenuGlyph.Kind.WIND, 80, 139, 66, SwUI.GOLD)
+	SwUI.text(page, "鹽風", 159, 118, 210, 98, 67, SwUI.PAPER, SwUI.TITLE)
+	SwUI.text(page, "SALTWIND", 74, 192, 500, 148, 116, SwUI.PAPER, SwUI.NUM)
+	SwUI.box(page, 80, 349, 61, 4, SwUI.GOLD)
 	var begin := SwUI.button(page, "開始對戰", 79, 410, 298, 66, show_setup, true, 24)
 	MenuGlyph.add(begin, MenuGlyph.Kind.START, 25, 19, 28, SwUI.INK)
 	var settings := SwUI.button(page, "設定", 79, 489, 298, 60, options.emit, false, 22)
 	MenuGlyph.add(settings, MenuGlyph.Kind.OPTIONS, 26, 17, 26, SwUI.PAPER)
 	var leave := SwUI.button(page, "離開", 79, 561, 298, 60, get_tree().quit.bind(0), false, 22)
 	MenuGlyph.add(leave, MenuGlyph.Kind.EXIT, 26, 17, 26, SwUI.PAPER)
-	SwUI.text(page, "V %s    /    離線單機" % ProjectSettings.get_setting("application/config/version"),
+	SwUI.text(page, "v%s    /    離線單機" % ProjectSettings.get_setting("application/config/version"),
 		79, 732, 320, 28, 15, SwUI.MUTE)
 	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 1137, 718, 31, SwUI.GOLD)
 	SwUI.text(page, "白井市集", 1183, 701, 230, 42, 25)

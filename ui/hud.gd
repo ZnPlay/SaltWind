@@ -34,7 +34,7 @@ func _draw() -> void:
 	var mid := size * 0.5
 	if game.phase == MatchController.Phase.LOADING:
 		if not _loading_image:
-			_loading_image = load(FrontMenu.PAINTING)
+			_loading_image = load(FrontMenu.COVER)
 		var art := _loading_image
 		var extent := art.get_size() * maxf(size.x / art.get_width(), size.y / art.get_height())
 		draw_texture_rect(art, Rect2(mid - extent * 0.5, extent), false)
