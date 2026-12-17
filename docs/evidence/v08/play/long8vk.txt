@@ -1,0 +1,34 @@
+Saltwind 0.8.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK a17326e81c9b4398b9d7d7d79002dcae6cd0d10478766029e865b18ea3b3f05f
+EXE cf223acee19f37bc90402bb4e7b836db867a2a445d55a1abd3aaa9620aaf1982
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 791c771df83f0a44d54a08fecde65cd791e2259f9cfa2edd8c221683f078724d
+Focus lost, no change during pause, resume, home, quit OK
+   8.2 Window bounds (18874371, 1280, 720, 160, 140)
+  18.9 match 0 0 0 True 0 1.0
+  44.1 Focus window 0x1200003 game 0x1200003
+  46.1 Focus window 0x200020 game 0x1200003
+  48.4 Focus window 0x1200003 game 0x1200003
+  49.6 08_pause confirmed
+  60.4 09_pause_10
+  64.2 10_resume confirmed
+1998.7 sustained complete 10 matches 1931.3 seconds
+2001.9 14_home
+2003.2 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [82, 192, 139, 206, 231, 230, 247, 167, 221, 220]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 193.8 193.8 761.58 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+2 400.1 391.1 776.72 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+3 603.2 584.6 779.02 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+4 829.7 801.3 779.25 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+5 1017.6 978.8 773.36 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+6 1256.5 1207.0 775.78 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+7 1459.7 1399.5 779.86 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+8 1627.7 1559.1 780.65 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+9 1786.1 1708.9 779.58 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+10 1931.3 1845.8 774.97 [82, 194, 139, 206, 234, 231, 247, 167, 220, 220] 81
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
