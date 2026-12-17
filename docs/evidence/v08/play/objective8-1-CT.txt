@@ -1,0 +1,27 @@
+   6.2 Window 1280 720 seat CT using Windows editor and unmodified candidate PCK
+  18.4 lens progress 0 ADS True regular False
+  21.0 first progress 20 ADS False regular True
+  22.4 released progress 0 ADS False regular True
+  23.0 second hold 7 regular True
+  23.8 second hold 27 regular True
+  24.5 second hold 47 regular True
+  25.6 second hold 67 regular True
+  26.5 second hold 87 regular True
+  27.4 second hold 107 regular True
+  28.6 second hold 128 regular True
+  29.5 second hold 148 regular True
+  30.3 second hold 168 regular True
+  31.6 second hold 188 regular True
+  32.7 second hold 208 regular True
+  33.8 second hold 229 regular True
+  34.7 second hold 249 regular True
+  43.3 Verified hold, release, reset and completion
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE CT actors=10 bots=9 initial_site=1
+CENTERED fov=48.0 equipment=true tick=26
+HOLD CT tick=51 offset=50 duration=300
+CLOSED fov=75.0 tick=66
+RELEASE reset=0 held_before=64 tick=115
+HOLD CT tick=155 offset=154 duration=300
+RESULT CT ticks=300 reset_after=64 site=1 left=1646 valid=true
+COMPLETE CT zone=1 actor=0 tick=454 reason=目標已解除

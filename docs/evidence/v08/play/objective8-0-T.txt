@@ -1,0 +1,25 @@
+  10.7 Window 1280 720 seat T using Windows editor and unmodified candidate PCK
+  16.2 lens progress 0 ADS True regular False
+  18.5 first progress 45 ADS False regular True
+  20.5 released progress 0 ADS False regular True
+  21.5 second hold 11 regular True
+  22.1 second hold 33 regular True
+  22.7 second hold 56 regular True
+  23.3 second hold 78 regular True
+  23.8 second hold 101 regular True
+  24.6 second hold 123 regular True
+  24.8 second hold 146 regular True
+  25.4 second hold 168 regular True
+  25.8 second hold 191 regular True
+  26.4 second hold 213 regular True
+  26.9 second hold 235 regular True
+  36.0 Verified hold, release, reset and completion
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CASE T actors=10 bots=9 initial_site=-1
+CENTERED fov=48.0 equipment=true tick=30
+HOLD T tick=63 offset=62 duration=180
+CLOSED fov=75.0 tick=78
+RELEASE reset=0 held_before=88 tick=151
+HOLD T tick=231 offset=230 duration=180
+RESULT T ticks=180 reset_after=88 site=0 left=2100 valid=true
+COMPLETE T zone=0 actor=0 tick=414 reason=

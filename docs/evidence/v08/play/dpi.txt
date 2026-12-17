@@ -1,0 +1,1 @@
+    LogPixels    REG_DWORD    0x78

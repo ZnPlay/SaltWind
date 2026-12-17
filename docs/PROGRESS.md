@@ -492,3 +492,10 @@
 - Linux 從 seed 42001 執行 `python3 tools/matches.py --workers 3 --seed 42001`。16 組模式、陣營和難度各 3 場，另 120 組相鄰難度配對各交換陣營，共 [288 場](evidence/v08/matches-42001.jsonl)。每場 10 人、只結算一次、無越界復位及異常重查路徑。除測試輸入的程式簽章外，所有 [0.7.1 同條件紀錄](evidence/m71/matches-42001.jsonl)均與本版逐欄一致。
 - 爆破 144 場共 740 回合。A、B 各啟動 100、195 次，成功解除 35、95 次。兩模式三組相鄰難度的較高一級各得 40/40，計畫門檻為 24/40。保留原數值，難度間距與 B 區偏好仍需真人試玩觀察。
 - Windows 版 Godot 4.8 透過 Wine 也匯出 Windows 及 Mac 玩家包。以 [PCK 項目及執行檔比對](evidence/v08/packages/rebuilt.txt)確認遊戲內容。與 Linux 匯出相比，兩份 Godot 快取的排列及 `main.scn` 根節點自動識別碼不同。Windows 執行檔相同，Mac 執行檔差異限於兩架構各 52 bytes 的簽章資料。正式供測試下載的兩包均採 Linux 匯出。
+
+### 0.8.0　解壓後的操作與下載
+
+- 在 Wine 10 的獨立離線視窗執行 Windows x64 Release。CT 死鬥（簡單）、T 爆破（中等）、T 死鬥（困難）及 CT 爆破（專家）均已自然結算並再戰。兩模式都測過 Mobile 和 Compatibility。另測試 `Compatibility.cmd` 能從中文含空白的路徑啟動 OpenGL，不改動原設定。
+- [設定切換與重啟](evidence/v08/play/settings.txt)包含 120 DPI、1280 × 800 視窗、1600 × 1000 全螢幕、手動 90%、F 按住開鏡、K 跳躍、靈敏度、反轉、音量和還原預設。另以 XTest 輸入 Alt+Tab，確認實際焦點移出遊戲、10 秒前後的暫停畫面逐像素一致、可繼續和退出。
+- 用 Windows 編輯器載入原 PCK，預先把玩家置於目標區。實際輸入右鍵後再按 E，兩個 renderer 都從 48° ADS 退出到 75°，放開時進度歸零，[A 點重新啟動](evidence/v08/play/activate.jpg)及 [B 點解除](evidence/v08/play/disarm.jpg)分別耗時 180、300 個物理步。測試結束後設定檔相同。
+- 將 Windows 和 macOS 兩包置於公開的 `downloads-v0.8.0` 分支。GitHub 回報兩筆提交的 author 與 committer 均為 ZnPlay。重新從未登入的 HTTPS 連結下載，ZIP 結構及各自 SHA-256 都與供測試的封存檔相同。
