@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Full 180-tick countdown
+CLOCK 3600 07:00 actors=10 score=[0, 0]
+CLOCK 7200 06:00 actors=10 score=[0, 0]
+CLOCK 10800 05:00 actors=10 score=[0, 0]
+CLOCK 14400 04:00 actors=10 score=[0, 0]
+CLOCK 18000 03:00 actors=10 score=[0, 0]
+CLOCK 21600 02:00 actors=10 score=[0, 0]
+CLOCK 25200 01:00 actors=10 score=[0, 0]
+CLOCK 28800 00:00 actors=10 score=[0, 0]
+PASS All 28,800 ticks in order
+PASS Timeout produces one draw
+PASS Results stay frozen for 200 more ticks without recovery
+SUMMARY {"cases":4,"elapsed_ms":108996,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.8.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v1","result":"ok","seed":42001,"suite":"clock"}

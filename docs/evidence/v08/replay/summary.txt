@@ -1,0 +1,39 @@
+gl_compatibility 40 replays; 545 nodes after each match, 23 in menu, no orphans.
+Lightmap and both normals cached in medium only across 42 snapshots.
+After 10 replays incl. #10, excluding menu: min, median, max (MiB when applicable)
+Low (n=16)
+resources             461.00    462.00    462.00
+objects              2883.00   2883.00   2884.00
+static_bytes          112.39    112.39    112.40
+texture_bytes          42.66     49.84     49.84
+video_bytes            57.98     65.16     65.16
+VmRSS_KiB             572.40    588.49    588.57
+VmSwap_KiB              0.00      0.00      0.00
+Medium (n=15)
+resources             465.00    466.00    466.00
+objects              2888.00   2888.00   2888.00
+static_bytes          112.42    112.42    112.44
+texture_bytes          60.00     67.18     67.18
+video_bytes            75.32     82.50     82.50
+VmRSS_KiB             587.46    588.53    588.53
+VmSwap_KiB              0.00      0.00      0.00
+
+mobile 40 replays; 545 nodes after each match, 23 in menu, no orphans.
+Lightmap and both normals cached in medium only across 42 snapshots.
+After 10 replays incl. #10, excluding menu: min, median, max (MiB when applicable)
+Low (n=16)
+resources             461.00    462.00    462.00
+objects              2881.00   2889.00   2889.00
+static_bytes          118.50    119.78    119.84
+texture_bytes          44.70     54.52     54.52
+video_bytes            92.02    101.84    101.84
+VmRSS_KiB            1084.87   1106.55   1114.96
+VmSwap_KiB              0.00      0.00      0.00
+Medium (n=15)
+resources             465.00    466.00    466.00
+objects              2894.00   2894.00   2894.00
+static_bytes          119.82    119.83    119.88
+texture_bytes          78.03     87.85     87.85
+video_bytes           125.35    135.17    135.17
+VmRSS_KiB            1085.20   1106.59   1114.95
+VmSwap_KiB              0.00      0.00      0.00

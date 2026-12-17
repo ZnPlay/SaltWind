@@ -474,3 +474,10 @@
 - 新的 `tools/compare_views.gd` 在五個鏡位各等待物理更新後核對相機座標，修正先前切換到東側、北街和南街時可能沿用上一幀座標的問題。以新工具重測，保留完整開局後凍結的 HUD 和 9 名 Bot。這個工具只量繪製，正式 benchmark 仍在正常物理時鐘下執行。
 - 切回低畫質會釋放中畫質的法線材質，慢幀仍可看到第一次發射動作。`presentation` 47 及 `ads` 33 項已通過。實際渲染的選單、A、B、西廊與開鏡截圖收錄在[美術說明](ART.md)。
 - 兩平台試匯出各核對 228 個 PCK 項目。使用 Wine、Xvfb 和 Dummy 音訊，限制測試程式只能使用本機 Unix socket。Compatibility 以新設定測試 CT 死鬥和右鍵切換。Mobile 以 T 爆破測試 1280 × 800、1600 × 1000 全螢幕、手動 90%、按住 F 開鏡、改鍵保存與還原。兩次失焦暫停前後相隔 10 秒的截圖均逐像素一致，可繼續、回首頁與正常結束。以上均非原生 Windows 或 Mac 實測。
+
+### 0.8.0　乾淨重建與資源檢查
+
+- 從沒有 `.godot` 快取的副本以 Godot 4.8 stable Standard 重新匯入，執行 `bash tools/verify.sh all`。Linux 有 16 次正向執行共 374 項通過，四種錯誤情境按預期回傳 1、3、2、124。連續 20 次返回選單均為 23 個節點，死鬥計時測完 28,800 個物理步。測試不使用實體 GPU。
+- 已匯出 Windows x64、macOS Universal 2 的 Release ZIP。兩包共用的 PCK 有 228 個檔案，SHA-256 完全一致。另核對 Windows PE 相依項、Mac 的兩個 Mach-O 架構、最低系統版本、CodeResources 與 ad hoc 簽章各頁雜湊。[封裝檢查](evidence/v08/packages/packages.txt)不包含 Gatekeeper 或原生啟動測試。
+- 在 Wine 10 以 Windows 版 Godot 4.8 載入該 PCK。Compatibility 和 Mobile 各交替低、中畫質再戰 40 次。每次把遊戲時鐘推進到結算前一個物理步，再經正式按鈕訊號重啟。全部 82 次結算均為 545 個節點，孤立節點數始終為 0。每次回到低畫質或首頁，兩份法線貼圖及 LightmapGI 均已離開資源快取。這項檢查不計入完整比賽。[重測腳本與量測值](evidence/v08/replay)
+- 在全新的中文及空白路徑另用 Windows Godot 4.8 Standard 搭配 Wine 重跑。兩套檢查逐項同名、同順序、同退出碼。30、60、120 FPS 上限各以固定輸入走 300 個物理步，兩套均為 27.500050 m，最長與最短差 0%。[雙版本測試摘要](evidence/v08/checks.txt)中的幀數僅用來核對物理步和移動。

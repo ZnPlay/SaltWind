@@ -1,0 +1,50 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Market data matches scene
+PASS No lightmap upload on a low preset start
+PASS UV2 Masonry
+PASS UV, tangent Masonry
+PASS UV2 Well
+PASS UV, tangent Well
+PASS UV2 Awnings
+PASS 1K material lime
+PASS 1K material render
+PASS 1K material lime_normal
+PASS 1K material setts
+PASS 1K material sett_normal
+PASS 1K material dust
+PASS Daylight and ground masks cover all of Whitewell
+PASS Static shadows on low
+PASS Lightmap textures imported
+PASS Medium uses LightmapGI and relief
+PASS Low releases the medium-only normal map material
+PASS Low restores original material and releases GI
+PASS More detail, same collision
+PASS Two distinct shared outfits
+PASS Contact-only shadow side 0
+PASS Full model shadow without marker shadows side 0
+PASS Grounded stride side 0
+PASS Sidestep follows movement without sinking side 0
+PASS Airborne protected pose side 0
+PASS Crouched silhouette side 0
+PASS Exit animation never blocks side 0
+PASS Exit finished side 0
+PASS Respawn resets pose side 0
+PASS Contact-only shadow side 1
+PASS Full model shadow without marker shadows side 1
+PASS Grounded stride side 1
+PASS Sidestep follows movement without sinking side 1
+PASS Airborne protected pose side 1
+PASS Crouched silhouette side 1
+PASS Exit animation never blocks side 1
+PASS Exit finished side 1
+PASS Respawn resets pose side 1
+PASS Cue pulse.res
+PASS Cue charge.res
+PASS Cue awaken.res
+PASS Cue hold.res
+PASS Cue countdown.res
+PASS Cue expire.res
+PASS Cue rest.res
+PASS Cue dial.res
+SUMMARY {"cases":47,"elapsed_ms":247,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.8.0","last":"Cue dial.res","map":"whitewell_v1","result":"ok","seed":42001,"suite":"presentation"}
