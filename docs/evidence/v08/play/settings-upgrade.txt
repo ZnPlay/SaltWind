@@ -1,0 +1,63 @@
+Saltwind 0.8.0 Windows x64 Release / Wine 10 / offline Xvfb / Dummy audio
+PCK SHA-256 a17326e81c9b4398b9d7d7d79002dcae6cd0d10478766029e865b18ea3b3f05f
+Input settings are copies made by the 0.3.0 and 0.7.1 test games, not personal data.
+The program received the original files, read them and saved the new schema through the settings UI.
+Key codes correspond to F 70, K 75, Space 32, mouse right -2.
+Reticles were checked in the window before ADS, during ADS and again after leaving ADS.
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720 load
+11.9 SOURCE 0.3.0 SHA256 c220b8ce936e60eb57e3c7864923d0155d65c869261877b5bf5817042404aa53
+16.4 PROFILE initial-migration version 2 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+21.8 entered confirmed
+30.3 countdown-ended confirmed
+30.3 PROFILE in-game version 2 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+32.6 open confirmed
+34.6 close confirmed
+46.4 PROFILE enabled-auto version 2 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+47.7 PROFILE final version 2 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+47.7 exit 0
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720 reopen
+9.5 SOURCE 0.3.0 SHA256 c220b8ce936e60eb57e3c7864923d0155d65c869261877b5bf5817042404aa53
+9.5 PROFILE reopened version 2 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+16.9 PROFILE returned-manual version 2.0 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+24.0 PROFILE returned-auto version 2.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+30.6 entered confirmed
+38.6 countdown-ended confirmed
+38.7 PROFILE in-game version 2.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+40.2 open confirmed
+42.5 close confirmed
+48.0 PROFILE final version 2.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+48.1 exit 0
+PASS Exact field equality, except schema additions and the explicit choice of automatic resolution.
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720 load
+18.3 SOURCE 0.7.1 SHA256 ac473c6dee4f63d21f98b552504b4a9157556931d0a9e1a6e1feb400ffb1cc16
+22.9 PROFILE initial-migration version 2.0 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+36.7 entered confirmed
+44.3 countdown-ended confirmed
+44.3 PROFILE in-game version 2.0 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+46.6 open confirmed
+48.9 close confirmed
+60.8 PROFILE enabled-auto version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+62.1 PROFILE final version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+62.3 exit 0
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720 reopen
+10.7 SOURCE 0.7.1 SHA256 ac473c6dee4f63d21f98b552504b4a9157556931d0a9e1a6e1feb400ffb1cc16
+10.7 PROFILE reopened version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+17.3 PROFILE returned-manual version 2.0 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+24.1 PROFILE returned-auto version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+33.9 entered confirmed
+40.3 countdown-ended confirmed
+40.3 PROFILE in-game version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+42.1 open confirmed
+44.4 close confirmed
+49.3 PROFILE final version 2.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+49.3 exit 0
+PASS Exact field equality, except schema additions and the explicit choice of automatic resolution.
+Four sessions. No configuration backups, partial saves, script errors or abnormal exits.
