@@ -1,0 +1,13 @@
+9.6 Window bounds (18874371, 1280, 720, 160, 140)
+35.6 settings {'ads_hold': True, 'ads_scale': 0.53, 'auto_scale': False, 'difficulty': 1, 'fullscreen': False, 'invert_y': True, 'keys': {'back': 83, 'blade': 51, 'charge': 82, 'crouch': 67, 'fire': -1, 'focus': 70, 'forward': 87, 'jump': 75, 'left': 65, 'primary': 86, 'right': 68, 'scores': 4194306, 'sidearm': 50, 'use': 69, 'walk': 4194325}, 'mode': 0, 'primary': 0, 'quality': 0, 'scale': 0.9, 'sensitivity': 0.115, 'team': 0, 'version': 3, 'volume': 0.51}
+46.9 match 0 1 0 False 0 0.9
+60.6 04_ads confirmed
+62.5 04_return confirmed
+97.1 exit 0
+14.4 Window bounds (18874371, 1280, 720, 160, 140)
+19.1 restored
+21.0 remap_restored
+23.0 ads-restored
+25.6 defaults {'ads_hold': False, 'ads_scale': 0.68, 'auto_scale': True, 'difficulty': 0, 'fullscreen': False, 'invert_y': False, 'keys': {'back': 83, 'blade': 51, 'charge': 82, 'crouch': 67, 'fire': -1, 'focus': -2, 'forward': 87, 'jump': 32, 'left': 65, 'primary': 49, 'right': 68, 'scores': 4194306, 'sidearm': 50, 'use': 69, 'walk': 4194325}, 'mode': 0, 'primary': 1, 'quality': 0, 'scale': 1.0, 'sensitivity': 0.115, 'team': 1, 'version': 3, 'volume': 0.68}
+27.6 team_restored
+30.2 exit 0

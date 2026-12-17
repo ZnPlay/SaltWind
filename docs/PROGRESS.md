@@ -583,7 +583,7 @@
 
 - Windows 玩家包用 0.3.0、0.7.1、0.8.0 的舊設定副本各啟動、升級、重新進入遊戲，合計[六次啟動](evidence/v09/play/settings-upgrade.txt)。V3 保留改鍵、垂直反轉、音量、陣營、模式、難度和原有縮放模式。舊玩家的主武器預設為 AR-30。測試後比對原始設定檔 SHA-256，未修改。
 - Wine 10 下斷網執行[解壓後的 Compatibility.cmd](evidence/v09/play/compatibility.txt)，使用 OpenGL，設定檔雜湊相同。Wine 的 WinRT 及 SDR 查詢有相容性訊息，未發生遊戲腳本錯誤。[啟動腳本檢查](evidence/v09/play/launchers.txt)也包含 PowerShell 語法、Mac 檔案權限和兩種架構的參數選擇。Mac 參數測試使用 Linux 上的引數記錄器，未執行 Mac 主程式。
-- 從 Windows ZIP 原檔在兩種 renderer 執行，WASAPI 各載入 27 個音效，透過隔離音訊裝置[各錄七段、每段 4 秒](evidence/v09/play/audio.txt)。選單、暫停、音量為零與回首頁均完全靜音，68%、100%、還原預設皆有左右聲道輸出。測試過的片段最大 19,456／32,767，實機延遲和定位感待驗。
+- 從 Windows ZIP 原檔在兩種 renderer 執行，WASAPI 各載入 27 個音效，透過隔離音訊裝置[各錄七段、每段 4 秒](evidence/v09/play/audio.txt)。選單、暫停、音量為零與回首頁均完全靜音，68%、100%、還原預設皆有左右聲道輸出。第一輪測試過的片段最大 19,456／32,767。下節記錄重新封裝後的重測。實機延遲和定位感待驗。
 
 ### 0.9.0　小視窗的腰射準星
 
@@ -595,3 +595,6 @@
 - 修正腰射準星後，在乾淨副本執行 Linux `verify.sh all`，17 組共 477 項正向檢查及四個預期退出碼皆通過。重新匯出及解壓，Windows 與 macOS 皆為 [247 個 PCK 項目](evidence/v09/packages/pck-files.txt)，相同的 SHA-256 為 `ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb`。兩個 renderer 各 8 種尺寸的讀回結果與工作專案一致。
 - 實際操作 Windows 玩家包（Wine 10）。[高畫質 960 × 540](evidence/v09/play/high9.txt)的[腰射白線](evidence/v09/play/compact.jpg)、[開鏡紅點](evidence/v09/play/compact-ads.jpg)與[十人計分板](evidence/v09/play/compact-scores.jpg)可見。高負載下曾在開局倒數時送出右鍵，測試器已改為核對時鐘開始減少再操作。另測[中畫質 16:10](evidence/v09/play/window9.txt)在 1280 × 800 視窗及 1600 × 1000 全螢幕間切換，以及[低畫質步槍、手槍與小刀](evidence/v09/play/gl-rifle.txt)。失焦、暫停、恢復及退出均通過。
 - 新包在兩區重新驗證蹲姿操作。第一次按住時，T 於第 56 步放開、CT 於第 48 步放開，進度均歸零。重新按住後，T 完成 180 步裝設、CT 完成 300 步解除。這次由模擬鍵鼠的視窗事件計時，首次放開的步數可因繪製速度而異。
+
+- 重建後的 Windows ZIP 通過[改鍵與重開](evidence/v09/play/remap.txt)、[按住 F 開鏡](evidence/v09/play/remap9.txt)、[三個舊版逐一升級與重開](evidence/v09/play/settings-upgrade.txt)。還原預設保留模式、對手、陣營與狙擊槍選擇。重新檢查相容啟動器、PowerShell 解析和兩種 Mac 架構的參數傳遞，未執行 Mac 主程式。
+- [WASAPI 的 14 段重測](evidence/v09/play/audio.txt)通過，峰值 18,740／32,767。選單、按下暫停、音量調到零與返回首頁的片段靜音，調高音量及還原預設後雙聲道有輸出。
