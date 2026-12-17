@@ -1,0 +1,54 @@
+Linux x86_64 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 263d93135306c3efee6001f545824e60449e8aef638d4fd3221e7ae4bec47998
+Signature 1ad83c21be478b792a6f8fa3efe194e38abd9eed390baff12177c30dcb705c50
+16 combinations x 3 games and 120 paired swaps x 2 games
+Deathmatch 144 games, winners (CT, T, draw): 70 74 0
+Last tick min / median / max 7385 8530.5 10801
+Exceptions {'replans': 1, 'repaths': 8, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Demolition 144 games, winners (CT, T, draw): 73 71 0
+Last tick min / median / max 3413 6945.0 16384
+Exceptions {'replans': 0, 'repaths': 7, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Rounds 778 {'恐怖方全員出局': 187, '目標已解除': 219, '反恐方全員出局': 372}
+Activations and disarms by site
+A 182 78
+B 297 141
+Task handoffs 1296
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Compared to 0.8.0 of same platform, excluding the source signature.  0 / 288 identical records. Differences by field: {'score': 171, 'tick': 288, 'kills': 266, 'winner': 7, 'repaths': 12, 'disarms': 78, 'rounds': 144, 'handoffs': 126, 'activations': 112, 'reason': 32, 'replans': 1}
+Equal scores 117
+Same winner or draw 281
+Same last tick 0
+
+Windows x64 editor in Wine 10 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 263d93135306c3efee6001f545824e60449e8aef638d4fd3221e7ae4bec47998
+Signature 1ad83c21be478b792a6f8fa3efe194e38abd9eed390baff12177c30dcb705c50
+16 combinations x 3 games and 120 paired swaps x 2 games
+Deathmatch 144 games, winners (CT, T, draw): 70 74 0
+Last tick min / median / max 7385 8530.5 10801
+Exceptions {'replans': 1, 'repaths': 8, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Demolition 144 games, winners (CT, T, draw): 73 71 0
+Last tick min / median / max 3413 6945.0 16384
+Exceptions {'replans': 0, 'repaths': 7, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Rounds 778 {'恐怖方全員出局': 187, '目標已解除': 219, '反恐方全員出局': 372}
+Activations and disarms by site
+A 182 78
+B 297 141
+Task handoffs 1296
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Compared to 0.8.0 of same platform, excluding the source signature.  0 / 288 identical records. Differences by field: {'score': 171, 'tick': 288, 'kills': 266, 'winner': 7, 'repaths': 12, 'disarms': 78, 'rounds': 144, 'handoffs': 126, 'activations': 112, 'reason': 32, 'replans': 1}
+Equal scores 117
+Same winner or draw 281
+Same last tick 0
+
+0.9.0 Linux vs Windows Godot under Wine, all fields.  288 / 288 identical records. Differences by field: {}
+Equal scores 288
+Same winner or draw 288
+Same last tick 288

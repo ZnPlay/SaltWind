@@ -1,222 +1,206 @@
-# 鹽風 0.8.0　驗證紀錄
+# 鹽風 0.9.0　驗證紀錄
 
-**已完成遊戲功能、軟體環境回歸與雙平台匯出。M7 仍待原生硬體驗收。** 下列結果分為編輯器測試、玩家包執行與靜態檔案檢查。下載、操作及設定位置請看 [README](../README.md)，效能請看[各輪數據](PERFORMANCE.md)，外觀請看[同場景對照](ART.md)。
+**驗收範圍**　使用 Godot 4.8 stable Standard `6b1d9928d`、GDScript、白井市集 v2。測試主機為 Debian 13 x86_64，沒有可直通的實體 GPU。Windows 測試使用 Wine 10。Xvfb、Mesa llvmpipe 的 OpenGL 與 Vulkan 都是軟體繪圖，結果不能代表 Windows 顯示卡、Metal 或實體鍵鼠的延遲。
 
-| 環境 | 驗證內容 | 限制 |
-|---|---|---|
-| Debian 13.7，Godot 4.8 stable Standard | 乾淨匯入、GDScript、自動對局、實際渲染、匯出 | 圖形測試在 Xvfb 使用 Mesa 軟體渲染 |
-| Windows x64 Godot 4.8 Standard，Wine 10 | 另一份乾淨專案，中文含空白的路徑，獨立執行規則及對局檢查 | 未驗證原生 Windows 的視窗、驅動及聲音 |
-| Windows x64 Release，Wine 10 | 從 ZIP 解壓，封鎖 TCP 和 UDP，驅動視窗中的鍵鼠操作。另做逐幀量測 | 鍵鼠透過 XTest 輸入。音效平時送至 Dummy，另用 WASAPI 和獨立虛擬音訊裝置檢查輸出。WinRT 佇列 API 和 SDR 白階查詢會輸出相容性診斷 |
-| macOS Universal 2 Release | ZIP、架構、相依項、Info.plist、簽章頁面、資源及 PCK | 無 Mac 可執行，未測 Metal、Gatekeeper、實體鍵鼠、聲音或 FPS |
+[操作與下載](../README.md) · [畫質及裝備](ART.md) · [效能](PERFORMANCE.md) · [原生實機待驗表](#原生實機待驗表) · [0.8.0 測試紀錄](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/QA.md)
 
-## 原始碼與玩家包
+**已通過**　Linux 與 Wine 上的 Windows 編輯器各 477 項，兩邊各 288 場對局紀錄完全吻合。另以同級隊伍觀察 80 場高台使用情況。Windows 匯出程式在 Wine 下透過鍵鼠測試完成 9 場連續對戰，並驗證了離線啟動、改鍵、設定升級和音訊。
 
-- 引擎 `4.8.stable.official.6b1d9928d`，Standard 版。地圖 `whitewell_v1`，自動測試起始 seed 為 42001。工作副本由版本庫列出的檔案建立，初始無 `.godot` 及 `build`。Linux 執行 `bash tools/verify.sh all`，使用 Windows 執行檔的副本另跑 `tools/verify.sh test`。這兩份專案使用相同資產、GDScript 和設定。
-- Windows 與 macOS 的 `Saltwind.pck` 同為 36,141,724 bytes，SHA-256 為 `a17326e81c9b4398b9d7d7d79002dcae6cd0d10478766029e865b18ea3b3f05f`。逐項核對封裝內的[228 個檔案](evidence/v08/packages/pck-files.txt)，包括匯入後的圖集、音效、兩隊制服、場景、繁體中文字型和間接光照。兩邊使用相同的遊戲內容和獨立的平台執行檔。
-- [ZIP 及簽章檢查](evidence/v08/packages/packages.txt)涵蓋 Windows 的 15 項、Mac 的 19 項，以及 Mac arm64 的 17,049 頁與 x86_64 的 18,917 頁。各架構均核對 SHA-1 和 SHA-256，最低系統均為 macOS 13。另有[直接相依項清單](evidence/v08/packages/deps.txt)。Windows 未簽署，Mac 僅有 ad hoc 簽章。發行檔案的雜湊另見 [SHA256SUMS.txt](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.8.0/SHA256SUMS.txt)。
+**仍待實機確認**　Windows 與兩種 Mac 的首次開啟、原生幀率、輸入延遲、音效定位和真人平衡性尚未驗收。Windows 未簽署，macOS 僅有 ad hoc 簽章，沒有 Apple 公證。
 
-## 規則、輸入與操作時序
+## 建置與資源
 
-Linux 與 Windows 版 Godot 各 **374 項通過**。比對兩份輸出時，逐一核對每個套件的檢查名稱、順序、數量、版本、種子及退出碼。[兩次測試摘要](evidence/v08/checks.txt) · [Linux 原始輸出](evidence/v08/linux) · [Windows 版在 Wine 的原始輸出](evidence/v08/win-wine)
+- 用乾淨的原始碼副本在 Linux 執行 `bash tools/verify.sh all`。另一份放在含中文與空白的路徑，用 Windows x64 版 Godot 編輯器在 Wine 下執行 `test`。兩者都用官方 4.8 stable。兩個玩家包由 Linux 和同版官方 Export Templates 匯出。
+- [解壓和簽章檢查](evidence/v09/packages/packages.txt)覆蓋 Windows 17 個和 macOS 21 個 ZIP 項目。兩包 PCK 的 SHA-256 都是 `ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb`。檢查[全部 247 項](evidence/v09/packages/pck-files.txt)的檔名、邊界與 MD5，包含 27 個音訊、21 個裝備與人員資源及 6 份授權。另核對[程式相依項](evidence/v09/packages/deps.txt)。
+- Windows 主程式是 x86_64，未簽署。macOS 的 Universal 2 版本最低為 macOS 13，核對主程式與兩份 `.command` 執行權限、CodeResources 和 arm64 的 17,049 頁、x86_64 的 18,917 頁 SHA-1／SHA-256 CodeDirectory。這是 ad hoc 簽章，尚無 Developer ID 簽署與 Apple 公證。這些檢查無法預測 Gatekeeper 結果。
+- [玩家包 SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/SHA256SUMS.txt)可用 Windows PowerShell 的 `Get-FileHash -Algorithm SHA256 .\Saltwind-*.zip` 或 Mac 終端機的 `shasum -a 256 Saltwind-*.zip` 核對。
 
-| 套件 | 每個環境的通過數 | 主要覆蓋 |
+## 兩個編輯器的回歸測試
+
+Linux 原生編輯器和透過 Wine 執行的 Windows 編輯器各跑 **17 組、477 項正向檢查**。兩邊各組案例名稱、順序與成功數一致。另各跑四個預期失敗的案例，失敗、空套件、參數錯誤和逾時分別得到 1、3、2、124。這四個退出碼未計入 477 項。[逐組統計與移動時間](evidence/v09/checks.txt) · [Linux 原始紀錄](evidence/v09/linux) · [Windows 編輯器紀錄](evidence/v09/win-wine)
+
+| 測試 | 每邊通過數 | 重要情境 |
 |---|---:|---|
-| [smoke](evidence/v08/linux/smoke.txt) | 48 | 啟動、字型、設定遷移、解析度預算、無效檔案 |
-| [controller](evidence/v08/linux/controller.txt) 與 [movement](evidence/v08/linux/movement-60.txt) | 28 + 6 | 移動、跳躍、蹲下及幀率上限 |
-| [navigation](evidence/v08/linux/navigation.txt) 與 [obstruction](evidence/v08/linux/obstruction.txt) | 43 + 13 | 11 個區域、18 條路徑、井座、雙人交會、出生點出口 |
-| [bots](evidence/v08/linux/bots.txt) | 32 | 四級感知、延遲、視野、隊伍及尋路 |
-| [rules](evidence/v08/linux/rules.txt) 與 [clock](evidence/v08/linux/clock.txt) | 37 + 4 | 傷害、重生、比分、倒數及 8 分鐘逾時 |
-| [demolition](evidence/v08/linux/demolition.txt) 與 [rounds](evidence/v08/linux/rounds.txt) | 62 + 8 | 裝置、解除、同幀優先順序、雙方勝因、回合與先得 5 勝 |
-| [transitions](evidence/v08/linux/transitions.txt) | 3 | 20 次切換、事件連線、節點及記憶體 |
-| [ads](evidence/v08/linux/ads.txt) | 33 | 切換、按住、手部邊界、準星、移動和中斷 |
-| [presentation](evidence/v08/linux/presentation.txt) | 47 | 外觀、兩級畫質、LOD、動作和音效 |
-| [benchmark](evidence/v08/linux/benchmark.txt) | 10 | 兩種模式的移動路線、負載與統計量 |
+| [smoke](evidence/v09/linux/smoke.txt) | 52 | 開局、存檔格式、設定升級、損毀備份、改鍵及畫質 |
+| [controller](evidence/v09/linux/controller.txt) | 28 | 滑鼠、移動、蹲下、跳躍與暫停 |
+| [weapons](evidence/v09/linux/weapons.txt) | 40 | 主武器選擇、彈匣與備彈、換槍冷卻、狙擊槍機、單發、傷害與近戰 |
+| [movement 30](evidence/v09/linux/movement-30.txt)／[60](evidence/v09/linux/movement-60.txt)／[120](evidence/v09/linux/movement-120.txt) | 6 | 三種幀率上限。300 物理步都移動 27.500050 m |
+| [navigation](evidence/v09/linux/navigation.txt) | 69 | 高度、導航、斜坡、站起和蹲下視線、出生點至目標 |
+| [obstruction](evidence/v09/linux/obstruction.txt) | 13 | 12 個出口、1,824 次受阻實走，最慢 160 步，無卡住重試 |
+| [bots](evidence/v09/linux/bots.txt) | 32 | R09 四級反應延遲、視線、聽覺、記憶與轉向 |
+| [rules](evidence/v09/linux/rules.txt) | 37 | R01、R02、R08 同步達 50 分、重複事件、重生、暫停 |
+| [demolition](evidence/v09/linux/demolition.txt) | 62 | R03–R08、R11 裝設與解除時限、同時全滅、目標交接、第九回合、優先順序 |
+| [clock](evidence/v09/linux/clock.txt) | 4 | 180 步準備、28,800 步、無人得分的平局和結算凍結 |
+| [rounds](evidence/v09/linux/rounds.txt) | 8 | 兩陣營共 15 回合，裝設 9 次，解除 4 次 |
+| [transitions](evidence/v09/linux/transitions.txt) | 3 | R10 切換 20 次，回首頁均 23 個節點，暖機後靜態記憶體差小於 2 MiB |
+| [ads](evidence/v09/linux/ads.txt) | 38 | 四種裝備各 25 個姿勢，第一人稱網格最遠頂點 0.369 m，小於角色半徑 0.4 m |
+| [presentation](evidence/v09/linux/presentation.txt) | 72 | 蒙皮、坡道步態、衝擊效果池、光照、法線貼圖與畫質還原 |
+| [benchmark](evidence/v09/linux/benchmark.txt) | 13 | 參數、計算方式、路線與爆破循環 |
 
-另有四種預期失敗。`self_fail`、`self_empty`、`invalid`、`self_timeout` 各回傳 1、3、2、124，皆不計入通過數。這可防止空測試或卡住時被誤列成功。
+### 武器手感的可量測部分
 
-- 兩套引擎在上限 30、60、120 FPS 下，固定輸入走完 300 個物理步的平移距離皆為 27.500050 m，最大差為 0%。這是 5 秒遊戲時鐘的位移測試。`clock` 另驗證完整 180 步倒數、28,800 步死鬥以及和局後 200 步不再改變結果。
-- 開鏡時視野從 75° 縮至 48°，瞄具視窗中心及發射射線一致，能量與發射間隔不變。暫停、補充能量、互動、出局時能離開 ADS。慢幀的首發仍保有動作回饋。
-- [Compatibility](evidence/v08/scaling/window-gl_compatibility.txt) 和 [Mobile](evidence/v08/scaling/window-mobile.txt) 在 960 × 540、1280 × 720、1920 × 1080、2560 × 1600、3840 × 2160 逐一改變視窗、套用畫質、讀回 viewport 的 3D 比例，核對 70% 手動值及還原預設。測試涵蓋 16:9 和 16:10，Retina 的實體縮放仍待驗。
+固定種子，每種槍各 256 對首發。下表是站定時子彈方向與視線的平均夾角，單位為度。每一發先判定命中，再加入後座力。步槍連射時的垂直抬升上限為腰射 2.8°、完全開鏡 1.8°。鬆開後回穩。這些數字描述射擊規則，武器重量感及聲音定位仍需玩家評估。
+
+| 武器 | 腰射 | 完全開鏡 |
+|---|---:|---:|
+| AR-30 | 1.490° | 0.068° |
+| SR-5 | 4.070° | 0.011° |
+| P-12 | 1.185° | 0.156° |
+
+- 剩餘備彈不足時只補實際數量，換彈最後一步之前中斷不扣備彈。測試也覆蓋空倉、換彈音效時點、暫停、切槍無法繞過槍機冷卻、手槍長按不連射、刀刃接觸時間和牆體阻隔。
+- 20 條出生點到 A／B 的路線最慢 13.583 秒。4,576 格向下射線和 3,256 格保守導航範圍通過，兩座平台都能沿坡道通行。兩區半身掩體允許站著交火並遮住蹲姿。射線檢查使用實際碰撞體。
+- 檢查左右斜坡各 120 個站立、轉身及蹲姿步驟，再檢查上坡行進。支撐腳的最大誤差約 1.91 mm。持續模擬 200 次表面命中，效果節點數沒有成長。
+
+## 掩體後裝設與解除
+
+用 [objective.gd](evidence/v09/play/objective.gd) 在 Windows 編輯器載入未修改的玩家 PCK。預置 T 在 A 區、CT 在 B 區，CT 的測試先把 B 設為已啟動。其餘九名 Bot 在場。以 XTest 將 C、右鍵和 E 送到私有視窗。先開鏡，按住 E 讓開鏡退出，再放開、重新按住，核對進度條與遊戲 tick。這項測試隔離目標操作，未算入完整對局。
+
+| 陣營與位置 | 首次放開後 | 第二次連續操作 | 結果 |
+|---|---|---:|---|
+| [T 蹲在 A 區貨箱旁](evidence/v09/play/activate.jpg) | 第 56 步後歸零 | 180 步 | [啟動，完整 2,100 步倒數](evidence/v09/play/objective-t.txt) |
+| [CT 蹲在 B 區窯牆旁](evidence/v09/play/disarm.jpg) | 第 48 步後歸零 | 300 步 | [解除紀錄](evidence/v09/play/objective-ct.txt)和[回合結果](evidence/v09/play/defused.jpg) |
+
+## 解壓後的對戰與操作
+
+使用 Windows 玩家包內的 `Saltwind.exe` 與 `Saltwind.pck`，未改程式、注入輸入腳本或跳過結算。環境為 Wine 10、私有 Xvfb 桌面與 XTest。限制遊戲程序建立 IPv4／IPv6 的 TCP、UDP 通訊，保留本機視窗與音訊需要的 Unix socket。以下鍵鼠測試使用 Dummy 音訊，WASAPI 另外實測。
+
+- **武器狀態**　在[一般視窗](evidence/v09/play/gl-rifle.txt)實際送出右鍵、左鍵、R、1、2、3 與滾輪。用 HUD 讀回主武器射擊後的彈量和換彈進度。按住手槍扳機，只打出[一發](evidence/v09/play/pistol.jpg)，剩 11 發。開始換彈後換[小刀](evidence/v09/play/knife.jpg)，揮刀、滾輪切回，[仍有 11 發](evidence/v09/play/interrupt.jpg)。再按 1 取回已補滿的主武器。兩組連續對戰測試也驗證過這段操作。
+- **改鍵與重開**　用[遊戲設定](evidence/v09/play/remap.txt)改成按住 F 開鏡、V 切主武器、K 跳躍、反轉垂直、手動 90%、音量 51%、開鏡靈敏度 53%。[實際執行](evidence/v09/play/remap9.txt)確認按 F 開鏡、放開回復。重開讀回自訂數值，再還原預設，保留模式、隊伍、難度及主武器。
+- **16:10**　[OpenGL 相容模式](evidence/v09/play/window9.txt)在 1280 × 800 視窗與 1600 × 1000 全螢幕之間來回，切回視窗後以中檔、手動 90% 進入爆破，開啟狙擊鏡和計分板。
+- **960 × 540**　[Vulkan 高畫質小視窗](evidence/v09/play/high9.txt)檢查[腰射](evidence/v09/play/compact.jpg)、[開鏡](evidence/v09/play/compact-ads.jpg)和[十人計分板](evidence/v09/play/compact-scores.jpg)。起初白線寬度只有 0.97 像素，在偶數視窗中心只畫出深色輪廓。修正後四方向均能讀到白線。測試器也改為依 HUD 時鐘確認倒數結束，再送出開鏡。
+- **切出與回復**　以 Alt+Tab 切到另一個視窗，量到焦點 ID 變化，切回後保持暫停。間隔超過 10 秒的暫停畫面逐像素相同，按「繼續」恢復。測完返回首頁，再從遊戲正常退出。這些結果無法覆蓋原生桌面的滑鼠加速、Retina 和不同全螢幕驅動行為。
 
 ### 對局中縮放與開鏡
 
-用 [in_match.gd](evidence/v08/scaling/in_match.gd) 直接載入匯出包的 PCK，進入對局後暫停物理推進，保留 10 名角色、ADS 相機和 HUD。每個尺寸都切換低 → 中 → 低，回讀視窗截圖，在紅點的亮色中心周圍計數紅色像素，核對 HUD 中心射線和相機前方的夾角。另測手動 70% 和還原自動。兩個 renderer 各有 17 個檢查點。每次都符合預算，射線內積以 6 位小數顯示均為 1.000000，輸出影像大小均等於視窗大小。也逐次核對中畫質間接光的快取狀態。
+另以 Linux Godot 實際視窗執行。兩包資料的 SHA-256 相同，仍從各自的解壓目錄讀取。
 
-| 視窗與最終影像 | 低畫質 3D 目標 | 中畫質 3D 目標 |
-|---|---|---|
-| 960 × 540 | 960 × 540 | 960 × 540 |
-| 1280 × 720 | 1280 × 720 | 1280 × 720 |
-| 1920 × 1080 | 1280 × 720 | 1920 × 1080 |
-| 2560 × 1600 | 1214 × 758 | 1821 × 1138 |
-| 3840 × 2160 | 1280 × 720 | 1920 × 1080 |
+- [腰射測試](evidence/v09/scaling/hip.gd)直接載入 Windows 包的 PCK，讀取四條白線的像素。960 × 540、1024 × 576、1025 × 641、1280 × 720、1366 × 768、1920 × 1080、2560 × 1600、3840 × 2160 都有檢查。與專案執行的輸出相同。[GL](evidence/v09/scaling/hip-gl_compatibility.txt) · [Mobile](evidence/v09/scaling/hip-mobile.txt)
+- [對戰視窗測試](evidence/v09/scaling/in_match.gd)載入 Mac 包內的 PCK，在十人到齊後凍結模擬，透過設定面板套用低、中、高、切回低、手動 70% 及恢復預設。兩個 renderer 各 22 組。檢查輸出影像尺寸、3D 比例、LightmapGI 快取、MSAA 狀態、視線和畫面中心的紅點。在 4K 視窗，低、中、高內部解析度分別為 960 × 540、1600 × 900、2560 × 1440。[GL](evidence/v09/scaling/match-gl_compatibility.txt) · [Mobile](evidence/v09/scaling/match-mobile.txt)
+- [選單測試](evidence/v09/scaling/window.gd)另驗證各 15 組自動比例、手動 70% 與回復。[GL](evidence/v09/scaling/window-gl_compatibility.txt) 與 [Mobile](evidence/v09/scaling/window-mobile.txt) 的尺寸結果均與專案執行相同。上述讀回畫面不計入效能採樣。
 
-3D 目標由視窗尺寸乘 viewport 實際設定的比例後取整，驅動配置的緩衝區邊界可能另有對齊。[Compatibility 讀值](evidence/v08/scaling/match-gl_compatibility.txt) · [Mobile 讀值](evidence/v08/scaling/match-mobile.txt)
+### 連續對戰與再戰
 
-在能容納 4K 視窗的桌面、原始碼根目錄，將 `PACK` 指向解壓後的 `Saltwind.pck`，使用同版的 Godot 4.8 Standard 重測。測試不會載入或寫回玩家偏好。
+兩次測試各從獨立的新設定起跑。均為 1280 × 720 視窗、低畫質、自動比例、對手簡單，從選單進入第一場。操作完視角、裝備、暫停與繼續後，讓對戰進行至正常結算。各場結算後按「再玩一場」，用計分板上的十列文字與統計欄像素確認兩隊重新出現。達到 1,800 秒後，仍等到該場結束，再開下一場檢查計分板，最後回首頁並退出。
 
-```sh
-for renderer in gl_compatibility mobile
-do
-  godot --main-pack "$PACK" --resolution 1280x720 --audio-driver Dummy \
-    --rendering-method "$renderer" --script "$PWD/docs/evidence/v08/scaling/in_match.gd" || break
-done
-```
+| 設定與紀錄 | 結算場數 | 場內牆鐘累計 | 各場 CT 比 T | 結算 RSS，MiB |
+|---|---:|---:|---|---:|
+| [死鬥、CT、AR-30、Mobile、Wine 125%](evidence/v09/play/tdm9vk.txt) | 5 | 2,077.4 秒 | 50 比 32、30、25、29、26 | 849.21–871.20 |
+| [爆破、T、SR-5、GL](evidence/v09/play/demo9gl.txt) | 4 | 2,149.6 秒 | 4、0、2、2 比 5 | 551.41–555.42 |
 
-### 開發計畫第 10 節
+這是從恢復遊戲或再戰後，到下一次偵測到結果為止的實際經過時間，扣除選單與場間操作，包含同場回合間隔。虛擬機有其他工作及軟體渲染開銷，遊戲時鐘可能比牆鐘慢。這些紀錄只驗證長時間執行與正常轉場，未測得 30 分鐘即時模擬速度。控制程式沒有全程參戰，隊友會自主戰鬥，比分不可用來評估玩家實力或勝率。
 
-- **R01、R02**　同一物理步雙方達到 50 比 50，只觸發一次和局。重送出局不重計，已排定的重生會在結算時取消。
-- **R03 至 R07、R11**　測滿 105 秒的當步和晚一步、解除截止時點及出局順序、全滅、兩處同時啟動、鬆鍵、離圈、成員接手和 4 比 4 的決勝回合。
-- **R08**　檢查準備、互動、已啟動及等待重生的時鐘。軟體環境另以 Alt+Tab 切出且相隔 10 秒以上比對畫面。
-- **R09**　每級固定場景抽 100 次。由感知事件起算，反應延遲範圍依序為 33–45、21–30、14–20、9–13 個物理步，中位數各為 38、25、17、11 步。另測遮蔽、聽覺、路徑失效與目標改變。
-- **R10**　各自動切換 20 次，回首頁後均為 23 個節點。另以兩種實際 renderer 交替畫質及再戰。
-
-### 另一套編輯器的匯出
-
-另外用 Windows x64 Godot 4.8 Standard 搭配 Wine 交叉匯出兩個平台。[兩包內的 PCK 相同](evidence/v08/packages/win-wine.txt)，再與主要下載版本[比對](evidence/v08/packages/rebuilt.txt)。228 個項目中有 225 個逐位元相同，包含所有遊戲腳本、素材、地圖和音效。其餘三項均查明差異。
-
-| 差異位置 | 結果 |
+| 死鬥 | 爆破 |
 |---|---|
-| `global_script_class_cache.cfg` | 31 組類別及屬性相同，排列順序不同 |
-| `uid_cache.bin` | 63 組資源編號及路徑相同，排列順序不同 |
-| 打包的 `main.scn` | 偏移 500 的 4 bytes 不同。實際從兩包實例化並核對 `PackedScene`，差別是根節點的自動識別碼 |
+| [首場結算](evidence/v09/play/tdm-result.jpg) · [再戰](evidence/v09/play/tdm-replay.jpg) | [首場結算](evidence/v09/play/demo-result.jpg) · [再戰](evidence/v09/play/demo-replay.jpg) · [狙擊鏡](evidence/v09/play/scope.jpg) |
 
-Windows 執行檔的 SHA-256 相同。Mac 的 arm64 和 x86_64 各有 52 bytes 不同，全都位在 `LC_CODE_SIGNATURE` 範圍內，各包簽章均通過靜態核驗。使用不同編輯器重建的 ZIP 和 PCK 可以有不同雜湊。下載時請以發行檔案本身的校驗值為準。
+在 Wine 下記錄到系統的 WinRT `CreateDispatcherQueueController` 與 SDR 白位讀取訊息。兩個玩家程序皆以 0 結束，未發現 GDScript 錯誤、物件洩漏警告或非預期退出。
 
-## 兩套 Godot 各 288 場規則驗證
+## 反覆切換畫質與資源
 
-使用 `tools/matches.py` 分批執行，分別從空白結果目錄開始。以 `--headless --fixed-fps 60` 加速模擬，仍以每秒 60 個物理步更新對局。這一組只驗證遊戲規則、導航與難度。
+使用 Windows Godot 編輯器、Wine 和正式 Windows 包的 PCK。由[測試腳本](evidence/v09/replay/sessions.gd)固定種子，進入十人死鬥，將對戰計時移到結算前最後一步，經正常的結算與再戰訊號載入下一局。主武器在步槍和狙擊槍之間交替，畫質依低、中、高順序切換。這些是 **80 次加速再戰**，沒有計入完整對局或 FPS 測量。
 
-- 前 48 場由程式操作玩家欄位。死鬥、爆破各有 2 個陣營 × 4 個對手等級 × 3 個 seed（42001、42002、42003），全部正常開局並結算。
-- 另 240 場由相鄰難度的兩隊 Bot 交手。每種模式與配對使用 20 個 seed，各交換陣營重跑一次。同一 seed 的兩場，難度較高的一隊分別為 CT 和 T。
-- 兩套引擎各自驗證每場都有 10 名角色、只結算一次。卡住後重選路徑、超期任務、越界復位和擴大出生搜尋的次數均為 0。[逐欄比對](evidence/v08/cross-platform.txt)顯示兩個環境的 288 筆紀錄逐一相同。和 [0.7.1](M71-QA.md) 同一環境相比，只有程式與測試檔案產生的簽章改變。兩次執行的 seed 相同，以下統計只計一份。
+- GL、Mobile 各 40 次再戰，含首場、40 場重開各有 41 個結算點，另取一次回到首頁。每次核對玩家、九名 Bot、上一場的弱參照、訊號連接數、節點和孤兒節點。84 個快照中，結算固定 548 個節點，首頁 23 個，孤兒節點皆為 0。各次離場後上一場物件均已釋放。
+- 在中、高檔會快取光照圖與兩張表面法線貼圖，低檔和首頁皆未快取。檢查取樣中的 Godot 記憶體、Linux 的程序常駐記憶體（RSS）及 swap。後 20 次結算的範圍如下。每列涵蓋三種畫質，數字單位為 MiB。
 
-| 模式 | 場次 | CT 勝 | T 勝 | 和局 | 最少至最多物理步 |
+| renderer | Godot 靜態用量 | 引擎回報的圖形用量 | 程序 RSS | 回首頁 RSS | 快照的程序 swap |
 |---|---:|---:|---:|---:|---:|
-| 死鬥 | 144 | 73 | 71 | 0 | 6,573–11,837 |
-| 爆破 | 144 | 73 | 71 | 0 | 3,156–13,148 |
+| [GL](evidence/v09/replay/gl_compatibility.csv) | 112.15–112.18 | 74.88–100.13 | 557.64–609.97 | 576.62 | 0 |
+| [Mobile](evidence/v09/replay/mobile.csv) | 119.77–119.82 | 103.63–136.97 | 1,027.34–1,030.98 | 1,031.16 | 0 |
 
-爆破共 740 回合。A、B 點分別啟動 100、195 次，解除 35、95 次，記錄 1,038 次任務交接。CT 全員出局 363 回合，T 全員出局 247 回合，成功解除 130 回合。批量模擬中沒有靠倒數歸零獲勝的回合，另外以規則測試及下方 CT 對專家的離線遊戲確認此勝因。
+首次結算 RSS 分別為 473.51 和 786.49 MiB。載入不同設定後記憶體用量上升，返回首頁也未回到最初水位。未觀察到場景或訊號逐局累積。軟體繪圖、Wine、引擎配置器及快取都會影響 RSS，上述欄位有重疊，不能相加，也無法推論實體顯示卡的 VRAM 用量或長時間無洩漏。[按畫質統計](evidence/v09/replay/summary.txt)另以第 10 至第 40 次再戰為範圍。
 
-**難度和路線仍有調校空間。** 兩種模式各三組相鄰配對，難度較高的一隊每組都拿到 40/40 分，超過計畫設定的 24/40 分。每隊在 CT 和 T 各勝 20 場。數據支持難度排序，也顯示級距可能偏大，爆破的 B 點啟動次數接近 A 點的兩倍。這次先保留原有數值，後續宜以真人對戰和更多不同種子評估。
+## 操作示範與命中紀錄
 
-[Linux 摘要](evidence/v08/matches.txt) · [Linux 逐場結果](evidence/v08/matches-42001.jsonl) · [Windows 版摘要](evidence/v08/windows-matches.txt) · [Windows 版逐場結果](evidence/v08/windows-matches-42001.jsonl)
+[操作影片 MP4，28.6 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.9.0/docs/evidence/v09/play/handling.mp4)由 Linux Godot 4.8 的 Movie Maker 載入 Windows 包中的 PCK 錄製。使用 Compatibility、高畫質、1280 × 720、固定 60 Hz。為了清楚觀察各段動作，[拍攝腳本](evidence/v09/play/handling.gd)預置角色、暫停 Bot 決策，改由輸入序列驅動。實際武器、動畫、音效、碰撞、傷害、目標和 UI 都由遊戲計算。三段測試全部通過，沒有位置重置。
 
-## 解壓、離線對局與穩定性
+| 開始秒數 | [引擎輸出](evidence/v09/play/handling.txt) |
+|---:|---|
+| 0.000 | AR-30 腰射 6 發再開鏡 4 發，垂直後座力峰值 2.255°。換彈後為 30＋80。P-12 開鏡射擊 3 發，換彈後為 12＋45。最後拔刀揮擊。 |
+| 11.183 | 沿 A 區坡道上高台，腳下最高約 1.685 m。狙擊鏡內單發命中，操作槍機並換彈。 |
+| 18.417 | 在 B 區半身牆後蹲下啟動，起身後用步槍開鏡射擊 4 發，命中 4 發。 |
 
-這一組直接執行 Windows 玩家 ZIP 解壓後的 `Saltwind.exe`，同一目錄保留 `Saltwind.pck`，所在路徑有中文與空白。使用 Wine 10、Xvfb 和 xfwm4。限制遊戲程序建立 IPv4/IPv6 的 TCP 和 UDP socket，啟動前確認四種建立要求都收到 `ENETUNREACH`。保留用於顯示的本機 Unix socket。全程不連線，也未啟動 Godot 編輯器。
+剪去每段起迄的準備影格，音訊同步裁切和 15 ms 淡入淡出。輸出 1,537 幀、25.617 秒的 H.264 影片與 48 kHz 雙聲道 AAC。完整解碼無誤，音訊峰值 −2.1 dBFS。影片用於展示操作，無法代表硬體即時幀率或真人命中率。
 
-用 XTest 在真實遊戲視窗送入滑鼠和鍵盤事件，選擇模式、陣營及難度。確認準星、開鏡和退鏡的像素，按 W、左鍵、R、Tab，另用 Alt+Tab 切到另一個視窗再切回。每次都核對焦點離開遊戲，暫停畫面間隔超過 10 秒的兩張 PNG 完全相同。恢復後間歇移動、蹲下或跳躍、發射及補充能量，等到正常結算後按「再戰一場」。以 Tab 逐列檢查 10 個名字與數字欄。測試輸入不會主動追蹤對手，比分不代表玩家技術或難度平衡。
+## 完整 Bot 對局
 
-| 玩家與模式 | 對手 | renderer 與視窗 | 首場 CT 比 T | 結算與再戰 |
-|---|---|---|---|---|
-| CT 死鬥 | 簡單 | GL，1280 × 720 | 50 比 24 | [達分](evidence/v08/play/ct-tdm-result.jpg) · [再戰](evidence/v08/play/ct-tdm-replay.jpg) · [長測](evidence/v08/play/long8gl.txt) |
-| T 死鬥 | 困難 | Mobile，1280 × 800 | 50 比 26 | [達分](evidence/v08/play/t-tdm-result.jpg) · [紀錄](evidence/v08/play/tdm8vk.txt) |
-| T 爆破 | 中等 | Mobile，1280 × 800 | 5 比 2 | [解除](evidence/v08/play/t-demolition-result.jpg) · [再戰](evidence/v08/play/t-demolition-replay.jpg) · [紀錄](evidence/v08/play/demo8vk.txt) |
-| CT 爆破 | 專家 | GL，1280 × 800 | 0 比 5 | [倒數結束](evidence/v08/play/ct-demolition-result.jpg) · [紀錄](evidence/v08/play/demo8gl.txt) |
+[Linux 的 288 場](evidence/v09/matches-42001.jsonl)和 [Wine 中 Windows 編輯器的 288 場](evidence/v09/windows-matches-42001.jsonl)均在無視窗的 Godot 4.8 以 60 Hz 執行。兩組使用相同的種子和規則，逐場對照，**288 個配對的所有欄位一致**。兩個檔案 SHA-256 均為 `263d93135306c3efee6001f545824e60449e8aef638d4fd3221e7ae4bec47998`。這裡只列一組的統計，避免把同種子重跑當成更多獨立對局。
 
-| T 隊開局，低畫質 | 同一次啟動的 ADS |
-|---|---|
-| ![T 隊開局](evidence/v08/play/t-demolition-start.jpg) | ![開鏡視角](evidence/v08/play/t-demolition-ads.jpg) |
+| 模式 | 完整場數 | CT 勝 | T 勝 | 和局 | 高一級隊伍得分，三組各 40 場 |
+|---|---:|---:|---:|---:|---|
+| 團隊死鬥 | 144 | 70 | 74 | 0 | 中等 40、困難 40、專家 40 |
+| 爆破 | 144 | 73 | 71 | 0 | 中等 40、困難 40、專家 40 |
 
-- GL 是 Compatibility。1280 × 800 各場在 Wine 的 [LogPixels 120](evidence/v08/play/dpi.txt) 及 Xvfb 120 DPI 環境，模擬 Windows 125% 顯示縮放。遊戲內另完成[全螢幕](evidence/v08/play/fullscreen.jpg) 1600 × 1000 切回[視窗](evidence/v08/play/window.jpg)，兩邊均保存中畫質、手動 90%。CT 爆破進場前改為低畫質、手動 90%，另外三種組合使用低畫質與自動縮放。
-- 測試預設[右鍵切換開鏡](evidence/v08/play/ct-tdm-ads.jpg)，並重設為[按住 F 開鏡](evidence/v08/play/ct-demolition-ads.jpg)、K 跳躍、開鏡靈敏度 53%、反轉垂直及調低音量。再次啟動後[保留設定](evidence/v08/play/restored.jpg)。還原預設會恢復右鍵、Space、68% 及自動縮放，保留模式、陣營和難度。[設定紀錄](evidence/v08/play/settings.txt)
-- 這裡的經過秒數為測試工具等待及操作視窗的實際時間，結算畫面則使用遊戲時鐘。這些功能測試容許其他模擬工作並行，未取作 FPS 樣本。另見[獨立效能報告](PERFORMANCE.md)。
-- 在 ZIP 的中文路徑中以 Wine `cmd.exe` 直接呼叫 `Compatibility.cmd` 並傳入 `--quit-after 20`。啟動後的[引擎紀錄](evidence/v08/play/compatibility.txt)顯示 OpenGL Compatibility，退出後設定檔雜湊相同。可見兩則 Wine 診斷，分別為 `CreateDispatcherQueueController` 的 `0x80004001` 和 SDR 白階查詢失敗。未觀察到腳本錯誤、載入失敗或程序崩潰。Mac 版主程式及兩個 `.command` 解壓後均為 755，兩份啟動腳本語法檢查通過。
+- 前 48 場涵蓋 2 模式、2 陣營、4 難度各 3 個種子。玩家欄以中等 AI 接手。之後 240 場讓相鄰等級用同一種子交換陣營，共 120 對。每組以勝 1 分、和 0.5 分計，目標至少 24 分。六組都達到 40 分，Bot 等級差異很明顯，仍需真人試玩判斷難度是否過陡。
+- 每場有 10 人、只結算一次，沒有超出步數、卡住到需要重置、任務逾期或擴大重生搜尋。兩模式合計重新尋路 15 次、重新規劃 1 次。爆破 778 回合共 479 次啟動、219 次解除。A 點 182／78 次，B 點 297／141 次。啟動和解除數依各回合的事件紀錄計算。
+- 兩個批次都從空白報表目錄開始。Linux 起跑後另修正足部顯示、封面、準星及相關工具，Windows 批次後僅有準星顯示修正。比對各批次的來源檔，對局規則、Bot、角色控制、地圖資料與測試驅動相同。最後用兩個最終原始碼副本各開 6 個全新程序，重跑編號 0、47、48、167、168、287，結果逐欄吻合。Windows 的批次由 Linux 上的 Python 呼叫 Windows 編輯器，轉換日誌與報表路徑。
+- [Linux 重算](evidence/v09/matches.txt) · [Windows 重算](evidence/v09/windows-matches.txt) · [各平台和前版的差異](evidence/v09/cross-platform.txt) · [最終原始碼抽驗](evidence/v09/recheck.txt)
 
-### 開鏡、進度重設和完成目標
+這些模擬不跳過移動、射擊、生命或裝設計時。它們驗證規則與 Bot 行為。效能結果另由匯出遊戲的[逐幀資料](PERFORMANCE.md)計算。
 
-以下四項以 Windows 版 Godot 4.8 Standard、Wine 和[外部測試腳本](evidence/v08/play/objective.gd)載入相同 PCK。腳本固定 10 人陣容和 seed，先放置玩家，CT 情境預設 B 區已經啟動。操作仍由視窗接收實際鍵鼠事件。此處只驗證目標互動。
+### 同級隊伍是否真的在高台交火
 
-1. 按右鍵進入 48° ADS，核對紅點。按 E 開始互動後退出 ADS，回到 75°。
-2. 第一次按住時確認進度條，未完成前放開 E，讀回進度及進度條為 0。
-3. 再次按住到完成。T 於 A 點啟動後剩餘完整 2,100 步，CT 於 B 點解除後顯示[回合勝因](evidence/v08/play/disarmed.jpg)。設定檔在每次執行前後都相同。
+相鄰等級比較刻意讓兩隊實力不同，另設一組兩邊都用中等、AR-30 的試驗。用最終原始碼在 Linux 各跑 20 個新種子（43001–43020），每個種子輪替玩家欄位的陣營。玩家欄也由一般 Bot 控制。兩種模式共 **80 場**，獨立於 288 場測試。
 
-| 目標 | Compatibility 第一次放開 | Mobile 第一次放開 | 第二次按住至完成，兩種 renderer 相同 |
-|---|---:|---:|---:|
-| T 啟動 A | [88 步](evidence/v08/play/objective8-0-T.txt) | [72 步](evidence/v08/play/objective8-1-T.txt) | 180 步，3 秒 |
-| CT 解除 B | [56 步](evidence/v08/play/objective8-0-CT.txt) | [64 步](evidence/v08/play/objective8-1-CT.txt) | 300 步，5 秒 |
+[觀察腳本](evidence/v09/terraces.gd)沿用對局套件，只讀每個物理步的腳底位置、接地狀態和攻擊計數。只計平坦平台以內、高度誤差小於 4 cm 且接地的角色，排除坡面和跳躍。任一方有在該平台發動攻擊，該場就記一次。這個數字不反映命中率。最後一擊和同時陣亡也會計入。
 
-| A 區啟動 | B 區解除 |
-|---|---|
-| ![T 隊在 A 點重新啟動裝置](evidence/v08/play/activate.jpg) | ![CT 在 B 點解除裝置](evidence/v08/play/disarm.jpg) |
+| 模式 | CT 勝 | T 勝 | 有人踏上 A／B 高台的場數 | 從 A／B 高台發動攻擊的場數 |
+|---|---:|---:|---|---|
+| 團隊死鬥 | 17 | 23 | 40／40 | 11／28 |
+| 爆破 | 27 | 13 | 40／40 | 40／40 |
 
-### 獨立音訊輸出
+- 死鬥兩隊合計分數各 1,924。B 高台在這組戰鬥較常被用來攻擊。
+- 爆破共 294 回合，CT 贏 170 回合。A 點啟動 117 次、解除 69 次，B 點啟動 146 次、解除 75 次。這組結果偏向守方，建議真人換邊試玩時留意 A 點守方高台視線、B 點掩體與回防時間。樣本只涵蓋一種難度與主武器，不能推估真人勝率或單獨歸因於地形。
+- 80 場有 7 次重新尋路，沒有越界重置、擴大出生搜尋或任務逾期。[摘要](evidence/v09/terraces.txt) · [逐場資料](evidence/v09/terraces-43001.jsonl)
 
-另用同一份 Windows ZIP 在 1280 × 720、低畫質、自動縮放下執行兩次離線測試，各從全新設定開局，分別使用 Mobile 和 Compatibility。這兩次保留預設 WASAPI，輸出端為 PulseAudio 17.0 的獨立虛擬裝置。裝置只有 Saltwind 一條播放串流。讀取虛擬輸出本身，每次擷取 4 秒、192,000 幀的雙聲道數據，未使用麥克風。
+## 升級、聲音與啟動腳本
 
-- [14 段量測](evidence/v08/play/audio.txt)分別涵蓋首頁、68% 對局、暫停、0% 對局、100% 對局、恢復 68% 及返回首頁。各段都核對裝置和遊戲的實際設定。
-- 靜音、首頁和暫停的取樣值均為零。有聲對局的兩聲道都有輸出，取樣片段沒有達到 16-bit 飽和值。各片段動作及環境聲不同，峰值不能直接用來比較音量比例。實體音訊裝置、方向感及端到端延遲仍待聽測。
+1. **設定升級**　一份 0.3.0、一份 0.7.1 和一份 0.8.0 的舊設定，皆由先前版本實際存下。將副本交給 0.9.0 Windows 玩家包，各執行初次升級及重開兩輪，共 [6 次啟動](evidence/v09/play/settings-upgrade.txt)。逐欄比對 JSON、進入比賽、瞄準、退出。原有 90% 與 50% 的手動比例未被強制開啟自動縮放，切換自動後重開仍有效。0.8.0 的自動縮放也能保留。舊的 F 瞄準、K 跳躍、反轉及音量保留。新玩家和升級時預選步槍，舊設定若占用數字鍵，會為新增的武器鍵找空位。
+2. **音訊**　使用未指定 Dummy 音訊的 Windows 玩家包、Wine WASAPI、單一 PulseAudio 17.0 隔離輸出。兩個 renderer 各載入 27 個聲音資源，從監聽端各錄七段 48 kHz、雙聲道、每段 4 秒的樣本。兩邊的選單、暫停、靜音及返回首頁取樣皆為零。68%、100% 和還原預設的對戰樣本兩個聲道都有輸出。14 段樣本中的最大絕對值為 18,740，低於有號 16-bit 最大值 32,767。[原始音訊統計](evidence/v09/play/audio.txt)可用於確認播放、靜音和恢復，尚未測試實體喇叭、耳機或輸出延遲。
+3. **相容模式**　從中文目錄以 Wine `cmd.exe` 呼叫玩家包的 `Compatibility.cmd`，傳入 `--quit-after 20`。[引擎記錄](evidence/v09/play/compatibility.txt)確認使用 OpenGL Compatibility，設定檔雜湊未變。Wine 有 `CreateDispatcherQueueController` 回傳 `0x80004001`、無法查詢 SDR 白階的訊息。兩種 renderer 都有遇到，列為相容層限制。
+4. **腳本**　PowerShell 7 解析 `verify.ps1`、`benchmark.ps1`，使用 Bash 和 sh 檢查兩個 macOS 啟動器。在 Linux 暫存路徑用引數記錄器檢查 x86_64 和 arm64 分流、預設三輪、快速模式、高畫質、自動縮放、異常次數和含空白中文路徑。[檢查輸出](evidence/v09/play/launchers.txt)只代表語法與傳參通過，未包含實際 macOS 行為。
 
-### 升級、切換自動縮放與開鏡
+## 重現主要測試
 
-用先前測試時由各版本遊戲實際儲存的兩份設定檔做副本，讓 0.8.0 Windows Release 各讀取一次、重啟一次。在設定畫面按「套用設定」，再從首頁直接開始。每次都檢查遊戲寫出的 JSON 與對戰畫面的準星。[四次操作紀錄](evidence/v08/play/settings-upgrade.txt)
-
-| 來源與 renderer | 保留的設定 | 對局中核對 |
-|---|---|---|
-| 0.3.0，Compatibility | 90%、垂直反轉、音量 51%、K 跳躍、F 聚焦 | 預設為 CT、死鬥、中等。按 F 切換 ADS，升級時補入模式、難度和新欄位 |
-| 0.7.1，Mobile | 50%、Space 跳躍、右鍵瞄準、音量 68%、T、爆破、簡單 | 按右鍵切換 ADS，保留原來的開局選擇 |
-
-兩份舊設定都先維持手動比例。改成自動後重新啟動，核對自動已選取。暫時關閉時仍能取回原比例，再切回自動。四次均未產生損壞備份或暫存殘檔。
-
-初次試跑用固定 6 秒等待，0.7.1 設定重啟後有一次沒看到紅點。控制器在準備階段會忽略開鏡輸入。正式重測改為偵測準備文字消失、一般準星仍在才送出輸入。這台機器從偵測到準星至偵測到倒數結束分別經過 8.5、8.0、7.6、6.4 秒，四次都能開鏡和退鏡。這些數字是軟體繪圖及多個測試並行下的實際等待時間。對局中的準備倒數固定為 180 個物理步。
-
-### 長時間再戰
-
-以 Windows 玩家包、CT 對簡單對手、低畫質和自動縮放，在 1280 × 720 同一視窗連續進行死鬥。每次自然結算都重新開局，逐次紀錄結果畫面、再戰的計分板和遊戲程序的常駐記憶體（RSS）。最後一場結算也要再開一場確認名單，然後回首頁、正常關閉遊戲。
-
-| renderer 與紀錄 | 完整場數 | 累計對局時間 | 結算時 RSS 範圍 MiB | 最後一次 MiB |
-|---|---:|---:|---:|---:|
-| [Compatibility / OpenGL](evidence/v08/play/long8gl.txt) | 9 | 31 分 59.5 秒 | 510.64–523.52 | 522.97 |
-| [Mobile / Vulkan](evidence/v08/play/long8vk.txt) | 10 | 30 分 45.8 秒 | 761.58–780.65 | 774.97 |
-
-- 累計時間為各場操作期間到偵測到結算的實際經過時間，加總時扣除初次載入、失焦測試及場次之間的選單與重新載入。測試在超過 30 分鐘後繼續到該場結束。兩次都成功返回首頁，程序以 0 結束。
-- 加上前表中另外三種組合，共 **22 場**正常結算與再戰。表列的 CT 死鬥首場已計入 GL 長測。所有再戰均檢出十列姓名與分數欄，沒有路徑重查、擴大出生範圍、過期任務或腳本錯誤。
-- 結算時的 RSS 只代表抽樣時點，未連續量測尖峰，也無法單獨證明所有記憶體均能釋放。長測使用軟體繪圖，另以下方的快速再戰檢查節點及專屬資源的生命週期。
-
-### 反覆切換畫質與資源
-
-為了檢查載入和釋放，另用 Windows 版 Godot 4.8 編輯器搭配 Wine，從公開 ZIP 對應的 PCK 在 1280 × 720 啟動，[腳本](evidence/v08/replay/sessions.gd)將時鐘移到結算前一個物理步，觸發「再戰」的實際訊號。以弱參照確認上一場已釋放，每次重新計數角色、Bot、事件連線及節點。這 80 次快速再戰未列入完整對局。
-
-- 每種 renderer 各再戰 40 次，低、中畫質交替。包含首次對局，每個 renderer 測了 41 次結算和 1 次返回選單。結算時 545 個節點，首頁 23 個，所有快照均無孤立節點。低畫質與首頁的所有快照均查不到 LightmapGI 與兩張法線貼圖，中畫質的每次快照都可找到這三項資源。
-- 第 10 次再戰至第 40 次共有低畫質 16 筆、中畫質 15 筆。下表為結算時 Godot 監測值的中位數，單位 MiB。貼圖是圖形記憶體的一部分，兩欄不能相加。程序 RSS 包含引擎、Wine 及軟體繪圖配置，不能當成顯卡需求或實體 RAM 下限。
-
-| renderer 與畫質 | 貼圖 | 圖形記憶體 | 程序 RSS |
-|---|---:|---:|---:|
-| Compatibility 低 | 49.84 | 65.16 | 588.49 |
-| Compatibility 中 | 67.18 | 82.50 | 588.53 |
-| Mobile 低 | 54.52 | 101.84 | 1,106.55 |
-| Mobile 中 | 87.85 | 135.17 | 1,106.59 |
-
-[Compatibility 原始資料](evidence/v08/replay/gl_compatibility.csv) · [Mobile 原始資料](evidence/v08/replay/mobile.csv) · [範圍與中位數](evidence/v08/replay/summary.txt)
-
-## 可重跑的檢查
-
-使用 Godot 4.8 Standard 以及相同版本的匯出範本。完整匯出和建置需求見 [README](../README.md)。下方最後兩行僅驗證紀錄，不需要重新跑 288 場。
+建置方法、儲存位置與 Godot 版本見[根目錄說明](../README.md)。從專案根目錄執行下列指令，有需要時把 `GODOT_BIN` 設為 4.8 stable Standard 編輯器路徑。
 
 ```sh
 bash tools/verify.sh all
-python3 tools/matches.py --workers 3 --seed 42001
-python3 tools/matches.py --check docs/evidence/v08/matches-42001.jsonl
-python3 tools/matches.py --check docs/evidence/v08/windows-matches-42001.jsonl
+bash tools/verify.sh source
+python3 tools/matches.py --workers 3 --seed 42001 --resume
+python3 tools/matches.py --check docs/evidence/v09/matches-42001.jsonl
+python3 tools/matches.py --check docs/evidence/v09/windows-matches-42001.jsonl
+python3 tools/check_frames.py docs/evidence/v09/frames
 ```
 
-可用 `--resume` 繼續同一組模擬，已完成的資料須有相同的測試簽章、場次、種子及成功狀態。Windows 原生重建可執行 `.\tools\verify.ps1 all`。驗收時保留輸出日誌，記下測試使用的 ZIP 雜湊與任何失敗情境。
+要單獨重測武器和坡道，可在匯入後執行下列指令。
+
+```sh
+godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=weapons --seed=42001
+godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=presentation --seed=42001
+godot --headless --path . --fixed-fps 60 --script res://tests/run.gd -- --suite=navigation --seed=42001
+```
+
+要單獨觀察 80 場中等難度對局，請從原始碼根目錄執行以下指令。每一行 `MATCH` 包含該場兩座高台的使用資料。
+
+```sh
+godot --headless --path . --fixed-fps 60 --script "$PWD/docs/evidence/v09/terraces.gd"
+```
 
 ## 原生實機待驗表
 
-請在沒有安裝 Godot 的乾淨環境測試公開下載的 ZIP，記錄 SHA-256、機型、OS、記憶體、GPU、驅動與螢幕縮放。保留每次測試對應的 `logs/godot.log` 和 `reports/`。表內項目需逐平台實測，Wine、Linux 和靜態檢查不代填。
+請在沒有安裝 Godot 的乾淨環境測試公開 ZIP，記錄 SHA-256、機型、OS、記憶體、GPU、驅動和螢幕縮放。保留遊戲日誌及 `reports/`。下表各格均需原生系統與實際硬體操作。
 
-| 項目 | Windows x64 | Apple Silicon | Intel Mac |
+| 檢查 | Windows x64 | Apple Silicon | Intel Mac |
 |---|---|---|---|
-| 中文含空白路徑、初次啟動、字型和實際聲音 | 待驗 | 待驗 | 待驗 |
-| 斷網重開，兩種模式打至結算、各用不同陣營，並再戰 | 待驗 | 待驗 | 待驗 |
-| 16:9、16:10、全螢幕、視窗切換、準星和按鈕 | 125% 待驗 | Retina 待驗 | Retina 待驗 |
-| ADS 切換與按住、改鍵、重啟、切出暫停、回首頁 | Alt+Tab 待驗 | Command+Tab 待驗 | Command+Tab 待驗 |
-| 連玩至少 30 分鐘，無崩潰、持續卡住或輸入遺失 | 待驗 | 待驗 | 待驗 |
-| 低、中畫質及兩個 renderer 的陰影、提示、敵我辨識 | 待驗 | 待驗 | 待驗 |
+| 中文路徑、首次啟動、斷網重開與作業系統安全提示 | 待驗 | 待驗 | 待驗 |
+| 不同陣營各一場死鬥與爆破，結算和再戰 | 待驗 | 待驗 | 待驗 |
+| 16:9、16:10、全螢幕、縮放、滑鼠擷取 | 125% 待驗 | Retina 待驗 | Retina 待驗 |
+| 改鍵、按住／切換瞄準、切出視窗、回首頁、30 分鐘穩定性 | Alt+Tab 待驗 | Command+Tab 待驗 | Command+Tab 待驗 |
+| 低中高、主要與相容渲染器、坡道動作和敵我辨識 | 待驗 | 待驗 | 待驗 |
+| 四種武器的手感、聲音定位、觸發到畫面的延遲 | 待驗 | 待驗 | 待驗 |
 | [參考機效能](PERFORMANCE.md)，每模式至少 3 次 | GTX 1650、Iris Xe 待驗 | M1 待驗 | Iris Plus 待驗 |
 
-macOS 另需在對應架構解壓後核實執行檔。原生 Mac 環境中的 `verify.sh package` 已包含 `lipo` 與 `codesign` 檢查，亦可在玩家包目錄執行下列指令。
+macOS 原生 `verify.sh package` 有 `lipo` 和 `codesign` 檢查。也可在解壓後的目錄執行下列命令。
 
 ```sh
 lipo -archs Saltwind.app/Contents/MacOS/Saltwind
@@ -224,6 +208,4 @@ codesign --verify --deep --strict --verbose=2 Saltwind.app
 spctl --assess --type execute --verbose Saltwind.app
 ```
 
-前兩項驗證架構及簽章完整性。第三項查詢系統的執行政策。此版本未經 Developer ID 簽署或 Apple 公證，可能遭 Gatekeeper 阻擋。正式公開發行前需由擁有憑證者執行簽署、公證、附加公證票證，最後用乾淨的 Mac 重新下載驗證。
-
-[0.7.1 驗證紀錄](M71-QA.md) · [本版效能報告](PERFORMANCE.md) · [開發進度](PROGRESS.md) · [操作指南](../README.md)
+前兩項驗證架構和簽章完整性。第三項查詢系統的執行政策。正式分發前，還需要使用有效的 Developer ID 憑證簽署、向 Apple 公證、附加票證，再從乾淨的 Mac 重新下載啟動。

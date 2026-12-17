@@ -633,3 +633,8 @@
 
 - 以最終遊戲邏輯另外跑兩模式、20 個新種子、雙方中等、玩家欄位輪流在 CT 和 T，共 [80 場](evidence/v09/terraces.txt)。[觀察器](evidence/v09/terraces.gd)只讀現有狀態。腳下接地且落在平坦平台，才計入使用。兩座高台每場都有人登上。死鬥中 A 高台有 11 場記錄到攻擊，B 有 28 場。40 場爆破都從兩座高台發動過攻擊。
 - [逐場紀錄](evidence/v09/terraces-43001.jsonl)顯示 CT 和 T 在死鬥各得 1,924 分，分別贏 17 場與 23 場。爆破 CT 贏 27 場、T 贏 13 場。此樣本有利守方，列入真人換邊測試的觀察項，保留目前的裝設、解除與回合時間。
+
+### 0.9.0　Windows 版 Godot 的 288 場交叉檢查
+
+- Windows 版 Godot 4.8 在 Wine 10 由空白目錄開始，36 批各 8 場正常結束。逐批核對退出碼、引擎原始日誌、測試摘要和 JSONL。[逐場資料](evidence/v09/windows-matches-42001.jsonl)與 Linux 的 288 筆[所有欄位相同](evidence/v09/cross-platform.txt)，包括計時、比分、目標、擊破和路徑。報表均重新通過 `tools/matches.py --check`。
+- 兩邊再用最終程式各開 6 個獨立程序[抽查相同種子](evidence/v09/recheck.txt)，資料吻合。測試完成後恢復隔離 Wine 環境既有資料。此處未使用原生 Windows。
