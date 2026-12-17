@@ -138,9 +138,9 @@ def check_pack(content, platform):
             require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
         names.add(name)
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
-                "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/sun_dial.gdc",
+                "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
-    for folder in ("assets/audio", "assets/materials", "assets/licenses"):
+    for folder in ("assets/audio", "assets/materials", "assets/kit", "assets/licenses"):
         required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt"))
     require(not required - names, f"Missing {platform} resources: {sorted(required - names)}")
     require(any("whitewell.exr-" in n and n.endswith(".ctexarray") for n in names), "Missing baked lighting")

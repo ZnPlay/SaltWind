@@ -1,10 +1,12 @@
 class_name MarketMap
 extends Node3D
 
+const BAKED_LIGHT := "res://game/maps/whitewell.lmbake"
+const Surfaces = preload("res://game/maps/surfaces.gd")
+
 @export var source_hash: String
 var layout := MarketLayout.new()
 var valid := false
-const Surfaces = preload("res://game/maps/surfaces.gd")
 var _relief: ShaderMaterial
 
 
@@ -29,10 +31,17 @@ func navigation_ready() -> bool:
 
 
 func show_medium_detail(enabled: bool) -> void:
+	# Load the optional lightmap only on demand. Keeping a direct dependency
+	# in the packed scene would upload it even on the default low preset.
+	var light: LightmapGI = $Lightmap
+	if enabled and not light.light_data:
+		light.light_data = load(BAKED_LIGHT) as LightmapGIData
+	elif not enabled and light.light_data:
+		light.light_data = null
 	if enabled and not _relief:
 		_relief = Surfaces.masonry(true)
 	$Masonry.material_override = _relief if enabled else null
-	$Lightmap.visible = enabled
+	light.visible = enabled
 	$Detail.visible = enabled
 	# Ground, facade silhouettes and landmarks persist on both presets.
 	# The cache already contains the fixed afternoon light. No shadow pass on low.

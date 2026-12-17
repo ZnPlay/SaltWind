@@ -14,7 +14,7 @@ func open(game: MatchController) -> void:
 	var title := "和局" if winner < 0 else ("勝利" if winner == game.team else "落敗")
 	var color := SwUI.GOLD if winner < 0 or winner == game.team else SwUI.PAPER
 	var overlay := ColorRect.new()
-	overlay.color = Color("04151caa")
+	overlay.color = Color("090c0faa")
 	SwUI.fill(self, overlay)
 	var card := SwUI.center(self, 812, 632)
 	SwUI.box(card, 0, 0, 812, 632, SwUI.PANEL)

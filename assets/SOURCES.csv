@@ -7,7 +7,7 @@ Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godo
 assets/ui/whitewell.png,Saltwind,OpenAI ImageGen 為本專案生成的白井市集插畫,專案生成素材,無額外第三方素材,主選單背景
 data/maps/whitewell.json,使用者,Saltwind-Plan.md 第 06 節,使用者提供,保留原文,原樣取出
 game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
-game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊跑者與第一人稱,手套和星盤及動畫
+game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊角色與第一人稱,手套和裝備及動畫
 game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
 game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/*.res,Saltwind,tools/build_audio.gd,專案自製,原創合成音效,22050 Hz 單聲道 PCM
@@ -33,3 +33,5 @@ render,Dimitrios Savva,https://polyhaven.com/a/worn_plaster_wall,CC0 1.0,assets/
 high_sun,Greg Zaal、Jarod Guest,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
 assets/materials/signs.png,Saltwind,tools/art/storefronts.svg,專案自製,法文和阿拉伯文店面,使用 Inkscape 轉成點陣圖
 assets/materials/sun.res 和 district.res,Saltwind,tools/sun_bake.gd 和 ground_wear.gd,專案自製,日照及地面遮罩,從地圖離線烘焙
+assets/kit/*.res,Saltwind,tools/build_kit.gd,專案自製,原創 CT 和 T 及 SW-20,烘焙頂點遮蔽及網格 LOD
+assets/materials/field_print.png,Saltwind,tools/art/field_print.svg,專案自製,設備印字及布章,以 Inkscape 轉為點陣圖

@@ -4,15 +4,15 @@ extends RefCounted
 const FONT := preload("res://assets/fonts/NotoSansTC-SemiBold.ttf")
 const NUM := preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
 const TITLE := preload("res://assets/fonts/Saltwind-Title.ttf")
-const INK := Color("09232c")
-const PAPER := Color("fff3da")
-const GOLD := Color("ffbf64")
-const MUTE := Color("b4cbc9")
-const SEA := Color("63d8d1")
-const CT := Color("62c8ff")
-const T := Color("ff9662")
-const PANEL := Color("0a242cf5")
-const LINE := Color("abcfc83d")
+const INK := Color("101419")
+const PAPER := Color("f2f3ed")
+const GOLD := Color("f0b14b")
+const MUTE := Color("c4cac9")
+const SEA := Color("80c6c3")
+const CT := Color("8ac8f1")
+const T := Color("ff995f")
+const PANEL := Color("11161bf5")
+const LINE := Color("d0d7db51")
 
 
 static func place(parent: Node, node: Control, x: float, y: float, w: float, h: float) -> void:
@@ -68,7 +68,7 @@ static func flat(fill_color: Color, edge: Color = Color.TRANSPARENT) -> StyleBox
 	bg.bg_color = fill_color
 	bg.set_border_width_all(1)
 	bg.border_color = edge
-	bg.set_corner_radius_all(3)
+	bg.set_corner_radius_all(1)
 	return bg
 
 
@@ -79,9 +79,9 @@ static func button(parent: Node, caption: String, x: float, y: float, w: float,
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.add_theme_font_override("font", FONT)
 	btn.add_theme_font_size_override("font_size", pt)
-	btn.add_theme_stylebox_override("normal", flat(GOLD) if primary else flat(Color("12313ac9"), LINE))
-	btn.add_theme_stylebox_override("hover", flat(Color("ffda8d")) if primary else flat(Color("28505b"), SEA))
-	btn.add_theme_stylebox_override("pressed", flat(Color("dfa357")) if primary else flat(Color("0c454f"), GOLD))
+	btn.add_theme_stylebox_override("normal", flat(GOLD) if primary else flat(Color("192026dd"), LINE))
+	btn.add_theme_stylebox_override("hover", flat(Color("ffcc79")) if primary else flat(Color("303d45"), SEA))
+	btn.add_theme_stylebox_override("pressed", flat(Color("d79331")) if primary else flat(Color("26323a"), GOLD))
 	btn.add_theme_stylebox_override("focus", flat(Color.TRANSPARENT, PAPER))
 	for key: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		btn.add_theme_color_override(key, INK if primary else PAPER)

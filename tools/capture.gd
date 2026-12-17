@@ -76,7 +76,7 @@ func _run() -> void:
 				command.move = command.forward()
 				actor.simulate(command, 1.0 / Tuning.HZ)
 		main.hud.visible = false
-		game.glove.hide()
+		game.equipment.hide()
 		game.set_process(false)
 		await _snap("west")
 		game.set_process(true)

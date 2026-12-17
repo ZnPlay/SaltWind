@@ -4,7 +4,7 @@ extends Control
 signal play(team: int)
 signal options
 
-const PAINTING := preload("res://assets/ui/whitewell.png")
+const PAINTING := "res://assets/ui/whitewell.png"
 var prefs: Preferences
 var page: Control
 var setting_up := false
@@ -18,7 +18,7 @@ var error: Label
 func open(settings: Preferences, setup: bool = false) -> void:
 	prefs = settings
 	var scene := TextureRect.new()
-	scene.texture = PAINTING
+	scene.texture = load(PAINTING)
 	scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	SwUI.fill(self, scene)

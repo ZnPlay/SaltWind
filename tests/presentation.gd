@@ -7,7 +7,7 @@ func run() -> bool:
 	await frames(3)
 	check(market.valid, "Market data matches scene")
 	var light: LightmapGI = market.get_node("Lightmap")
-	check(light.light_data != null and light.light_data.lightmap_textures.size() > 0, "Lightmap textures imported")
+	check(light.light_data == null, "No lightmap upload on a low preset start")
 	for label in ["Masonry", "Well", "Awnings"]:
 		var section: MeshInstance3D = market.get_node(label)
 		var mesh := section.mesh as ArrayMesh
@@ -34,11 +34,13 @@ func run() -> bool:
 	check(not light.visible and low_material.get_shader_parameter("sun_map") == sun
 		and low_material.get_shader_parameter("district") == shade, "Static shadows on low")
 	market.show_medium_detail(true)
+	check(light.light_data != null and light.light_data.lightmap_textures.size() > 0, "Lightmap textures imported")
 	var relief := masonry.get_active_material(0) as ShaderMaterial
 	check(light.visible and relief != low_material and relief.get_shader_parameter("sett_normal") != null,
 		"Medium uses LightmapGI and relief")
 	market.show_medium_detail(false)
-	check(masonry.get_active_material(0) == low_material, "Low restores original material")
+	check(masonry.get_active_material(0) == low_material and light.light_data == null,
+		"Low restores original material and releases GI")
 	market.show_medium_detail(true)
 	check(trim.visibility_range_end > low_range and geometry == market.get_node("Environment").get_child_count(),
 		"More detail, same collision")
@@ -59,8 +61,8 @@ func run() -> bool:
 			and model.feet[0].cast_shadow == model.head.cast_shadow, "Contact-only shadow side %d" % side)
 		model.set_full_shadows(true)
 		check(model.head.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-			and model.motes.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-			"Full model shadow without particle shadows side %d" % side)
+			and model.shield_marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"Full model shadow without marker shadows side %d" % side)
 		var low := INF
 		var high := -INF
 		var left := INF
@@ -75,6 +77,17 @@ func run() -> bool:
 			left = minf(left, nearest)
 			right = maxf(right, nearest)
 		check(low >= 0.095 and high > 0.24 and left >= 0.095 and right < 0.13, "Grounded stride side %d" % side)
+		var side_span := 0.0
+		var planted := true
+		for i in 30:
+			model.pose(Tuning.SPEED / 60, false, 0, 0, false, 0.0, 0, false, Vector3.RIGHT)
+			var x := model.feet[0].global_position.x - actor.global_position.x
+			side_span = maxf(side_span,absf(x))
+			for foot in model.feet:
+				planted = planted and foot.global_position.y - actor.global_position.y >= 0.095
+		check(planted and side_span > 0.25, "Sidestep follows movement without sinking side %d" % side)
+		model.pose(0, false, PI, 0, true, 0.0, 0, true)
+		check(model.shield_marker.visible and not model.shade.visible, "Airborne protected pose side %d" % side)
 		for i in 8:
 			model.pose(0, true, 0, 0, false)
 		var crown := model.head.global_position.y + model.head.get_aabb().end.y * model.torso.scale.y
@@ -85,7 +98,7 @@ func run() -> bool:
 		await frames(40)
 		check(not model.visible and not model.is_physics_processing(), "Exit finished side %d" % side)
 		actor.spawn(market.layout.starts[side][0], PI)
-		check(model.visible and not model.motes.visible and model.scale == Vector3.ONE
+		check(model.visible and not model.shield_marker.visible and model.scale == Vector3.ONE
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
 	for sample: AudioStreamWAV in [MatchFeedback.AWAKEN, MatchFeedback.HOLD, MatchFeedback.COUNTDOWN,
 			MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]:

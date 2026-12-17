@@ -1,84 +1,95 @@
 class_name RunnerModel
 extends Node3D
 
-# Clockwork couriers share immutable outfits. Animation is local to the body,
-# independently from the one capsule that decides every movement and contact.
-const Wardrobe = preload("res://game/visual/courier_mesh.gd")
-const SEGMENT := 0.373
-const EXIT_TIME := 0.59
+# Animation is cosmetic. All players and bots retain one identical capsule.
+# Load immutable resources once per team via Godot's shared resource cache.
+const SEGMENT := 0.391
+const HIP := 0.842
+const EXIT_TIME := 0.61
 var torso: MeshInstance3D
 var head: MeshInstance3D
+var upper: MeshInstance3D
 var hand: Marker3D
-var scarf: MeshInstance3D
-var halo: MeshInstance3D
-var motes: MeshInstance3D
+var shield_marker: MeshInstance3D
 var shade: MeshInstance3D
+var _shade_material := ShaderMaterial.new()
 var thighs: Array[MeshInstance3D] = []
 var shins: Array[MeshInstance3D] = []
 var feet: Array[MeshInstance3D] = []
-var arms: Array[MeshInstance3D] = []
-var sleeves: Array[MeshInstance3D] = []
 var stride := 0.0
 var swing := 0.0
 var drop := 0.0
 var timer := 0.0
-var _pose_height := 0.0
+var _pose_height := HIP
+var _team_path: String
+var _direction := Vector3.FORWARD
+var _exit_height := HIP
+var _exit_angle := 0.0
+var _exit_tilt := 0.0
 
 
-func _piece(parent: Node3D, label: String, mesh: ArrayMesh, at := Vector3.ZERO) -> MeshInstance3D:
+func _piece(parent: Node3D, label: String, at := Vector3.ZERO) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.name = label
-	part.mesh = mesh
+	part.mesh = load(_team_path + label + ".res")
 	part.position = at
-	part.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+	part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(part)
 	return part
 
 
 func build(team: int) -> void:
-	set_physics_process(false)
-	var outfit := Wardrobe.new().outfit(team)
-	torso = _piece(self, "Coat", outfit.torso)
-	head = _piece(torso, "Head", outfit.head, Vector3(0, 0.74, -0.018))
-	scarf = _piece(torso, "Sash", outfit.scarf, Vector3(-0.126, 0.509, 0.189))
+	_team_path = "res://assets/kit/" + Tuning.TEAM_CODES[team].to_lower() + "_"
+	torso = _piece(self, "torso")
+	head = _piece(torso, "head", Vector3(0, 0.747, -0.081))
+	upper = _piece(torso, "upper", Vector3(0, 0.539, 0))
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var thigh := _piece(self, "Thigh%d" % i, outfit.thigh)
-		thigh.position.x = side * 0.128
-		var shin := _piece(thigh, "Shin", outfit.shin, Vector3.DOWN * SEGMENT)
+		var thigh := _piece(self, "left" if i == 0 else "right")
+		thigh.position.x = side * 0.105
+		var shin := _piece(thigh, "shin", Vector3.DOWN * SEGMENT)
 		thighs.append(thigh)
 		shins.append(shin)
-		feet.append(_piece(shin, "Boot", outfit.foot, Vector3.DOWN * SEGMENT))
-		var sleeve := _piece(torso, "UpperArm%d" % i, outfit.sleeve, Vector3(side * 0.274, 0.439, 0))
-		sleeves.append(sleeve)
-		arms.append(_piece(sleeve, "Glove", outfit.hand, Vector3(0, -0.252, 0)))
+		feet.append(_piece(shin, "boot", Vector3.DOWN * SEGMENT))
 	hand = Marker3D.new()
-	arms[1].add_child(hand)
-	hand.position = Vector3(0, 0.072, -0.289)
-	motes = _piece(self, "Salt", outfit.motes)
-	halo = _piece(self, "Protection", outfit.protection)
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var shadow := MeshBatch.new()
-	for i in 16:
-		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 16.0)
-		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 16.0)
-		shadow.triangle(Vector3.ZERO, a * 0.372, b * 0.372, Color.WHITE)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color("47253051")
-	shade = _piece(self, "Contact", shadow.mesh(material), Vector3.UP * 0.012)
-	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shade.scale.z = 0.75
+	upper.add_child(hand)
+	hand.position = Vector3(0.082, 0.003, -0.602)
+	_ground_markers(team)
 	respawn(0.0)
 
 
+func _ground_markers(team: int) -> void:
+	var contact := MeshBatch.new()
+	var protection := MeshBatch.new()
+	contact.face(Vector3(0, 0, 0.589), Vector3.RIGHT * 0.417, Vector3.FORWARD * 1.213, Color.WHITE)
+	var sign_color := Color("93c8d5") if team == Tuning.CT else Color("e1bc8a")
+	for i in 20:
+		var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 20.0)
+		var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 20.0)
+		var k := a.lerp(b, 0.68)
+		protection.quad(a * 0.41, a * 0.453, k * 0.453, k * 0.41, sign_color)
+	_shade_material.shader = preload("res://game/visual/contact.gdshader")
+	_shade_material.set_shader_parameter("district", load("res://assets/materials/district.res"))
+	shade = MeshInstance3D.new()
+	shade.mesh = contact.mesh(_shade_material)
+	shade.position.y = 0.013
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shade)
+	shield_marker = MeshInstance3D.new()
+	shield_marker.mesh = protection.mesh()
+	shield_marker.position.y = 0.016
+	shield_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shield_marker)
+
+
 func set_full_shadows(enabled: bool) -> void:
-	# The low preset only draws the foot contact. Keep the same body meshes
-	# and animation on both presets, independent of the shadow pass.
-	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for part: MeshInstance3D in [torso, head, scarf] + thighs + shins + feet + sleeves + arms:
+	_shade_material.set_shader_parameter("projection", 0.0 if enabled else 1.0)
+	var mode := (
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if enabled
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	)
+	for part: MeshInstance3D in [torso, head, upper] + thighs + shins + feet:
 		part.cast_shadow = mode
 
 
@@ -88,83 +99,98 @@ func respawn(facing: float) -> void:
 	stride = 0.0
 	swing = 0.0
 	drop = 0.0
-	scale = Vector3.ONE
+	_direction = Vector3.FORWARD
 	visible = true
-	motes.visible = false
 	pose(0, false, facing, 0, false)
 
 
-func pose(distance: float, low: bool, yaw: float, cooldown: int, shield: bool,
-		pitch := 0.0, recharge := 0, airborne := false) -> void:
+func pose(
+	distance: float,
+	low: bool,
+	yaw: float,
+	cooldown: int,
+	shield: bool,
+	pitch := 0.0,
+	recharge := 0,
+	airborne := false,
+	travel := Vector3.FORWARD
+) -> void:
 	rotation = Vector3(0, yaw, 0)
 	stride = fmod(stride + distance * 2.87, TAU)
 	swing = move_toward(swing, clampf(distance * 12.0, 0.0, 1.0), 0.116)
 	drop = move_toward(drop, 1.0 if low else 0.0, 0.24)
-	var travel := sin(stride) * swing
+	if distance > 0.0001:
+		var heading := Vector3(travel.x, 0, travel.z).normalized().rotated(Vector3.UP, -yaw)
+		_direction = _direction.lerp(heading, 0.37)
+	var sweep := sin(stride) * swing
 	var lift := absf(cos(stride)) * swing
-	_pose_height = 0.805 - 0.40 * drop + lift * 0.028
-	torso.position = Vector3(0, _pose_height, 0)
-	torso.scale.y = 1.0 - 0.195 * drop
-	torso.rotation = Vector3(-0.092 * drop - 0.058 * swing, travel * 0.092, -0.039 * travel)
-	head.rotation.x = pitch * 0.64 - torso.rotation.x
-	scarf.rotation = Vector3(-0.14 - swing * 0.68 - 0.12 * travel, 0, -0.23 * travel - 0.1)
-	var pulse := 1.0 * cooldown / Tuning.INTERVAL
-	var wind := sin(PI * recharge / Tuning.CHARGE)
+	_pose_height = HIP - 0.441 * drop + lift * 0.021
+	torso.position = Vector3(0, _pose_height, 0.042 + 0.066 * drop)
+	torso.scale.y = 1.0 - 0.16 * drop
+	torso.rotation = Vector3(-0.108 - 0.23 * drop - 0.056 * swing, 0.049 * sweep, -0.032 * sweep)
+	var pulse := float(cooldown) / Tuning.INTERVAL
+	var charge := sin(PI * recharge / Tuning.CHARGE)
+	head.rotation = Vector3(pitch * 0.68 - torso.rotation.x - 0.092 - 0.082 * charge, -0.062, -0.027)
+	upper.rotation = Vector3(
+		clampf(pitch, -0.76, 0.57) - torso.rotation.x + 0.052 * pulse - 0.36 * charge,
+		-0.021,
+		0.29 * charge - 0.045
+	)
 	for i in 2:
-		var signum := -1.0 if i == 0 else 1.0
-		var move := signum * travel
-		var y := maxf(0.0, signum * cos(stride)) * swing * 0.197
-		_leg(i, (0.06 + 0.072 * drop) * signum + move * (0.262 - 0.125 * drop), y, airborne)
-		sleeves[i].rotation = Vector3(0.576 - 0.364 * move - 0.164 * pulse, 0.0, signum * 0.072)
-		arms[i].rotation.x = pitch * 0.483 - 0.415 + 0.23 * move + wind * 0.554
-		arms[i].rotation.y = signum * (0.223 + 0.162 * wind)
-	halo.visible = shield
+		var side := -1.0 if i == 0 else 1.0
+		var step := _direction * side * sweep * (0.236 - 0.111 * drop)
+		var rise := maxf(0.0, side * cos(stride)) * swing * 0.194
+		_leg(
+			i,
+			step.x * 0.78 + side * (0.046 + 0.047 * drop),
+			step.z + side * (0.071 + 0.09 * drop),
+			rise,
+			airborne
+		)
+	shield_marker.visible = shield
 	shade.visible = not airborne
+	shade.rotation.y = deg_to_rad(144.0) - yaw
+	shade.scale.z = 1.0 - drop * 0.34
 
 
-# Solve a two-link leg against the ankle path, keeping each planted sole flat.
-func _leg(i: int, reach: float, rise: float, airborne: bool) -> void:
+# Analytic two-link leg. Project the lateral reach onto the bending plane,
+# then solve the knee and remove the accumulated tilt at the planted boot.
+func _leg(i: int, lateral: float, reach: float, rise: float, airborne: bool) -> void:
 	var down := _pose_height - 0.098 - rise
 	if airborne:
 		down -= 0.14 if i == 0 else 0.04
-	var angle := atan2(-reach, down)
-	var bend := acos(clampf(Vector2(reach, down).length() / (SEGMENT * 2.0), 0.0, 1.0))
+	var plane := sqrt(down * down + lateral * lateral)
+	var lean := atan2(lateral, down)
+	var angle := atan2(-reach, plane)
+	var bend := acos(clampf(Vector2(reach, plane).length() / (2.0 * SEGMENT), 0.0, 1.0))
 	thighs[i].position.y = _pose_height
-	thighs[i].rotation.x = angle + bend
+	thighs[i].basis = Basis(Vector3.BACK, lean) * Basis(Vector3.RIGHT, angle + bend)
 	shins[i].rotation.x = -2.0 * bend
-	feet[i].rotation.x = bend - angle + rise * 0.68
+	feet[i].basis = Basis(Vector3.RIGHT, bend - angle + rise * 0.61) * Basis(Vector3.BACK, -lean)
 
 
 func retire() -> void:
 	timer = 0.0
-	halo.visible = false
-	motes.visible = true
-	motes.position = Vector3.UP * 0.82
-	motes.scale = Vector3.ONE * 0.01
+	shield_marker.visible = false
+	_exit_height = _pose_height
+	_exit_angle = torso.rotation.x
+	_exit_tilt = upper.rotation.x
 	set_physics_process(true)
 
 
 func _physics_process(delta: float) -> void:
 	timer += delta
 	var t := minf(timer / EXIT_TIME, 1.0)
-	var fold := smoothstep(0.0, 0.72, t)
-	_pose_height = lerpf(_pose_height, 0.30, fold)
+	var fold := smoothstep(0.0, 0.86, t)
+	_pose_height = lerpf(_exit_height, 0.213, fold)
 	torso.position.y = _pose_height
-	torso.rotation.x = -fold * 1.144
-	head.rotation.x = -0.283 * fold
+	shade.scale.z = 1.0 - fold * 0.68
+	torso.rotation.x = lerpf(_exit_angle, -1.21, fold)
+	torso.rotation.z = -0.32 * fold
+	head.rotation.x = -0.25 * fold
+	upper.rotation.x = lerpf(_exit_tilt, 0.64, fold)
 	for i in 2:
-		_leg(i, 0.036 if i == 0 else 0.18, 0.0, false)
-		sleeves[i].rotation.x = 0.426 * (1.0 - fold)
-	_dissolve(t)
+		_leg(i, -0.07 if i == 0 else 0.12, 0.125 if i == 0 else 0.28, 0.0, false)
 	if t >= 1.0:
 		visible = false
 		set_physics_process(false)
-
-
-func _dissolve(t: float) -> void:
-	# The last third collapses into a handful of salt motes without an alpha pass.
-	var size := 1.0 - smoothstep(0.45, 1.0, t)
-	scale = Vector3.ONE * maxf(0.004, size)
-	motes.scale = Vector3.ONE * (0.025 + sin(t * PI) * 1.61)
-	motes.position.y = 0.74 + t * 0.53
-	motes.rotation.y = t * 2.51

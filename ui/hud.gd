@@ -1,10 +1,11 @@
 class_name GameHUD
 extends Control
 
-const SHADOW := Color("03151dcc")
-const LIGHT := Color("fff6de")
+const SHADOW := Color("0b1016b9")
+const LIGHT := Color("f6f6f2")
 var game: MatchController
-var _map_rects: Array[Rect2i] = []
+var _loading_image: Texture2D
+var _map_surface: ImageTexture
 var _cached_zone := ""
 var _zone_tick := -1
 var _last_view := -1
@@ -32,15 +33,18 @@ func _draw() -> void:
 		return
 	var mid := size * 0.5
 	if game.phase == MatchController.Phase.LOADING:
-		var art := FrontMenu.PAINTING
+		if not _loading_image:
+			_loading_image = load(FrontMenu.PAINTING)
+		var art := _loading_image
 		var extent := art.get_size() * maxf(size.x / art.get_width(), size.y / art.get_height())
 		draw_texture_rect(art, Rect2(mid - extent * 0.5, extent), false)
-		draw_rect(Rect2(Vector2.ZERO, size), Color("051f29bf"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("0e141ab5"))
 		_label("W H I T E W E L L    M A R K E T", mid + Vector2(0, -60), 24, SwUI.GOLD, SwUI.NUM)
 		_label("白井市集", mid + Vector2(0, 21), 58)
 		draw_rect(Rect2(mid.x - 65, mid.y + 53, 130, 3), SwUI.GOLD)
 		_label("正在載入對戰…", mid + Vector2(0, 107), 20)
 		return
+	_loading_image = null
 	var actor := game.player
 	if game.rules:
 		_top(mid.x)
@@ -89,24 +93,25 @@ func _ready_count(mid: Vector2) -> void:
 
 
 func _vitals(actor: SaltActor) -> void:
-	var left := Vector2(36, size.y - 99)
-	var right := Vector2(size.x - 271, size.y - 99)
-	draw_rect(Rect2(left, Vector2(235, 72)), SHADOW)
-	draw_rect(Rect2(right, Vector2(235, 72)), SHADOW)
-	var color := SwUI.CT if actor.team == Tuning.CT else SwUI.T
-	if actor.hp <= 25:
-		color = Color("ff8462")
-	draw_rect(Rect2(left + Vector2(20, 23), Vector2(23, 7)), color)
-	draw_rect(Rect2(left + Vector2(28, 15), Vector2(7, 23)), color)
-	_label(str(actor.hp), left + Vector2(58, 43), 42, LIGHT, SwUI.NUM, false)
-	_label("生命", left + Vector2(181, 36), 16, SwUI.MUTE, SwUI.FONT, false)
+	var left := Vector2(31, size.y - 87)
+	var right := Vector2(size.x - 221, size.y - 87)
+	var color := LIGHT if actor.hp > Tuning.PULSE_VALUE else Color("ff8a60")
+	var power := LIGHT if actor.energy > 5 else SwUI.GOLD
+	draw_rect(Rect2(left, Vector2(170, 59)), SHADOW)
+	draw_rect(Rect2(right, Vector2(190, 59)), SHADOW)
+	draw_rect(Rect2(left + Vector2(14, 24), Vector2(21, 6)), color)
+	draw_rect(Rect2(left + Vector2(21, 17), Vector2(7, 20)), color)
+	_label(str(actor.hp), left + Vector2(50, 40), 39, color, SwUI.NUM, false)
+	_label("生命", left + Vector2(119, 35), 16, LIGHT, SwUI.FONT, false)
 	for i in 4:
-		draw_rect(Rect2(left + Vector2(19 + 50 * i, 53), Vector2(47, 6)), color if actor.hp > i * 25 else SwUI.LINE)
-	_label("脈衝能量", right + Vector2(20, 35), 16, SwUI.MUTE, SwUI.FONT, false)
-	_label("%02d" % actor.energy, right + Vector2(147, 42), 40, LIGHT, SwUI.NUM)
-	_label("/ %d" % Tuning.CAPACITY, right + Vector2(199, 39), 24, SwUI.MUTE, SwUI.NUM)
+		var bar := _color(actor.team) if actor.hp > i * Tuning.PULSE_VALUE else SwUI.LINE
+		draw_rect(Rect2(left + Vector2(14 + 36 * i, 49), Vector2(33, 3)), bar)
+	_label("SW–20", right + Vector2(14, 35), 22, SwUI.MUTE, SwUI.NUM, false)
+	_label("%02d" % actor.energy, right + Vector2(105, 40), 39, power, SwUI.NUM)
+	_label("/  %d" % Tuning.CAPACITY, right + Vector2(153, 38), 23, SwUI.MUTE, SwUI.NUM)
+	var width := 164.0 / Tuning.CAPACITY
 	for i in Tuning.CAPACITY:
-		draw_rect(Rect2(right + Vector2(19 + i * 10, 52), Vector2(7, 8)),
+		draw_rect(Rect2(right + Vector2(14 + i * width, 49), Vector2(width-2, 3)),
 			SwUI.GOLD if i < actor.energy else SwUI.LINE)
 	var message := ""
 	if actor.charging:
@@ -126,69 +131,81 @@ func _vitals(actor: SaltActor) -> void:
 
 func _crosshair(mid: Vector2) -> void:
 	var aim := game.controls.aim
-	var tint := SwUI.CT if game.team == Tuning.CT else SwUI.T
 	for i in 4:
 		var d := Vector2.from_angle(PI * 0.5 * i)
-		var gap := lerpf(5.0 + game.player.cooldown * 0.33, 20.0, aim)
-		var length := lerpf(8.0, 16.0, aim)
-		draw_line(mid + d * (gap - 1), mid + d * (gap + length + 1), SHADOW, 3.5)
-		draw_line(mid + d * gap, mid + d * (gap + length), Color.WHITE.lerp(tint, aim), 1.75)
-		if aim >= 0.95:
-			for r in [49, 67, 85]:
-				draw_line(mid + d * r - d.orthogonal() * 3, mid + d * r + d.orthogonal() * 3, SHADOW, 2.0)
+		if aim < 0.85:
+			var gap := 5.0 + game.player.cooldown * 0.33
+			var a := mid + d * gap
+			var b := a + d * 7.5
+			draw_line(a - d, b + d, SHADOW, 3.3)
+			draw_line(a, b, LIGHT, 1.45)
 		if game.hit_ticks:
 			var diagonal := d.rotated(PI * 0.25)
 			var tone := SwUI.T if game.last_hit_was_out else Color.WHITE
 			draw_line(mid + diagonal * 11, mid + diagonal * 21, SHADOW, 5.0, true)
 			draw_line(mid + diagonal * 11, mid + diagonal * 21, tone, 3.0, true)
-	draw_circle(mid, 2.4 + aim, SHADOW)
-	draw_circle(mid, 1.25 + aim * 0.5, Color.WHITE.lerp(tint.lightened(0.6), aim))
+	if aim < 0.85:
+		draw_circle(mid, 2.05, SHADOW)
+		draw_circle(mid, 1.1, Color.WHITE)
+	else:
+		draw_circle(mid, 6, Color("fe602425"), true, -1.0, true)
+		draw_circle(mid, 3.15, Color("4a180acc"), true, -1.0, true)
+		draw_circle(mid, 2.35, Color("ff4425"), true, -1.0, true)
+		draw_circle(mid, 1, Color("fff3d4"), true, -1.0, true)
 
 
 func _top(x: float) -> void:
-	draw_rect(Rect2(x - 182, 20, 364, 61), SHADOW)
+	draw_rect(Rect2(x - 145, 17, 290, 49), SHADOW)
 	for side in 2:
-		var team_color := SwUI.CT if side == 0 else SwUI.T
-		var left := x - 182 if side == 0 else x + 67
-		draw_rect(Rect2(left, 20, 115, 61), Color(team_color, 0.16))
-		draw_rect(Rect2(left, 20, 115, 4), team_color)
-		_label(Tuning.TEAM_CODES[side], Vector2(left + (24 if side == 0 else 91), 60), 22, team_color, SwUI.NUM)
-		_label(str(game.rules.score[side]), Vector2(left + (76 if side == 0 else 39), 68), 49, LIGHT, SwUI.NUM)
+		var team_color := _color(side)
+		var at := Vector2(x - 145 if side == 0 else x + 55, 17)
+		draw_rect(Rect2(at, Vector2(90, 49)), Color(team_color, 0.12))
+		draw_rect(Rect2(at, Vector2(90, 3)), team_color)
+		_label(Tuning.TEAM_CODES[side], at + Vector2(19 if side == 0 else 71, 32), 20, team_color, SwUI.NUM)
+		_label(str(game.rules.score[side]), at + Vector2(59 if side == 0 else 31, 37), 36, LIGHT, SwUI.NUM)
 	var round_over := game.phase == MatchController.Phase.ROUND_END
 	if round_over:
-		_label("回合結束", Vector2(x, 59), 23, LIGHT)
+		_label("回合結束", Vector2(x, 49), 20, LIGHT)
 	else:
-		_label(game.clock_text(), Vector2(x, 64), 40, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
+		_label(game.clock_text(), Vector2(x, 53), 33, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
+	var caption := "團隊死鬥    /    先得 %d 分" % Tuning.SCORE_LIMIT
+	var tone := LIGHT
 	if game.demolition:
 		var rules := game.demolition
-		var caption := "第 %d 回合   /   %s" % [rules.round_id, _objective_caption()]
-		draw_rect(Rect2(x - 182, 81, 364, 34), SHADOW)
-		_label(caption, Vector2(x, 105), 17, SwUI.GOLD if rules.site >= 0 and not round_over else LIGHT)
+		caption = "第 %d 回合    /    %s" % [rules.round_id, _objective_caption()]
+		if rules.site >= 0 and not round_over:
+			tone = SwUI.GOLD
 		for side in 2:
 			for i in 5:
-				var at := Vector2(x + (-168 if side == 0 else 77) + i * 19, 72)
-				draw_rect(Rect2(at, Vector2(15, 4)), _color(side) if i < rules.remaining[side] else SwUI.LINE)
-		return
-	draw_rect(Rect2(x - 124, 81, 248, 31), SHADOW)
-	_label("團隊死鬥     /     先得 %d 分" % Tuning.SCORE_LIMIT, Vector2(x, 103), 16)
+				var p := Vector2(x + (-139 if side == 0 else 61) + i * 16, 60)
+				draw_rect(Rect2(p, Vector2(13, 3)), _color(side) if i < rules.remaining[side] else SwUI.LINE)
+	draw_rect(Rect2(x - 145, 66, 290, 28), SHADOW)
+	_label(caption, Vector2(x, 86), 16, tone)
 
 
 func _map() -> void:
 	var layout := game.market.layout
-	if _map_rects.is_empty():
-		_map_rects = layout.rectangles()
-	var corner := Vector2(37, 30)
-	var k := 1.88
-	draw_rect(Rect2(corner - Vector2(8, 6), Vector2(227, 191)), SHADOW)
-	for rect in _map_rects:
-		draw_rect(Rect2(corner + Vector2(rect.position) * k, Vector2(rect.size) * k), Color("628184"))
+	# Rasterize the static walkable footprint once. Only markers and the
+	# current location need to be redrawn over it.
+	if not _map_surface:
+		var map := Image.create_empty(layout.size.x * 4, layout.size.y * 4, false, Image.FORMAT_RGBA8)
+		map.fill(Color.TRANSPARENT)
+		for rect in layout.rectangles():
+			map.fill_rect(Rect2i(rect.position * 4, rect.size * 4), Color("869395"))
+		map.generate_mipmaps()
+		_map_surface = ImageTexture.create_from_image(map)
+	var corner := Vector2(31, 23)
+	var k := 1.64
+	var span := Vector2(layout.size) * k
+	draw_rect(Rect2(corner - Vector2(7, 6), span + Vector2(14, 40)), Color("0e1419cb"))
+	draw_texture_rect(_map_surface, Rect2(corner, span), false)
 	if game.demolition:
 		for i in 2:
 			var center := layout.zone_center(i)
 			var spot := corner + Vector2(center.x, center.z) * k
 			var color := _zone_color(i)
-			draw_circle(spot, 10.5, SwUI.INK, true, -1, true)
-			draw_arc(spot, 10.5, 0, TAU, 28, color, 2.0, true)
+			draw_circle(spot, 10.0, SwUI.INK, true, -1, true)
+			draw_arc(spot, 10.0, 0, TAU, 24, color, 1.5, true)
 			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
@@ -209,9 +226,9 @@ func _map() -> void:
 		if game.demolition and game.player.hp == 0 and game.watching == -1 and game.demolition.site >= 0:
 			_cached_zone = MarketLayout.LABELS[layout.source.zones[game.demolition.site]]
 		_zone_tick = game.tick
-	draw_rect(Rect2(corner.x - 8, corner.y + 149, 227, 1), SwUI.LINE)
-	_label(_cached_zone, corner + Vector2(7, 173), 17, LIGHT, SwUI.FONT, false)
-	_label(Tuning.TEAM_CODES[game.team], corner + Vector2(195, 174), 22, _color(game.team), SwUI.NUM)
+	draw_rect(Rect2(corner.x - 7, corner.y + span.y, span.x + 14, 1), SwUI.LINE)
+	_label(_cached_zone, corner + Vector2(6, span.y + 23), 16, LIGHT, SwUI.FONT, false)
+	_label(Tuning.TEAM_CODES[game.team], corner + Vector2(span.x - 12, span.y + 24), 20, _color(game.team), SwUI.NUM)
 
 
 func _team_markers() -> void:
@@ -227,9 +244,9 @@ func _team_markers() -> void:
 		var p := game.camera.unproject_position(world)
 		if not Rect2(Vector2.ZERO, size).has_point(p) or p.distance_to(size * 0.5) < 28.0:
 			continue
-		var points := PackedVector2Array([p + Vector2(-7, -4), p + Vector2(0, 2), p + Vector2(7, -4)])
-		draw_polyline(points, SHADOW, 7, true)
-		draw_polyline(points, _color(unit.team), 3.5, true)
+		var points := PackedVector2Array([p + Vector2(-6, -3), p + Vector2(0, 1), p + Vector2(6, -3)])
+		draw_polyline(points, SHADOW, 6, true)
+		draw_polyline(points, _color(unit.team), 3.0, true)
 
 
 func _feed() -> void:
@@ -317,10 +334,10 @@ func _objectives(mid: Vector2) -> void:
 			if pos.distance_squared_to(mid) < 85.0 * 85.0:
 				pos.y = mid.y - 87
 			var color := _zone_color(index)
-			draw_circle(pos, 18, SHADOW, true, -1, true)
-			draw_arc(pos, 17, 0, TAU, 36, color, 2, true)
-			_label(layout.source.zones[index], pos + Vector2(0, 8), 24, color, SwUI.NUM)
-			_label("%d m" % roundi(distance), pos + Vector2(0, 36), 17, LIGHT, SwUI.NUM)
+			draw_circle(pos, 15, SHADOW, true, -1, true)
+			draw_arc(pos, 14, 0, TAU, 32, color, 1.8, true)
+			_label(layout.source.zones[index], pos + Vector2(0, 7), 20, color, SwUI.NUM)
+			_label("%d m" % roundi(distance), pos + Vector2(0, 32), 16, LIGHT, SwUI.NUM)
 	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.charging > 0:
 		return
 	var zone := layout.zone_index(game.player.position)

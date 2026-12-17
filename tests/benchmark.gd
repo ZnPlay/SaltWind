@@ -9,6 +9,7 @@ func run() -> bool:
 		prefs.transient = true
 		var result := bench.configure(PackedStringArray(["--benchmark", "--mode=" + mode]), prefs)
 		check(result == "Use a real-time window with rendering enabled.", "Headless timings rejected for " + mode)
+		check(not prefs.data.auto_scale, "Benchmark always uses a fixed percentage")
 		prefs.apply(tree.root, false)
 		var game := MatchController.new()
 		game.setup(prefs, Tuning.CT, 1)

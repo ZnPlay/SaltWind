@@ -119,7 +119,8 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 			stepped = not (cmd.walk or crouched)
 	var emitted := _energy(cmd)
 	if model:
-		model.pose(travelled, crouched, yaw, cooldown, protection > 0, pitch, charging, not is_on_floor())
+		model.pose(travelled, crouched, yaw, cooldown, protection > 0, pitch, charging, not is_on_floor(),
+			position - before)
 	return emitted
 
 

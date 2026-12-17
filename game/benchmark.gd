@@ -33,6 +33,7 @@ var _countdown := -1
 
 
 func configure(args: PackedStringArray, prefs: Preferences) -> String:
+	prefs.data.auto_scale = false
 	var seen := {}
 	for option in args:
 		var arg := option.get_slice("=", 0)

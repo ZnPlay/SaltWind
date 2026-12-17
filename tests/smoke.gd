@@ -71,10 +71,26 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
 	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42), "ADS hold and gain persisted")
+	check(b.data.auto_scale, "Fresh settings keep the automatic 3D budget")
+	check(Preferences.fit_scale(Vector2i(960,540),0) == 1.0
+		and Preferences.fit_scale(Vector2i(1280,720),0) == 1.0, "No upsampling on small windows")
+	check(is_equal_approx(Preferences.fit_scale(Vector2i(3840,2160),0),1.0/3.0)
+		and Preferences.fit_scale(Vector2i(3840,2160),1) == 0.5,"Separate 4K 3D budgets")
+	var tall := Vector2i(2560,1600)
+	var ratio := Preferences.fit_scale(tall,0)
+	check(absf(tall.x*tall.y*ratio*ratio-1280*720) < 1, "16:10 preserves area budget")
+	var prior := a.data.duplicate(true)
+	prior.erase("auto_scale")
+	prior.scale = 0.65
+	var v2 := FileAccess.open(path, FileAccess.WRITE)
+	v2.store_string(JSON.stringify(prior))
+	v2.close()
+	b.load_file(path)
+	check(not b.data.auto_scale and is_equal_approx(b.data.scale,0.65), "Legacy fixed resolution preserved")
 	var old := a.data.duplicate(true)
 	old.version = 1
 	old.keys.focus = KEY_J
-	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale"]:
+	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "auto_scale"]:
 		old.erase(field)
 	var legacy := FileAccess.open(path, FileAccess.WRITE)
 	legacy.store_string(JSON.stringify(old))
@@ -94,7 +110,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
 	DirAccess.remove_absolute(b.last_backup)
-	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "ads_hold": "true", "ads_scale": 0.1}
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1}
 	for field: String in invalid:
 		a.data = Preferences.DEFAULTS.duplicate(true)
 		a.data[field] = invalid[field]

@@ -31,6 +31,7 @@ func _ready() -> void:
 			return
 		_benchmark.finished.connect(_quit)
 	prefs.apply(get_viewport(), not prefs.transient)
+	get_window().size_changed.connect(prefs.apply_scale.bind(get_viewport()))
 	layer = CanvasLayer.new()
 	add_child(layer)
 	show_menu()

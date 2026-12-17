@@ -21,7 +21,7 @@ const COUNTDOWN := preload("res://assets/audio/countdown.res")
 const AWAKEN := preload("res://assets/audio/awaken.res")
 const REST := preload("res://assets/audio/rest.res")
 const EXPIRE := preload("res://assets/audio/expire.res")
-const TRAIL_TIME := 0.085
+const TRAIL_TIME := 0.064
 
 var _wind := AudioStreamPlayer.new()
 var _world: Array[AudioStreamPlayer3D] = []
@@ -50,7 +50,7 @@ func _ready() -> void:
 		emitter.max_db = -6.0
 		add_child(emitter)
 		_world.append(emitter)
-	for tint: Color in [Color("67faff"), Color("ffad55")]:
+	for tint: Color in [Color("c2dbea"), Color("ecc694")]:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = tint
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -60,8 +60,8 @@ func _ready() -> void:
 	shard.radial_segments = 5
 	shard.rings = 0
 	shard.height = 1.0
-	shard.top_radius = 0.017
-	shard.bottom_radius = 0.003
+	shard.top_radius = 0.009
+	shard.bottom_radius = 0.002
 	for i in 10:
 		var streak := MeshInstance3D.new()
 		streak.mesh = shard

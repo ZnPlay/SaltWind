@@ -22,7 +22,7 @@ func _build() -> void:
 	key_buttons.clear()
 	pending = ""
 	var backdrop := ColorRect.new()
-	backdrop.color = Color("04151dc7")
+	backdrop.color = Color("0b1014c7")
 	SwUI.fill(self, backdrop)
 	var card := SwUI.center(self, 924, 668)
 	SwUI.box(card, 0, 0, 924, 668, SwUI.PANEL)
@@ -37,7 +37,13 @@ func _build() -> void:
 		_toggle(card, 239, "垂直視角", "invert_y", ["一般", "反轉"])
 		_slider(card, 301, "主音量", "volume", 0.0, 1.0, 0.01)
 		_toggle(card, 363, "螢幕模式", "fullscreen", ["視窗", "全螢幕"])
-		_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)
+		SwUI.button(card, "自動", 220, 425, 88, 42, _scale_mode, draft.auto_scale, 17)
+		if draft.auto_scale:
+			var target := "1920 × 1080" if draft.quality else "1280 × 720"
+			SwUI.text(card, "最多約  " + target, 330, 425, 530, 42, 18, SwUI.PAPER)
+			SwUI.text(card, "3D 解析度", 48, 425, 147, 42)
+		else:
+			_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)
 		_toggle(card, 487, "畫質", "quality", ["低", "中"])
 	elif page == 2:
 		_toggle(card, 188, "開鏡方式", "ads_hold", ["按一下切換", "按住開鏡"])
@@ -56,10 +62,18 @@ func _build() -> void:
 				x + 169, y, 223, 44, _capture.bind(action), false, 17)
 			i += 1
 	hint = SwUI.text(card, "" if page != 1 else "點選按鍵後輸入新鍵。Esc 可取消改鍵。", 48, 539, 828, 34, 16, SwUI.MUTE)
+	if page == 0:
+		hint.text = ("自動依視窗與畫質縮放 3D，介面維持原解析度。關閉自動可手動調整。"
+			if draft.auto_scale else "降低 3D 解析度能減少繪製負擔，按「自動」可依視窗與畫質調整。")
 	SwUI.box(card, 48, 581, 828, 1, SwUI.LINE)
 	SwUI.button(card, "恢復預設", 48, 598, 168, 46, _defaults, false, 18)
 	SwUI.button(card, "取消", 540, 598, 152, 46, closed.emit, false, 18)
 	SwUI.button(card, "套用設定", 704, 598, 172, 46, _save, true, 18)
+
+
+func _scale_mode() -> void:
+	draft.auto_scale = not draft.auto_scale
+	_build()
 
 
 func _tab(index: int) -> void:
@@ -68,14 +82,14 @@ func _tab(index: int) -> void:
 
 
 func _slider(card: Control, y: int, caption: String, key: String, low: float, high: float, step: float) -> void:
-	SwUI.text(card, caption, 48, y, 225, 42)
+	SwUI.text(card, caption, 48, y, 161 if key == "scale" else 225, 42)
 	var slider := HSlider.new()
 	slider.min_value = low
 	slider.max_value = high
 	slider.step = step
 	slider.value = draft[key]
 	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	slider.add_theme_stylebox_override("slider", SwUI.flat(Color("33545c")))
+	slider.add_theme_stylebox_override("slider", SwUI.flat(Color("465056")))
 	slider.add_theme_stylebox_override("grabber_area", SwUI.flat(SwUI.SEA))
 	slider.add_theme_stylebox_override("grabber_area_highlight", SwUI.flat(SwUI.GOLD))
 	SwUI.place(card, slider, 330, y + 2, 435, 38)

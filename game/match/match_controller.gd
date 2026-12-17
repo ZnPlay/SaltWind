@@ -46,7 +46,7 @@ var player: SaltActor
 var controls: PlayerController
 var prefs: Preferences
 var camera: Camera3D
-var glove: PulseGlove
+var equipment: FieldView
 var light: WorldLight
 var feedback: MatchFeedback
 var hit_ticks := 0
@@ -177,9 +177,9 @@ func _setup_view() -> void:
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(camera)
 	camera.current = true
-	glove = PulseGlove.new()
-	camera.add_child(glove)
-	glove.build(team)
+	equipment = FieldView.new()
+	camera.add_child(equipment)
+	equipment.build(team)
 	feedback = MatchFeedback.new()
 	add_child(feedback)
 
@@ -189,7 +189,7 @@ func clear_input() -> void:
 	show_scores = false
 	if camera and player:
 		camera.fov = Tuning.FOV
-		glove.update_view(player, 0.0, 0.0)
+		equipment.update_view(player, 0.0, 0.0)
 	Preferences.release_inputs()
 
 
@@ -222,9 +222,9 @@ func _process(delta: float) -> void:
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
 	camera.rotation = Vector3(controls.command.pitch, controls.command.yaw, 0)
 	camera.fov = lerpf(Tuning.FOV, Tuning.ADS_FOV, controls.aim)
-	glove.visible = player.hp > 0
+	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
-	glove.update_view(player, controls.aim, delta, progress)
+	equipment.update_view(player, controls.aim, delta, progress)
 
 
 func _physics_process(delta: float) -> void:
@@ -324,10 +324,10 @@ func emit_pulse(source: SaltActor, direction: Vector3) -> void:
 	var pulse := source.pulse_ray(direction)
 	pulse.source = source
 	_pending.append(pulse)
-	if source == player and glove:
-		glove.kick = 1.0
+	if source == player and equipment:
+		equipment.kick = 1.0
 	if feedback:
-		var start := glove.crystal.global_position if source == player else source.model.hand.global_position
+		var start := equipment.emitter.global_position if source == player else source.model.hand.global_position
 		feedback.streak(start, pulse.point, source.team)
 
 
@@ -505,7 +505,7 @@ func _set_watch(id: int) -> void:
 
 
 func _spectator_camera() -> void:
-	glove.visible = false
+	equipment.visible = false
 	camera.fov = Tuning.FOV
 	if watching >= 0:
 		var ally := actors[watching]

@@ -18,7 +18,7 @@ const ACTIONS := {
 const DEFAULTS := {
 	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1,
 	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
-	"volume": 0.68, "fullscreen": false, "scale": 1.0, "quality": 0,
+	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": 0,
 	"keys": DEFAULT_KEYS,
 }
 
@@ -45,6 +45,10 @@ func load_file(path: String = PATH) -> void:
 		parsed.data.version = FORMAT
 		for field: String in ["mode", "difficulty", "ads_hold", "ads_scale"]:
 			parsed.data[field] = DEFAULTS[field]
+	# Older saves contain an explicit fixed percentage. Keep it until the
+	# player chooses automatic sizing or restores defaults.
+	if result == OK and parsed.data is Dictionary and not parsed.data.has("auto_scale"):
+		parsed.data.auto_scale = false
 	if result == OK and _valid(parsed.data):
 		data = parsed.data
 		for action: String in DEFAULT_KEYS:
@@ -79,6 +83,8 @@ func _valid(value: Variant) -> bool:
 			or value.difficulty < 0 or value.difficulty > 3:
 		return false
 	if not value.ads_hold is bool or value.ads_scale < 0.2 or value.ads_scale > 1.0:
+		return false
+	if not value.auto_scale is bool:
 		return false
 	if value.scale < 0.5 or value.scale > 1.0 or value.volume < 0.0 or value.volume > 1.0:
 		return false
@@ -150,11 +156,28 @@ func apply(viewport: Viewport, display: bool = true) -> void:
 			InputMap.action_add_event(id, key)
 	AudioServer.set_bus_mute(0, data.volume <= 0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(data.volume, 0.001)))
-	viewport.scaling_3d_scale = data.scale
+	apply_scale(viewport)
 	if display and DisplayServer.get_name() != "headless":
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if data.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+
+
+# This is a pixel budget, not a frame-time controller. The scale stays still
+# while playing, changes only on resize/settings and never scales the 2D UI.
+static func fit_scale(pixels: Vector2i, quality: int) -> float:
+	if pixels.x <= 0 or pixels.y <= 0:
+		return 1.0
+	var budget := 1920*1080 if quality > 0 else 1280*720
+	return clampf(sqrt(float(budget) / (pixels.x*pixels.y)),0.1,1.0)
+
+
+func apply_scale(viewport: Viewport) -> void:
+	var scale_3d: float = data.scale
+	if data.auto_scale:
+		scale_3d = fit_scale(viewport.get_window().size, data.quality)
+	if not is_equal_approx(scale_3d,viewport.scaling_3d_scale):
+		viewport.scaling_3d_scale = scale_3d
 
 
 static func release_inputs() -> void:

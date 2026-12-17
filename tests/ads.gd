@@ -17,7 +17,7 @@ func run() -> bool:
 	main.start_match(Tuning.CT, true)
 	await frames(3)
 	var game: MatchController = main.arena
-	# Instantiate the actual camera and dial even with the dummy renderer.
+	# Instantiate the actual camera and window even with the dummy renderer.
 	if not game.camera:
 		game.simulation_only = false
 		game._setup_view()
@@ -29,13 +29,14 @@ func run() -> bool:
 	var player := game.player
 	var target := game.actors[1]
 	var center := tree.root.get_visible_rect().get_center()
+	_view_model(game, center)
 	var normal := game.camera.project_ray_normal(center)
 	check(normal.is_equal_approx(cmd.forward()) and player.pulse_ray(normal).target == target, "Hip view center")
 	game.handle(_right())
 	await frames(14)
-	check(game.camera.fov == Tuning.ADS_FOV and game.glove.dial.visible, "ADS raises dial and narrows field")
-	var dial_center := game.camera.unproject_position(game.glove.dial.global_position)
-	check(dial_center.distance_to(center) < 0.1, "Dial projection is centered")
+	check(game.camera.fov == Tuning.ADS_FOV and game.equipment.lens.is_visible_in_tree(), "ADS raises window and narrows field")
+	var lens_center := game.camera.unproject_position(game.equipment.lens.global_position)
+	check(lens_center.distance_to(center) < 0.1, "Window projection is centered")
 	var zoom := game.camera.project_ray_normal(center)
 	check(zoom.is_equal_approx(normal) and player.pulse_ray(zoom).target == target, "Same target and center ray")
 	Input.action_press("sw_fire")
@@ -43,7 +44,7 @@ func run() -> bool:
 	Input.action_release("sw_fire")
 	check(target.hp == 75 and player.energy == 19 and player.cooldown == Tuning.INTERVAL, "Unchanged energy, interval and HP")
 	main.pause_game()
-	check(not game.glove.dial.visible and game.controls.aim == 0.0 and game.camera.fov == Tuning.FOV, "Pause restores hip view immediately")
+	check(game.equipment.lens.position.x > 0.09 and game.controls.aim == 0.0 and game.camera.fov == Tuning.FOV, "Pause restores hip view immediately")
 	main.resume_game()
 	await frames(2)
 	check(not cmd.focus and player.energy == 19, "No stale toggle or shot on resume")
@@ -131,3 +132,35 @@ func _inputs(prefs: Preferences) -> void:
 	check(not controls.command.focus, "Physical key binding release")
 	prefs.data = Preferences.DEFAULTS.duplicate(true)
 	prefs.apply(tree.root, false)
+
+# Exercise the visible model independently of gameplay. Near a corner the
+# entire view model must stay inside the player's radius in every pose.
+func _view_model(game: MatchController, center: Vector2) -> void:
+	var view := game.equipment
+	var pawn := game.player
+	var clear := true
+	var stable := true
+	var old_velocity := pawn.velocity
+	pawn.velocity = Vector3.RIGHT * Tuning.SPEED
+	for i in 5:
+		view.kick = 1.0 if i == 2 else 0.0
+		pawn.charging = Tuning.CHARGE / 2 if i == 3 else 0
+		var aim := 1.0 if i in [1,2] else 0.0
+		view.update_view(pawn,aim,DT,1.0 if i == 4 else 0.0)
+		if aim > 0.0:
+			var projected := game.camera.unproject_position(view.lens.global_position)
+			stable = stable and projected.distance_to(center) < 0.1
+		for part: MeshInstance3D in view.find_children("*","MeshInstance3D",true,false):
+			var points: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var local := game.camera.global_transform.affine_inverse()*part.global_transform
+			for vertex in points:
+				if (local*vertex).length() >= Tuning.RADIUS:
+					clear = false
+					break
+	check(clear and view.find_children("*","MeshInstance3D",true,false).size()==3,
+		"All first person poses inside the collision radius")
+	check(stable,"ADS center stays fixed during a step and kick")
+	pawn.velocity = old_velocity
+	pawn.charging = 0
+	view.kick = 0.0
+	view.update_view(pawn,0.0,0.25)

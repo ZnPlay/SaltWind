@@ -58,7 +58,6 @@
 [ext_resource type="ArrayMesh" path="res://game/maps/baked/trim_5_3.res" id="56_3jyo0"]
 [ext_resource type="ArrayMesh" path="res://game/maps/baked/trim_3_3.res" id="57_8l6pp"]
 [ext_resource type="ArrayMesh" path="res://game/maps/baked/navigation_and_spawns.res" id="58_yhtyu"]
-[ext_resource type="LightmapGIData" uid="uid://b2vj0i12pv7a5" path="res://game/maps/whitewell.lmbake" id="59_tt3g7"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2bfn8"]
 size = Vector3(20, 0.3, 5)
@@ -1982,4 +1981,3 @@ max_texture_size = 2048
 environment_mode = 3
 environment_custom_color = Color(0.7254902, 0.84313726, 0.98039216, 1)
 environment_custom_energy = 0.37
-light_data = ExtResource("59_tt3g7")

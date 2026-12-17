@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <pattern id="thread" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 1L4 5M5 0l2 2" stroke="#efe7c6" stroke-width="1" opacity=".18"/></pattern>
+ <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0l64 64M64 0L0 64M32 0l32 32-32 32L0 32z" stroke="#65513f" stroke-width="6" fill="none"/><rect x="21" y="21" width="22" height="22" fill="#584239" transform="rotate(45,32,32)"/></pattern>
+ <pattern id="bars" width="37" height="40" patternUnits="userSpaceOnUse"><path d="M0 0v40m8 0V0m3 0v40m12 0V0m10 0v40" stroke="#191e1d" stroke-width="4"/><path d="M16 0v40m4 0V0m8 0v40" stroke="#191e1d" stroke-width="1"/></pattern>
+ <pattern id="stripe" width="58" height="40" patternUnits="userSpaceOnUse"><path d="M-20 40L20 0m18 40L78 0" stroke="#e0a84b" stroke-width="19"/></pattern>
+ <path id="wave" d="M4 17L37 0h47L51 17zM0 42L33 25h47L47 42zM-4 67l33-17h29L25 67z"/>
+</defs>
+<rect width="1024" height="1024" fill="#2a2e2c"/>
+<g fill="#dad6bf" font-family="DejaVu Sans" font-weight="bold">
+ <rect x="9" y="9" width="1006" height="186" rx="15" stroke="#7e8075" stroke-width="4" fill="#292e2e"/>
+ <use href="#wave" x="52" y="42" fill="#dcaa60"/>
+ <text x="149" y="109" font-size="96" letter-spacing="-3">SW–20</text>
+ <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">PULSE UNIT</text>
+ <path d="M548 32v139" stroke="#85877c" stroke-width="3"/>
+ <text x="589" y="75" font-size="42" letter-spacing="5">SALTWIND</text>
+ <text x="594" y="117" font-family="DejaVu Sans Mono" font-size="26" letter-spacing="4" fill="#afb1a8">S   18-042 / 078</text>
+ <rect x="596" y="141" width="376" height="21" fill="url(#stripe)"/>
+ <rect x="4" y="211" width="504" height="146" rx="6" fill="#aca891"/>
+ <rect x="25" y="230" width="462" height="56" fill="url(#bars)"/>
+ <text x="27" y="333" font-family="DejaVu Sans Mono" font-size="35" fill="#222320" letter-spacing="3">SW20-54  0217  0804</text>
+ <g transform="translate(516 211)">
+  <rect width="504" height="146" rx="6" fill="#32373a"/>
+  <path d="M52 110L97 27l45 83z" fill="none" stroke="#d6a24f" stroke-width="10"/>
+  <text x="85" y="97" font-size="48" fill="#d6a24f">!</text>
+  <text x="167" y="70" font-size="48" letter-spacing="5">FIELD</text>
+  <text x="171" y="110" font-size="25" letter-spacing="6" fill="#a6a698">SERIES 08</text>
+ </g>
+ <g transform="translate(0 367)">
+  <rect x="4" width="501" height="184" fill="#243e51"/>
+  <rect x="519" width="500" height="184" fill="#793c2d"/>
+  <rect x="16" y="12" width="477" height="160" fill="none" stroke="#879a9d" stroke-dasharray="11 6" stroke-width="4"/>
+  <rect x="532" y="12" width="476" height="160" fill="none" stroke="#c79a75" stroke-dasharray="11 6" stroke-width="4"/>
+  <text x="249" y="144" font-size="145" text-anchor="middle" letter-spacing="7">CT</text>
+  <text x="775" y="144" font-size="145" text-anchor="middle" letter-spacing="7">T</text>
+  <rect width="1024" height="184" fill="url(#thread)"/>
+ </g>
+ <rect x="0" y="560" width="512" height="464" fill="#b29972"/>
+ <rect x="0" y="560" width="512" height="464" fill="url(#grid)"/>
+ <g transform="translate(770 792)">
+  <circle r="217" fill="#252b2a" stroke="#7b7c6f" stroke-width="5"/>
+  <circle r="194" stroke="#cbc0a2" stroke-width="24" stroke-dasharray="5 33" fill="none"/>
+  <circle r="151" stroke="#111718" stroke-width="8" fill="none"/>
+  <use href="#wave" transform="translate(-88,-70) scale(2.2)" fill="#a9a79e"/>
+  <path d="M-18 -218L0 -169l18-49z" fill="#eab153"/>
+ </g>
+</g>
+<rect width="1024" height="1024" fill="url(#thread)" opacity=".25"/>
+</svg>
