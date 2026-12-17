@@ -51,6 +51,7 @@ var light: WorldLight
 var feedback: MatchFeedback
 var hit_ticks := 0
 var hurt_ticks := 0
+var hurt_yaw := 0.0
 var last_hit_was_out := false
 var show_scores := false
 var pilot: Callable
@@ -336,6 +337,8 @@ func emit_attack(source: SaltActor, direction: Vector3) -> void:
 	var contact := source.trace(direction)
 	contact.source = source
 	_pending.append(contact)
+	if feedback:
+		feedback.contact(contact, view_actor(), tick)
 	if source == player and equipment:
 		equipment.kick = 1.0
 	if feedback and source.weapon.kind != Weapons.Kind.KNIFE:
@@ -357,7 +360,9 @@ func resolve_attacks() -> void:
 				if target.hp == 0:
 					_record_exit(target, source)
 			if target == player:
-				hurt_ticks = 16
+				hurt_ticks = 20
+				var to_attacker := source.position - player.position
+				hurt_yaw = atan2(-to_attacker.x, -to_attacker.z)
 				if feedback:
 					feedback.cue(MatchFeedback.OUT if target.hp == 0 else MatchFeedback.HURT)
 			if source == player:
@@ -464,6 +469,8 @@ func _next_round() -> void:
 	if not demolition.next_round():
 		return
 	_set_watch(-1)
+	if feedback:
+		feedback.impacts.clear()
 	for actor in actors:
 		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
 	for bot in _controllers:

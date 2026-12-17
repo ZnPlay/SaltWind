@@ -12,12 +12,21 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	_wind()
 	_step()
-	_pulse()
-	_chord("hit", [1046.5, 1567.98], 0.028, 0.135)
-	_chord("credit", [784.0, 1174.66, 1567.98], 0.06, 0.29)
-	_chord("hurt", [146.83, 110.0], 0.022, 0.15)
+	_report("rifle", 94, 0.54, 0.55, 0.81)
+	_report("pistol", 148, 0.36, 0.68, 0.59)
+	_report("sniper", 65, 0.98, 0.44, 1.02)
+	_impacts("hit", 197, 0.78, 0.48, 0.18)
+	_impacts("credit", 157, 0.85, 0.57, 0.35)
+	_impacts("hurt", 81, 0.42, 1.13, 0.25)
+	_impacts("impact", 244, 0.89, 0.31, 0.23)
+	_impacts("strike", 119, 0.35, 0.92, 0.22)
+	_handling("mag_out", 0.26, [Vector3(0.005, 721, 0.75), Vector3(0.053, 421, 0.53)], 0.60)
+	_handling("mag_in", 0.21, [Vector3(0.005, 304, 0.94), Vector3(0.023, 908, 0.78)], 0.28)
+	_handling("rack", 0.26, [Vector3(0.002, 414, 0.72), Vector3(0.086, 723, 0.98), Vector3(0.098, 965, 0.47)], 0.65)
+	_handling("empty", 0.13, [Vector3(0.001, 1129, 0.65)], 0.03)
+	_handling("draw", 0.21, [Vector3(0.041, 970, 0.32), Vector3(0.082, 444, 0.42)], 0.74)
+	_handling("swing", 0.24, [], 1.68)
 	_chord("out", [392.0, 293.66, 220.0], 0.11, 0.41)
-	_recharge()
 	_chord("ready", [523.25, 784.0, 1046.5], 0.09, 0.42)
 	_chord("spawn", [587.33, 880.0], 0.07, 0.26)
 	_chord("victory", [392.0, 493.88, 587.33, 784.0], 0.145, 1.15)
@@ -63,37 +72,79 @@ func _step() -> void:
 	_save("step", samples)
 
 
-func _pulse() -> void:
-	# A short air transient, a low body resonance and a few filtered early
-	# reflections off the street. All layers are summed into a single voice.
+func _report(label: String, bass: float, duration: float, texture: float, echo: float) -> void:
+	# Pre-render the transient, low body, mechanical tail and scattered
+	# reflections off the market walls into a single mono voice.
 	var samples := PackedFloat32Array()
 	var mid := 0.0
 	var low := 0.0
 	var wall := 0.0
 	var tail := PackedFloat32Array()
-	for i in int(RATE * 0.32):
+	for i in int(RATE * duration):
 		var t := float(i) / RATE
+		var time := t / duration
 		var noise := rng.randf_range(-1.0, 1.0)
-		mid += (noise - mid) * 0.44
-		low += (mid - low) * 0.098
-		var snap := ((noise - mid) * exp(-t * 192) + 1.35 * mid * exp(-t * 68))
-		var body := 0.48 * sin(TAU * (89.0 * t + 1.98 * (1.0 - exp(-72.0 * t))))
-		var dry := snap + (1.43 * low + body) * exp(-t * 27)
-		dry += 0.14 * sin(TAU * 568.0 * t) * exp(-t * 66)
-		dry *= smoothstep(0.0, 0.00067, t)
-		wall += (dry - wall) * 0.42
+		mid += (noise - mid) * texture
+		low += (mid - low) * (bass * 0.0011)
+		var crack := (noise - mid) * exp(-t * 390) + mid * 1.77 * exp(-time * 28)
+		var body := 0.78 * sin(TAU * (bass * t + 2.1 * (1.0 - exp(-82.0 * t))))
+		var dry := crack + (2.4 * low + body) * exp(-time * 16)
+		dry += 0.32 * _latch(t - 0.017, 710, mid)
+		dry += 0.38 * _latch(t - 0.067, 501, mid)
+		dry *= smoothstep(0.0, 0.00042, t)
+		wall += (dry - wall) * 0.48
 		tail.append(wall)
 		var room := 0.0
-		if i >= 579:
-			room += tail[i - 579] * 0.25
-		if i >= 994:
-			room -= tail[i - 994] * 0.19
-		if i >= 1687:
-			room += tail[i - 1687] * 0.13
-		room += 0.21 * mid * exp(-t * 14.0) * smoothstep(0.02, 0.042, t)
-		var fade := 1.0 - smoothstep(0.26, 0.32, t)
-		samples.append(tanh(1.36 * (dry + room)) * 0.92 * fade)
-	_save("pulse", samples)
+		for pair: Vector2 in [Vector2(428, 0.37), Vector2(781, -0.31), Vector2(1256, 0.28),
+				Vector2(1794, 0.20), Vector2(2342, -0.16), Vector2(3161, 0.13), Vector2(4161, 0.07)]:
+			if i >= pair.x:
+				room += tail[i - int(pair.x)] * pair.y
+		room += (mid * 0.55 + low * 2.03) * exp(-time * 6.7) * smoothstep(0.01, 0.055, t)
+		var fade := 1.0 - smoothstep(0.79, 1.0, time)
+		samples.append(tanh(1.85 * (dry + echo * room)) * 0.925 * fade)
+	_save(label, samples)
+
+
+func _handling(label: String, duration: float, clicks: Array[Vector3], rustle: float) -> void:
+	var samples := PackedFloat32Array()
+	var grit := 0.0
+	var cloth := 0.0
+	for i in int(RATE * duration):
+		var t := float(i) / RATE
+		grit += (rng.randf_range(-1, 1) - grit) * 0.61
+		cloth += (grit - cloth) * 0.19
+		var slide := pow(sin(PI * t / duration), 2.3)
+		var sound := rustle * (cloth + 0.085 * grit) * slide
+		for click in clicks:
+			sound += click.z * _latch(t - click.x, click.y, grit)
+		samples.append(tanh(sound * 1.7) * 0.86)
+	_save(label, samples)
+
+
+func _impacts(label: String, bass: float, bite: float, body: float, tail: float) -> void:
+	var samples := PackedFloat32Array()
+	var lo := 0.0
+	var mid := 0.0
+	for i in int(RATE * tail):
+		var t := float(i) / RATE
+		var noise := rng.randf_range(-1, 1)
+		mid += (noise - mid) * 0.44
+		lo += (mid - lo) * 0.082
+		var shell := sin(TAU * (bass * t + 0.46 * (1.0 - exp(-96 * t))))
+		var punch := body * (2.1 * lo + 0.67 * shell) * exp(-8 * t / tail)
+		var snap := bite * (mid * 1.74 + noise) * exp(-111 * t)
+		snap += 0.34 * _latch(t - 0.024, 619, mid)
+		var ring := 0.0
+		if label in ["hit", "credit"]:
+			ring = 0.23 * sin(TAU * 1278 * t) * exp(-t * 45)
+			if label == "credit" and t > 0.051:
+				ring += 0.35 * sin(TAU * 1842 * (t - 0.051)) * exp(-(t - 0.051) * 21)
+		if label == "impact":
+			snap += 0.22 * _latch(t - 0.068, 1431, mid) + 0.14 * _latch(t - 0.103, 1138, mid)
+		var fade := smoothstep(0, 0.00065, t) * (1.0 - smoothstep(0.8 * tail, tail, t))
+		samples.append(tanh((punch + snap + ring) * 1.53) * 0.88 * fade)
+	_save(label, samples)
+
 
 
 func _chord(label: String, notes: Array, gap: float, tail: float) -> void:
@@ -117,25 +168,6 @@ func _latch(t: float, pitch: float, grit: float) -> float:
 		return 0.0
 	var spring := sin(TAU * pitch * t) + 0.53 * sin(TAU * pitch * 2.38 * t)
 	return (spring * 0.42 + grit * 1.85) * exp(-t * 83.0) * smoothstep(0.0, 0.0009, t)
-
-
-func _recharge() -> void:
-	var samples := PackedFloat32Array()
-	var grit := 0.0
-	var cloth := 0.0
-	for i in int(RATE * 1.38):
-		var t := float(i) / RATE
-		grit += (rng.randf_range(-1.0, 1.0) - grit) * 0.59
-		cloth += (grit - cloth) * 0.24
-		var slide := exp(-pow(8.4 * (t - 0.36), 2)) + 0.68 * exp(-pow(7.1 * (t - 1.0), 2))
-		var sound := (0.53 * cloth + 0.062 * grit) * slide
-		sound += 0.41 * _latch(t - 0.166, 750, grit)
-		sound += 0.25 * _latch(t - 0.212, 510, grit)
-		sound += 0.3 * _latch(t - 0.762, 380, grit)
-		sound += 0.63 * _latch(t - 1.142, 294, grit)
-		sound += 0.47 * _latch(t - 1.21, 961, grit)
-		samples.append(tanh(sound * 1.13) * 0.89)
-	_save("charge", samples)
 
 
 func _dial() -> void:

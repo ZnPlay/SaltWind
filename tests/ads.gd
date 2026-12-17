@@ -138,27 +138,43 @@ func _inputs(prefs: Preferences) -> void:
 func _view_model(game: MatchController, center: Vector2) -> void:
 	var view := game.equipment
 	var pawn := game.player
-	var clear := true
 	var stable := true
 	var old_velocity := pawn.velocity
 	pawn.velocity = Vector3.RIGHT * Tuning.SPEED
-	for i in 5:
-		view.kick = 1.0 if i == 2 else 0.0
-		pawn.weapon.reload_left = Weapons.RELOAD[Weapons.Kind.RIFLE] / 2 if i == 3 else 0
-		var aim := 1.0 if i in [1,2] else 0.0
-		view.update_view(pawn,aim,DT,1.0 if i == 4 else 0.0)
-		if aim > 0.0:
-			var projected := game.camera.unproject_position(view.lens.global_position)
-			stable = stable and projected.distance_to(center) < 0.1
-		for part: MeshInstance3D in view.find_children("*","MeshInstance3D",true,false):
-			var points: PackedVector3Array = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-			var local := game.camera.global_transform.affine_inverse()*part.global_transform
-			for vertex in points:
-				if (local*vertex).length() >= Tuning.RADIUS:
-					clear = false
-					break
-	check(clear and view.find_children("*","MeshInstance3D",true,false).size()==3,
-		"All first person poses inside the collision radius")
+	var parts := view.find_children("*","MeshInstance3D",true,false)
+	var geometry := {}
+	for kind in 4:
+		pawn.weapon.kind = kind as Weapons.Kind
+		var peak := 0.0
+		var failed_pose := ""
+		for frame in 25:
+			var aim := 1.0 if frame in [1,2] and kind != Weapons.Kind.KNIFE else 0.0
+			var fraction := (frame - 4) / 20.0
+			pawn.weapon.reload_left = roundi(Weapons.RELOAD[kind] * fraction) if frame >= 5 else 0
+			pawn.weapon.draw_left = Weapons.DRAW[kind] if frame == 3 else 0
+			pawn.weapon.delays[kind] = roundi(Weapons.INTERVAL[kind] * maxf(fraction,0))
+			view.kick = 1.0 if frame == 2 else 0.0
+			view.update_view(pawn,aim,DT,1.0 if frame == 4 else 0.0)
+			if aim > 0.0:
+				var projected := game.camera.unproject_position(view.lens.global_position)
+				stable = stable and projected.distance_to(center) < 0.1
+			for part: MeshInstance3D in parts:
+				if not part.is_visible_in_tree():
+					continue
+				if not geometry.has(part.mesh):
+					geometry[part.mesh] = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				var points: PackedVector3Array = geometry[part.mesh]
+				var local := game.camera.global_transform.affine_inverse()*part.global_transform
+				for vertex in points:
+					var radius := (local * vertex).length()
+					if radius > peak:
+						peak = radius
+						failed_pose = "%s %d" % [part.name, frame]
+		print("VIEW_RADIUS ", kind, " ", peak, " ", failed_pose)
+		check(peak < Tuning.RADIUS, "Collision clearance for %s" % Weapons.CODES[kind])
+	check(parts.size() == 6, "Fixed node count independent of loadout")
+	pawn.weapon.reset(42)
+	view.update_view(pawn,0,DT)
 	check(stable,"ADS center stays fixed during a step and kick")
 	pawn.velocity = old_velocity
 	pawn.weapon.reload_left = 0

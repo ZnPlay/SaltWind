@@ -103,9 +103,21 @@ func run() -> bool:
 		actor.spawn(market.layout.starts[side][0], PI)
 		check(model.visible and not model.shield_marker.visible and model.scale == Vector3.ONE
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
-	for sample: AudioStreamWAV in [MatchFeedback.PULSE, MatchFeedback.CHARGE, MatchFeedback.AWAKEN, MatchFeedback.HOLD, MatchFeedback.COUNTDOWN,
-			MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]:
+	var sounds := MatchFeedback.REPORTS + MatchFeedback.HANDLING.slice(1) + [
+		MatchFeedback.IMPACT, MatchFeedback.STRIKE, MatchFeedback.AWAKEN, MatchFeedback.HOLD,
+		MatchFeedback.COUNTDOWN, MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]
+	for sample: AudioStreamWAV in sounds:
 		check(sample.get_length() > 0.08 and sample.mix_rate == 22050, "Cue " + sample.resource_path.get_file())
+	var impacts := SurfaceImpacts.new()
+	market.add_child(impacts)
+	for i in 200:
+		impacts.strike(Vector3(i * 0.01, 0, 0), Vector3.UP, true)
+	check(impacts.get_child_count() == SurfaceImpacts.MARKS + SurfaceImpacts.BURSTS, "Bounded impact pools")
+	impacts._process(0.23)
+	impacts._process(0.23)
+	check(not impacts.is_processing(), "No idle impact updates")
+	impacts.clear()
+	check(impacts.get_children().all(func(item: Node3D) -> bool: return not item.visible), "Clear impacts at round start")
 	market.queue_free()
 	await tree.process_frame
 	return true

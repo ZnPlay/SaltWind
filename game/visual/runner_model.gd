@@ -26,6 +26,7 @@ var _direction := Vector3.FORWARD
 var _exit_height := HIP
 var _exit_angle := 0.0
 var _exit_tilt := 0.0
+var _flinch := 0.0
 
 
 func _piece(parent: Node3D, label: String, at := Vector3.ZERO) -> MeshInstance3D:
@@ -99,9 +100,14 @@ func respawn(facing: float) -> void:
 	stride = 0.0
 	swing = 0.0
 	drop = 0.0
+	_flinch = 0.0
 	_direction = Vector3.FORWARD
 	visible = true
 	pose(0, false, facing, 0, false)
+
+
+func react() -> void:
+	_flinch = 1.0
 
 
 func pose(
@@ -129,6 +135,9 @@ func pose(
 	torso.position = Vector3(0, _pose_height, 0.042 + 0.066 * drop)
 	torso.scale.y = 1.0 - 0.16 * drop
 	torso.rotation = Vector3(-0.108 - 0.23 * drop - 0.056 * swing, 0.049 * sweep, -0.032 * sweep)
+	torso.rotation.x += 0.105 * _flinch
+	torso.rotation.z -= 0.061 * _flinch
+	_flinch = maxf(0.0, _flinch - 0.086)
 	var pulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
 	var charge := sin(PI * recharge / maxi(Weapons.RELOAD[kind], 1))
 	head.rotation = Vector3(pitch * 0.68 - torso.rotation.x - 0.092 - 0.082 * charge, -0.062, -0.027)

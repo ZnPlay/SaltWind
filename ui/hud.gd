@@ -59,8 +59,11 @@ func _draw() -> void:
 		_vitals(actor)
 		_crosshair(mid)
 		if game.hurt_ticks > 0:
-			var flash := Color(0.98, 0.18, 0.10, 0.055 * game.hurt_ticks)
-			draw_rect(Rect2(Vector2.ZERO, size), flash, false, 17)
+			var flash := Color(0.98, 0.18, 0.10, 0.032 * game.hurt_ticks)
+			draw_rect(Rect2(Vector2.ZERO, size), flash, false, 12)
+			var from := angle_difference(game.hurt_yaw, game.controls.command.yaw) - PI * 0.5
+			draw_arc(mid, 122, from - 0.34, from + 0.34, 22, SHADOW, 8.0, true)
+			draw_arc(mid, 122, from - 0.33, from + 0.33, 22, flash, 6.0, true)
 		if game.credit_ticks > 0:
 			draw_rect(Rect2(mid + Vector2(-105, 112), Vector2(210, 39)), SHADOW)
 			_label("擊敗   " + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
@@ -136,9 +139,12 @@ func _vitals(actor: SaltActor) -> void:
 				SwUI.GOLD if k == key else SwUI.MUTE, SwUI.FONT, false)
 	var message := ""
 	if gear.reload_left:
-		message = "換彈中   %.1f" % (gear.reload_left / float(Tuning.HZ))
-		var bar := Rect2(size * 0.5 + Vector2(-70, 84), Vector2(140, 4))
-		draw_rect(bar, SHADOW)
+		var at := right - Vector2(0, 39)
+		draw_rect(Rect2(at, Vector2(248, 36)), SHADOW)
+		_label("換彈中    %.1f" % (gear.reload_left / float(Tuning.HZ)), at + Vector2(13, 24),
+			16, SwUI.GOLD, SwUI.FONT, false)
+		var bar := Rect2(at + Vector2(111, 17), Vector2(123, 4))
+		draw_rect(bar, SwUI.LINE)
 		bar.size.x *= 1.0 - float(gear.reload_left) / Weapons.RELOAD[kind]
 		draw_rect(bar, SwUI.GOLD)
 	elif gear.draw_left == 0 and kind != Weapons.Kind.KNIFE and gear.ammo == 0:

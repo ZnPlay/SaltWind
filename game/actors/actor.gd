@@ -147,6 +147,8 @@ func take_hit(source: SaltActor, damage: int) -> bool:
 	if hp <= 0 or protection > 0 or source.team == team:
 		return false
 	hp = maxi(0, hp - damage)
+	if model and hp > 0:
+		model.react()
 	if hp == 0:
 		eliminate()
 	return true

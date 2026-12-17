@@ -17,11 +17,19 @@ func _initialize() -> void:
 	material.set_shader_parameter("weave", preload("res://assets/materials/weave.jpg"))
 	material.set_shader_parameter("stamps", preload("res://assets/materials/field_print.png"))
 	var gear := Equipment.new()
-	_store("unit", gear.unit(), false)
+	_store("unit", gear.long_arm(false), false)
+	_store("sniper", gear.long_arm(true), false)
+	_store("pistol", gear.pistol(), false)
+	_store("blade", gear.blade(), false)
+	for kind in 3:
+		var prefix: String = ["unit", "sniper", "pistol"][kind]
+		_store(prefix + "_mag", gear.magazine(kind), false)
+		_store(prefix + "_action", gear.moving_parts(kind), false)
 	for team in 2:
 		var key: String = Tuning.TEAM_CODES[team].to_lower()
 		_store(key + "_support", gear.support(team), false)
 		_store(key + "_primary", gear.primary(team), false)
+		_store(key + "_grip", gear.primary(team, true), false)
 		var suit := Uniform.new(team)
 		_store(key + "_torso", suit.torso())
 		_store(key + "_upper", suit.upper())

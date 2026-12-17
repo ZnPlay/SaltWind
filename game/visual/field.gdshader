@@ -5,7 +5,6 @@ render_mode unshaded;
 // One opaque surface per joint. Alpha selects woven fabric, hide, worn metal,
 // coated glass, printing or a diode. The texture carries three scan channels.
 uniform sampler2D weave : repeat_enable, filter_linear_mipmap;
-uniform float cell_limit = 0.014;
 uniform sampler2D stamps : repeat_disable, filter_linear_mipmap;
 varying vec3 world;
 varying vec3 orientation;
@@ -15,9 +14,6 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
 	orientation = MODEL_NORMAL_MATRIX * NORMAL;
 	dye = COLOR;
-	if (COLOR.a < 0.10 && VERTEX.z > 0.0 && VERTEX.x > cell_limit) {
-		dye.rgb = vec3(0.085, 0.095, 0.093);
-	}
 }
 
 void fragment() {

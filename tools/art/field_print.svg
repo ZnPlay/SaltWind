@@ -10,21 +10,21 @@
 <g fill="#dad6bf" font-family="DejaVu Sans" font-weight="bold">
  <rect x="9" y="9" width="1006" height="186" rx="15" stroke="#7e8075" stroke-width="4" fill="#292e2e"/>
  <use href="#wave" x="52" y="42" fill="#dcaa60"/>
- <text x="149" y="109" font-size="96" letter-spacing="-3">SW–20</text>
- <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">PULSE UNIT</text>
+ <text x="149" y="109" font-size="96" letter-spacing="-3">AR–30</text>
+ <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">REFLEX 01</text>
  <path d="M548 32v139" stroke="#85877c" stroke-width="3"/>
  <text x="589" y="75" font-size="42" letter-spacing="5">SALTWIND</text>
  <text x="594" y="117" font-family="DejaVu Sans Mono" font-size="26" letter-spacing="4" fill="#afb1a8">S   18-042 / 078</text>
  <rect x="596" y="141" width="376" height="21" fill="url(#stripe)"/>
  <rect x="4" y="211" width="504" height="146" rx="6" fill="#aca891"/>
  <rect x="25" y="230" width="462" height="56" fill="url(#bars)"/>
- <text x="27" y="333" font-family="DejaVu Sans Mono" font-size="35" fill="#222320" letter-spacing="3">SW20-54  0217  0804</text>
+ <text x="27" y="333" font-family="DejaVu Sans Mono" font-size="35" fill="#222320" letter-spacing="3">SW09-54  0217  0804</text>
  <g transform="translate(516 211)">
   <rect width="504" height="146" rx="6" fill="#32373a"/>
   <path d="M52 110L97 27l45 83z" fill="none" stroke="#d6a24f" stroke-width="10"/>
   <text x="85" y="97" font-size="48" fill="#d6a24f">!</text>
   <text x="167" y="70" font-size="48" letter-spacing="5">FIELD</text>
-  <text x="171" y="110" font-size="25" letter-spacing="6" fill="#a6a698">SERIES 08</text>
+  <text x="171" y="110" font-size="25" letter-spacing="6" fill="#a6a698">SERIES 09</text>
  </g>
  <g transform="translate(0 367)">
   <rect x="4" width="501" height="184" fill="#243e51"/>
