@@ -46,15 +46,18 @@ func build(quality: int) -> void:
 
 
 func apply_quality(quality: int) -> void:
-	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if quality
+	var dynamic := quality != Preferences.Quality.LOW
+	var high := quality == Preferences.Quality.HIGH
+	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high
 		else DirectionalLight3D.SHADOW_ORTHOGONAL)
-	sun.directional_shadow_max_distance = 48 if quality else 29
-	# Blending the two cascades leaves a dark band across the skyline on Mobile.
-	sun.directional_shadow_blend_splits = quality > 0 and RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	sun.shadow_enabled = quality > 0
-	RenderingServer.directional_shadow_atlas_set_size(2048 if quality else 512, false)
-	# Keep geometry single-sampled on both presets. FXAA runs on the optional
-	# medium preset only where the renderer supports it.
-	var use_fxaa := quality > 0 and RenderingServer.get_current_rendering_method() != "gl_compatibility"
-	get_viewport().screen_space_aa = (Viewport.SCREEN_SPACE_AA_FXAA if use_fxaa
-		else Viewport.SCREEN_SPACE_AA_DISABLED)
+	sun.directional_shadow_max_distance = 52.0 if high else 28.0
+	# Blending the cascades leaves a dark band across the skyline on Mobile.
+	sun.directional_shadow_blend_splits = high and compat
+	sun.shadow_enabled = dynamic
+	RenderingServer.directional_shadow_atlas_set_size([512, 1024, 2048][quality], false)
+	var viewport := get_viewport()
+	viewport.mesh_lod_threshold = [2.0, 1.0, 0.65][quality]
+	var fxaa := quality == Preferences.Quality.MEDIUM and not compat
+	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
+	viewport.msaa_3d = Viewport.MSAA_2X if high else Viewport.MSAA_DISABLED

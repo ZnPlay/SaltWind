@@ -39,12 +39,13 @@ func _build() -> void:
 		_toggle(card, 363, "螢幕模式", "fullscreen", ["視窗", "全螢幕"])
 		SwUI.button(card, "自動", 220, 425, 88, 42, _scale_mode, draft.auto_scale, 17)
 		if draft.auto_scale:
-			var target := "1920 × 1080" if draft.quality else "1280 × 720"
-			SwUI.text(card, "最多約  " + target, 330, 425, 530, 42, 18, SwUI.PAPER)
+			var size_limit: Vector2i = Preferences.BUDGETS[draft.quality]
+			var target := "%d × %d" % [size_limit.x, size_limit.y]
+			SwUI.text(card, "上限約  " + target + "    ·    介面維持原解析度", 330, 425, 530, 42, 18, SwUI.PAPER)
 			SwUI.text(card, "3D 解析度", 48, 425, 147, 42)
 		else:
 			_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)
-		_toggle(card, 487, "畫質", "quality", ["低", "中"])
+		_toggle(card, 487, "畫質", "quality", ["低   流暢", "中   均衡", "高   精細"])
 	elif page == 2:
 		_toggle(card, 188, "開鏡方式", "ads_hold", ["按一下切換", "按住開鏡"])
 		_slider(card, 250, "開鏡靈敏度", "ads_scale", 0.2, 1.0, 0.01)
@@ -63,8 +64,13 @@ func _build() -> void:
 			i += 1
 	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。也可用滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	if page == 0:
-		hint.text = ("自動依視窗與畫質縮放 3D，介面維持原解析度。關閉自動可手動調整。"
-			if draft.auto_scale else "降低 3D 解析度能減少繪製負擔，按「自動」可依視窗與畫質調整。")
+		var detail: String = [
+			"適合內顯或文書機，採固定光影。",
+			"增加近景陰影、石材凹凸與街景細節。",
+			"延長陰影與細節距離，啟用 2× MSAA。",
+		][draft.quality]
+		hint.text = detail + ("關閉「自動」可自訂 3D 解析度。" if draft.auto_scale
+			else "目前使用手動比例，若不流暢可切回「自動」。")
 	SwUI.box(card, 48, 581, 828, 1, SwUI.LINE)
 	SwUI.button(card, "恢復預設", 48, 598, 168, 46, _defaults, false, 18)
 	SwUI.button(card, "取消", 540, 598, 152, 46, closed.emit, false, 18)
@@ -103,14 +109,15 @@ func _slider(card: Control, y: int, caption: String, key: String, low: float, hi
 
 func _toggle(card: Control, y: int, caption: String, key: String, options: Array) -> void:
 	SwUI.text(card, caption, 48, y, 220, 42)
-	for i in 2:
+	var step := 552 / options.size()
+	for i in options.size():
 		var change := func() -> void:
 			if key == "quality":
 				draft[key] = i
 			else:
 				draft[key] = (i == 1)
 			_build()
-		SwUI.button(card, options[i], 330 + i * 276, y, 268, 42, change, int(draft[key]) == i, 18)
+		SwUI.button(card, options[i], 330 + i * step, y, step - 8, 42, change, int(draft[key]) == i, 18)
 
 
 func _defaults() -> void:

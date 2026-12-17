@@ -29,7 +29,7 @@ func _run() -> void:
 	main = preload("res://game/main.tscn").instantiate()
 	root.add_child(main)
 	main.prefs.data.auto_scale = false
-	main.prefs.data.quality = 1 if materials else 0
+	main.prefs.data.quality = Preferences.Quality.MEDIUM if materials else Preferences.Quality.LOW
 	root.scaling_3d_scale = 1.0
 	main.start_match(Tuning.CT, false, 42001)
 	game = main.arena

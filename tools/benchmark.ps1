@@ -1,11 +1,12 @@
 param(
     [ValidateSet("tdm","demolition")][string]$Mode = "tdm",
-    [ValidateSet("low","medium")][string]$Quality = "low",
+    [ValidateSet("low","medium","high")][string]$Quality = "low",
     [ValidateSet("mobile","gl_compatibility")][string]$Renderer = "mobile",
     [ValidatePattern("^\d+x\d+$")][string]$Resolution = "1280x720",
     [ValidateRange(0.5,1.0)][double]$Scale = 1,
     [int]$Seed = 42001,
     [ValidateRange(1,100)][int]$Runs = 3,
+    [switch]$AutoScale,
     [switch]$Quick
 )
 $ErrorActionPreference = "Stop"
@@ -24,6 +25,7 @@ try {
     Write-Warning "Power status is unavailable."
 }
 $ratio = $Scale.ToString([Globalization.CultureInfo]::InvariantCulture)
+if ($AutoScale) { $ratio = "auto" }
 $options = @("--disable-vsync","--resolution",$Resolution,"--rendering-method",$Renderer,
     "--","--benchmark","--mode=$Mode","--seed=$Seed","--quality=$Quality","--scale=$ratio","--power=$power")
 if ($Quick) { $options += "--quick"; $Runs = 1 }

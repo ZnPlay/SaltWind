@@ -61,13 +61,17 @@ func configure(args: PackedStringArray, prefs: Preferences) -> String:
 					return "Invalid seed."
 				seed_value = int(value)
 			"--quality":
-				if option not in ["--quality=low", "--quality=medium"]:
-					return "Use --quality=low or --quality=medium."
-				prefs.data.quality = 1 if option == "--quality=medium" else 0
+				var quality := Preferences.QUALITY_NAMES.find(option.trim_prefix("--quality="))
+				if quality == -1:
+					return "Use --quality=low, --quality=medium or --quality=high."
+				prefs.data.quality = quality
 			"--scale":
 				var value := option.trim_prefix("--scale=")
+				if value == "auto":
+					prefs.data.auto_scale = true
+					continue
 				if not value.is_valid_float() or float(value) < 0.5 or float(value) > 1.0:
-					return "Use a fixed 3D scale between 0.5 and 1."
+					return "Use --scale=auto or a fixed 3D scale between 0.5 and 1."
 				prefs.data.scale = float(value)
 			"--power":
 				_power = option.trim_prefix("--power=")
@@ -212,7 +216,9 @@ func _complete() -> void:
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"backend": RenderingServer.get_current_rendering_driver_name(),
 		"vsync_mode": DisplayServer.window_get_vsync_mode(), "fps_limit": Engine.max_fps,
-		"quality": "medium" if _game.prefs.data.quality else "low", "scale": scale_3d,
+		"quality": Preferences.QUALITY_NAMES[_game.prefs.data.quality], "scale": scale_3d,
+		"auto_scale": _game.prefs.data.auto_scale, "msaa_3d": get_viewport().msaa_3d,
+		"lod_threshold": get_viewport().mesh_lod_threshold,
 		"window_px": [_dimensions.x, _dimensions.y], "internal_px": [resolution.x, resolution.y],
 		"utc": Time.get_datetime_string_from_system(true), "completed": valid,
 	})

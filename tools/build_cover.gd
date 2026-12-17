@@ -19,10 +19,10 @@ func _initialize() -> void:
 func _render() -> void:
 	var market: MarketMap = preload("res://game/maps/whitewell.tscn").instantiate()
 	root.add_child(market)
-	market.show_medium_detail(true)
+	market.apply_quality(Preferences.Quality.HIGH)
 	var lighting := WorldLight.new()
 	root.add_child(lighting)
-	lighting.build(1)
+	lighting.build(Preferences.Quality.HIGH)
 	var env := (lighting.get_child(0) as WorldEnvironment).environment
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 0.93
@@ -47,14 +47,14 @@ func _render() -> void:
 	root.add_child(lead)
 	lead.build(Tuning.CT)
 	lead.set_full_shadows(true)
-	lead.position = origin + b * Vector3(0.562, 0, -1.106)
-	lead.pose(0, false, yaw + 1.096, 0, false, -0.105)
+	lead.position = origin + b * Vector3(0.592, 0, -1.106)
+	lead.pose(0, false, yaw + 0.976, 0, false, -0.105)
 	lead.reset_physics_interpolation()
 	var scout := RunnerModel.new()
 	root.add_child(scout)
 	scout.build(Tuning.CT)
 	scout.set_full_shadows(true)
-	scout.position = origin + b * Vector3(-0.294, 0, -5.17)
+	scout.position = origin + b * Vector3(-0.589, 0, -5.17)
 	for i in 9:
 		scout.pose(0.098, false, yaw - 0.62, 0, false, -0.076)
 	scout.reset_physics_interpolation()

@@ -2,6 +2,9 @@ class_name Preferences
 extends RefCounted
 
 const PATH := "user://settings.json"
+enum Quality { LOW, MEDIUM, HIGH }
+const QUALITY_NAMES := ["low", "medium", "high"]
+const BUDGETS := [Vector2i(960, 540), Vector2i(1600, 900), Vector2i(2560, 1440)]
 const FORMAT := 3
 const DEFAULT_KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
@@ -20,7 +23,7 @@ const ACTIONS := {
 const DEFAULTS := {
 	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1, "primary": 0,
 	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
-	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": 0,
+	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": Quality.LOW,
 	"keys": DEFAULT_KEYS,
 }
 
@@ -108,7 +111,9 @@ func _valid(value: Variant) -> bool:
 		return false
 	if value.version != FORMAT or not value.invert_y is bool or not value.fullscreen is bool:
 		return false
-	if (value.team != 0 and value.team != 1) or (value.quality != 0 and value.quality != 1):
+	if value.team != 0 and value.team != 1:
+		return false
+	if value.quality != int(value.quality) or value.quality < 0 or value.quality >= BUDGETS.size():
 		return false
 	if (value.mode != 0 and value.mode != 1) or value.difficulty != int(value.difficulty) \
 			or value.difficulty < 0 or value.difficulty > 3:
@@ -199,8 +204,8 @@ func apply(viewport: Viewport, display: bool = true) -> void:
 static func fit_scale(pixels: Vector2i, quality: int) -> float:
 	if pixels.x <= 0 or pixels.y <= 0:
 		return 1.0
-	var budget := 1920*1080 if quality > 0 else 1280*720
-	return clampf(sqrt(float(budget) / (pixels.x*pixels.y)),0.1,1.0)
+	var budget: Vector2i = BUDGETS[quality]
+	return clampf(sqrt(float(budget.x * budget.y) / (pixels.x * pixels.y)), 0.1, 1.0)
 
 
 func apply_scale(viewport: Viewport) -> void:

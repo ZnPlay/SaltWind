@@ -26,27 +26,46 @@ func run() -> bool:
 	check(sun.get_size() == Vector2(4096, 3072) and shade.get_size() == Vector2(896, 640),
 		"Daylight and ground masks cover all of Whitewell")
 	var geometry: int = market.get_node("Environment").get_child_count()
-	market.show_medium_detail(false)
+	market.apply_quality(Preferences.Quality.LOW)
 	var trim: MeshInstance3D = market.get_node("Fittings").get_child(0)
 	var low_range := trim.visibility_range_end
 	var masonry: MeshInstance3D = market.get_node("Masonry")
 	var low_material := masonry.get_active_material(0) as ShaderMaterial
 	check(not light.visible and low_material.get_shader_parameter("sun_map") == sun
 		and low_material.get_shader_parameter("district") == shade, "Static shadows on low")
-	market.show_medium_detail(true)
+	market.apply_quality(Preferences.Quality.MEDIUM)
 	check(light.light_data != null and light.light_data.lightmap_textures.size() > 0, "Lightmap textures imported")
 	var relief := masonry.get_active_material(0) as ShaderMaterial
 	check(light.visible and relief != low_material and relief.get_shader_parameter("sett_normal") != null,
 		"Medium uses LightmapGI and relief")
 	var material_ref: WeakRef = weakref(relief)
 	relief = null
-	market.show_medium_detail(false)
-	check(material_ref.get_ref() == null, "Low releases the medium-only normal map material")
+	market.apply_quality(Preferences.Quality.LOW)
+	check(material_ref.get_ref() == null, "Low releases the optional normal map material")
 	check(masonry.get_active_material(0) == low_material and light.light_data == null,
 		"Low restores original material and releases GI")
-	market.show_medium_detail(true)
+	market.apply_quality(Preferences.Quality.MEDIUM)
 	check(trim.visibility_range_end > low_range and geometry == market.get_node("Environment").get_child_count(),
 		"More detail, same collision")
+	var mid_range := trim.visibility_range_end
+	market.apply_quality(Preferences.Quality.HIGH)
+	check(trim.visibility_range_end > mid_range and light.visible
+		and geometry == market.get_node("Environment").get_child_count(), "High detail preserves physics")
+	var day := WorldLight.new()
+	tree.root.add_child(day)
+	day.build(Preferences.Quality.LOW)
+	var view := day.get_viewport()
+	check(not day.sun.shadow_enabled and view.msaa_3d == Viewport.MSAA_DISABLED
+		and view.mesh_lod_threshold == 2.0, "Low avoids dynamic shadows and multisampling")
+	day.apply_quality(Preferences.Quality.MEDIUM)
+	check(day.sun.shadow_enabled and day.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL
+		and view.msaa_3d == Viewport.MSAA_DISABLED, "One shadow pass on medium")
+	day.apply_quality(Preferences.Quality.HIGH)
+	check(day.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		and view.msaa_3d == Viewport.MSAA_2X and view.mesh_lod_threshold < 1.0, "High uses two splits, finer LOD and MSAA")
+	day.apply_quality(Preferences.Quality.LOW)
+	check(not day.sun.shadow_enabled and view.msaa_3d == Viewport.MSAA_DISABLED, "Switching back down resets MSAA and shadows")
+	day.queue_free()
 	var people: Array[SaltActor] = []
 	for side in [Tuning.CT, Tuning.T, Tuning.CT]:
 		var actor := SaltActor.new()

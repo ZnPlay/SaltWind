@@ -92,7 +92,7 @@ func _load_arena() -> void:
 		return
 	market = MARKET.instantiate()
 	add_child(market)
-	market.show_medium_detail(prefs.data.quality > 0)
+	market.apply_quality(prefs.data.quality)
 	if not market.valid:
 		load_failed.emit.call_deferred("地圖資料無法載入，請重新建置地圖。")
 
@@ -162,7 +162,7 @@ func apply_quality(quality: int) -> void:
 	if light:
 		light.apply_quality(quality)
 	if market:
-		market.show_medium_detail(quality > 0)
+		market.apply_quality(quality)
 	for actor in actors:
 		if actor.model:
 			actor.model.set_full_shadows(quality > 0)

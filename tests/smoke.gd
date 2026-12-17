@@ -69,19 +69,22 @@ func _settings_file() -> void:
 	a.data.difficulty = 3
 	a.data.ads_hold = true
 	a.data.ads_scale = 0.42
+	a.data.quality = Preferences.Quality.HIGH
 	check(a.save_file(path) == OK and a.save_file(path) == OK, "Settings write and replace")
 	var b := Preferences.new()
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
 	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42), "ADS hold and gain persisted")
-	check(b.data.auto_scale, "Fresh settings keep the automatic 3D budget")
+	check(b.data.auto_scale and b.data.quality == Preferences.Quality.HIGH, "High quality and automatic budget persist")
 	check(Preferences.fit_scale(Vector2i(960,540),0) == 1.0
-		and Preferences.fit_scale(Vector2i(1280,720),0) == 1.0, "No upsampling on small windows")
-	check(is_equal_approx(Preferences.fit_scale(Vector2i(3840,2160),0),1.0/3.0)
-		and Preferences.fit_scale(Vector2i(3840,2160),1) == 0.5,"Separate 4K 3D budgets")
+		and Preferences.fit_scale(Vector2i(1280,720),0) == 0.75, "Office profile at native and 75% resolution")
+	check(Preferences.fit_scale(Vector2i(3840,2160),0) == 0.25
+		and is_equal_approx(Preferences.fit_scale(Vector2i(3840,2160),1),5.0/12.0)
+		and is_equal_approx(Preferences.fit_scale(Vector2i(3840,2160),2),2.0/3.0), "Separate 4K 3D budgets")
 	var tall := Vector2i(2560,1600)
 	var ratio := Preferences.fit_scale(tall,0)
-	check(absf(tall.x*tall.y*ratio*ratio-1280*720) < 1, "16:10 preserves area budget")
+	check(absf(tall.x*tall.y*ratio*ratio-960*540) < 1, "16:10 preserves area budget")
+	a.data.quality = Preferences.Quality.MEDIUM
 	var prior := a.data.duplicate(true)
 	prior.erase("auto_scale")
 	prior.version = 2
@@ -94,7 +97,7 @@ func _settings_file() -> void:
 	v2.store_string(JSON.stringify(prior))
 	v2.close()
 	b.load_file(path)
-	check(not b.data.auto_scale and is_equal_approx(b.data.scale,0.65), "Legacy fixed resolution preserved")
+	check(b.data.quality == Preferences.Quality.MEDIUM and not b.data.auto_scale and is_equal_approx(b.data.scale,0.65), "Legacy fixed resolution preserved")
 	check(b.data.keys.focus == KEY_1 and b.data.keys.primary == KEY_4 and b.data.keys.blade == KEY_3, "Preserve occupied legacy slot key")
 	var old := a.data.duplicate(true)
 	for action in Weapons.SLOT_KEYS:

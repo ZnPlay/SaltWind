@@ -29,7 +29,8 @@ func navigation_ready() -> bool:
 	return NavigationServer3D.map_get_closest_point_owner(map, layout.center("A")) == $Navigation.get_rid()
 
 
-func show_medium_detail(enabled: bool) -> void:
+func apply_quality(quality: int) -> void:
+	var enabled := quality != Preferences.Quality.LOW
 	# Load the optional lightmap only on demand. Keeping a direct dependency
 	# in the packed scene would upload it even on the default low preset.
 	var light: LightmapGI = $Lightmap
@@ -44,10 +45,10 @@ func show_medium_detail(enabled: bool) -> void:
 		$Masonry.material_override = null
 	light.visible = enabled
 	$Detail.visible = enabled
-	# Ground, facade silhouettes and landmarks persist on both presets.
+	# Ground, facade silhouettes and landmarks persist on all presets.
 	# The cache already contains the fixed afternoon light. No shadow pass on low.
 	for trim: MeshInstance3D in $Fittings.get_children():
-		trim.visibility_range_end = 35.0 if enabled else 16.0
+		trim.visibility_range_end = [10.0, 28.0, 52.0][quality]
 		trim.visibility_range_end_margin = 3.0
 		trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for front: MeshInstance3D in $Facades.get_children():
