@@ -1,8 +1,49 @@
-# 白井市集　0.7.1 效能報告
+# 白井市集　0.8.0 效能報告
 
-**Godot 4.8.stable.official.6b1d9928d Standard　｜　Windows x64 Release　｜　whitewell_v1　｜　seed 42001**
+**原生 Windows 及 Mac 的 FPS 待驗。** 在這部沒有實體 GPU 的 Linux 測試機上，透過 Wine 10 執行 Windows x64 Release。低畫質 1280 × 720 的 12 輪平均幀率為 **12.15–18.90 FPS**，p95 幀時間為 **63.48–103.84 ms**。軟體繪圖沒有達到 30 FPS，無法用來判定 Intel 或 Apple 內顯的實際表現。
 
-**在 Wine 10 搭配 CPU 軟體渲染下未達 30 FPS，原生 Windows 與 Mac 的結果待驗。** 1280 × 720、低畫質共 12 輪，平均幀率介於 3.95–9.88 FPS，p95 為 141.40–406.17 ms。若本機畫面不順，可先選低畫質、降低 3D 解析度，再比較預設與 Compatibility 模式。
+- 本次採用 Godot 4.8.stable.official.6b1d9928d Standard、白井市集 `whitewell_v1`、seed 42001。兩版各跑 12 輪相同的低畫質移動路線。12 組配對的平均 FPS 全部上升，增幅中位數為 75.9%。p95 幀時間也全部縮短，降幅中位數為 43.8%。
+- [直接比較新舊版](#新舊玩家包的低畫質對照) · [各輪 FPS 與逐幀 CSV](#080-逐輪結果) · [原生參考機](#原生參考機) · [如何重測](#如何在參考機重測) · [原始 0.7.1 測試](M71-PERFORMANCE.md)
+
+## 一般電腦建議設定
+
+1. **先選「低畫質」和「自動」3D 解析度**。第一次安裝預設使用這組設定。從 0.7.1 或較早版本升級會保留既有的手動比例，請在「設定」中按「自動」並套用。改動圖形設定時可以保留自己的按鍵和音量。
+2. 自動縮放會根據視窗大小限制 3D 的像素數。低畫質約 92 萬像素，中畫質約 207 萬像素，小視窗不放大。4K 視窗在低畫質自動縮放時，3D 渲染像素約為原來的九分之一，HUD 仍以視窗尺寸繪製。只有改變視窗或套用設定時重算比例，對局中幀率下降不會自動再縮小。[視窗、準星和 3D 比例測試](QA.md#對局中縮放與開鏡)。
+3. 若 1280 × 720 視窗仍不順，可關閉自動後調至 75% 或 50%。在 4K 視窗手動選 50% 仍有 1920 × 1080，反而高於低畫質自動值。若遇到舊驅動程式問題，可試同一資料夾的 `Compatibility.cmd` 或 `Compatibility.command`。兩種模式的實際快慢取決於顯示卡和驅動。
+4. 低畫質用預先計算的牆面和地面日照、簡化的接觸陰影、遠景 LOD 和成批繪製的門窗。只有中畫質才載入 LightmapGI、兩張法線紋理並啟用即時近景陰影。Mobile 中畫質另開 FXAA。低畫質會看見細線鋸齒及小物件切換。兩級都保留 9 名 Bot、每秒 60 個物理步的設定、完整的命中和導航規則。
+
+[低、中畫質畫面和素材說明](ART.md) · [操作與下載](../README.md) · [80 次再戰及記憶體測試](QA.md#反覆切換畫質與資源)
+
+## 新舊玩家包的低畫質對照
+
+固定 1280 × 720、3D 100%、5 對 5。用兩版的 ZIP 交錯執行，在此環境重新建立基準。每列為三輪中位數。**平均 FPS 愈高愈好，p95 幀時間愈低愈好**。當 p95 為 40 ms，約 95% 的測量間隔不超過 40 ms。表內變化率依未四捨五入的中位數計算。
+
+| renderer / 模式 | 平均 FPS，0.7.1 → 0.8.0 | FPS 變化 | p95 ms，0.7.1 → 0.8.0 | p95 變化 |
+|---|---:|---:|---:|---:|
+| Mobile / 死鬥 | 7.39 → 13.02 | +76.1% | 173.54 → 92.66 | -46.6% |
+| Mobile / 爆破 | 6.83 → 12.62 | +84.8% | 182.20 → 95.23 | -47.7% |
+| GL / 死鬥 | 10.80 → 18.67 | +73.0% | 116.03 → 64.26 | -44.6% |
+| GL / 爆破 | 10.71 → 18.37 | +71.5% | 116.94 → 69.05 | -40.9% |
+
+[12 組逐對比較](evidence/v08/paired.csv)列出相鄰兩次執行、各自的 CPU steal 和實際變化率。逐對百分比的中位數與先取三輪中位數再比較的上表，兩者算法不同。40 次執行的 CPU steal 介於 4.14% 和 12.30%。虛擬主機負載、快取與軟體驅動均會改變計時。相同場景的繪製呼叫、圖元以及貼圖用量另列於[固定視角](#相同視角的繪製成本)。
+
+### 新版的畫質與解析度
+
+以下各格為「平均 FPS / p95 ms」。前兩欄為各三輪的中位數。最後一欄保留視窗和介面，只有 3D 降到 640 × 360，每組只有一輪，作為診斷。比較兩級畫質時鎖定相同尺寸，與全螢幕自動縮放時的情況有別。
+
+| renderer / 模式 | 低 100% | 中 100% | 低 50% |
+|---|---:|---:|---:|
+| Mobile / 死鬥 | 13.02 / 92.66 | 6.62 / 219.66 | 25.07 / 52.14 |
+| Mobile / 爆破 | 12.62 / 95.23 | 6.89 / 169.46 | 23.34 / 54.92 |
+| GL / 死鬥 | 18.67 / 64.26 | 11.45 / 107.70 | 29.54 / 42.86 |
+| GL / 爆破 | 18.37 / 69.05 | 11.25 / 109.35 | 26.74 / 53.39 |
+
+### 如何解讀這些數字
+
+- 同一台測試機的 12 組低畫質對照中，0.8.0 每一組的 p95、p99、最長幀和首次進場時間都縮短。初次顯示選單則只有 7 組較快。新版低畫質最長的一幀仍達到 250.42 ms。全部 22,141 個間隔中，有 18,334 個超過 50 ms，仍可感受到明顯的卡頓。
+- 固定 1280 × 720，開啟中畫質後，四組平均 FPS 的中位數分別比低畫質低 38.7% 至 49.2%。因此一般電腦先用低畫質。兩級的遊戲規則、Bot 人數與更新頻率相同。
+- 低畫質的 3D 降為 640 × 360 後，在這四次額外測量中平均為 23.34 至 29.54 FPS。12,563 個間隔中有 665 個超過 50 ms，約 5.3%。遠處輪廓會較模糊。這組數字只供調整解析度時參考，尚無法證明穩定 30 FPS。
+- 下一步優先測試 Iris Xe 和 Intel Mac 的低畫質，記下各輪 p95 與第一次看到材質時的長幀。若 50% 與 100% 的幀率很接近，先檢查 CPU 的繪製提交、動畫與導航。若主要瓶頸在像素處理，再評估材質和解析度。保留完整對戰規模。
 
 ## 原生參考機
 
@@ -15,150 +56,218 @@
 | macOS 13+，M1、8 GB | Mobile / Metal | 低，1600 × 900 | 60 | 20 ms | 待驗 |
 | macOS 13+，Intel Mac、Iris Plus、16 GB | Compatibility / OpenGL | 低，1280 × 720 | 30 | 40 ms | 待驗 |
 
-## 本次實測環境與方法
+## 相同視角的繪製成本
 
-- Debian 13.7 x86_64，Intel Xeon Platinum 8573C，4 vCPU 配額、16 GiB RAM、Xvfb、Wine 10、Mesa 25.0.7、LLVM 19.1.7。Compatibility 使用 OpenGL 4.5 llvmpipe，Mobile 使用 Vulkan 1.4.305 lavapipe。兩者都由 CPU 軟體渲染。Windows 版報表的系統版本及 RAM 由 Wine 回報，不用於硬體認證。無法取得主機電源狀態。音效送到 Dummy 驅動。
-- 從玩家 ZIP 解壓實際的 `Saltwind.exe` 和 `Saltwind.pck`，用有視窗的 Release 測試，遊戲專用效能模式在前景執行。不使用 `--fixed-fps`、`--headless` 或 `--quick`。進場完成、準備倒數結束後暖機 30 秒，採樣至少 120 秒。關閉 VSync 與 FPS 上限，固定縮放。進場與暖機的最慢幀另列，與正式採樣分開。每輪另開程序，驅動快取可能沿用。
-- [BenchmarkRun](../game/benchmark.gd) 以玩家欄位從西廊 W 出發，依序經中庭 M 的井座旁、A、B 再回到 W。保留 9 名 Bot、HUD、移動、開鏡、補充能量、特效及互動音效。控制器保護玩家鏡頭，死鬥不提前結算。爆破保持 9 名 Bot 在場，若 14 秒仍未啟動，由[量測專用規則](../game/match/benchmark_demolition.gd)啟動區域，重複進入目標階段。玩家一般對局與規則驗收不走此流程。
-- 以 `RenderingServer.frame_post_draw` 回呼及 `Time.get_ticks_usec()` 取相鄰幀的實際時間差，以記憶體緩衝後一次寫出。平均 FPS = 間隔數 ÷ 總秒數。p95、p99 為排序後由第 1 個起算，取間隔數乘比例再無條件進位的位置。長幀只計嚴格大於 50 ms 的間隔。未取得獨立 GPU 時間或實體顯示延遲。
-- 幀率過低時，Godot 單幀可補算的物理步有限，畫面時鐘有機會慢於真實時間。報表依真實時間採樣，記下 `tick`、`visited` 和 `visits_before_sample`，必須在採樣期間依序到過四個區域。數據檢查另核對 9 名 Bot、玩家事件、爆破啟動、相同視窗、幀間隔及統計量。全程比對玩家設定檔雜湊。
+在兩版的同一個位置、相同視角及相同角色配置取樣。各輪保留開局時的 10 人、裝備和 HUD，凍結物理推進。每格為 **0.7.1 → 0.8.0** 的三輪中位數。每輪每個鏡位記錄 60 個間隔。貼圖欄是 Godot 監測到的整體貼圖記憶體，會隨渲染方式及已載入的資源改變。圖元及繪製呼叫計入完整影格內的角色和介面。
 
-## Release 逐輪結果
+| renderer | 鏡位 | 繪製呼叫 | 圖元 | 貼圖 MiB | 平均 ms | p95 ms |
+|---|---|---:|---:|---:|---:|---:|
+| GL | 西廊 | 174 → 150 | 216,267 → 80,586 | 46.85 → 40.95 | 97.03 → 58.58 | 105.29 → 65.13 |
+| GL | 開鏡 | 149 → 136 | 208,791 → 75,878 | 46.85 → 40.95 | 95.26 → 58.51 | 112.20 → 65.21 |
+| GL | CT 起點 | 205 → 172 | 229,441 → 85,461 | 46.85 → 40.95 | 111.10 → 60.67 | 129.07 → 67.87 |
+| GL | A 點 | 84 → 78 | 165,413 → 42,644 | 46.85 → 40.95 | 69.11 → 40.03 | 76.79 → 46.81 |
+| GL | B 點 | 84 → 80 | 160,771 → 43,152 | 46.85 → 40.95 | 66.75 → 43.16 | 78.11 → 52.35 |
+| Mobile | 西廊 | 174 → 150 | 216,267 → 80,586 | 58.26 → 44.45 | 144.49 → 83.71 | 161.31 → 99.76 |
+| Mobile | 開鏡 | 149 → 136 | 208,791 → 75,878 | 58.26 → 44.45 | 151.82 → 89.53 | 178.22 → 102.75 |
+| Mobile | CT 起點 | 205 → 172 | 229,441 → 85,461 | 58.26 → 44.45 | 155.93 → 87.98 | 182.07 → 100.44 |
+| Mobile | A 點 | 84 → 78 | 165,413 → 42,644 | 58.26 → 44.45 | 99.77 → 63.40 | 114.52 → 80.10 |
+| Mobile | B 點 | 84 → 80 | 160,771 → 43,152 | 58.26 → 44.45 | 96.72 → 62.72 | 117.34 → 75.05 |
 
-原訂 28 輪全數完成。前 24 輪使用 100% 的 3D 解析度，最後 4 輪作為降低解析度的對照。GL 代表 Compatibility。每輪均在固定視窗中通過至少 5 個路線節點。合計採樣 3,363.54 秒，記錄 22,097 個幀間隔，超過 50 ms 的有 21,928 個。每次執行前後均核對設定檔未被修改。
+[60 組鏡位數據](evidence/v08/views/summary.csv) · [3,600 個間隔](evidence/v08/views/timing.csv) · [排程](evidence/v08/views/scheduler.csv)
 
-[逐幀重算結果](evidence/m71/frame-check.txt)與遊戲輸出的統計量相符。另以 6 輪 Compatibility、低畫質、1280 × 720 的資料測試 Iris Xe 判斷邏輯，檢查程式[正確拒絕軟體渲染](evidence/m71/renderer-check.txt)並回傳 1。這些計算可驗證報表的完整性，不能替代硬體認證。
+全圖的原始三角形數（含偵錯用網格）從 215,842 降至 95,132，減少 55.9%。這是整份資源的規模。每幀送出的圖元另受鏡位、遮蔽、批次、LOD、角色和介面影響。要判斷對局中的幀率，請看 Windows Release 的移動測試。
 
-| 記錄 | renderer | 畫質 | 3D | 模式 | 間隔數 | 平均 FPS | p95 ms | p99 ms | 最長 ms | > 50 ms |
-|---|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| [01 JSON](evidence/m71/frames/tdm-mobile-1.json) · [CSV](evidence/m71/frames/tdm-mobile-1.csv) | Mobile | 低 | 1280 × 720 | 死鬥 | 535 | 4.453 | 345.625 | 420.510 | 831.693 | 535 |
-| [02 JSON](evidence/m71/frames/tdm-mobile-2.json) · [CSV](evidence/m71/frames/tdm-mobile-2.csv) | Mobile | 低 | 1280 × 720 | 死鬥 | 616 | 5.129 | 319.806 | 371.958 | 536.399 | 616 |
-| [03 JSON](evidence/m71/frames/tdm-mobile-3.json) · [CSV](evidence/m71/frames/tdm-mobile-3.csv) | Mobile | 低 | 1280 × 720 | 死鬥 | 546 | 4.542 | 341.343 | 411.597 | 555.010 | 546 |
-| [04 JSON](evidence/m71/frames/demolition-mobile-1.json) · [CSV](evidence/m71/frames/demolition-mobile-1.csv) | Mobile | 低 | 1280 × 720 | 爆破 | 732 | 6.098 | 269.885 | 330.015 | 446.215 | 732 |
-| [05 JSON](evidence/m71/frames/demolition-mobile-2.json) · [CSV](evidence/m71/frames/demolition-mobile-2.csv) | Mobile | 低 | 1280 × 720 | 爆破 | 610 | 5.077 | 333.703 | 411.313 | 491.085 | 610 |
-| [06 JSON](evidence/m71/frames/demolition-mobile-3.json) · [CSV](evidence/m71/frames/demolition-mobile-3.csv) | Mobile | 低 | 1280 × 720 | 爆破 | 474 | 3.948 | 406.165 | 623.157 | 845.365 | 474 |
-| [07 JSON](evidence/m71/frames/tdm-gl-1.json) · [CSV](evidence/m71/frames/tdm-gl-1.csv) | GL | 低 | 1280 × 720 | 死鬥 | 903 | 7.523 | 239.347 | 310.090 | 376.312 | 903 |
-| [08 JSON](evidence/m71/frames/tdm-gl-2.json) · [CSV](evidence/m71/frames/tdm-gl-2.csv) | GL | 低 | 1280 × 720 | 死鬥 | 739 | 6.157 | 269.848 | 360.508 | 664.839 | 739 |
-| [09 JSON](evidence/m71/frames/tdm-gl-3.json) · [CSV](evidence/m71/frames/tdm-gl-3.csv) | GL | 低 | 1280 × 720 | 死鬥 | 1,186 | 9.879 | 141.395 | 184.147 | 257.200 | 1,186 |
-| [10 JSON](evidence/m71/frames/demolition-gl-1.json) · [CSV](evidence/m71/frames/demolition-gl-1.csv) | GL | 低 | 1280 × 720 | 爆破 | 908 | 7.565 | 229.772 | 329.113 | 545.321 | 908 |
-| [11 JSON](evidence/m71/frames/demolition-gl-2.json) · [CSV](evidence/m71/frames/demolition-gl-2.csv) | GL | 低 | 1280 × 720 | 爆破 | 1,163 | 9.686 | 146.094 | 208.028 | 275.459 | 1,163 |
-| [12 JSON](evidence/m71/frames/demolition-gl-3.json) · [CSV](evidence/m71/frames/demolition-gl-3.csv) | GL | 低 | 1280 × 720 | 爆破 | 1,109 | 9.236 | 168.477 | 279.522 | 371.546 | 1,109 |
-| [13 JSON](evidence/m71/frames/tdm-mobile-medium-1.json) · [CSV](evidence/m71/frames/tdm-mobile-medium-1.csv) | Mobile | 中 | 1280 × 720 | 死鬥 | 690 | 5.747 | 226.919 | 292.861 | 380.663 | 690 |
-| [14 JSON](evidence/m71/frames/tdm-mobile-medium-2.json) · [CSV](evidence/m71/frames/tdm-mobile-medium-2.csv) | Mobile | 中 | 1280 × 720 | 死鬥 | 661 | 5.503 | 261.928 | 340.377 | 434.565 | 661 |
-| [15 JSON](evidence/m71/frames/tdm-mobile-medium-3.json) · [CSV](evidence/m71/frames/tdm-mobile-medium-3.csv) | Mobile | 中 | 1280 × 720 | 死鬥 | 724 | 6.027 | 212.182 | 257.820 | 356.430 | 724 |
-| [16 JSON](evidence/m71/frames/demolition-mobile-medium-1.json) · [CSV](evidence/m71/frames/demolition-mobile-medium-1.csv) | Mobile | 中 | 1280 × 720 | 爆破 | 538 | 4.477 | 372.874 | 483.374 | 543.494 | 538 |
-| [17 JSON](evidence/m71/frames/demolition-mobile-medium-2.json) · [CSV](evidence/m71/frames/demolition-mobile-medium-2.csv) | Mobile | 中 | 1280 × 720 | 爆破 | 715 | 5.955 | 208.581 | 262.868 | 331.623 | 715 |
-| [18 JSON](evidence/m71/frames/demolition-mobile-medium-3.json) · [CSV](evidence/m71/frames/demolition-mobile-medium-3.csv) | Mobile | 中 | 1280 × 720 | 爆破 | 725 | 6.035 | 207.761 | 232.719 | 293.849 | 725 |
-| [19 JSON](evidence/m71/frames/tdm-gl-medium-1.json) · [CSV](evidence/m71/frames/tdm-gl-medium-1.csv) | GL | 中 | 1280 × 720 | 死鬥 | 335 | 2.785 | 489.841 | 573.934 | 624.275 | 335 |
-| [20 JSON](evidence/m71/frames/tdm-gl-medium-2.json) · [CSV](evidence/m71/frames/tdm-gl-medium-2.csv) | GL | 中 | 1280 × 720 | 死鬥 | 354 | 2.942 | 422.541 | 504.341 | 616.558 | 354 |
-| [21 JSON](evidence/m71/frames/tdm-gl-medium-3.json) · [CSV](evidence/m71/frames/tdm-gl-medium-3.csv) | GL | 中 | 1280 × 720 | 死鬥 | 345 | 2.867 | 453.821 | 557.546 | 606.271 | 345 |
-| [22 JSON](evidence/m71/frames/demolition-gl-medium-1.json) · [CSV](evidence/m71/frames/demolition-gl-medium-1.csv) | GL | 中 | 1280 × 720 | 爆破 | 321 | 2.668 | 574.417 | 697.888 | 816.510 | 321 |
-| [23 JSON](evidence/m71/frames/demolition-gl-medium-2.json) · [CSV](evidence/m71/frames/demolition-gl-medium-2.csv) | GL | 中 | 1280 × 720 | 爆破 | 312 | 2.592 | 635.127 | 867.561 | 1003.012 | 312 |
-| [24 JSON](evidence/m71/frames/demolition-gl-medium-3.json) · [CSV](evidence/m71/frames/demolition-gl-medium-3.csv) | GL | 中 | 1280 × 720 | 爆破 | 329 | 2.739 | 525.331 | 631.615 | 818.130 | 329 |
-| [25 JSON](evidence/m71/frames/tdm-mobile-half.json) · [CSV](evidence/m71/frames/tdm-mobile-half.csv) | Mobile | 低 | 640 × 360 | 死鬥 | 1,474 | 12.279 | 138.426 | 166.972 | 274.034 | 1,474 |
-| [26 JSON](evidence/m71/frames/demolition-mobile-half.json) · [CSV](evidence/m71/frames/demolition-mobile-half.csv) | Mobile | 低 | 640 × 360 | 爆破 | 1,551 | 12.919 | 118.426 | 185.168 | 352.317 | 1,551 |
-| [27 JSON](evidence/m71/frames/tdm-gl-half.json) · [CSV](evidence/m71/frames/tdm-gl-half.csv) | GL | 低 | 640 × 360 | 死鬥 | 1,819 | 15.158 | 89.356 | 122.237 | 276.166 | 1,685 |
-| [28 JSON](evidence/m71/frames/demolition-gl-half.json) · [CSV](evidence/m71/frames/demolition-gl-half.csv) | GL | 低 | 640 × 360 | 爆破 | 1,683 | 14.024 | 108.590 | 153.867 | 217.865 | 1,648 |
+### 低畫質的遮蔽與批次
 
-### 首次畫面與路徑
+另以 [profile_market.gd](../tools/profile_market.gd) 在相同的 Linux 版 Godot 4.8 和 1280 × 720 視窗切換單一變因。測低畫質時把分區的顯示距離緩衝設為零，以免在固定位置繼承上個鏡位狀態。每次等待 7 幀，再取 36 個間隔。前三欄讀值表示「繪製呼叫 / 圖元」。拆分時把相同裝飾切成數個網格，保留材質、邊界和三角形總數。末欄重複測量預設值，顯示本環境的計時波動。
 
-啟動欄為 Godot 計時起點至首次選單畫面。進場欄為收到開局要求至首次離開 Loading 的畫面，不含完整 3 秒準備。進場最慢幀則涵蓋 Loading 和 Ready。各欄單位為 ms，最右欄是正式採樣內通過的路線節點數。
-
-| 同一輪次 | 啟動 | 進場 | 進場最慢幀 | 暖機最慢幀 | 採樣秒數 | 路線節點 |
-|---|---:|---:|---:|---:|---:|---:|
-| 01 Mobile 低 100% 死鬥 | 2,780.22 | 3,399.61 | 3,358.57 | 418.80 | 120.13 | 9 |
-| 02 Mobile 低 100% 死鬥 | 2,969.64 | 3,017.06 | 2,850.93 | 297.64 | 120.11 | 11 |
-| 03 Mobile 低 100% 死鬥 | 2,744.66 | 3,711.86 | 3,683.11 | 469.92 | 120.21 | 10 |
-| 04 Mobile 低 100% 爆破 | 4,183.69 | 4,686.09 | 4,643.59 | 304.98 | 120.04 | 12 |
-| 05 Mobile 低 100% 爆破 | 2,587.70 | 3,110.54 | 3,069.51 | 390.33 | 120.14 | 11 |
-| 06 Mobile 低 100% 爆破 | 4,236.96 | 3,279.17 | 3,212.47 | 448.65 | 120.06 | 8 |
-| 07 GL 低 100% 死鬥 | 2,226.48 | 1,132.84 | 1,089.97 | 750.12 | 120.03 | 14 |
-| 08 GL 低 100% 死鬥 | 2,717.52 | 1,408.93 | 803.95 | 422.65 | 120.03 | 12 |
-| 09 GL 低 100% 死鬥 | 2,006.94 | 991.60 | 654.25 | 201.28 | 120.05 | 16 |
-| 10 GL 低 100% 爆破 | 1,869.83 | 1,357.84 | 913.71 | 398.12 | 120.02 | 14 |
-| 11 GL 低 100% 爆破 | 2,271.64 | 1,207.48 | 1,168.91 | 400.84 | 120.07 | 15 |
-| 12 GL 低 100% 爆破 | 1,665.70 | 1,115.12 | 625.24 | 301.01 | 120.08 | 15 |
-| 13 Mobile 中 100% 死鬥 | 2,631.78 | 3,179.31 | 3,157.01 | 279.36 | 120.06 | 12 |
-| 14 Mobile 中 100% 死鬥 | 3,277.97 | 3,171.00 | 3,135.28 | 350.55 | 120.12 | 12 |
-| 15 Mobile 中 100% 死鬥 | 2,397.70 | 2,912.35 | 1,536.37 | 232.87 | 120.12 | 13 |
-| 16 Mobile 中 100% 爆破 | 2,490.63 | 3,290.31 | 1,830.10 | 825.31 | 120.16 | 9 |
-| 17 Mobile 中 100% 爆破 | 2,684.69 | 2,925.72 | 2,899.25 | 318.79 | 120.07 | 12 |
-| 18 Mobile 中 100% 爆破 | 2,848.95 | 2,888.77 | 2,858.06 | 423.57 | 120.14 | 13 |
-| 19 GL 中 100% 死鬥 | 3,803.60 | 2,226.78 | 2,184.76 | 633.22 | 120.30 | 5 |
-| 20 GL 中 100% 死鬥 | 2,968.15 | 2,404.21 | 2,343.39 | 1,138.08 | 120.31 | 5 |
-| 21 GL 中 100% 死鬥 | 1,966.31 | 1,428.70 | 805.02 | 706.14 | 120.35 | 5 |
-| 22 GL 中 100% 爆破 | 1,967.79 | 1,434.27 | 1,408.19 | 548.78 | 120.33 | 5 |
-| 23 GL 中 100% 爆破 | 1,655.21 | 1,382.64 | 771.96 | 553.15 | 120.38 | 5 |
-| 24 GL 中 100% 爆破 | 1,985.47 | 1,412.43 | 1,392.68 | 1,081.88 | 120.13 | 6 |
-| 25 Mobile 低 50% 死鬥 | 2,799.48 | 3,938.63 | 3,910.71 | 142.74 | 120.04 | 16 |
-| 26 Mobile 低 50% 爆破 | 2,848.56 | 3,531.84 | 3,487.59 | 158.15 | 120.05 | 15 |
-| 27 GL 低 50% 死鬥 | 1,691.06 | 858.90 | 831.02 | 223.86 | 120.00 | 16 |
-| 28 GL 低 50% 爆破 | 1,490.63 | 1,101.59 | 647.01 | 125.08 | 120.00 | 15 |
-
-### 判讀與後續調整
-
-下表以每種模式與 renderer 的 3 輪成績分別取平均 FPS 的中位數和 p95 的中位數。50% 對照採相同的低畫質、視窗和介面，內部 3D 改為 640 × 360，各測 1 輪。最右欄比較 50% 的平均 FPS 和低畫質 100% 的中位數。單輪數據見上表，判斷參考機能否通過時需要每一輪的原始結果。
-
-| Renderer | 模式 | 低畫質 FPS / p95 ms | 中畫質 FPS / p95 ms | 低畫質 50% FPS / p95 ms | 降低 3D 解析度後的 FPS 倍數 |
+| renderer | 鏡位 | 關閉遮蔽 | 保留遮蔽與批次 | 保留遮蔽、拆分裝飾 | 預設首測 / 複測 ms |
 |---|---|---:|---:|---:|---:|
-| Mobile | 死鬥 | 4.54 / 341.34 | 5.75 / 226.92 | 12.28 / 138.43 | 2.70× |
-| Mobile | 爆破 | 5.08 / 333.70 | 5.95 / 208.58 | 12.92 / 118.43 | 2.54× |
-| Compatibility | 死鬥 | 7.52 / 239.35 | 2.87 / 453.82 | 15.16 / 89.36 | 2.01× |
-| Compatibility | 爆破 | 9.24 / 168.48 | 2.67 / 574.42 | 14.02 / 108.59 | 1.52× |
+| Mobile | 西廊 | 135 / 73,152 | 109 / 68,996 | 118 / 68,996 | 76.66 / 73.98 |
+| Mobile | CT 起點 | 153 / 94,777 | 152 / 93,579 | 152 / 93,579 | 93.46 / 88.94 |
+| Mobile | 拱廊 | 122 / 87,551 | 63 / 55,212 | 69 / 55,212 | 73.44 / 72.54 |
+| GL | 西廊 | 135 / 73,152 | 109 / 68,996 | 118 / 68,996 | 54.89 / 54.38 |
+| GL | CT 起點 | 153 / 94,777 | 152 / 93,579 | 152 / 93,579 | 65.88 / 90.00 |
+| GL | 拱廊 | 122 / 87,551 | 63 / 55,212 | 69 / 55,212 | 71.20 / 46.27 |
 
-- 低畫質降低 3D 解析度時，4 組的幀率都提升。最好的對照為 15.16 FPS、p95 89.36 ms，仍低於參考機最低要求。這說明軟體渲染的像素處理有相當成本。無法從這台機器推算真實 GPU 的幀率。
-- Compatibility 在中畫質下變慢。Mobile 的中畫質反而比低畫質快，但兩批的[虛擬機 CPU 排程](evidence/m71/scheduler.csv)有明顯差別。Mobile 的 6 輪低畫質在遊戲程序執行期間，Linux `/proc/stat` 記錄的 CPU steal time 比例中位數為 21.72%，6 輪中畫質為 9.58%。這是虛擬機等待主機提供 CPU 的時間比例，涵蓋遊戲啟動和關閉，屬於整個環境。各組的差異可能同時受渲染設定及排程波動影響。
-- 進場最慢的一幀為 4,643.59 ms。正式採樣最慢的一幀為 1,003.01 ms。進場的重點是素材上傳與 shader 準備。原生驗收時應分開記錄冷啟動和已有快取兩種情況。若硬體上同樣出現長幀，可依序檢查陰影、透明材質疊畫、抗鋸齒與可見距離，保留角色及目標的辨識度。若降解析度無效，再用 CPU profiler 檢查尋路、感知和逐幀配置。每次單獨修改並重測。
+拱廊的可見範圍窄，開啟遮蔽剔除後兩種 renderer 的繪製呼叫都從 122 降為 63，CT 起點則只有 153 降為 152。將西廊的裝飾分開繪製會從 109 次增為 118 次，提交圖元相同，因此保留批次及遮蔽剔除。GL 的拱廊和 CT 起點兩次預設計時差異較大，這些短測的毫秒數主要供診斷。
 
-## 追加檢查
+[Compatibility 低畫質](evidence/v08/views/scene-gl_compatibility.csv) · [Mobile 低畫質](evidence/v08/views/scene-mobile.csv) · [排程](evidence/v08/views/controls-scheduler.csv)
 
-### 改變測試順序
+### 中畫質的西廊
 
-原本 28 輪先跑低畫質，再跑中畫質。為了釐清 Vulkan 的結果，使用相同的 Windows Release 和測試參數，在 1280 × 720 的 Mobile 上另做 4 對比較。每個模式有一對先低後中、另一對先中後低。每次都重新啟動，暖機至少 30 秒，再採樣 120 秒。這 8 輪有[獨立的逐幀檢查](evidence/m71/quality/paired.txt)和[排程資訊](evidence/m71/quality/scheduling.csv)，與前面 28 輪分開。
+在中畫質先測預設，再依序只改一個選項。各欄為 13 個間隔的平均毫秒數。這些短測用來找出後續優先檢查的項目。各組共享相同記憶體快取，停用 LightmapGI 的組別只隱藏光照。真正切換低畫質時會釋放中畫質專用資源，另見[再戰與資源紀錄](QA.md#反覆切換畫質與資源)。
 
-| 順序 | 模式 | 畫質 | 平均 FPS | p95 ms | p99 ms | 最長 ms | > 50 ms | 節點 | CPU steal % |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| [1 JSON](evidence/m71/quality/paired/tdm-mobile-low-1.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-low-1.csv) | 死鬥 | 低 | 7.347 | 179.092 | 218.985 | 272.639 | 882 | 15 | 6.37 |
-| [2 JSON](evidence/m71/quality/paired/tdm-mobile-medium-1.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-medium-1.csv) | 死鬥 | 中 | 6.408 | 195.452 | 228.928 | 358.952 | 770 | 14 | 5.57 |
-| [3 JSON](evidence/m71/quality/paired/demolition-mobile-medium-1.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-medium-1.csv) | 爆破 | 中 | 6.117 | 200.600 | 230.930 | 298.238 | 735 | 12 | 7.08 |
-| [4 JSON](evidence/m71/quality/paired/demolition-mobile-low-1.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-low-1.csv) | 爆破 | 低 | 6.710 | 203.112 | 274.013 | 454.949 | 806 | 14 | 8.56 |
-| [5 JSON](evidence/m71/quality/paired/tdm-mobile-medium-2.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-medium-2.csv) | 死鬥 | 中 | 5.900 | 225.256 | 282.222 | 365.860 | 708 | 12 | 9.39 |
-| [6 JSON](evidence/m71/quality/paired/tdm-mobile-low-2.json) · [CSV](evidence/m71/quality/paired/tdm-mobile-low-2.csv) | 死鬥 | 低 | 6.742 | 191.626 | 229.480 | 292.513 | 810 | 15 | 9.75 |
-| [7 JSON](evidence/m71/quality/paired/demolition-mobile-low-2.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-low-2.csv) | 爆破 | 低 | 6.480 | 215.094 | 295.903 | 373.132 | 778 | 14 | 10.41 |
-| [8 JSON](evidence/m71/quality/paired/demolition-mobile-medium-2.json) · [CSV](evidence/m71/quality/paired/demolition-mobile-medium-2.csv) | 爆破 | 中 | 6.173 | 200.337 | 259.628 | 362.271 | 741 | 12 | 6.89 |
+| renderer | 預設 | 隱藏 LightmapGI | 簡化石牆 | 關閉即時陰影 | 50% 解析度 | 預設複測 |
+|---|---:|---:|---:|---:|---:|---:|
+| Mobile | 135.67 | 135.94 | 118.44 | 115.98 | 75.92 | 138.71 |
+| GL | 83.80 | 84.12 | 73.84 | 65.46 | 60.64 | 85.27 |
 
-8 輪共採樣 960.74 秒，6,230 個間隔。每對都是低畫質的平均 FPS 較高。這次低與中畫質各 4 輪的平均 FPS 中位數分別為 6.73 和 6.15。p95 在死鬥的兩對都是低畫質較短，在爆破的兩對則是中畫質較短。先前中畫質平均幀率較高的現象無法穩定重現。考慮到排程、不同路段的可見物件和每輪的幀數均有差異，保留預設的低畫質。
+兩種 renderer 以 50% 解析度時的耗時都低於兩次預設計時，關閉即時陰影次之。只隱藏烘焙光照的計時落在預設測量的波動範圍內，因此低畫質卸載 LightmapGI 的主要考量是節省記憶體。
 
-### 固定鏡位拆開比較
+[Compatibility 中畫質](evidence/v08/views/material-gl_compatibility.csv) · [Mobile 中畫質](evidence/v08/views/material-mobile.csv)
 
-以 Godot 4.8 Linux 編輯器檢查一個畫面。凍結在東側 CT 起點，攝影機朝西，10 位角色留在原位。除了低畫質整組，其餘都從中畫質開始，每次只改一項。正序跑一次，再按相反順序跑一次。每次先等 7 幀，再取 36 幀。下表為兩次的平均幀時間，單位 ms，數值愈小愈好。這組資料只用來比較各設定的渲染成本，沒有正常移動與對戰負載。
-
-| 單一變更 | Mobile 平均 ms | Compatibility 平均 ms |
-|---|---:|---:|
-| 低畫質整組 | 146.55 | 111.29 |
-| 中畫質整組 | 175.42 | 425.92 |
-| 中畫質第二次對照 | 169.84 | 407.80 |
-| 中畫質關閉 2× MSAA | 169.07 | 140.47 |
-| 中畫質陰影貼圖改為 1024 | 160.89 | 397.15 |
-| 中畫質角色只留接地陰影 | 177.52 | 397.78 |
-| 中畫質飾件距離從 46 改為 26 m | 172.63 | 398.67 |
-| 中畫質關閉陰影分割混合 | 原已關閉 | 402.97 |
-
-Compatibility 的差異集中在 2× MSAA。只關閉這個選項，正序及反序的每幀平均時間分別降到 142.63 與 138.30 ms。兩次的 draw call 及圖元數與中畫質相同。Mobile 關閉 MSAA 的差異小得多，單獨降低陰影貼圖尺寸帶來的改善較明顯。軟體渲染與真正的 GPU 對多重取樣的成本不同。Intel Mac 及 Windows 內顯若出現同樣的狀況，建議先切回低畫質，後續再用實機比較獨立控制抗鋸齒的效果。
-
-[使用的 GDScript](evidence/m71/quality/compare.gd)沿用專案的 `tools/profile_market.gd` 及同一份場景。原始紀錄包含 [Mobile](evidence/m71/quality/quality-mobile.csv) 及 [Compatibility](evidence/m71/quality/quality-gl_compatibility.csv) 的 draw call、圖元、平均和 p95。匯入專案後，在原始碼根目錄執行下列命令即可重測。請維持 1280 × 720 的視窗。
+在已匯入的 0.8.0 原始專案重測。省略 `-- --materials` 會測三個低畫質鏡位。可將 `mobile` 改為 `gl_compatibility`。CSV 存於 `build/reports/`。
 
 ```sh
-godot --path . --disable-vsync --resolution 1280x720 --audio-driver Dummy --rendering-method mobile --script res://docs/evidence/m71/quality/compare.gd
-godot --path . --disable-vsync --resolution 1280x720 --audio-driver Dummy --rendering-method gl_compatibility --script res://docs/evidence/m71/quality/compare.gd
+godot --path . --resolution 1280x720 --disable-vsync --audio-driver Dummy \
+  --rendering-method mobile --script res://tools/profile_market.gd -- --materials
 ```
 
-## M6 對照與做出的選擇
+## 首頁和暫停時的 CPU 用量
 
-- 保留 1K 材質及預先烘焙的 LightmapGI。西廊固定鏡位在同一個 OpenGL 軟體 renderer，以 1280 × 720、低畫質，等待 7 幀取 13 幀。[光照貼圖 BC6H](evidence/m6/lighting-bc6h.csv) 每幀平均 541.607 ms，關閉光照貼圖為 107.032 ms。只把光照貼圖改為 [RGBH](evidence/m6/lighting-rgbh.csv)，平均 106.618 ms。保留烘焙結果，接受 PCK 增加約 10 MiB。
-- 0.6.0 Windows Release 同一死鬥路線，30 秒暖機、120 秒採樣，各 1 輪。[原設定](evidence/m6/frames/tdm-bc6h-full.json)平均 1.769 FPS、p95 758.289 ms。[50% 比例](evidence/m6/frames/tdm-bc6h-half.json)平均 5.172 FPS、p95 252.037 ms。採 [RGBH 全解析度](evidence/m6/frames/tdm-rgbh-full.json)後平均 8.300 FPS、p95 197.391 ms。這是軟體解碼的改善，硬體支援 BC6H 時的相對成本仍需實測。
-- 另在 Linux Godot 4.8 檢查 20 m 分區合批、遮蔽剔除和投影，保留 [Compatibility](evidence/m6/scene-gl_compatibility.csv) 和 [Mobile](evidence/m6/scene-mobile.csv) 的靜態數據。分開或合併飾件時，三個視角逐一核對圖元總數。建築轉角的飾件合批令 draw call 從 82 降到 67，啟用遮蔽剔除則由 148 降到 67。短測在不同視角及 renderer 有時間波動。這些耗時只供定位，未用於參考機驗收。
-- 低畫質使用接地陰影，保留人物、目標和碰撞。中畫質增加角色完整陰影、遠處的細節與 2× MSAA。調整這些項目後再產生上方 0.7.1 數據。先前資料見 [M3 效能報告](M3-PERFORMANCE.md)。
+用兩版未修改的 Windows x64 Release 另做靜止畫面檢查。使用各自的全新設定、1280 × 720 視窗、低畫質及一般遊戲的預設 VSync。先停在首頁，再進入 CT 對簡單對手的死鬥，按 Esc 暫停。測完按繼續並移動、發射、補充能量，再從暫停選單回到首頁。每種 renderer 在兩個版本各啟動兩次，第二組交換新舊順序。音訊使用 Dummy。
+
+每次先等 2.25 秒，再靜置約 12 秒。讀取 Linux `/proc/<pid>/stat` 的程序使用者及系統 CPU 時間差，除以經過秒數。**1.000 代表占滿一個邏輯核心的時間**，包括同一遊戲程序中的 Wine 和軟體繪圖執行緒，未含其他程序。各欄保留兩次量測，最右欄比較各版兩次的平均值。這項診斷只代表這部虛擬機在特定畫面等待輸入時的消耗，無法推算耗電量、整機負載或遊戲 FPS。
+
+| renderer | 畫面 | 0.7.1 等效核心數 | 0.8.0 等效核心數 | 平均變化 |
+|---|---|---:|---:|---:|
+| Mobile | 首頁 | 3.837、3.870 | 0.025、0.018 | -99.4% |
+| Mobile | 對局暫停 | 3.705、3.675 | 0.019、0.028 | -99.4% |
+| Mobile | 返回首頁 | 3.712、3.874 | 0.032、0.028 | -99.2% |
+| GL | 首頁 | 3.929、3.951 | 0.026、0.032 | -99.3% |
+| GL | 對局暫停 | 3.155、3.208 | 0.024、0.025 | -99.2% |
+| GL | 返回首頁 | 3.930、3.937 | 0.117、0.021 | -98.2% |
+
+24 次取樣的首尾截圖逐像素相同。0.8.0 在顯示選單、暫停和結算時，允許 Godot 略過沒有變化的畫面。繼續遊戲和啟動正式測試時恢復完整更新。[各次 CPU 時間、影像及 RSS 檢查](evidence/v08/views/idle.csv) · [程序排程](evidence/v08/views/idle-scheduler.csv)
+
+## 測量方式
+
+### 實際玩家包
+
+- 取兩版公開 ZIP 對應的 Windows x64 Release 檔案。啟動前核對 [0.7.1](evidence/v08/baseline/build.sha256) 和 [0.8.0](evidence/v08/frames/build.sha256) 的執行檔及 PCK。測試機為 Debian 13.7 x86_64、Intel Xeon Platinum 8573C、4 vCPU 配額、16 GiB RAM。使用 Xvfb、Wine 10、Mesa 25.0.7、LLVM 19.1.7 及 Dummy 音訊。Compatibility（表中簡稱 GL）用 OpenGL 4.5 llvmpipe，Mobile 用 Vulkan 1.4.305 lavapipe。兩者都由 CPU 執行繪圖。
+- Wine 回報的 Windows 版本與記憶體容量記在各輪 JSON。此環境無法得知主機實際電源狀態、硬體 GPU 執行時間、實體螢幕更新與輸入延遲。此次各輪都看到 Wine 的 WinRT 佇列建立失敗、SDR 白階查詢及 `SetThreadIdealProcessorEx` 診斷。這些警告代表本環境無法完整重現 Windows 的顯示和執行緒排程。沒有以 `--headless`、`--fixed-fps` 或 `--quick` 產生幀率數據。未與其他遊戲或模擬程序並行。每輪新開一個程序，快取可能沿用。
+- 固定 1280 × 720 視窗，關閉 VSync 及 FPS 上限。遊戲在一般對局中依視窗面積調整 3D 比例，benchmark 一律指定固定值。低畫質 100% 先執行兩個模式 × 兩種 renderer × 三次，每組交錯執行 0.7.1 和 0.8.0，輪替誰先執行。另測新版中畫質 100%，最後分別以低畫質 50% 作解析度對照。50% 指長寬各減半，內部 3D 像素數為四分之一。HUD 維持完整尺寸。
+- [測試路線](../game/benchmark.gd)使用 seed 42001，經西廊 W、白井中庭 M、藍釉水塔 A、陶窯廣場 B 後返回。玩家欄位沿路移動、開鏡、發射和補充能量，保留 9 名 Bot、HUD、動畫、互動聲音和特效。死鬥不提前結算。[爆破量測規則](../game/match/benchmark_demolition.gd)在 14 秒仍無人啟動時協助進入目標階段，讓負載持續。兩種模式的一般對局都不會使用這些測量用設定。
+- 開局倒數後暖機至少 30 秒，再取樣至少 120 秒。以 `RenderingServer.frame_post_draw` 配合 `Time.get_ticks_usec()` 在記憶體記錄相鄰幀間隔，最後輸出。平均 FPS 為間隔數除以實際秒數。百分位數由短到長排序後取 `ceil(間隔數 × 百分比)` 的位置，由 1 開始。長幀判準為嚴格超過 50 ms。比較表的中位數先分別計算每輪數據，再取各輪中位數。
+- 低幀率時，Godot 單幀能補算的物理步有限，遊戲時鐘可能慢於實際經過的時間。除時間外，逐一檢查 `visited`、`visits_before_sample`、遊戲 tick、玩家發射、Bot 數及爆破目標。採樣期必須依序經過至少四個節點。初次選單、進場和暖機延遲分開報告。
+- 另記錄 [0.7.1](evidence/v08/baseline/schedule.csv) 與 [0.8.0](evidence/v08/frames/schedule.csv) 的 CPU 排程。每一輪前後讀取 `/proc/stat` 前八項非重複計數和 cgroup 的 `cpu.stat`。steal 為該期間虛擬機等待主機讓出 CPU 的 tick 比例，涵蓋啟動及結束。保留所有讀值，FPS 均為實測值。
+
+### 固定鏡位
+
+用 Godot 4.8 Standard Linux 和同一份 [compare_views.gd](../tools/compare_views.gd) 載入各版 Windows ZIP 的 PCK。真實開局後凍結物理，保留 10 名角色、裝備和 HUD。西廊與開鏡的座標相同，視角分別為 75°、48°。每次換點都等待兩個物理步並核對相機座標。每個鏡位等待 6 幀後截圖，再等待 6 幀，取接續的 60 個間隔。截圖時間不計入。此處用引擎監測值比較畫面內容和繪製成本，沒有持續 AI 對戰負載。
+
+在原始專案根目錄，把 `PACK` 設為要檢查的 `Saltwind.pck` 完整路徑，再執行下列範例。0.7.1 的 PCK 也使用 0.8.0 的外部腳本，以免兩版的測量工具不同。
+
+```sh
+mkdir -p build/reports
+godot --main-pack "$PACK" --resolution 1280x720 --disable-vsync --audio-driver Dummy \
+  --rendering-method gl_compatibility --script "$PWD/tools/compare_views.gd" \
+  -- "$PWD/build/reports/compare" 60
+```
+
+切換成 `mobile` 可重測另一組。關閉 VSync 的請求在這個環境的 Linux OpenGL 驅動會收到不支援切換的警告。正式的 Windows Release 路線另以 JSON 核對 `vsync_mode` 和 `fps_limit` 均為 0。
+
+## 0.8.0 逐輪結果
+
+共 28 輪，採樣 3,361.10 秒，記錄 47,701 個相鄰幀間隔。其中 31,996 個超過 50 ms。每輪在採樣期間依序經過至少 15 個路線節點。每次結束後都核對原有玩家設定檔的雜湊值。原始 CSV 全部經[獨立重算](evidence/v08/frames/check.txt)。以軟體繪圖數據嘗試核對 Iris Xe 門檻時，檢查工具如預期[拒絕認證](evidence/v08/renderer-check.txt)，退出碼為 1。
+
+| 報表 | 渲染和模式 | 畫質 | 3D 尺寸 | 間隔數 | 平均 FPS | p95 ms | p99 ms | 最長 ms | > 50 ms |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [01 JSON](evidence/v08/frames/tdm-mobile-1.json) · [CSV](evidence/v08/frames/tdm-mobile-1.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 1,594 | 13.279 | 90.929 | 111.160 | 144.911 | 1,594 |
+| [02 JSON](evidence/v08/frames/tdm-mobile-2.json) · [CSV](evidence/v08/frames/tdm-mobile-2.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 1,544 | 12.863 | 102.692 | 155.713 | 223.511 | 1,544 |
+| [03 JSON](evidence/v08/frames/tdm-mobile-3.json) · [CSV](evidence/v08/frames/tdm-mobile-3.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 1,563 | 13.020 | 92.663 | 119.254 | 237.741 | 1,563 |
+| [04 JSON](evidence/v08/frames/demolition-mobile-1.json) · [CSV](evidence/v08/frames/demolition-mobile-1.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 1,515 | 12.619 | 95.234 | 119.250 | 194.561 | 1,515 |
+| [05 JSON](evidence/v08/frames/demolition-mobile-2.json) · [CSV](evidence/v08/frames/demolition-mobile-2.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 1,458 | 12.147 | 103.841 | 126.788 | 250.420 | 1,458 |
+| [06 JSON](evidence/v08/frames/demolition-mobile-3.json) · [CSV](evidence/v08/frames/demolition-mobile-3.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 1,526 | 12.709 | 94.685 | 121.045 | 231.763 | 1,526 |
+| [07 JSON](evidence/v08/frames/tdm-gl-1.json) · [CSV](evidence/v08/frames/tdm-gl-1.csv) | GL / 死鬥 | 低 | 1280 × 720 | 2,110 | 17.582 | 94.131 | 106.203 | 166.748 | 1,332 |
+| [08 JSON](evidence/v08/frames/tdm-gl-2.json) · [CSV](evidence/v08/frames/tdm-gl-2.csv) | GL / 死鬥 | 低 | 1280 × 720 | 2,241 | 18.672 | 64.259 | 76.094 | 151.963 | 1,530 |
+| [09 JSON](evidence/v08/frames/tdm-gl-3.json) · [CSV](evidence/v08/frames/tdm-gl-3.csv) | GL / 死鬥 | 低 | 1280 × 720 | 2,269 | 18.904 | 63.484 | 76.692 | 157.652 | 1,457 |
+| [10 JSON](evidence/v08/frames/demolition-gl-1.json) · [CSV](evidence/v08/frames/demolition-gl-1.csv) | GL / 爆破 | 低 | 1280 × 720 | 1,901 | 15.839 | 102.138 | 124.842 | 206.320 | 1,712 |
+| [11 JSON](evidence/v08/frames/demolition-gl-2.json) · [CSV](evidence/v08/frames/demolition-gl-2.csv) | GL / 爆破 | 低 | 1280 × 720 | 2,215 | 18.451 | 69.053 | 95.672 | 168.511 | 1,439 |
+| [12 JSON](evidence/v08/frames/demolition-gl-3.json) · [CSV](evidence/v08/frames/demolition-gl-3.csv) | GL / 爆破 | 低 | 1280 × 720 | 2,205 | 18.369 | 66.024 | 80.346 | 148.987 | 1,664 |
+| [13 JSON](evidence/v08/frames/tdm-mobile-medium-1.json) · [CSV](evidence/v08/frames/tdm-mobile-medium-1.csv) | Mobile / 死鬥 | 中 | 1280 × 720 | 854 | 7.112 | 167.673 | 224.495 | 278.632 | 854 |
+| [14 JSON](evidence/v08/frames/tdm-mobile-medium-2.json) · [CSV](evidence/v08/frames/tdm-mobile-medium-2.csv) | Mobile / 死鬥 | 中 | 1280 × 720 | 795 | 6.620 | 219.663 | 302.458 | 367.704 | 795 |
+| [15 JSON](evidence/v08/frames/tdm-mobile-medium-3.json) · [CSV](evidence/v08/frames/tdm-mobile-medium-3.csv) | Mobile / 死鬥 | 中 | 1280 × 720 | 783 | 6.519 | 244.737 | 277.018 | 298.054 | 783 |
+| [16 JSON](evidence/v08/frames/demolition-mobile-medium-1.json) · [CSV](evidence/v08/frames/demolition-mobile-medium-1.csv) | Mobile / 爆破 | 中 | 1280 × 720 | 823 | 6.857 | 182.421 | 220.852 | 277.765 | 823 |
+| [17 JSON](evidence/v08/frames/demolition-mobile-medium-2.json) · [CSV](evidence/v08/frames/demolition-mobile-medium-2.csv) | Mobile / 爆破 | 中 | 1280 × 720 | 827 | 6.887 | 169.458 | 193.726 | 274.586 | 827 |
+| [18 JSON](evidence/v08/frames/demolition-mobile-medium-3.json) · [CSV](evidence/v08/frames/demolition-mobile-medium-3.csv) | Mobile / 爆破 | 中 | 1280 × 720 | 871 | 7.257 | 163.308 | 185.399 | 274.180 | 871 |
+| [19 JSON](evidence/v08/frames/tdm-gl-medium-1.json) · [CSV](evidence/v08/frames/tdm-gl-medium-1.csv) | GL / 死鬥 | 中 | 1280 × 720 | 1,310 | 10.914 | 111.957 | 142.232 | 240.494 | 1,310 |
+| [20 JSON](evidence/v08/frames/tdm-gl-medium-2.json) · [CSV](evidence/v08/frames/tdm-gl-medium-2.csv) | GL / 死鬥 | 中 | 1280 × 720 | 1,390 | 11.582 | 103.641 | 129.203 | 265.140 | 1,390 |
+| [21 JSON](evidence/v08/frames/tdm-gl-medium-3.json) · [CSV](evidence/v08/frames/tdm-gl-medium-3.csv) | GL / 死鬥 | 中 | 1280 × 720 | 1,374 | 11.450 | 107.698 | 130.676 | 223.146 | 1,374 |
+| [22 JSON](evidence/v08/frames/demolition-gl-medium-1.json) · [CSV](evidence/v08/frames/demolition-gl-medium-1.csv) | GL / 爆破 | 中 | 1280 × 720 | 1,261 | 10.505 | 123.764 | 164.382 | 272.486 | 1,261 |
+| [23 JSON](evidence/v08/frames/demolition-gl-medium-2.json) · [CSV](evidence/v08/frames/demolition-gl-medium-2.csv) | GL / 爆破 | 中 | 1280 × 720 | 1,359 | 11.318 | 105.774 | 126.856 | 159.841 | 1,359 |
+| [24 JSON](evidence/v08/frames/demolition-gl-medium-3.json) · [CSV](evidence/v08/frames/demolition-gl-medium-3.csv) | GL / 爆破 | 中 | 1280 × 720 | 1,350 | 11.246 | 109.353 | 146.219 | 292.976 | 1,350 |
+| [25 JSON](evidence/v08/frames/tdm-mobile-half.json) · [CSV](evidence/v08/frames/tdm-mobile-half.csv) | Mobile / 死鬥 | 低 | 640 × 360 | 3,008 | 25.066 | 52.136 | 76.853 | 145.974 | 170 |
+| [26 JSON](evidence/v08/frames/demolition-mobile-half.json) · [CSV](evidence/v08/frames/demolition-mobile-half.csv) | Mobile / 爆破 | 低 | 640 × 360 | 2,801 | 23.336 | 54.920 | 75.130 | 165.167 | 254 |
+| [27 JSON](evidence/v08/frames/tdm-gl-half.json) · [CSV](evidence/v08/frames/tdm-gl-half.csv) | GL / 死鬥 | 低 | 640 × 360 | 3,545 | 29.541 | 42.860 | 50.530 | 89.036 | 40 |
+| [28 JSON](evidence/v08/frames/demolition-gl-half.json) · [CSV](evidence/v08/frames/demolition-gl-half.csv) | GL / 爆破 | 低 | 640 × 360 | 3,209 | 26.740 | 53.387 | 83.798 | 161.317 | 201 |
+
+## 0.7.1 本次重測
+
+共 12 輪，採樣 1,440.87 秒，記錄 12,685 個相鄰幀間隔。其中 12,685 個超過 50 ms。每輪在採樣期間依序經過至少 14 個路線節點。[獨立重算](evidence/v08/baseline/check.txt)已通過。這批 0.7.1 只用於本次配對，保留[上一版當時的獨立報告](M71-PERFORMANCE.md)。
+
+| 報表 | 渲染和模式 | 畫質 | 3D 尺寸 | 間隔數 | 平均 FPS | p95 ms | p99 ms | 最長 ms | > 50 ms |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| [29 JSON](evidence/v08/baseline/tdm-mobile-1.json) · [CSV](evidence/v08/baseline/tdm-mobile-1.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 888 | 7.399 | 167.772 | 187.381 | 219.787 | 888 |
+| [30 JSON](evidence/v08/baseline/tdm-mobile-2.json) · [CSV](evidence/v08/baseline/tdm-mobile-2.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 888 | 7.395 | 173.537 | 193.969 | 282.360 | 888 |
+| [31 JSON](evidence/v08/baseline/tdm-mobile-3.json) · [CSV](evidence/v08/baseline/tdm-mobile-3.csv) | Mobile / 死鬥 | 低 | 1280 × 720 | 853 | 7.108 | 191.676 | 285.041 | 333.491 | 853 |
+| [32 JSON](evidence/v08/baseline/demolition-mobile-1.json) · [CSV](evidence/v08/baseline/demolition-mobile-1.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 835 | 6.955 | 182.199 | 217.191 | 237.206 | 835 |
+| [33 JSON](evidence/v08/baseline/demolition-mobile-2.json) · [CSV](evidence/v08/baseline/demolition-mobile-2.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 820 | 6.829 | 181.382 | 205.574 | 301.363 | 820 |
+| [34 JSON](evidence/v08/baseline/demolition-mobile-3.json) · [CSV](evidence/v08/baseline/demolition-mobile-3.csv) | Mobile / 爆破 | 低 | 1280 × 720 | 816 | 6.793 | 187.366 | 228.056 | 300.418 | 816 |
+| [35 JSON](evidence/v08/baseline/tdm-gl-1.json) · [CSV](evidence/v08/baseline/tdm-gl-1.csv) | GL / 死鬥 | 低 | 1280 × 720 | 1,322 | 11.010 | 116.035 | 148.482 | 250.479 | 1,322 |
+| [36 JSON](evidence/v08/baseline/tdm-gl-2.json) · [CSV](evidence/v08/baseline/tdm-gl-2.csv) | GL / 死鬥 | 低 | 1280 × 720 | 1,296 | 10.796 | 114.700 | 143.361 | 199.700 | 1,296 |
+| [37 JSON](evidence/v08/baseline/tdm-gl-3.json) · [CSV](evidence/v08/baseline/tdm-gl-3.csv) | GL / 死鬥 | 低 | 1280 × 720 | 1,220 | 10.165 | 129.485 | 166.312 | 244.747 | 1,220 |
+| [38 JSON](evidence/v08/baseline/demolition-gl-1.json) · [CSV](evidence/v08/baseline/demolition-gl-1.csv) | GL / 爆破 | 低 | 1280 × 720 | 1,171 | 9.744 | 135.240 | 163.637 | 428.850 | 1,171 |
+| [39 JSON](evidence/v08/baseline/demolition-gl-2.json) · [CSV](evidence/v08/baseline/demolition-gl-2.csv) | GL / 爆破 | 低 | 1280 × 720 | 1,290 | 10.741 | 114.108 | 135.084 | 184.766 | 1,290 |
+| [40 JSON](evidence/v08/baseline/demolition-gl-3.json) · [CSV](evidence/v08/baseline/demolition-gl-3.csv) | GL / 爆破 | 低 | 1280 × 720 | 1,286 | 10.710 | 116.939 | 145.450 | 197.024 | 1,286 |
+
+## 第一次顯示選單與進場
+
+選單取自引擎啟動後完成第一個首頁畫面的時間，不含啟動 Wine 的時間。進場從呼叫 `start_match` 到場景離開載入狀態為止。進場最長幀從開始載入計到正式進入對局，包含準備倒數。暖機最長幀從倒數結束計到開始採樣。四欄都以毫秒表示。編號與上方兩表對應，實際順序已按 JSON 內的 UTC 時刻記錄。
+
+| 編號 | 版本 | 渲染和模式 | 選單 ms | 進場 ms | 進場最長幀 ms | 暖機最長幀 ms | 取樣節點 | CPU steal |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| 01 | 0.8.0 | Mobile / 死鬥 | 2,873.98 | 1,181.03 | 1,143.23 | 172.93 | 16 | 6.19% |
+| 02 | 0.8.0 | Mobile / 死鬥 | 1,801.41 | 800.95 | 771.04 | 116.96 | 16 | 6.73% |
+| 03 | 0.8.0 | Mobile / 死鬥 | 2,230.83 | 1,057.00 | 1,032.66 | 202.74 | 16 | 6.18% |
+| 04 | 0.8.0 | Mobile / 爆破 | 2,419.86 | 1,742.87 | 1,709.80 | 188.96 | 15 | 6.41% |
+| 05 | 0.8.0 | Mobile / 爆破 | 2,281.90 | 1,759.06 | 1,722.13 | 190.53 | 15 | 8.50% |
+| 06 | 0.8.0 | Mobile / 爆破 | 2,101.09 | 1,370.67 | 1,340.01 | 315.40 | 16 | 6.81% |
+| 07 | 0.8.0 | GL / 死鬥 | 2,223.95 | 565.64 | 286.63 | 275.26 | 16 | 8.45% |
+| 08 | 0.8.0 | GL / 死鬥 | 1,596.44 | 314.95 | 293.68 | 225.31 | 16 | 6.25% |
+| 09 | 0.8.0 | GL / 死鬥 | 1,703.32 | 414.80 | 210.20 | 252.82 | 16 | 6.38% |
+| 10 | 0.8.0 | GL / 爆破 | 2,650.29 | 840.61 | 820.31 | 202.12 | 16 | 12.30% |
+| 11 | 0.8.0 | GL / 爆破 | 1,708.55 | 392.65 | 207.01 | 177.40 | 15 | 5.68% |
+| 12 | 0.8.0 | GL / 爆破 | 1,721.95 | 322.67 | 202.03 | 200.90 | 15 | 6.30% |
+| 13 | 0.8.0 | Mobile / 死鬥 | 2,494.15 | 2,202.65 | 2,174.09 | 249.57 | 15 | 7.25% |
+| 14 | 0.8.0 | Mobile / 死鬥 | 2,292.85 | 2,235.47 | 2,205.57 | 186.71 | 15 | 9.06% |
+| 15 | 0.8.0 | Mobile / 死鬥 | 2,122.52 | 2,032.39 | 2,000.12 | 196.64 | 15 | 9.57% |
+| 16 | 0.8.0 | Mobile / 爆破 | 2,227.64 | 3,476.18 | 3,356.12 | 263.34 | 15 | 7.54% |
+| 17 | 0.8.0 | Mobile / 爆破 | 2,286.51 | 3,114.16 | 3,079.30 | 270.99 | 15 | 7.27% |
+| 18 | 0.8.0 | Mobile / 爆破 | 2,158.46 | 2,942.01 | 2,903.59 | 197.83 | 15 | 4.73% |
+| 19 | 0.8.0 | GL / 死鬥 | 1,894.65 | 897.15 | 852.79 | 313.07 | 16 | 8.63% |
+| 20 | 0.8.0 | GL / 死鬥 | 1,712.09 | 610.32 | 388.23 | 278.74 | 16 | 5.48% |
+| 21 | 0.8.0 | GL / 死鬥 | 1,606.42 | 668.97 | 367.91 | 244.52 | 16 | 5.46% |
+| 22 | 0.8.0 | GL / 爆破 | 1,719.50 | 764.29 | 379.71 | 331.44 | 16 | 8.37% |
+| 23 | 0.8.0 | GL / 爆破 | 1,887.18 | 905.06 | 873.08 | 146.58 | 15 | 5.92% |
+| 24 | 0.8.0 | GL / 爆破 | 1,454.15 | 510.61 | 279.59 | 235.78 | 16 | 5.99% |
+| 25 | 0.8.0 | Mobile / 死鬥 | 2,169.59 | 1,304.39 | 1,268.72 | 148.09 | 16 | 5.13% |
+| 26 | 0.8.0 | Mobile / 爆破 | 2,158.34 | 1,816.41 | 1,787.29 | 176.10 | 15 | 6.69% |
+| 27 | 0.8.0 | GL / 死鬥 | 1,439.57 | 440.08 | 217.73 | 248.81 | 16 | 4.14% |
+| 28 | 0.8.0 | GL / 爆破 | 1,419.01 | 313.88 | 247.25 | 121.80 | 15 | 5.45% |
+| 29 | 0.7.1 | Mobile / 死鬥 | 2,511.72 | 2,849.62 | 2,810.20 | 228.66 | 15 | 5.20% |
+| 30 | 0.7.1 | Mobile / 死鬥 | 2,328.56 | 2,700.55 | 2,656.43 | 262.71 | 15 | 4.99% |
+| 31 | 0.7.1 | Mobile / 死鬥 | 2,519.12 | 2,873.07 | 2,841.67 | 328.81 | 15 | 7.17% |
+| 32 | 0.7.1 | Mobile / 爆破 | 2,398.39 | 2,175.68 | 2,154.19 | 278.78 | 15 | 6.49% |
+| 33 | 0.7.1 | Mobile / 爆破 | 2,514.13 | 2,788.06 | 2,765.05 | 308.39 | 15 | 7.27% |
+| 34 | 0.7.1 | Mobile / 爆破 | 2,545.14 | 2,692.05 | 2,670.36 | 394.41 | 14 | 9.09% |
+| 35 | 0.7.1 | GL / 死鬥 | 1,279.17 | 848.43 | 826.60 | 223.76 | 16 | 5.63% |
+| 36 | 0.7.1 | GL / 死鬥 | 1,652.42 | 1,155.45 | 1,130.62 | 185.28 | 16 | 5.55% |
+| 37 | 0.7.1 | GL / 死鬥 | 2,138.51 | 824.67 | 800.23 | 336.72 | 16 | 7.32% |
+| 38 | 0.7.1 | GL / 爆破 | 1,720.77 | 1,088.55 | 1,068.49 | 212.48 | 16 | 8.45% |
+| 39 | 0.7.1 | GL / 爆破 | 1,807.38 | 925.78 | 544.49 | 187.84 | 15 | 4.71% |
+| 40 | 0.7.1 | GL / 爆破 | 1,564.18 | 1,058.25 | 561.71 | 254.10 | 16 | 5.34% |
+
+## 下載與記憶體的取捨
+
+| 項目 | 0.7.1 | 0.8.0 | 變化 |
+|---|---:|---:|---:|
+| Windows ZIP | 62,744,886 bytes | 59,009,554 bytes | −5.95% |
+| macOS ZIP | 84,007,977 bytes | 80,232,191 bytes | −4.49% |
+| 兩包共用的遊戲 PCK | 33,621,152 bytes | 36,141,724 bytes | +7.50% |
+
+本版把完整文件與測試證據放在原始專案，保留玩家需要的操作指南、截圖、啟動工具及授權檔。壓縮檔縮小，解壓後的遊戲資料則增加約 2.5 MB。實際載入的貼圖、圖形記憶體和程序的常駐記憶體互有包含，詳見[兩級畫質交替與再戰測試](QA.md#反覆切換畫質與資源)。
 
 ## 如何在參考機重測
 
@@ -188,10 +297,11 @@ done
 
 結果存於 [README 的 `user://` 目錄](../README.md) 下的 `reports/`。每輪有同名的 CSV 及 JSON，程式回傳 0 表示量測完成。視窗失焦或尺寸改變將中止，請重新跑該輪。若未通過至少四個節點或未進入目標階段，會保留報表並以 5 結束。請另存這類診斷紀錄。若要單獨比較解析度，可用 `-Scale 0.5` 或 `SCALE=0.5`，另外記錄，勿混入原生組別。
 
-在原始碼根目錄，以 Python 3 重新計算每個 CSV。第二行使用參考機的六組或更多完整跑次，替換最後的資料夾路徑。`--target` 可選 `gtx-1650`、`iris-xe`、`m1` 或 `iris-plus`。自動檢查確認平台、畫質、解析度、組別條件、一致性和數字門檻。實際硬體型號、原生系統、電源、驅動版本與使用感受仍需人工核對。
+在原始碼根目錄，以 Python 3 重新計算每個 CSV。第三行使用參考機的六組或更多完整跑次，替換最後的資料夾路徑。`--target` 可選 `gtx-1650`、`iris-xe`、`m1` 或 `iris-plus`。自動檢查確認平台、畫質、解析度、組別條件、一致性和數字門檻。實際硬體型號、原生系統、電源、驅動版本與使用感受仍需人工核對。
 
 ```sh
-python3 tools/check_frames.py docs/evidence/m71/frames
+python3 tools/check_frames.py docs/evidence/v08/frames
+python3 tools/check_frames.py docs/evidence/v08/baseline
 python3 tools/check_frames.py --target gtx-1650 path/to/one-machine
 ```
 
