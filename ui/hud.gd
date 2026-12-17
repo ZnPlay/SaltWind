@@ -168,12 +168,17 @@ func _crosshair(mid: Vector2) -> void:
 		# dot at the centre of a hip-fire group.
 		var fov := game.camera.fov if game.camera else Tuning.FOV
 		var gap := 5.0 if blade else clampf(mid.y * tan(deg_to_rad(gear.spread)) / tan(deg_to_rad(fov * 0.5)), 5.0, 100.0)
+		# An even-sized window puts the centre between two pixel columns.
+		# Keep the light stroke and its border visible after canvas scaling.
+		var pixel := 1.0 / get_viewport_transform().get_scale().x
+		var stroke := maxf(1.45, 1.1 * pixel)
+		var border := maxf(3.3, stroke + 2.0 * pixel)
 		for i in 4:
 			var d := Vector2.from_angle(PI * 0.5 * i)
 			var a := mid + d * gap
 			var b := a + d * 7.5
-			draw_line(a - d, b + d, SHADOW, 3.3)
-			draw_line(a, b, LIGHT, 1.45)
+			draw_line(a - d, b + d, SHADOW, border)
+			draw_line(a, b, LIGHT, stroke)
 	elif aim >= 0.85 and not sniper and gear.can_aim():
 		draw_circle(mid, 6, Color("fe602425"), true, -1.0, true)
 		draw_circle(mid, 3.15, Color("4a180acc"), true, -1.0, true)

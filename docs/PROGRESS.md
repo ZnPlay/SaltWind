@@ -584,3 +584,8 @@
 - Windows 玩家包用 0.3.0、0.7.1、0.8.0 的舊設定副本各啟動、升級、重新進入遊戲，合計[六次啟動](evidence/v09/play/settings-upgrade.txt)。V3 保留改鍵、垂直反轉、音量、陣營、模式、難度和原有縮放模式。舊玩家的主武器預設為 AR-30。測試後比對原始設定檔 SHA-256，未修改。
 - Wine 10 下斷網執行[解壓後的 Compatibility.cmd](evidence/v09/play/compatibility.txt)，使用 OpenGL，設定檔雜湊相同。Wine 的 WinRT 及 SDR 查詢有相容性訊息，未發生遊戲腳本錯誤。[啟動腳本檢查](evidence/v09/play/launchers.txt)也包含 PowerShell 語法、Mac 檔案權限和兩種架構的參數選擇。Mac 參數測試使用 Linux 上的引數記錄器，未執行 Mac 主程式。
 - 從 Windows ZIP 原檔在兩種 renderer 執行，WASAPI 各載入 27 個音效，透過隔離音訊裝置[各錄七段、每段 4 秒](evidence/v09/play/audio.txt)。選單、暫停、音量為零與回首頁均完全靜音，68%、100%、還原預設皆有左右聲道輸出。測試過的片段最大 19,456／32,767，實機延遲和定位感待驗。
+
+### 0.9.0　小視窗的腰射準星
+
+- 在 Windows 封裝版用 960 × 540 視窗時，腰射準星的白線有時只剩深色外框。另用 Linux Compatibility 載入同一 PCK，對四個方向讀值，白色線段長度均為零。原先的 1.45 單位線寬經畫布縮放後不足 1 個像素，線又恰好落在像素交界。
+- 保留散布、射線和準星間距，根據 HUD 的最終縮放設定最小線寬與外框。在 [OpenGL](evidence/v09/scaling/hip-gl_compatibility.txt) 及 [Vulkan](evidence/v09/scaling/hip-mobile.txt) 的 8 種視窗尺寸[讀回畫面](evidence/v09/scaling/hip.gd)驗證。960 × 540 時四段各長 5 個像素，半徑仍為 13.52 像素。另包含奇數尺寸視窗及 4K。
