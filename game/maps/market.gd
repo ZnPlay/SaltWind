@@ -4,6 +4,8 @@ extends Node3D
 @export var source_hash: String
 var layout := MarketLayout.new()
 var valid := false
+const Surfaces = preload("res://game/maps/surfaces.gd")
+var _relief: ShaderMaterial
 
 
 func _ready() -> void:
@@ -27,11 +29,15 @@ func navigation_ready() -> bool:
 
 
 func show_medium_detail(enabled: bool) -> void:
+	if enabled and not _relief:
+		_relief = Surfaces.masonry(true)
+	$Masonry.material_override = _relief if enabled else null
+	$Lightmap.visible = enabled
 	$Detail.visible = enabled
-	# Never remove collision or a landmark. Only the thin inlays, shutters,
-	# hooks and individual tile ornaments are range limited.
+	# Ground, facade silhouettes and landmarks persist on both presets.
+	# The cache already contains the fixed afternoon light. No shadow pass on low.
 	for trim: MeshInstance3D in $Fittings.get_children():
-		trim.visibility_range_end = 46.0 if enabled else 26.0
+		trim.visibility_range_end = 35.0 if enabled else 16.0
 		trim.visibility_range_end_margin = 3.0
 		trim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for front: MeshInstance3D in $Facades.get_children():

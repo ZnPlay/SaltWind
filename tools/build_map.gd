@@ -2,6 +2,9 @@ extends SceneTree
 
 const NavigationBake = preload("res://tools/map_navigation.gd")
 const MarketArt = preload("res://tools/market_art.gd")
+const Surfaces = preload("res://game/maps/surfaces.gd")
+const SunBake = preload("res://tools/sun_bake.gd")
+const GroundWear = preload("res://tools/ground_wear.gd")
 const SCENE := "res://game/maps/whitewell.tscn"
 const BAKED := "res://game/maps/baked/"
 var data := MarketLayout.new()
@@ -40,6 +43,15 @@ func _initialize() -> void:
 	occluder.occluder = occlusion_mesh
 	_child(world, occluder, "BuildingOcclusion")
 	art.landmarks(data)
+	var blockers_for_sun := [art.shell, art.basin, art.shades, art.props, art.skyline]
+	blockers_for_sun.append_array(art.facades.values())
+	var daylight := SunBake.new()
+	var bake_status := daylight.build(blockers_for_sun)
+	if bake_status == OK:
+		bake_status = GroundWear.build(data, daylight)
+	if bake_status != OK:
+		_finish(bake_status)
+		return
 	var region := NavigationRegion3D.new()
 	region.navigation_mesh = NavigationBake.bake(data)
 	_child(world, region, "Navigation")
@@ -56,21 +68,21 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(BAKED)
 	var detail := Node3D.new()
 	_child(world, detail, "Detail")
-	_store(world, "Masonry", art.shell, art.stone_material(), 0.17)
-	var ornament := art.stone_material(false)
+	_store(world, "Masonry", art.shell, Surfaces.masonry(false), 0.17)
+	var ornament := Surfaces.shops()
 	_store(world, "Well", art.basin, ornament, 0.09)
-	_store(world, "Awnings", art.shades, null, 0.28)
-	_store(world, "Market", art.props)
+	_store(world, "Awnings", art.shades, ornament, 0.28)
+	_store(world, "Market", art.props, ornament)
 	var facades := Node3D.new()
 	_child(world, facades, "Facades")
 	for cell: Vector2i in art.facades:
 		_store(facades, "Facade_%d_%d" % [cell.x, cell.y], art.facades[cell], ornament)
-	_store(world, "Skyline", art.skyline)
-	_store(detail, "Ornaments", art.scattered)
+	_store(world, "Skyline", art.skyline, ornament)
+	_store(detail, "Ornaments", art.scattered, ornament)
 	var fittings := Node3D.new()
 	_child(world, fittings, "Fittings")
 	for cell: Vector2i in art.fittings:
-		_store(fittings, "Trim_%d_%d" % [cell.x, cell.y], art.fittings[cell])
+		_store(fittings, "Trim_%d_%d" % [cell.x, cell.y], art.fittings[cell], ornament)
 	var markers := Node3D.new()
 	_child(world, markers, "Inspection")
 	markers.visible = false

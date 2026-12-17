@@ -9,6 +9,27 @@ data/maps/whitewell.json,使用者,Saltwind-Plan.md 第 06 節,使用者提供,�
 game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
 game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊跑者與第一人稱,手套和星盤及動畫
 game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
-assets/materials/*.res,Saltwind,tools/build_surfaces.gd,專案自製,FastNoiseLite 隨 Godot 發行,兩張 1K 表面含粗糙度與切線法線
 game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/*.res,Saltwind,tools/build_audio.gd,專案自製,原創合成音效,22050 Hz 單聲道 PCM
+shops,Amal Kumar,https://polyhaven.com/a/wooden_gate,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Rob Tuytel,https://polyhaven.com/a/blue_painted_planks,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Rob Tuytel,https://polyhaven.com/a/green_rough_planks,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Rob Tuytel,https://polyhaven.com/a/old_planks_02,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Dario Barresi、Rico Cilliers、Charlotte Baglioni,https://polyhaven.com/a/painted_metal_shutter,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / weave,Rob Tuytel,https://polyhaven.com/a/metal_plate_02,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Charlotte Baglioni,https://polyhaven.com/a/old_stone_wall_02,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Rob Tuytel,https://polyhaven.com/a/large_sandstone_blocks_01,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / render,Rob Tuytel,https://polyhaven.com/a/plastered_wall_03,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / lime / lime_normal,Dimitrios Savva、Rico Cilliers,https://polyhaven.com/a/cracked_concrete_wall,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Amal Kumar,https://polyhaven.com/a/damaged_plaster,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,Dario Barresi、Dimitrios Savva,https://polyhaven.com/a/concrete_wall_005,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops,James Ray Cock,https://polyhaven.com/a/utility_box_01,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / weave,colormass、Rico Cilliers,https://polyhaven.com/a/denim_fabric_05,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / weave,Rob Tuytel,https://polyhaven.com/a/brown_leather,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+shops / dust,Charlotte Baglioni,https://polyhaven.com/a/sandy_gravel,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+setts / sett_normal,Rob Tuytel,https://polyhaven.com/a/cobblestone_floor_05,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+dust,Dimitrios Savva,https://polyhaven.com/a/concrete_floor_worn_02,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+render,Dimitrios Savva,https://polyhaven.com/a/worn_plaster_wall,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+high_sun,Greg Zaal、Jarod Guest,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
+assets/materials/signs.png,Saltwind,tools/art/storefronts.svg,專案自製,法文和阿拉伯文店面,使用 Inkscape 轉成點陣圖
+assets/materials/sun.res 和 district.res,Saltwind,tools/sun_bake.gd 和 ground_wear.gd,專案自製,日照及地面遮罩,從地圖離線烘焙

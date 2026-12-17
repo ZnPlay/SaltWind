@@ -1,0 +1,47 @@
+extends RefCounted
+
+# Bake distance to the buildings, drifting sand and larger-scale value changes
+# into a single lookup. No distance queries or noise generators run in matches.
+const SunBake = preload("res://tools/sun_bake.gd")
+const STEP := 8
+const PATH := "res://assets/materials/district.res"
+
+
+static func build(layout: MarketLayout, sun: SunBake) -> Error:
+	var w := layout.size.x * STEP
+	var h := layout.size.y * STEP
+	var field := PackedFloat32Array()
+	field.resize(w * h)
+	for row in h:
+		for col in w:
+			if layout.walkable(col / STEP, row / STEP):
+				field[row * w + col] = 1000
+	# Two-pass chamfer distance on the exact gameplay floor, including the well.
+	for pass_index in 2:
+		var d := 1 if pass_index == 0 else -1
+		for y in range(1, h - 1):
+			for x in range(1, w - 1):
+				var i := y * w + x
+				if d < 0:
+					i = w * h - i - 1
+				var nearest := minf(field[i - d], field[i - d * w]) + 1.0
+				var diagonal := minf(field[i - d * w - d], field[i - d * w + d]) + 1.4142
+				field[i] = minf(field[i], minf(nearest, diagonal))
+	var noise := FastNoiseLite.new()
+	noise.seed = 808
+	noise.frequency = 0.021
+	noise.fractal_octaves = 4
+	var image := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		for x in w:
+			var r := field[y * w + x] / STEP
+			var drift := noise.get_noise_2d(x, y)
+			var island := noise.get_noise_2d(y * 0.37, -x * 0.48)
+			var cover := 0.34 + drift * 0.64 + island * 0.35 + 0.38 * (1.0 - smoothstep(0, 1.4, r))
+			var ambient := 0.07 + 0.62 * smoothstep(0, 0.48, r) + 0.31 * smoothstep(0, 1.65, r)
+			var lit := sun.ground_light(x, y, STEP)
+			image.set_pixel(
+				x, y, Color(clampf(cover, 0, 1), ambient, 0.5 + 0.42 * island - 0.20 * drift, lit)
+			)
+	image.generate_mipmaps()
+	return ResourceSaver.save(ImageTexture.create_from_image(image), PATH, ResourceSaver.FLAG_COMPRESS)

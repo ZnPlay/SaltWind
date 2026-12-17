@@ -18,13 +18,27 @@ func run() -> bool:
 		if label != "Awnings":
 			check(arrays[Mesh.ARRAY_TEX_UV].size() == count and arrays[Mesh.ARRAY_TANGENT].size() == count * 4,
 				"UV, tangent " + label)
-	for id in ["lime", "travertine"]:
-		var texture := load("res://assets/materials/" + id + ".res") as Texture2D
-		check(texture != null and texture.get_size() == Vector2(1024, 1024), "1K packed material " + id)
+	for id in ["lime", "render", "lime_normal", "setts", "sett_normal", "dust"]:
+		var texture := load("res://assets/materials/" + id + ".jpg") as Texture2D
+		check(texture != null and texture.get_size() == Vector2(1024, 1024), "1K material " + id)
+	var sun := load("res://assets/materials/sun.res") as Texture2D
+	var shade := load("res://assets/materials/district.res") as Texture2D
+	check(sun.get_size() == Vector2(4096, 3072) and shade.get_size() == Vector2(896, 640),
+		"Daylight and ground masks cover all of Whitewell")
 	var geometry: int = market.get_node("Environment").get_child_count()
 	market.show_medium_detail(false)
 	var trim: MeshInstance3D = market.get_node("Fittings").get_child(0)
 	var low_range := trim.visibility_range_end
+	var masonry: MeshInstance3D = market.get_node("Masonry")
+	var low_material := masonry.get_active_material(0) as ShaderMaterial
+	check(not light.visible and low_material.get_shader_parameter("sun_map") == sun
+		and low_material.get_shader_parameter("district") == shade, "Static shadows on low")
+	market.show_medium_detail(true)
+	var relief := masonry.get_active_material(0) as ShaderMaterial
+	check(light.visible and relief != low_material and relief.get_shader_parameter("sett_normal") != null,
+		"Medium uses LightmapGI and relief")
+	market.show_medium_detail(false)
+	check(masonry.get_active_material(0) == low_material, "Low restores original material")
 	market.show_medium_detail(true)
 	check(trim.visibility_range_end > low_range and geometry == market.get_node("Environment").get_child_count(),
 		"More detail, same collision")
