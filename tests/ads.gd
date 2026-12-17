@@ -173,8 +173,12 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 		print("VIEW_RADIUS ", kind, " ", peak, " ", failed_pose)
 		check(peak < Tuning.RADIUS, "Collision clearance for %s" % Weapons.CODES[kind])
 	check(parts.size() == 6, "Fixed node count independent of loadout")
+	# A knife contact cannot leave a muzzle impulse queued for the next gun.
+	view.kick = 1.0
+	view.update_view(pawn, 0.0, DT)
 	pawn.weapon.reset(42)
-	view.update_view(pawn,0,DT)
+	view.update_view(pawn, 0.0, DT)
+	check(view.kick == 0.0 and not view.flash.visible, "No discharge on drawing a gun after a slash")
 	check(stable,"ADS center stays fixed during a step and kick")
 	pawn.velocity = old_velocity
 	pawn.weapon.reload_left = 0

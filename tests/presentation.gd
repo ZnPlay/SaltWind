@@ -141,6 +141,7 @@ func run() -> bool:
 		actor.spawn(market.layout.starts[side][0], PI)
 		check(model.visible and not model.shield_marker.visible and model.scale == Vector3.ONE
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
+	await _on_ramps(people[0], market.layout)
 	var sounds := MatchFeedback.REPORTS + MatchFeedback.HANDLING.slice(1) + [
 		MatchFeedback.IMPACT, MatchFeedback.STRIKE, MatchFeedback.AWAKEN, MatchFeedback.HOLD,
 		MatchFeedback.COUNTDOWN, MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]
@@ -159,3 +160,47 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _on_ramps(actor: SaltActor, layout: MarketLayout) -> void:
+	var cmd := ActorCommand.new()
+	var rig := actor.model
+	for side: int in [1, -1]:
+		cmd.clear()
+		var t := layout.terraces[0]
+		var x := t.rect.position.x + 2 if side == 1 else t.rect.end.x - 2
+		actor.spawn(Vector3(x, t.height * 0.5 + 0.04, t.center().z), 0.0)
+		var worst := 0.0
+		var aligned := true
+		for tick in 120:
+			cmd.yaw = PI * 0.5 * (tick / 15)
+			cmd.crouch = tick % 30 >= 15
+			await tree.physics_frame
+			actor.simulate(cmd, 1.0 / Tuning.HZ)
+			if tick < 6:
+				continue
+			var normal := actor.get_floor_normal()
+			var surface := Vector3(x, t.height * 0.5, t.center().z)
+			for i in 2:
+				var foot := rig.global_transform * rig.get_bone_global_pose(OperatorRig.Joint.FOOT_L + i)
+				var clearance := normal.dot(foot.origin - surface)
+				worst = maxf(worst, absf(clearance - 0.098))
+				aligned = aligned and foot.basis.y.dot(normal) > 0.99
+		print("RAMP side=", side, " ankle error=", worst, " aligned=", aligned)
+		check(worst < 0.012 and aligned, "Ankles and soles follow slope %d" % side)
+		cmd.yaw = -PI * side * 0.5
+		cmd.crouch = false
+		cmd.move = Vector3.RIGHT * side
+		worst = 0.0
+		for step in 16:
+			await tree.physics_frame
+			actor.simulate(cmd, 1.0 / Tuning.HZ)
+			var normal := actor.get_floor_normal()
+			var surface := Vector3(x, t.height * 0.5, t.center().z)
+			var planted := INF
+			for leg in 2:
+				var foot := rig.global_transform * rig.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg)
+				planted = minf(planted, normal.dot(foot.origin - surface))
+			worst = maxf(worst, absf(planted - 0.098))
+		print("RAMP_RUN side=", side, " ankle error=", worst)
+		check(worst < 0.012, "Uphill running keeps one supporting foot on grade %d" % side)
