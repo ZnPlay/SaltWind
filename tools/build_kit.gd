@@ -3,7 +3,7 @@ extends SceneTree
 # Editor-time only. Runtime loads shared meshes with precomputed surface LODs.
 const Equipment = preload("res://tools/field_equipment.gd")
 const Occlusion = preload("res://tools/kit_ao.gd")
-const Uniform = preload("res://tools/field_uniform.gd")
+const Body = preload("res://tools/skin_uniform.gd")
 const Kit = preload("res://tools/kit_geometry.gd")
 const OUT := "res://assets/kit/"
 var material := ShaderMaterial.new()
@@ -25,19 +25,18 @@ func _initialize() -> void:
 		var prefix: String = ["unit", "sniper", "pistol"][kind]
 		_store(prefix + "_mag", gear.magazine(kind), false)
 		_store(prefix + "_action", gear.moving_parts(kind), false)
+	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.PISTOL, Weapons.Kind.KNIFE]:
+		_store("carried_" + str(kind), gear.carried(kind))
 	for team in 2:
 		var key: String = Tuning.TEAM_CODES[team].to_lower()
 		_store(key + "_support", gear.support(team), false)
 		_store(key + "_primary", gear.primary(team), false)
 		_store(key + "_grip", gear.primary(team, true), false)
-		var suit := Uniform.new(team)
-		_store(key + "_torso", suit.torso())
-		_store(key + "_upper", suit.upper())
-		_store(key + "_head", suit.head())
-		_store(key + "_left", suit.thigh(-1.0))
-		_store(key + "_right", suit.thigh(1.0))
-		_store(key + "_shin", suit.shin())
-		_store(key + "_boot", suit.boot())
+		var mesh := Body.new().bake(team, material)
+		var status := ResourceSaver.save(mesh, OUT + key + "_operator.res", ResourceSaver.FLAG_COMPRESS)
+		if status != OK:
+			push_error(error_string(status))
+			failed = true
 	quit(1 if failed else 0)
 
 

@@ -13,7 +13,6 @@ const BRASS := Color(0.64, 0.51, 0.31, Kit.ENAMEL)
 const CLIP := Color(0.254, 0.242, 0.215, Kit.ENAMEL)
 const LACES := Color("857a68")
 const GLASS := Color(0.034, 0.06, 0.069, Kit.GLASS)
-const LIGHT := Color(0.47, 0.681, 0.727, Kit.GLASS)
 const STITCH := Color("7a776b")
 const WOVEN := Rect2(4, 564, 504, 455)
 var coast: bool
@@ -43,20 +42,6 @@ func _init(team: int) -> void:
 
 func torso() -> Kit:
 	var m := Kit.new()
-	m.loft(
-		Vector3.ZERO,
-		[
-			Vector4(-0.091, 0.147, 0.080, -0.026),
-			Vector4(-0.063, 0.177, 0.116, -0.021),
-			Vector4(0.008, 0.181, 0.124, -0.013),
-			Vector4(0.079, 0.179, 0.124, -0.003)
-		],
-		trousers,
-		14,
-		Basis.IDENTITY,
-		0.002,
-		0.82
-	)
 	m.loft(
 		Vector3.ZERO,
 		[
@@ -194,9 +179,9 @@ func head() -> Kit:
 		_helmet(m)
 	else:
 		_scarf(m)
-	# Covered lower face, cheek folds and inset, coated goggles.
+	# Covered lower face, cheek folds and eye protection.
 	var fabric := Color(MASK if coast else Color("775845"), Kit.CANVAS)
-	var frame := BLACK if coast else Color(0.239, 0.188, 0.161, Kit.ENAMEL)
+	var frame := BLACK
 	m.loft(
 		Vector3.ZERO,
 		[
@@ -230,17 +215,48 @@ func head() -> Kit:
 			Basis(Vector3.BACK, -0.18 + i * 0.13),
 			0.002
 		)
+	var skin := Color("ac724a") if coast else Color("885538")
+	# Brow ridge, cheekbones, eye sockets and bridge follow the tapered face.
+	m.oval(Vector3(0, 0.017, -0.076), Vector3(0.082, 0.056, 0.042), skin, Basis.IDENTITY, 20, 9)
+	m.oval(Vector3(0, 0.003, -0.114), Vector3(0.012, 0.028, 0.013), skin, Basis(Vector3.RIGHT, 0.34), 12)
 	for s: float in [-1, 1]:
-		var b := Basis(Vector3.UP, -s * 0.29) * Basis(Vector3.BACK, s * 0.061)
-		var p := Vector3(s * 0.044, 0.009, -0.102)
-		var width := 0.097 if coast else 0.089
-		m.casework(p, Vector3(width, 0.066, 0.050), 0.016, frame, b)
-		m.casework(p - b.z * 0.022, Vector3(width - 0.014, 0.051, 0.022), 0.009, GLASS, b)
-		m.face(p + b * Vector3(0, 0.010, -0.034), -b.x * 0.027, b.y * 0.003, LIGHT.darkened(0.39))
-		m.box(Vector3(s * 0.092, 0.019, -0.001), Vector3(0.016, 0.032, 0.141), BLACK)
-
-	m.box(Vector3(0, 0.019, -0.119), Vector3(0.026, 0.016, 0.019), frame)
+		var b := Basis(Vector3.UP, -s * 0.22) * Basis(Vector3.BACK, s * 0.08)
+		var p := Vector3(s * 0.034, 0.014, -0.11)
+		m.oval(p + b.y * 0.007, Vector3(0.024, 0.013, 0.008), Color("754833"), b, 14)
+		m.oval(p - b.z * 0.005, Vector3(0.017, 0.008, 0.0055), Color("382a25"), b, 14)
+		m.oval(p - b.z * 0.008, Vector3(0.014, 0.0049, 0.004), Color("957e67"), b, 12)
+		m.oval(p - b.z * 0.011, Vector3(0.0059, 0.0052, 0.0024), Color("271e19"), b, 10)
+		m.oval(p - b.z * 0.013 + b.y * 0.001, Vector3(0.0007, 0.0007, 0.0006), Color("dcc9a9"), b, 6, 3)
+		m.oval(p - b.y * 0.010, Vector3(0.023, 0.0068, 0.010), skin, b, 12)
+		var brow := p + b.y * 0.011 - b.z * 0.009
+		m.link(brow - b.x * s * 0.019, brow + b.x * s * 0.009 + b.y * 0.004, 0.0043, 0.005, Color("392c23"), 7)
+		m.link(brow + b.x * s * 0.009 + b.y * 0.004, brow + b.x * s * 0.027, 0.005, 0.002, Color("463126"), 7)
+	if coast:
+		# A single shallow, wraparound visor with a shaped nose cut-out.
+		for s: float in [-1, 1]:
+			var prev := PackedVector3Array()
+			for i in 11:
+				var u := i / 10.0
+				var angle := u * 1.35
+				var x := s * sin(angle) * 0.105
+				var z := -0.021 - cos(angle) * 0.115
+				var top := 0.039 - 0.012 * pow(u, 3)
+				var bottom := -0.011 + 0.018 * exp(-u * 9.0) + 0.008 * pow(u, 4)
+				var ring := PackedVector3Array()
+				for h: float in [bottom - 0.005, bottom, top - 0.013, top - 0.010, top, top + 0.004]:
+					ring.append(Vector3(x, h, z))
+				if i > 0:
+					for j in 5:
+						var tint: Color = [frame, GLASS, Color(0.156, 0.240, 0.242, Kit.GLASS), GLASS, frame][j]
+						if s > 0:
+							m.quad(prev[j], prev[j+1], ring[j+1], ring[j], tint)
+						else:
+							m.quad(ring[j], ring[j+1], prev[j+1], prev[j], tint)
+				prev = ring
+			m.casework(Vector3(s * 0.096, 0.013, -0.025), Vector3(0.015, 0.026, 0.065), 0.004, BLACK)
+		m.casework(Vector3(0, 0.001, -0.136), Vector3(0.019, 0.015, 0.009), 0.003, BLACK)
 	return m
+
 
 
 func _helmet(m: Kit) -> void:
@@ -305,7 +321,7 @@ func _scarf(m: Kit) -> void:
 	)
 	for i in 3:
 		var b := Basis(Vector3.BACK, 0.15 if i == 1 else -0.112)
-		var c := Vector3(0, 0.048 + i * 0.022, 0.006)
+		var c := Vector3(0, 0.060 + i * 0.019, 0.006)
 		var r := 0.111 - 0.003 * i
 		m.loft(
 			c,
@@ -333,145 +349,165 @@ func upper() -> Kit:
 	var m := Kit.new()
 	for s: float in [-1, 1]:
 		var left := s < 0
-		var shoulder := Vector3(s * 0.202, -0.028, 0.038 if left else -0.003)
-		var elbow := Vector3(-0.207, -0.202, -0.217) if left else Vector3(0.268, -0.255, -0.076)
-		var wrist := Vector3(-0.012, -0.107, -0.394) if left else Vector3(0.155, -0.098, -0.172)
-		var p := Vector3(0.026, -0.08, -0.452) if left else Vector3(0.103, -0.092, -0.211)
+		var shoulder := Vector3(s * 0.197, -0.032, 0.021 if left else -0.006)
+		var elbow := OperatorRig.ELBOW if left else Vector3(0.278, -0.237, -0.056)
+		var wrist := Vector3(-0.003, -0.088, -0.403) if left else Vector3(0.129, -0.093, -0.133)
+		_sleeve(m, shoulder, elbow, wrist)
 		var b := Basis(Quaternion(Vector3.UP, elbow.direction_to(shoulder)))
-		var span := elbow.distance_to(shoulder)
-		m.loft(
-			elbow,
-			[
-				Vector4(-0.042, 0.050, 0.047, 0.012),
-				Vector4(0, 0.072, 0.076, 0),
-				Vector4(span * 0.12, 0.078, 0.073, 0),
-				Vector4(span * 0.24, 0.070, 0.073, 0),
-				Vector4(span * 0.28, 0.082, 0.084, 0),
-				Vector4(span * 0.37, 0.079, 0.078, 0),
-				Vector4(span * 0.52, 0.084, 0.078, 0.003),
-				Vector4(span * 0.84, 0.091, 0.084, 0),
-				Vector4(span, 0.088, 0.080, 0)
-			],
-			shirt,
-			12,
-			b,
-			0.006
-		)
-		m.oval(shoulder, Vector3(0.087, 0.085, 0.10), sleeve, b, 10, 5)
-		var band := shoulder.lerp(elbow, 0.43)
-		m.column(band, 0.064, 0.091, 0.096, tape, 12, b)
-		m.column(band + b.y * 0.019, 0.009, 0.096, 0.096, trim, 12, b)
-		var top := shoulder.lerp(elbow, 0.095) + Vector3.RIGHT * s * 0.085
-		m.casework(top, Vector3(0.024, 0.122, 0.124), 0.011, webbing, b)
-		m.label(top + Vector3.RIGHT * s * 0.013, -b.z * s * 0.055, b.y * 0.021, patch)
-		m.oval(elbow, Vector3(0.073, 0.074, 0.081), armor, b, 10, 4)
+		var band := shoulder.lerp(elbow, 0.50)
+		m.column(band, 0.055, 0.086, 0.089, tape, 16, b)
+		m.column(band + b.y * 0.016, 0.005, 0.0896, 0.0896, trim, 16, b)
+		var top := shoulder.lerp(elbow, 0.132) + Vector3.RIGHT * s * 0.082
+		m.casework(top, Vector3(0.020, 0.088, 0.103), 0.009, webbing, b)
+		m.label(top + b.x * s * 0.0107, -b.z * s * 0.042, b.y * 0.016, patch)
 		var fore := Basis(Quaternion(Vector3.UP, elbow.direction_to(wrist)))
-		span = elbow.distance_to(wrist)
-		m.loft(
-			elbow,
-			[
-				Vector4(0, 0.069, 0.073, 0),
-				Vector4(span * 0.17, 0.076, 0.072, 0.005),
-				Vector4(span * 0.28, 0.068, 0.071, -0.004),
-				Vector4(span * 0.35, 0.079, 0.072, -0.004),
-				Vector4(span * 0.42, 0.066, 0.065, 0),
-				Vector4(span * 0.46, 0.071, 0.073, 0.006),
-				Vector4(span * 0.74, 0.050, 0.048, 0),
-				Vector4(span, 0.043, 0.040, 0)
-			],
-			sleeve,
-			12,
-			fore,
-			0.004
-		)
-		m.column(elbow.lerp(wrist, 0.57), 0.043, 0.067, 0.062, shirt, 10, fore)
-		m.column(elbow.lerp(wrist, 0.815), 0.071, 0.057, 0.053, BLACK, 10, fore)
-		m.column(elbow.lerp(wrist, 0.89), 0.023, 0.056, 0.053, webbing, 10, fore)
-		m.link(wrist, p, 0.049, 0.045, Gear.HIDE, 10)
-		m.oval(p, Vector3(0.040, 0.052, 0.052), Gear.PALM, fore, 10, 5)
+		m.column(elbow.lerp(wrist, 0.837), 0.047, 0.057, 0.052, BLACK, 12, fore)
+		m.column(elbow.lerp(wrist, 0.870), 0.018, 0.057, 0.054, webbing, 12, fore)
+		var p := Vector3(0.041, -0.060, -0.452) if left else Vector3(0.087, -0.087, -0.180)
+		m.link(wrist, p, 0.043, 0.039, Gear.HIDE, 10)
+		m.oval(p, Vector3(0.036, 0.045, 0.048), Gear.PALM, fore, 10, 6)
 		for i in 4:
-			var c := p + Vector3(-0.006, -0.037 + i * 0.017, -0.035)
-			m.link(c + Vector3(-0.026, 0, 0), c + Vector3(0.026, 0, 0), 0.012, 0.011, Gear.HIDE, 7)
-	var device := Vector3(0.082, 0.003, -0.340)
-	m.casework(device, Vector3(0.083, 0.085, 0.411), 0.009, Gear.COAT)
-	m.casework(device + Vector3(0, -0.016, 0.166), Vector3(0.094, 0.121, 0.179), 0.012, Gear.GRAPHITE)
-	m.casework(device + Vector3(0, 0.0, -0.206), Vector3(0.097, 0.093, 0.090), 0.009, BLACK)
-	m.casework(device + Vector3(0, 0.0, -0.202), Vector3(0.098, 0.098, 0.018), 0.004, Gear.PEWTER)
-	m.casework(device + Vector3(0, 0.0, -0.251), Vector3(0.058, 0.058, 0.015), 0.004, Gear.GRAPHITE)
-	m.face(device + Vector3.FORWARD * 0.26, Vector3.LEFT * 0.017, Vector3.UP * 0.017, GLASS)
-	m.box(device + Vector3(0, 0.046, 0.068), Vector3(0.085, 0.017, 0.079), BLACK)
-	m.box(device + Vector3(0, 0.112, 0.068), Vector3(0.080, 0.010, 0.036), Gear.GRAPHITE)
-	for s: float in [-1, 1]:
-		m.box(device + Vector3(s * 0.035, 0.078, 0.068), Vector3(0.010, 0.064, 0.036), Gear.GRAPHITE)
-		m.box(device + Vector3(s * 0.043, 0, -0.072), Vector3(0.008, 0.040, 0.153), BLACK)
-		for j in 5:
-			m.box(device + Vector3(s * 0.047, 0, -0.016 - 0.026 * j), Vector3(0.008, 0.025, 0.012), Gear.COAT)
+			if left:
+				var z := p.z + 0.018 * (i - 1)
+				m.link(Vector3(0.049, -0.075, z), Vector3(0.096, -0.053, z), 0.012, 0.009, Gear.HIDE, 8)
+			else:
+				var y := p.y - 0.027 + 0.017 * i
+				m.link(Vector3(p.x, y, p.z - 0.037), Vector3(0.045, y, p.z - 0.038), 0.012, 0.010, Gear.HIDE, 8)
+		var thumb := Vector3(0.047, -0.017, -0.465) if left else Vector3(0.036, -0.069, -0.163)
+		m.link(p, thumb, 0.016, 0.013, Gear.KEY, 8)
 	return m
 
 
-func thigh(side: float) -> Kit:
+func _sleeve(m: Kit, shoulder: Vector3, elbow: Vector3, wrist: Vector3) -> void:
+	# Continuous rings transported over the elbow. The bend uses a quadratic
+	# arc, so the outer cloth stretches without exposing a flat end cap.
+	var centres := PackedVector3Array()
+	var widths := PackedFloat32Array()
+	for v: Vector2 in [Vector2(-0.24, 0.030), Vector2(-0.16, 0.066), Vector2(-0.05, 0.085),
+		Vector2(0.12, 0.090), Vector2(0.27, 0.087), Vector2(0.37, 0.090), Vector2(0.46, 0.080),
+		Vector2(0.57, 0.082), Vector2(0.65, 0.072), Vector2(0.71, 0.079)]:
+		centres.append(shoulder.lerp(elbow, v.x))
+		widths.append(v.y)
+	var a := centres[centres.size() - 1]
+	var b := elbow.lerp(wrist, 0.29)
+	for i in range(1, 7):
+		var t := i / 6.0
+		centres.append(a.lerp(elbow, t).lerp(elbow.lerp(b, t), t))
+		widths.append(0.072 + cos(i * 2.2) * 0.004)
+	for v: Vector2 in [Vector2(0.37, 0.066), Vector2(0.42, 0.073), Vector2(0.52, 0.063),
+		Vector2(0.58, 0.067), Vector2(0.69, 0.057), Vector2(0.75, 0.061),
+		Vector2(0.82, 0.049), Vector2(0.91, 0.045), Vector2(1.04, 0.040)]:
+		centres.append(elbow.lerp(wrist, v.x))
+		widths.append(v.y)
+	var n := 14
+	var offset := m.vertices.size()
+	var x := Vector3.RIGHT
+	var along := 0.0
+	for j in centres.size():
+		var prev := centres[maxi(0, j-1)]
+		var next := centres[mini(centres.size()-1, j+1)]
+		var axis := prev.direction_to(next)
+		x = (x - axis * x.dot(axis)).normalized()
+		var z := x.cross(axis)
+		along += prev.distance_to(centres[j])
+		var dye := shirt.lerp(sleeve, smoothstep(0.18, 0.34, along))
+		for i in n + 1:
+			var t := TAU * (i % n) / n
+			var wave := sin(t * 3.0 + j * 1.23) * cos(t * 2.0 - j)
+			var radial := x * cos(t) + z * sin(t)
+			var p := centres[j] + radial * (widths[j] + 0.0055 * wave)
+			var tint := 0.98 + wave * 0.115
+			m.seams[m.vertices.size()] = Vector2(i * TAU * 0.078 / n, along) * 3.9
+			m._vertex(p, radial, Color(dye * tint, Kit.CANVAS))
+			if j == 0 or i == 0:
+				continue
+			var idx := offset + j * (n + 1) + i
+			var low := idx - n - 1
+			m.indices.append_array(PackedInt32Array([low - 1, idx, idx - 1, low - 1, low, idx]))
+
+
+func leg(side: float) -> Kit:
 	var m := Kit.new()
-	m.loft(
-		Vector3.ZERO,
-		[
-			Vector4(-0.390, 0.073, 0.084, 0),
-			Vector4(-0.369, 0.075, 0.082, 0),
-			Vector4(-0.323, 0.087, 0.086, -0.003),
-			Vector4(-0.31, 0.079, 0.089, 0),
-			Vector4(-0.282, 0.083, 0.089, 0),
-			Vector4(-0.267, 0.089, 0.097, 0),
-			Vector4(-0.213, 0.093, 0.106, 0),
-			Vector4(-0.148, 0.096, 0.111, 0),
-			Vector4(-0.118, 0.093, 0.113, 0),
-			Vector4(-0.107, 0.095, 0.125, 0.009),
-			Vector4(-0.094, 0.094, 0.111, 0),
-			Vector4(-0.075, 0.101, 0.117, 0),
-			Vector4(-0.032, 0.103, 0.137, 0.011),
-			Vector4(0.029, 0.092, 0.122, 0.012)
-		],
-		trousers,
-		12,
-		Basis.IDENTITY,
-		0.005
-	)
-	m.casework(
-		Vector3(side * 0.079, -0.166, 0.012), Vector3(0.066, 0.160, 0.144), 0.016, trousers.lightened(0.043)
-	)
-	m.box(Vector3(side * 0.110, -0.118, 0.013), Vector3(0.018, 0.049, 0.139), webbing)
-	m.box(Vector3(side * 0.116, -0.148, 0.013), Vector3(0.013, 0.047, 0.026), armor)
-	m.column(Vector3(0, -0.286, 0), 0.044, 0.096, 0.098, webbing, 12)
+	m.loft(Vector3.ZERO, [
+		Vector4(-0.745, 0.063, 0.068, 0),
+		Vector4(-0.696, 0.073, 0.076, 0.005),
+		Vector4(-0.670, 0.079, 0.075, 0.011),
+		Vector4(-0.651, 0.067, 0.069, 0.014),
+		Vector4(-0.623, 0.077, 0.077, 0.016),
+		Vector4(-0.589, 0.073, 0.082, 0.016),
+		Vector4(-0.549, 0.082, 0.087, 0.012),
+		Vector4(-0.503, 0.078, 0.085, 0.007),
+		Vector4(-0.476, 0.072, 0.077, 0.001),
+		Vector4(-0.446, 0.078, 0.084, -0.001),
+		Vector4(-0.417, 0.078, 0.089, -0.005),
+		Vector4(-0.405, 0.081, 0.090, -0.006),
+		Vector4(-0.388, 0.079, 0.082, -0.006),
+		Vector4(-0.353, 0.080, 0.087, 0),
+		Vector4(-0.326, 0.084, 0.087, -0.004),
+		Vector4(-0.311, 0.076, 0.088, 0),
+		Vector4(-0.275, 0.087, 0.094, 0),
+		Vector4(-0.256, 0.092, 0.102, 0),
+		Vector4(-0.206, 0.098, 0.106, 0),
+		Vector4(-0.176, 0.096, 0.117, 0)
+	], trousers, 16, Basis.IDENTITY, 0.0057, 0.899)
+	var rings := m.seams.size() / 17
+	_waist(m, side, (rings - 1) * 17, 16)
+	# Dye bands on the cloth rather than overlapping rigid cylinders.
+	for i in rings * 17:
+		var y := m.seams[i].y / 3.9
+		if (y >= -0.3111 and y < -0.2749) or (y >= -0.530 and y < -0.487):
+			m.colors[i] = Color(webbing, Kit.CANVAS)
+	m.casework(Vector3(side * 0.087, -0.180, 0.016), Vector3(0.051, 0.163, 0.139), 0.016, trousers.lightened(0.043))
+	m.casework(Vector3(side * 0.109, -0.125, 0.012), Vector3(0.016, 0.052, 0.141), 0.006, webbing)
+	for dir: float in [-1, 1]:
+		m.box(Vector3(side * 0.116, -0.152, 0.014 + dir * 0.043), Vector3(0.009, 0.050, 0.019), armor)
+		m.box(Vector3(side * 0.121, -0.158, 0.014 + dir * 0.043), Vector3(0.006, 0.011, 0.023), CLIP)
 	return m
 
 
-func shin() -> Kit:
+func _waist(m: Kit, side: float, last: int, n: int) -> void:
+	# Join each leg to half of the waistband. The two inner arcs terminate on
+	# the same centre line with identical pelvic weights, even at a full crouch.
+	var previous := last
+	for row in 5:
+		var start := m.vertices.size()
+		for i in n + 1:
+			var angle := (i % n) * TAU / n
+			var x := cos(angle)
+			var z := sin(angle)
+			var outer := maxf(0, side * x)
+			var inner := maxf(0, -side * x)
+			var radius: float = [0.195, 0.197, 0.199, 0.195, 0.18][row]
+			var h: float = [-0.071, -0.071, -0.018, 0.049, 0.098][row]
+			var at := Vector3(side * (radius * outer - OperatorRig.HALF_WIDTH),
+				h - inner * 0.062, z * (0.129 + row * 0.002) + 0.006)
+			var normal := Vector3(side * outer * 0.78, -0.11 - inner, z).normalized()
+			if row == 0:
+				at = m.vertices[last + i].lerp(at, 0.45)
+				normal = m.normals[last + i].lerp(normal, 0.45).normalized()
+			m.seams[m.vertices.size()] = Vector2(i * 0.17, at.y * 3.9)
+			m._vertex(at, normal, trousers)
+			if i == 0 or (row > 1 and side * cos(angle - PI / n) < 0.0):
+				continue
+			var a := previous + i
+			var b := start + i
+			m.indices.append_array(PackedInt32Array([a - 1, b, b - 1, a - 1, a, b]))
+		previous = start
+
+
+
+func knee() -> Kit:
 	var m := Kit.new()
-	m.loft(
-		Vector3.ZERO,
-		[
-			Vector4(-0.363, 0.069, 0.072, 0),
-			Vector4(-0.289, 0.069, 0.071, 0.004),
-			Vector4(-0.263, 0.079, 0.072, 0.013),
-			Vector4(-0.238, 0.066, 0.071, 0.016),
-			Vector4(-0.222, 0.082, 0.079, 0.011),
-			Vector4(-0.201, 0.076, 0.083, 0.016),
-			Vector4(-0.15, 0.085, 0.086, 0.011),
-			Vector4(-0.129, 0.081, 0.089, 0.007),
-			Vector4(-0.089, 0.077, 0.080, 0.002),
-			Vector4(-0.047, 0.079, 0.086, 0),
-			Vector4(0.027, 0.074, 0.088, 0),
-			Vector4(0.060, 0.065, 0.058, 0)
-		],
-		trousers,
-		12,
-		Basis.IDENTITY,
-		0.005
-	)
-	m.column(Vector3(0, -0.097, 0), 0.047, 0.089, 0.091, armor, 10)
-	m.casework(Vector3(0, -0.005, -0.071), Vector3(0.146, 0.171, 0.071), 0.028, webbing)
-	m.casework(Vector3(0, -0.007, -0.096), Vector3(0.120, 0.133, 0.059), 0.024, RUBBER if coast else CLIP)
-	for y in [-0.041, -0.021, 0.022, 0.041]:
-		m.box(Vector3(0, y, -0.125), Vector3(0.063, 0.006, 0.006), armor)
+	m.loft(Vector3(0, 0, -0.068), [
+		Vector4(-0.102, 0.046, 0.021, 0.017), Vector4(-0.068, 0.069, 0.032, 0.002),
+		Vector4(-0.023, 0.076, 0.038, 0), Vector4(0.036, 0.077, 0.036, 0),
+		Vector4(0.079, 0.062, 0.029, 0.007), Vector4(0.096, 0.042, 0.022, 0.014)
+	], webbing, 12, Basis.IDENTITY, 0.001)
+	m.casework(Vector3(0, -0.003, -0.095), Vector3(0.118, 0.128, 0.045), 0.019, RUBBER if coast else CLIP)
+	for y: float in [-0.041, -0.021, 0.022, 0.041]:
+		m.box(Vector3(0, y, -0.118), Vector3(0.065, 0.004, 0.004), armor)
 	return m
+
 
 
 func boot() -> Kit:

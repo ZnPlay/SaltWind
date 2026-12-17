@@ -493,3 +493,37 @@ func _sleeve(m: Kit, arm: Vector3, hand: Vector3, side: int) -> void:
 			KEY,
 			patch * Basis(Vector3.UP, -0.29)
 		)
+# Compact shapes for the squad, expressed in the same space as the hands.
+# These share a silhouette with the view model but omit microscopic detail.
+func carried(kind: int) -> Kit:
+	var m := Kit.new()
+	var x := 0.067
+	if kind == Weapons.Kind.KNIFE:
+		m.column(Vector3(x, -0.089, -0.197), 0.13, 0.019, 0.018, GRIP, 8)
+		m.box(Vector3(x, -0.030, -0.197), Vector3(0.078, 0.011, 0.028), OXIDE)
+		m.casework(Vector3(x, 0.054, -0.197), Vector3(0.030, 0.16, 0.006), 0.002, STEEL)
+		return m
+	m.casework(Vector3(x, -0.085, -0.183), Vector3(0.036, 0.129, 0.043), 0.007, GRIP, Basis(Vector3.RIGHT, -0.21))
+	if kind == Weapons.Kind.PISTOL:
+		m.casework(Vector3(x, -0.036, -0.253), Vector3(0.040, 0.057, 0.203), 0.005, GRAPHITE)
+		m.box(Vector3(x, -0.007, -0.174), Vector3(0.030, 0.010, 0.015), GRIP)
+		return m
+	m.casework(Vector3(x, -0.039, -0.098), Vector3(0.044, 0.088, 0.164), 0.010, GRIP)
+	m.casework(Vector3(x, -0.025, -0.252), Vector3(0.061, 0.076, 0.225), 0.008, GRAPHITE)
+	m.casework(Vector3(x, -0.097, -0.302), Vector3(0.041, 0.146, 0.066), 0.006, OXIDE, Basis(Vector3.RIGHT, 0.142))
+	_axial(m, -0.036, -0.442, 0.252, 0.032, IRON, 10, x)
+	_axial(m, -0.036, -0.619, 0.125, 0.014, OXIDE, 10, x)
+	_axial(m, -0.036, -0.671, 0.053, 0.018, GRAPHITE, 10, x)
+	_axial(m, -0.036, -0.697, 0.003, 0.011, SEAL, 10, x)
+	m.box(Vector3(x, -0.001, -0.393), Vector3(0.024, 0.008, 0.321), OXIDE)
+	for i in 12:
+		m.box(Vector3(x, 0.005, -0.309 - i * 0.020), Vector3(0.029, 0.005, 0.010), GRAPHITE)
+	for s: float in [-1, 1]:
+		m.box(Vector3(x + s * 0.031, -0.033, -0.452), Vector3(0.007, 0.021, 0.191), GRAPHITE)
+		for i in 6:
+			m.box(Vector3(x + s * 0.035, -0.032, -0.361 - i * 0.029), Vector3(0.003, 0.012, 0.020), SEAL)
+		m.box(Vector3(x + s * 0.031, 0.058, -0.226), Vector3(0.008, 0.054, 0.033), OXIDE)
+		m.box(Vector3(x + s * 0.013, 0.014, -0.518), Vector3(0.005, 0.022, 0.012), GRIP)
+	m.box(Vector3(x, 0.085, -0.226), Vector3(0.065, 0.008, 0.034), GRAPHITE)
+	m.casework(Vector3(x, 0.026, -0.226), Vector3(0.073, 0.031, 0.048), 0.004, OXIDE)
+	return m

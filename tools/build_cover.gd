@@ -49,7 +49,6 @@ func _render() -> void:
 	lead.set_full_shadows(true)
 	lead.position = origin + b * Vector3(0.562, 0, -1.106)
 	lead.pose(0, false, yaw + 1.096, 0, false, -0.105)
-	lead.head.rotation.y = -0.116
 	lead.reset_physics_interpolation()
 	var scout := RunnerModel.new()
 	root.add_child(scout)

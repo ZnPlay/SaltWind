@@ -54,16 +54,33 @@ func run() -> bool:
 		market.add_child(actor)
 		actor.spawn(market.layout.starts[side][people.size()], 0)
 		people.append(actor)
-	check(people[0].model.head.mesh == people[2].model.head.mesh
-		and people[1].model.head.mesh != people[0].model.head.mesh, "Two distinct shared outfits")
+	check(people[0].model.body.mesh == people[2].model.body.mesh
+		and people[1].model.body.mesh != people[0].model.body.mesh, "Two distinct shared outfits")
 	for side in 2:
 		var actor := people[side]
 		var model := actor.model
+		var arrays := model.body.mesh.surface_get_arrays(0)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var valid: bool = weights.size() == arrays[Mesh.ARRAY_VERTEX].size() * 4 and weights.size() == bones.size()
+		var blends := {}
+		for i in range(0, bones.size(), 4):
+			var total := 0.0
+			for j in 4:
+				total += weights[i + j]
+				valid = valid and bones[i + j] >= 0 and bones[i + j] < model.get_bone_count()
+			valid = valid and absf(total - 1.0) < 0.001
+			if weights[i] > 0.01 and weights[i + 1] > 0.01:
+				blends[bones[i + 1]] = true
+		check(valid and model.get_bone_count() == 13 and model.body.mesh.get_surface_count() == 1,
+			"One shared skin, normalized weights and valid bones side %d" % side)
+		check(blends.has_all([OperatorRig.Joint.SUPPORT, OperatorRig.Joint.KNEE_L, OperatorRig.Joint.KNEE_R,
+			OperatorRig.Joint.PELVIS, OperatorRig.Joint.SPINE]), "Blended cloth across joints side %d" % side)
 		model.set_full_shadows(false)
-		check(model.shade.visible and model.head.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			and model.feet[0].cast_shadow == model.head.cast_shadow, "Contact-only shadow side %d" % side)
+		check(model.shade.visible and model.body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			and model.carried.cast_shadow == model.body.cast_shadow, "Contact-only shadow side %d" % side)
 		model.set_full_shadows(true)
-		check(model.head.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		check(model.body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			and model.shield_marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"Full model shadow without marker shadows side %d" % side)
 		var low := INF
@@ -72,29 +89,31 @@ func run() -> bool:
 		var right := -INF
 		for i in 90:
 			model.pose(Tuning.SPEED / 60, false, 0, 0, false)
-			for foot in model.feet:
-				var height := foot.global_position.y - actor.global_position.y
+			for leg in 2:
+				var height := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg).origin.y
 				low = minf(low, height)
 				high = maxf(high, height)
-			var nearest := minf(model.feet[0].global_position.y, model.feet[1].global_position.y) - actor.position.y
+			var nearest := minf(model.get_bone_global_pose(OperatorRig.Joint.FOOT_L).origin.y,
+				model.get_bone_global_pose(OperatorRig.Joint.FOOT_R).origin.y)
 			left = minf(left, nearest)
 			right = maxf(right, nearest)
-		check(low >= 0.095 and high > 0.24 and left >= 0.095 and right < 0.13, "Grounded stride side %d" % side)
+		print("STANCE y=", low, "..", high, " planted=", left, "..", right)
+		check(low >= 0.095 and high > 0.24 and left >= 0.097 and right < 0.099, "Grounded stride side %d" % side)
 		var side_span := 0.0
 		var planted := true
 		for i in 30:
 			model.pose(Tuning.SPEED / 60, false, 0, 0, false, 0.0, 0, false, Vector3.RIGHT)
-			var x := model.feet[0].global_position.x - actor.global_position.x
+			var x := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L).origin.x
 			side_span = maxf(side_span,absf(x))
-			for foot in model.feet:
-				planted = planted and foot.global_position.y - actor.global_position.y >= 0.095
+			for leg in 2:
+				planted = planted and model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg).origin.y >= 0.095
 		check(planted and side_span > 0.25, "Sidestep follows movement without sinking side %d" % side)
 		model.pose(0, false, PI, 0, true, 0.0, 0, true)
 		check(model.shield_marker.visible and not model.shade.visible, "Airborne protected pose side %d" % side)
 		for i in 8:
 			model.pose(0, true, 0, 0, false)
-		var crown := model.head.global_position.y + model.head.get_aabb().end.y * model.torso.scale.y
-		check(crown - actor.position.y <= 1.2 and model.head.position.y > 0.65, "Crouched silhouette side %d" % side)
+		var crown: Vector3 = model.get_bone_global_pose(OperatorRig.Joint.HEAD) * (Vector3.UP * 0.162)
+		check(crown.y <= 1.2 and crown.y > 0.96, "Crouched silhouette side %d" % side)
 		actor.eliminate()
 		check(actor.hp == 0 and actor.collision_layer == 0 and actor.shape.disabled
 			and model.is_physics_processing(), "Exit animation never blocks side %d" % side)

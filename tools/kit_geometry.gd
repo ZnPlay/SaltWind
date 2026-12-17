@@ -115,7 +115,7 @@ func link(
 	loft(a, rows, color, n, b, folds)
 
 
-func bake(material: Material, lods: bool) -> ArrayMesh:
+func surface_arrays() -> Array:
 	var uv := PackedVector2Array()
 	uv.resize(vertices.size())
 	# Consistent UV projection in the local space of each joint. Smooth elbows
@@ -142,6 +142,11 @@ func bake(material: Material, lods: bool) -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = indices
+	return arrays
+
+
+func bake(material: Material, lods: bool) -> ArrayMesh:
+	var arrays := surface_arrays()
 	var importer := ImporterMesh.new()
 	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, material)
 	if lods:

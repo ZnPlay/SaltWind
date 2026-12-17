@@ -1,60 +1,60 @@
 class_name RunnerModel
-extends Node3D
+extends Skeleton3D
 
-# Animation is cosmetic. All players and bots retain one identical capsule.
-# Load immutable resources once per team via Godot's shared resource cache.
-const SEGMENT := 0.391
-const HIP := 0.842
+# The entire uniform shares one continuous skinned surface per team. Character
+# collision and hit detection always use the same gameplay capsule.
+const J := OperatorRig.Joint
+const HIP := OperatorRig.HIP
+const SEGMENT := OperatorRig.SEGMENT
 const EXIT_TIME := 0.61
-var torso: MeshInstance3D
-var head: MeshInstance3D
-var upper: MeshInstance3D
-var hand: Marker3D
+var body := MeshInstance3D.new()
+var carried := MeshInstance3D.new()
+var hand := Marker3D.new()
 var shield_marker: MeshInstance3D
 var shade: MeshInstance3D
 var _shade_material := ShaderMaterial.new()
-var thighs: Array[MeshInstance3D] = []
-var shins: Array[MeshInstance3D] = []
-var feet: Array[MeshInstance3D] = []
+var _equipment: Dictionary[int, Mesh] = {}
+var _flash := MeshInstance3D.new()
+var _kind := -1
 var stride := 0.0
 var swing := 0.0
 var drop := 0.0
 var timer := 0.0
 var _pose_height := HIP
-var _team_path: String
 var _direction := Vector3.FORWARD
+var _flinch := 0.0
+var _breath := 0.0
+var _spine := Vector3.ZERO
+var _aim := Vector3.ZERO
 var _exit_height := HIP
 var _exit_angle := 0.0
 var _exit_tilt := 0.0
-var _flinch := 0.0
-
-
-func _piece(parent: Node3D, label: String, at := Vector3.ZERO) -> MeshInstance3D:
-	var part := MeshInstance3D.new()
-	part.name = label
-	part.mesh = load(_team_path + label + ".res")
-	part.position = at
-	part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	parent.add_child(part)
-	return part
 
 
 func build(team: int) -> void:
-	_team_path = "res://assets/kit/" + Tuning.TEAM_CODES[team].to_lower() + "_"
-	torso = _piece(self, "torso")
-	head = _piece(torso, "head", Vector3(0, 0.747, -0.081))
-	upper = _piece(torso, "upper", Vector3(0, 0.539, 0))
-	for i in 2:
-		var side := -1.0 if i == 0 else 1.0
-		var thigh := _piece(self, "left" if i == 0 else "right")
-		thigh.position.x = side * 0.105
-		var shin := _piece(thigh, "shin", Vector3.DOWN * SEGMENT)
-		thighs.append(thigh)
-		shins.append(shin)
-		feet.append(_piece(shin, "boot", Vector3.DOWN * SEGMENT))
-	hand = Marker3D.new()
-	upper.add_child(hand)
-	hand.position = Vector3(0.082, 0.003, -0.602)
+	var suffix: String = Tuning.TEAM_CODES[team].to_lower()
+	body.name = "Uniform"
+	body.skin = OperatorRig.bind(self)
+	body.mesh = load("res://assets/kit/" + suffix + "_operator.res")
+	body.skeleton = NodePath("..")
+	body.custom_aabb = AABB(Vector3(-0.59, -0.12, -0.96), Vector3(1.18, 2.07, 1.67))
+	body.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(body)
+	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.PISTOL, Weapons.Kind.KNIFE]:
+		_equipment[kind] = load("res://assets/kit/carried_%d.res" % kind)
+	carried.name = "Equipment"
+	carried.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(carried)
+	carried.add_child(hand)
+	var glow := QuadMesh.new()
+	var light := ShaderMaterial.new()
+	light.shader = preload("res://game/visual/flash.gdshader")
+	glow.size = Vector2.ONE * 0.215
+	glow.material = light
+	_flash.mesh = glow
+	_flash.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hand.add_child(_flash)
 	_ground_markers(team)
 	respawn(0.0)
 
@@ -85,13 +85,10 @@ func _ground_markers(team: int) -> void:
 
 func set_full_shadows(enabled: bool) -> void:
 	_shade_material.set_shader_parameter("projection", 0.0 if enabled else 1.0)
-	var mode := (
-		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		if enabled
-		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	)
-	for part: MeshInstance3D in [torso, head, upper] + thighs + shins + feet:
-		part.cast_shadow = mode
+	var mode := (GeometryInstance3D.SHADOW_CASTING_SETTING_ON if enabled
+		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	body.cast_shadow = mode
+	carried.cast_shadow = mode
 
 
 func respawn(facing: float) -> void:
@@ -101,6 +98,7 @@ func respawn(facing: float) -> void:
 	swing = 0.0
 	drop = 0.0
 	_flinch = 0.0
+	_breath = fmod(position.x + position.z + float(get_index()), TAU)
 	_direction = Vector3.FORWARD
 	visible = true
 	pose(0, false, facing, 0, false)
@@ -117,7 +115,7 @@ func pose(
 	cooldown: int,
 	shield: bool,
 	pitch := 0.0,
-	recharge := 0,
+	reload_left := 0,
 	airborne := false,
 	travel := Vector3.FORWARD,
 	kind := Weapons.Kind.RIFLE
@@ -126,65 +124,91 @@ func pose(
 	stride = fmod(stride + distance * 2.87, TAU)
 	swing = move_toward(swing, clampf(distance * 12.0, 0.0, 1.0), 0.116)
 	drop = move_toward(drop, 1.0 if low else 0.0, 0.24)
+	_breath = fmod(_breath + 0.033, TAU)
 	if distance > 0.0001:
 		var heading := Vector3(travel.x, 0, travel.z).normalized().rotated(Vector3.UP, -yaw)
 		_direction = _direction.lerp(heading, 0.37)
 	var sweep := sin(stride) * swing
 	var lift := absf(cos(stride)) * swing
-	_pose_height = HIP - 0.441 * drop + lift * 0.021
-	torso.position = Vector3(0, _pose_height, 0.042 + 0.066 * drop)
-	torso.scale.y = 1.0 - 0.16 * drop
-	torso.rotation = Vector3(-0.108 - 0.23 * drop - 0.056 * swing, 0.049 * sweep, -0.032 * sweep)
-	torso.rotation.x += 0.105 * _flinch
-	torso.rotation.z -= 0.061 * _flinch
+	_pose_height = HIP - 0.453 * drop - 0.043 * swing + lift * 0.037
+	_spine = Vector3(-0.163 - 0.241 * drop - 0.064 * swing, 0.164 + 0.080 * sweep, -0.036 * sweep)
+	_spine.x += 0.106 * _flinch + 0.007 * sin(_breath)
+	_spine.z -= 0.071 * _flinch
 	_flinch = maxf(0.0, _flinch - 0.086)
-	var pulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
-	var charge := sin(PI * recharge / maxi(Weapons.RELOAD[kind], 1))
-	head.rotation = Vector3(pitch * 0.68 - torso.rotation.x - 0.092 - 0.082 * charge, -0.062, -0.027)
-	upper.rotation = Vector3(
-		clampf(pitch, -0.76, 0.57) - torso.rotation.x + 0.052 * pulse - 0.36 * charge,
-		-0.021,
-		0.29 * charge - 0.045
-	)
+	var impulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
+	var reload_pose := sin(PI * reload_left / maxi(Weapons.RELOAD[kind], 1))
+	var blade := kind == Weapons.Kind.KNIFE
+	var slash := sin(PI * clampf((32 - cooldown) / 19.0, 0.0, 1.0)) if blade else 0.0
+	var eye := Vector3(pitch * 0.67 - _spine.x - 0.161 - 0.14 * reload_pose, -_spine.y, -0.138)
+	_aim = Vector3(clampf(pitch, -0.76, 0.57) - _spine.x + 0.060 * impulse - 0.32 * reload_pose,
+		-_spine.y + 0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.041)
+	_pose_upper(eye, reload_pose, kind)
+	_flash.visible = impulse > 0.77 and not blade
 	for i in 2:
 		var side := -1.0 if i == 0 else 1.0
-		var step := _direction * side * sweep * (0.236 - 0.111 * drop)
-		var rise := maxf(0.0, side * cos(stride)) * swing * 0.194
-		_leg(
-			i,
-			step.x * 0.78 + side * (0.046 + 0.047 * drop),
-			step.z + side * (0.071 + 0.09 * drop),
-			rise,
-			airborne
-		)
+		var step := _direction * side * sweep * (0.248 - 0.115 * drop)
+		var rise := maxf(0.0, side * cos(stride)) * swing * 0.192
+		_leg(i, step.x * 0.78 + side * (0.087 + 0.061 * drop - 0.042 * swing),
+			step.z + side * (0.104 + 0.078 * drop - 0.054 * swing), rise, airborne)
 	shield_marker.visible = shield
 	shade.visible = not airborne
 	shade.rotation.y = deg_to_rad(144.0) - yaw
 	shade.scale.z = 1.0 - drop * 0.34
 
 
-# Analytic two-link leg. Project the lateral reach onto the bending plane,
-# then solve the knee and remove the accumulated tilt at the planted boot.
+func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
+	var pelvis := Transform3D(Basis.IDENTITY, Vector3(0, _pose_height, 0.054 + 0.074 * drop))
+	var spine := Transform3D(Basis.from_euler(_spine).scaled_local(Vector3(1, 1.0 - 0.16 * drop, 1)), Vector3.ZERO)
+	var arms := Transform3D(Basis.from_euler(_aim), OperatorRig.REST[J.ARMS])
+	set_bone_pose(J.PELVIS, pelvis)
+	set_bone_pose(J.SPINE, spine)
+	set_bone_pose(J.HEAD, Transform3D(Basis.from_euler(eye), OperatorRig.REST[J.HEAD]))
+	set_bone_pose(J.ARMS, arms)
+	var fold := Vector3(-0.48, -0.54, 0.46) * reach
+	if kind == Weapons.Kind.PISTOL:
+		fold += Vector3(0.02, -0.64, 0.0)
+	elif kind == Weapons.Kind.KNIFE:
+		fold += Vector3(-1.33, 0.37, -0.056)
+	set_bone_pose(J.SUPPORT, Transform3D(Basis.from_euler(fold), OperatorRig.ELBOW))
+	if kind != _kind:
+		_kind = kind
+		carried.mesh = _equipment.get(kind, _equipment[Weapons.Kind.RIFLE])
+		hand.position = Vector3(0.067, -0.036, -0.700 if kind == Weapons.Kind.RIFLE else -0.357)
+	carried.transform = pelvis * spine * arms
+
+
+# Analytic two-link gait. The middle joint shares half the bend, retaining
+# volume through a deep crouch while the boot stays parallel to the ground.
 func _leg(i: int, lateral: float, reach: float, rise: float, airborne: bool) -> void:
 	var down := _pose_height - 0.098 - rise
 	if airborne:
 		down -= 0.14 if i == 0 else 0.04
+	# A distant foot target should shorten the stride, not lift the planted
+	# boot or stretch the leg once both segments are fully extended.
+	var stride_target := Vector2(lateral, reach)
+	var max_stride := sqrt(maxf(0.0, 4.0 * SEGMENT * SEGMENT - down * down))
+	stride_target = stride_target.limit_length(max_stride)
+	lateral = stride_target.x
+	reach = stride_target.y
 	var plane := sqrt(down * down + lateral * lateral)
 	var lean := atan2(lateral, down)
 	var angle := atan2(-reach, plane)
 	var bend := acos(clampf(Vector2(reach, plane).length() / (2.0 * SEGMENT), 0.0, 1.0))
-	thighs[i].position.y = _pose_height
-	thighs[i].basis = Basis(Vector3.BACK, lean) * Basis(Vector3.RIGHT, angle + bend)
-	shins[i].rotation.x = -2.0 * bend
-	feet[i].basis = Basis(Vector3.RIGHT, bend - angle + rise * 0.61) * Basis(Vector3.BACK, -lean)
+	var thigh := Basis(Vector3.BACK, lean) * Basis(Vector3.RIGHT, angle + bend)
+	var boot := Basis(Vector3.RIGHT, bend - angle + rise * 0.51) * Basis(Vector3.BACK, -lean)
+	set_bone_pose(J.THIGH_L + i, Transform3D(thigh, OperatorRig.REST[J.THIGH_L + i]))
+	set_bone_pose_rotation(J.KNEE_L + i, Quaternion(Vector3.RIGHT, -bend))
+	set_bone_pose_rotation(J.SHIN_L + i, Quaternion(Vector3.RIGHT, -2.0 * bend))
+	set_bone_pose_rotation(J.FOOT_L + i, boot.get_rotation_quaternion())
 
 
 func retire() -> void:
 	timer = 0.0
 	shield_marker.visible = false
+	_flash.hide()
 	_exit_height = _pose_height
-	_exit_angle = torso.rotation.x
-	_exit_tilt = upper.rotation.x
+	_exit_angle = _spine.x
+	_exit_tilt = _aim.x
 	set_physics_process(true)
 
 
@@ -193,12 +217,11 @@ func _physics_process(delta: float) -> void:
 	var t := minf(timer / EXIT_TIME, 1.0)
 	var fold := smoothstep(0.0, 0.86, t)
 	_pose_height = lerpf(_exit_height, 0.213, fold)
-	torso.position.y = _pose_height
 	shade.scale.z = 1.0 - fold * 0.68
-	torso.rotation.x = lerpf(_exit_angle, -1.21, fold)
-	torso.rotation.z = -0.32 * fold
-	head.rotation.x = -0.25 * fold
-	upper.rotation.x = lerpf(_exit_tilt, 0.64, fold)
+	_spine.x = lerpf(_exit_angle, -1.21, fold)
+	_spine.z = -0.32 * fold
+	_aim.x = lerpf(_exit_tilt, 0.64, fold)
+	_pose_upper(Vector3(-0.25 * fold, 0, 0), 0.0, _kind)
 	for i in 2:
 		_leg(i, -0.07 if i == 0 else 0.12, 0.125 if i == 0 else 0.28, 0.0, false)
 	if t >= 1.0:
