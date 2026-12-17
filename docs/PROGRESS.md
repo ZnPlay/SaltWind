@@ -295,7 +295,7 @@
 
 ### M7　0.7.0 試玩包的長測與問題定位
 
-- Windows x64 Release 在 Wine 10 與軟體渲染環境斷網完成 [12 場對局](QA.md#解壓離線對局與穩定性)。兩種模式都測過 CT 與 T、Mobile 與 Compatibility。4 次啟動檢查 ADS、失焦暫停和繼續。12 次再戰都在記分板上核對到 10 人。沒有崩潰或失去輸入，未使用原生 Windows 或 Mac。
+- Windows x64 Release 在 Wine 10 與軟體渲染環境斷網完成 [12 場對局](M71-QA.md#解壓離線對局與穩定性)。兩種模式都測過 CT 與 T、Mobile 與 Compatibility。4 次啟動檢查 ADS、失焦暫停和繼續。12 次再戰都在記分板上核對到 10 人。沒有崩潰或失去輸入，未使用原生 Windows 或 Mac。
 - Compatibility 的[連續 9 場死鬥](evidence/m7/play/soak7-clocks.txt)實際在場約 32 分 02 秒，遊戲時鐘相加 27 分 50 秒。第 4 場有一名 Bot [原地重選目的地](evidence/m7/play/corner-events.txt)。相同地點不放隊友，9 / 9 離開。放置一名靜止隊友，152 組當中有 59 組在 6 秒內無法通過。
 - 保留 0.7.0 作為首批試玩包及重現基準。下一版將調整接觸後的繞行，補上實體碰撞測試，重新執行兩平台建置、對局批次、長測與逐幀量測。
 
@@ -414,12 +414,12 @@
 ### M7　0.7.1 Windows Release 效能量測
 
 - 由 0.7.1 Windows 包執行帶畫面的測試。Debian 13.7、Wine 10、Xvfb、4 vCPU、16 GiB、Mesa 軟體渲染，Godot 4.8 Release。使用 `--disable-vsync --resolution 1280x720 --rendering-method mobile --audio-driver Dummy -- --benchmark --mode=tdm --seed=42001 --quality=low --scale=1`，另切換 `gl_compatibility`、`demolition` 和 `medium`。兩模式 × 兩個 renderer × 兩級畫質各 3 輪。再以低畫質和 `--scale=0.5` 做 4 輪對照。
-- [28 輪的 FPS、p95、p99、最長幀、啟動與進場時間](PERFORMANCE.md)均已記錄。每輪暖機 30 秒以上，取 120 秒以上，保留 9 名 Bot。共 22,097 個間隔，採樣時間 3,363.54 秒。全程 311 次抵達路線節點。沒有半途失焦、解析度變化或玩家設定被改寫。控制連線重接後核對原有程序持續執行，無重複輪次。`python3 tools/check_frames.py docs/evidence/m71/frames` [28 輪重算一致](evidence/m71/frame-check.txt)。額外指定 `--target iris-xe` [正確拒絕軟體渲染結果](evidence/m71/renderer-check.txt)。
+- [28 輪的 FPS、p95、p99、最長幀、啟動與進場時間](M71-PERFORMANCE.md)均已記錄。每輪暖機 30 秒以上，取 120 秒以上，保留 9 名 Bot。共 22,097 個間隔，採樣時間 3,363.54 秒。全程 311 次抵達路線節點。沒有半途失焦、解析度變化或玩家設定被改寫。控制連線重接後核對原有程序持續執行，無重複輪次。`python3 tools/check_frames.py docs/evidence/m71/frames` [28 輪重算一致](evidence/m71/frame-check.txt)。額外指定 `--target iris-xe` [正確拒絕軟體渲染結果](evidence/m71/renderer-check.txt)。
 - 全解析度、低畫質的平均 FPS 範圍為 Compatibility 6.16–9.88、Mobile 3.95–6.10。低畫質、50% 解析度的 4 輪為 12.28–15.16 FPS。這台虛擬機未達 30 FPS。實體 GPU 的幀率仍待驗。Mobile 中畫質的平均 FPS 中位數高於低畫質，但兩組[主機排程紀錄](evidence/m71/scheduler.csv)有差異，需排除時間順序影響。
 
 ### M7　0.7.1 畫質順序與渲染成本
 
-- 在同一個 Windows Release 和環境追加 [8 輪 1280 × 720 的 Vulkan 比較](PERFORMANCE.md#追加檢查)。兩個模式分別依低至中、中至低的順序配對。每輪仍暖機 30 秒後採樣 120 秒。`python3 tools/check_frames.py docs/evidence/m71/quality/paired` [重算 6,230 個幀間隔](evidence/m71/quality/paired.txt)，所有結果一致。4 對都是低畫質平均 FPS 較高，兩級中位數為 6.73 與 6.15，未重現原先中畫質平均 FPS 較高的排序。保留預設低畫質。[前後兩組](PERFORMANCE.md)皆受 CPU 可用時間影響。
+- 在同一個 Windows Release 和環境追加 [8 輪 1280 × 720 的 Vulkan 比較](M71-PERFORMANCE.md#追加檢查)。兩個模式分別依低至中、中至低的順序配對。每輪仍暖機 30 秒後採樣 120 秒。`python3 tools/check_frames.py docs/evidence/m71/quality/paired` [重算 6,230 個幀間隔](evidence/m71/quality/paired.txt)，所有結果一致。4 對都是低畫質平均 FPS 較高，兩級中位數為 6.73 與 6.15，未重現原先中畫質平均 FPS 較高的排序。保留預設低畫質。[前後兩組](M71-PERFORMANCE.md)皆受 CPU 可用時間影響。
 - 為了區分個別渲染成本，以 [固定鏡位診斷](evidence/m71/quality/compare.gd)在 Linux Godot 編輯器各測正序與反序。每項先等 7 幀，再測 36 幀。[Compatibility](evidence/m71/quality/quality-gl_compatibility.csv) 中畫質只關閉 2× MSAA，平均每幀從 425.92 降至 140.47 ms，draw call 和圖元都相同。[Mobile](evidence/m71/quality/quality-mobile.csv) 同樣調整從 175.42 降至 169.07 ms。低畫質已關閉 MSAA。這是靜態 CPU 軟體渲染比較，保留兩個畫質選項供實體 GPU 實測。
 
 ### M7　0.7.1 公開版 Vulkan 死鬥長測
@@ -481,3 +481,14 @@
 - 已匯出 Windows x64、macOS Universal 2 的 Release ZIP。兩包共用的 PCK 有 228 個檔案，SHA-256 完全一致。另核對 Windows PE 相依項、Mac 的兩個 Mach-O 架構、最低系統版本、CodeResources 與 ad hoc 簽章各頁雜湊。[封裝檢查](evidence/v08/packages/packages.txt)不包含 Gatekeeper 或原生啟動測試。
 - 在 Wine 10 以 Windows 版 Godot 4.8 載入該 PCK。Compatibility 和 Mobile 各交替低、中畫質再戰 40 次。每次把遊戲時鐘推進到結算前一個物理步，再經正式按鈕訊號重啟。全部 82 次結算均為 545 個節點，孤立節點數始終為 0。每次回到低畫質或首頁，兩份法線貼圖及 LightmapGI 均已離開資源快取。這項檢查不計入完整比賽。[重測腳本與量測值](evidence/v08/replay)
 - 在全新的中文及空白路徑另用 Windows Godot 4.8 Standard 搭配 Wine 重跑。兩套檢查逐項同名、同順序、同退出碼。30、60、120 FPS 上限各以固定輸入走 300 個物理步，兩套均為 27.500050 m，最長與最短差 0%。[雙版本測試摘要](evidence/v08/checks.txt)中的幀數僅用來核對物理步和移動。
+
+### 0.8.0　對局中的縮放與準星
+
+- 以 Linux 版 Godot 4.8 直接載入匯出後的 PCK，在同一場 5 對 5 保留完整 HUD 和開鏡畫面，依序調整視窗，並在設定中切換低 → 中 → 低、手動 70% 與還原預設。[Compatibility](evidence/v08/scaling/match-gl_compatibility.txt) 及 [Mobile](evidence/v08/scaling/match-mobile.txt) 各 17 次讀回皆通過。
+- 4K 視窗的低畫質比例為 1/3，中畫質為 1/2。輸出影像皆為 3840 × 2160，中心紅點像素及相機射線仍對準 HUD 中心。各次套用後仍有 10 名角色及 9 名 Bot，LightmapGI 快取只出現在中畫質。此測試凍結物理推進，用於檢查畫面和資源狀態。
+
+### 0.8.0　規則回歸和第二份匯出
+
+- Linux 從 seed 42001 執行 `python3 tools/matches.py --workers 3 --seed 42001`。16 組模式、陣營和難度各 3 場，另 120 組相鄰難度配對各交換陣營，共 [288 場](evidence/v08/matches-42001.jsonl)。每場 10 人、只結算一次、無越界復位及異常重查路徑。除測試輸入的程式簽章外，所有 [0.7.1 同條件紀錄](evidence/m71/matches-42001.jsonl)均與本版逐欄一致。
+- 爆破 144 場共 740 回合。A、B 各啟動 100、195 次，成功解除 35、95 次。兩模式三組相鄰難度的較高一級各得 40/40，計畫門檻為 24/40。保留原數值，難度間距與 B 區偏好仍需真人試玩觀察。
+- Windows 版 Godot 4.8 透過 Wine 也匯出 Windows 及 Mac 玩家包。以 [PCK 項目及執行檔比對](evidence/v08/packages/rebuilt.txt)確認遊戲內容。與 Linux 匯出相比，兩份 Godot 快取的排列及 `main.scn` 根節點自動識別碼不同。Windows 執行檔相同，Mac 執行檔差異限於兩架構各 52 bytes 的簽章資料。正式供測試下載的兩包均採 Linux 匯出。
