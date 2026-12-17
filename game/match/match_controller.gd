@@ -419,9 +419,9 @@ func _respawn() -> void:
 
 func _inside_or_recover(actor: SaltActor) -> bool:
 	var p := actor.position
-	if p.is_finite() and p.y >= -0.12 and p.y < 3.5 and market.layout.walkable(floori(p.x), floori(p.z)):
+	if p.is_finite() and p.y >= -0.12 and p.y < 4.4 and market.layout.walkable(floori(p.x), floori(p.z)):
 		if actor.is_on_floor():
-			actor.last_safe = Vector3(p.x, 0.0, p.z)
+			actor.last_safe = p
 		return true
 	recovery_count += 1
 	var safe := actor.last_safe

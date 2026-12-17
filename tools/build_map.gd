@@ -2,6 +2,7 @@ extends SceneTree
 
 const NavigationBake = preload("res://tools/map_navigation.gd")
 const MarketArt = preload("res://tools/market_art.gd")
+const SiteArt = preload("res://tools/site_art.gd")
 const Surfaces = preload("res://game/maps/surfaces.gd")
 const SunBake = preload("res://tools/sun_bake.gd")
 const GroundWear = preload("res://tools/ground_wear.gd")
@@ -35,6 +36,13 @@ func _initialize() -> void:
 		var mid := Vector2(solid.position) + Vector2(solid.size) * 0.5
 		_box(Vector3(mid.x, 1.25, mid.y), Vector3(solid.size.x, 2.5, solid.size.y))
 		art.well(Vector3(mid.x, 0, mid.y), Vector2(solid.size))
+	for t in data.terraces:
+		_terrace(t)
+		SiteArt.terrace(art.props, t)
+	for c in data.cover:
+		var extent := Vector3(c.rect.size.x, c.height, c.rect.size.y)
+		_box(c.center() - Vector3.UP * c.height * 0.5, extent)
+		SiteArt.cover(art.props, c)
 	_walls(false)
 	_walls(true)
 	var occluder := OccluderInstance3D.new()
@@ -99,7 +107,7 @@ func _initialize() -> void:
 	var status := packed.pack(world)
 	if status == OK:
 		status = ResourceSaver.save(packed, SCENE)
-	print("Whitewell v1 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
+	print("Whitewell v2 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
 		" floor_rects=", data.rectangles().size(), " collision_shapes=", body.get_child_count(),
 		" nav_polygons=", region.navigation_mesh.get_polygon_count(), " triangles(with debug)=", faces,
 		" source=", world.source_hash)
@@ -119,8 +127,23 @@ func _child(parent: Node, node: Node, label: String) -> void:
 	node.owner = world
 
 
+func _terrace(t: MarketLayout.Feature) -> void:
+	# One convex hull from foot to foot avoids an internal seam or step at
+	# either crest. The visible surfaces and nav vertices use the same profile.
+	var points := PackedVector3Array()
+	for z: int in [t.rect.position.y, t.rect.end.y]:
+		for x: int in [t.rect.position.x, t.deck().position.x, t.deck().end.x, t.rect.end.x]:
+			points.append(Vector3(x, data.elevation(x, z), z))
+	var hull := ConvexPolygonShape3D.new()
+	hull.margin = 0.001
+	hull.points = points
+	var collision := CollisionShape3D.new()
+	collision.shape = hull
+	_child(body, collision, "Terrace%03d" % body.get_child_count())
+
+
 func _box(center: Vector3, extent: Vector3) -> void:
-	# Only actual walls and the central well occlude. Inset two centimetres
+	# Walls, the well and full-height cover occlude. Inset two centimetres
 	# on every side to avoid clipping actors at the edges of doorways.
 	if extent.y >= 2.0:
 		blockers.box(center, extent - Vector3.ONE * 0.04, Color.WHITE)

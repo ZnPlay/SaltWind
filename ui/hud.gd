@@ -253,6 +253,10 @@ func _map() -> void:
 		map.fill(Color.TRANSPARENT)
 		for rect in layout.rectangles():
 			map.fill_rect(Rect2i(rect.position * 4, rect.size * 4), Color("869395"))
+		for t in layout.terraces:
+			map.fill_rect(Rect2i(t.rect.position * 4, t.rect.size * 4), Color("c3bba6"))
+		for c in layout.cover:
+			map.fill_rect(Rect2i(c.rect.position * 4, c.rect.size * 4), Color("2a3b42"))
 		map.generate_mipmaps()
 		_map_surface = ImageTexture.create_from_image(map)
 	var corner := Vector2(31, 23)

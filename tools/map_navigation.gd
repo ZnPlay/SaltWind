@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Cut only at occupancy changes. Every polygon shares an entire edge with its
+# Cut at occupancy or slope changes. Every polygon shares an entire edge with its
 # neighbour, including at T-junctions. Do not connect across the inset border.
 static func bake(data: MarketLayout) -> NavigationMesh:
 	var width := data.size.x
@@ -18,6 +18,11 @@ static func bake(data: MarketLayout) -> NavigationMesh:
 			if data.safe[p] != data.safe[p - width]:
 				rows.append(z)
 				break
+	for t in data.terraces:
+		for x: int in [t.rect.position.x, t.deck().position.x, t.deck().end.x, t.rect.end.x]:
+			if not cols.has(x):
+				cols.append(x)
+	cols.sort()
 	var nav := NavigationMesh.new()
 	nav.agent_height = Tuning.STAND
 	nav.agent_radius = Tuning.RADIUS
@@ -25,7 +30,7 @@ static func bake(data: MarketLayout) -> NavigationMesh:
 	var vertices := PackedVector3Array()
 	for z in rows:
 		for x in cols:
-			vertices.append(Vector3(x, 0, z))
+			vertices.append(Vector3(x, data.elevation(x, z), z))
 	nav.vertices = vertices
 	var breadth := cols.size()
 	for j in rows.size() - 1:

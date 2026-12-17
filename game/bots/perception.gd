@@ -24,6 +24,11 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int) -> 
 			continue
 		var query := PhysicsRayQueryParameters3D.create(eye, point, Tuning.WORLD | Tuning.BODY, [observer.get_rid()])
 		var hit := space.intersect_ray(query)
+		if hit.get("collider") is StaticBody3D and not other.crouched:
+			# A low crate may screen the chest but leave the head exposed.
+			point = other.eye()
+			query.to = point
+			hit = space.intersect_ray(query)
 		if hit.get("collider") != other:
 			continue
 		best = distance

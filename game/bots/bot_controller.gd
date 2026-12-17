@@ -76,6 +76,7 @@ func _objective_step(tick: int) -> void:
 		brain.state = BotBrain.State.INTERACT
 		if not navigator.finished:
 			navigator.stop()
+		cmd.crouch = true
 		cmd.interact = not actor.weapon.busy()
 		return
 	if navigator.failed:
@@ -116,7 +117,10 @@ func _roam(tick: int) -> void:
 	if BotPerception.scheduled(actor.actor_id, tick):
 		var chase := brain.attention(tick)
 		if chase.is_finite():
-			chase.y = 0
+			# Heard positions already refer to feet. Visual snapshots use the
+			# torso, so project them near the correct deck before pathfinding.
+			if chase == brain.last_point:
+				chase.y = maxf(0.0, chase.y - 1.2)
 			if chase.distance_squared_to(_last_chase) > 4.0 and chase.distance_squared_to(actor.position) > 4.0:
 				var map := actor.get_world_3d().navigation_map
 				navigator.intend(NavigationServer3D.map_get_closest_point(map, chase))

@@ -4,8 +4,9 @@ extends RefCounted
 # Only allied controllers and public phase/site data enter a team's assignments.
 # The chosen T destination is never used by CT while both sites are inactive.
 const RETRY := 8 * Tuning.HZ
-const POSTS := [Vector2(-5.3, -2.7), Vector2(5.3, 2.7), Vector2(-4.8, 3.1),
-	Vector2(4.8, -3.1), Vector2(0.0, 5.2)]
+# Local Z points towards mid. One guard for each site can take the high road.
+const POSTS := [Vector2(-5.5, -2.3), Vector2(5.5, 2.7), Vector2(-5.4, 2.8),
+	Vector2(5.6, -2.8), Vector2(0.0, 5.6)]
 var layout: MarketLayout
 var squads: Array[Array] = [[], []]
 var chosen := 0
@@ -113,6 +114,8 @@ func _position_team(side: int) -> void:
 				support += 1
 		var offset: Vector2 = POSTS[row % POSTS.size()]
 		var center := layout.zone_center(site)
-		bot.assign_post(center, center + Vector3(offset.x, 0, offset.y),
-			layout.source.zone_radius, bot == assigned)
+		var guard := center + Vector3(offset.x, 0, offset.y if site == 0 else -offset.y)
+		if row == site:
+			guard = layout.terraces[site].center()
+		bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned)
 		row += 1

@@ -7,12 +7,35 @@ const LABELS := {
 	"NW": "香料街", "A": "藍釉水塔", "NE": "北拱廊", "SW": "鹽車巷",
 	"B": "陶窯廣場", "SE": "曬鹽場",
 }
+# New features are measured from their north-west corner. The two slopes
+# of each terrace share one rise and run. A low wall can sit on its flat top.
+class Feature:
+	var rect: Rect2i
+	var height: float
+	var run: int
+	var base := 0.0
+
+	func _init(raw: Array) -> void:
+		rect = Rect2i(raw[0], raw[1], raw[2], raw[3])
+		height = raw[4]
+		run = int(raw[5]) if raw.size() == 6 else 0
+
+	func center() -> Vector3:
+		var mid := Vector2(rect.position) + Vector2(rect.size) * 0.5
+		return Vector3(mid.x, base + height, mid.y)
+
+	func deck() -> Rect2i:
+		return rect.grow_individual(-run, 0, -run, 0)
+
+
 var source: Dictionary
 var size: Vector2i
 var rooms: Dictionary
 var ground := PackedByteArray()
 var safe := PackedByteArray()
 var solids: Array[Rect2i] = []
+var terraces: Array[Feature] = []
+var cover: Array[Feature] = []
 var starts: Array[PackedVector3Array] = []
 var candidates := PackedVector3Array()
 var goals := PackedVector3Array()
@@ -30,13 +53,15 @@ func parse(document: Dictionary) -> bool:
 	error = ""
 	source = document
 	solids.clear()
+	terraces.clear()
+	cover.clear()
 	starts.clear()
 	candidates.clear()
 	goals.clear()
 	if not document.has_all(["id", "rooms", "paths", "size_xz", "corridor_width", "solid",
-			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors"]):
+			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors", "terraces", "cover"]):
 		return _fail("Incomplete map")
-	if not source.id is String or source.id != "whitewell_v1" or not source.rooms is Dictionary:
+	if not source.id is String or source.id != "whitewell_v2" or not source.rooms is Dictionary:
 		return _fail("Unknown map ID or missing rooms")
 	if not _coordinates(source.size_xz, 2):
 		return _fail("Invalid size")
@@ -45,7 +70,7 @@ func parse(document: Dictionary) -> bool:
 		return _fail("Invalid size")
 	if not _whole(source.corridor_width) or int(source.corridor_width) % 2 != 0 or source.corridor_width <= 0:
 		return _fail("Invalid corridor width")
-	for key: String in ["paths", "solid", "zones", "team_spawn_offsets", "tdm_anchors"]:
+	for key: String in ["paths", "solid", "zones", "team_spawn_offsets", "tdm_anchors", "terraces", "cover"]:
 		if not source[key] is Array:
 			return _fail("Invalid list " + key)
 	rooms = source.rooms
@@ -87,6 +112,8 @@ func parse(document: Dictionary) -> bool:
 	for zone: String in source.zones:
 		if not fits(center(zone), source.zone_radius):
 			return _fail("Zone intersects obstacle " + zone)
+	if not _features():
+		return false
 	if source.team_spawn_offsets.size() != 5 or source.tdm_anchors.size() != 8:
 		return _fail("Invalid spawn count")
 	for anchor: Variant in source.tdm_anchors:
@@ -115,6 +142,8 @@ func parse(document: Dictionary) -> bool:
 					goals.append(center(id) + Vector3(x * (half.x + 2.0), 0, z * (half.y + 2.0)))
 		else:
 			goals.append(center(id))
+	for terrace in terraces:
+		goals.append(terrace.center())
 	for goal in goals:
 		if not fits(goal, Tuning.RADIUS):
 			return _fail("Unreachable destination " + str(goal))
@@ -180,6 +209,76 @@ func _inset() -> void:
 					break
 
 
+func _valid_feature(raw: Variant, length: int) -> bool:
+	if not raw is Array or raw.size() != length or not _coordinates(raw.slice(0, 4), 4):
+		return false
+	if (typeof(raw[4]) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(raw[4])
+			or raw[4] <= 0 or raw[4] > 2.5):
+		return false
+	var area := Rect2i(raw[0], raw[1], raw[2], raw[3])
+	if not area.has_area() or not Rect2i(Vector2i.ZERO, size).encloses(area):
+		return false
+	for z in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			if not walkable(x, z):
+				return false
+	return true
+
+
+func _features() -> bool:
+	if source.terraces.size() != 2 or source.cover.size() != 8:
+		return _fail("Expected two terraces and eight cover pieces")
+	for raw: Variant in source.terraces:
+		if not _valid_feature(raw, 6) or not _whole(raw[5]) or raw[5] < 1:
+			return _fail("Invalid terrace")
+		var t := Feature.new(raw)
+		if t.deck().size.x < 3 or t.rect.size.y < 4 or t.height > t.run * 0.5:
+			return _fail("Terrace too narrow or too steep")
+		for other in terraces:
+			if t.rect.intersects(other.rect):
+				return _fail("Overlapping terraces")
+		# Only the two ramps connect to ground. Leave an inset on both
+		# sides of the vertical drop, even where there is no parapet.
+		var rear := t.rect.position.y if t.center().z < size.y * 0.5 else t.rect.end.y - 1
+		var front := t.rect.end.y if t.center().z < size.y * 0.5 else t.rect.position.y
+		var beyond := rear - 1 if rear < front else rear + 1
+		for x in range(t.rect.position.x, t.rect.end.x):
+			if walkable(x, beyond):
+				return _fail("Open rear of terrace")
+		_exclude(Rect2i(t.rect.position.x, front, t.rect.size.x, 0).grow(1))
+		terraces.append(t)
+	for raw: Variant in source.cover:
+		if not _valid_feature(raw, 5):
+			return _fail("Invalid cover")
+		var c := Feature.new(raw)
+		for other in cover:
+			if c.rect.intersects(other.rect):
+				return _fail("Overlapping cover")
+		for t in terraces:
+			if c.rect.intersects(t.rect):
+				if not t.deck().encloses(c.rect) or c.height > 1.3:
+					return _fail("Cover straddles a ramp or is too tall")
+				c.base = t.height
+		_exclude(c.rect.grow(1))
+		cover.append(c)
+	return true
+
+
+func _exclude(area: Rect2i) -> void:
+	var clipped := area.intersection(Rect2i(Vector2i.ZERO, size))
+	for z in range(clipped.position.y, clipped.end.y):
+		for x in range(clipped.position.x, clipped.end.x):
+			safe[z * size.x + x] = 0
+
+
+func elevation(x: float, z: float) -> float:
+	for t in terraces:
+		var r := t.rect
+		if z >= r.position.y and z <= r.end.y and x >= r.position.x and x <= r.end.x:
+			return t.height * minf(1.0, minf(x - r.position.x, r.end.x - x) / t.run)
+	return 0.0
+
+
 func center(id: String) -> Vector3:
 	return Vector3(rooms[id][0], 0, rooms[id][1])
 
@@ -195,6 +294,13 @@ func walkable(x: int, z: int) -> bool:
 func fits(point: Vector3, radius: float = Tuning.RADIUS) -> bool:
 	if not point.is_finite() or not walkable(floori(point.x), floori(point.z)):
 		return false
+	for c in cover:
+		if point.y >= c.base + c.height - 0.01:
+			continue
+		var offset := Vector2(point.x, point.z)
+		var closest := offset.clamp(Vector2(c.rect.position), Vector2(c.rect.end))
+		if offset.distance_squared_to(closest) < radius * radius - 0.0001:
+			return false
 	for z in range(floori(point.z - radius), floori(point.z + radius) + 1):
 		for x in range(floori(point.x - radius), floori(point.x + radius) + 1):
 			if walkable(x, z):

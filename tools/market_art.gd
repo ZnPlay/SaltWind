@@ -75,6 +75,15 @@ func facade(p: Vector3, outward: Vector3, width: float) -> void:
 		front.face(p + b * Vector3(0, 4.82, 0.008), b.x * width * 0.5, b.y * 0.032, STONE.darkened(0.28))
 	if width > 3:
 		_service_line(a, b, width)
+	# Loading bays replace street-level shutters which would otherwise be
+	# buried in the new decks. Keep thresholds level and both ramps clear.
+	for terrace in layout.terraces:
+		var foot := p + outward * 0.5
+		if terrace.rect.has_point(Vector2i(floori(foot.x), floori(foot.z))):
+			_loading_dock(p, b, width, terrace)
+			for i in bays:
+				_roof(a + b.x * (step * (i + 0.5)), b, step, plaster, trim)
+			return
 	for i in bays:
 		var mid := a + b.x * (step * (i + 0.5))
 		var kind := rng.randi_range(0, 9)
@@ -103,6 +112,28 @@ func facade(p: Vector3, outward: Vector3, width: float) -> void:
 		if step > 2.2:
 			_roof(mid, b, step, plaster, trim)
 		_litter(mid, b, step)
+
+
+func _loading_dock(p: Vector3, b: Basis, width: float, t: MarketLayout.Feature) -> void:
+	var north := b.z.z > 0
+	var dye := Color("476e75") if north else Color("975643")
+	var door := Vector3(t.center().x, t.height, p.z)
+	_shop(door, b, 3.91, dye, 0)
+	var sign := door + b * Vector3(2.37, 1.71, 0.073)
+	front.box(sign, Vector3(0.94, 0.83, 0.084), ZINC, b)
+	front.signboard(sign + b.z * 0.046, b.x * 0.444, b.y * 0.385, 10 if north else 11)
+	_meter(door - b.x * 2.16, b)
+	for s: float in [-1, 1]:
+		var wing := door + b.x * s * (width * 0.32)
+		_window(wing + b.y * 1.70, b, 1.87, 1.37, dye, true)
+		_service(wing + b.x * 1.33, b)
+		var edge := p + b.x * s * (width * 0.5 - 1.12)
+		front.face(edge + b * Vector3(0, 2.4, 0.016), b.x * 0.28, b.y * 2.4, dye)
+		front.panel(edge + b * Vector3(0, 1.21, 0.039), b.x * 0.83, b.y * 1.21, Batch.BRICK)
+		for x: float in [2.3, 3.5]:
+			var abutment := door + b * Vector3(s * x, 2.82, 0.056)
+			detail.box(abutment, Vector3(0.76, 0.17, 0.091), ZINC, b)
+			detail.face(abutment + b.z * 0.050, b.x * 0.337, b.y * 0.045, LIME)
 
 
 func _service_line(p: Vector3, b: Basis, width: float) -> void:

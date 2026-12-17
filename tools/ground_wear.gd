@@ -16,6 +16,11 @@ static func build(layout: MarketLayout, sun: SunBake) -> Error:
 		for col in w:
 			if layout.walkable(col / STEP, row / STEP):
 				field[row * w + col] = 1000
+	# Contact darkening at the foot of cover and loading platforms.
+	for feature: MarketLayout.Feature in layout.terraces + layout.cover:
+		for row in range(feature.rect.position.y * STEP, feature.rect.end.y * STEP):
+			for col in range(feature.rect.position.x * STEP, feature.rect.end.x * STEP):
+				field[row * w + col] = 0
 	# Two-pass chamfer distance on the exact gameplay floor, including the well.
 	for pass_index in 2:
 		var d := 1 if pass_index == 0 else -1

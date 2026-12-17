@@ -15,7 +15,7 @@ func run() -> bool:
 		market.queue_free()
 		await tree.process_frame
 		return false
-	check(layout.ground.count(1) == 4576 and layout.safe.count(1) == 3444, "Grid baseline and scene hash")
+	check(layout.ground.count(1) == 4576 and layout.safe.count(1) == 3256, "Grid baseline and scene hash")
 	check(layout.rooms.size() == 11 and layout.source.paths.size() == 18, "11 rooms and 18 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
@@ -32,6 +32,7 @@ func run() -> bool:
 		market.queue_free()
 		return false
 	_geometry()
+	await _terrain()
 	await _replanning()
 	var longest := 0
 	for side in 2:
@@ -78,9 +79,13 @@ func _geometry() -> void:
 	for z in layout.size.y:
 		for x in layout.size.x:
 			var point := Vector3(x + 0.5, 0, z + 0.5)
-			var floor_ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 0.2, point - Vector3.UP * 0.2, Tuning.WORLD)
+			var expected := layout.elevation(point.x, point.z)
+			for c in layout.cover:
+				if c.rect.has_point(Vector2i(x, z)):
+					expected = c.base + c.height
+			var floor_ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 4, point - Vector3.UP * 0.2, Tuning.WORLD)
 			var floor_hit := space.intersect_ray(floor_ray)
-			if not floor_hit.is_empty() and absf(floor_hit.position.y) < 0.0001 and layout.walkable(x, z):
+			if not floor_hit.is_empty() and absf(floor_hit.position.y - expected) < 0.005 and layout.walkable(x, z):
 				hits += 1
 	check(hits == 4576, "3D floor coverage %d/4576" % hits)
 
@@ -105,6 +110,98 @@ func _bad_maps() -> void:
 	broken = layout.source.duplicate(true)
 	broken.team_spawn_offsets[1] = [88, -80]
 	check(not check_layout.parse(broken), "Reject out-of-range spawn")
+	broken = layout.source.duplicate(true)
+	broken.cover[0] = broken.cover[1].duplicate()
+	check(not check_layout.parse(broken), "Reject overlapping cover")
+	broken = layout.source.duplicate(true)
+	broken.cover[2] = [61, 7, 2, 2, 1.2]
+	check(not check_layout.parse(broken), "Reject cover straddling a ramp")
+	broken = layout.source.duplicate(true)
+	broken.terraces[0][5] = 2
+	check(not check_layout.parse(broken), "Reject unwalkable grades")
+	broken = layout.source.duplicate(true)
+	broken.terraces[0][4] = NAN
+	check(not check_layout.parse(broken), "Reject nonfinite rise")
+
+
+func _terrain() -> void:
+	var space := market.get_world_3d().direct_space_state
+	for c in layout.cover:
+		var axis := Vector3.BACK if c.rect.size.x > c.rect.size.y else Vector3.RIGHT
+		var flags := []
+		for eye: float in [Tuning.LOW_EYE, Tuning.EYE]:
+			var p := c.center() + Vector3.UP * (eye - c.height)
+			var ray := PhysicsRayQueryParameters3D.create(p - axis * 1.9, p + axis * 1.9, Tuning.WORLD)
+			flags.append(not space.intersect_ray(ray).is_empty())
+		check(flags == [true, c.height > Tuning.EYE], "Cover blocks low and tall rays as modelled at %s" % c.center())
+	for i in 2:
+		await _screened_site(i)
+		var deck := layout.terraces[i]
+		var top := deck.center()
+		for team in 2:
+			var travel := await _route(layout.starts[team][0], top, team)
+			check(travel > 0, "%s can climb to %s" % [Tuning.TEAM_CODES[team], top])
+			var base := Vector3(deck.rect.position.x - 1 if team == 0 else deck.rect.end.x + 1, 0, top.z)
+			travel = await _route(top, base, team)
+			check(travel > 0, "Bot can descend to %s" % base)
+		var actor := SaltActor.new()
+		actor.configure(0, Tuning.T, "Slope", false)
+		market.add_child(actor)
+		var start := Vector3(deck.rect.position.x - 1, 0, top.z)
+		actor.spawn(start, 0)
+		var cmd := ActorCommand.new()
+		cmd.move = Vector3.RIGHT
+		var peak := 0.0
+		var grounded := true
+		var stood := false
+		for step in 400:
+			await tree.physics_frame
+			var dx := actor.position.x - deck.rect.position.x
+			cmd.crouch = dx > 0.5 and dx < 2
+			actor.simulate(cmd, 1.0 / Tuning.HZ)
+			if dx > 2.5 and dx < 3.5:
+				stood = not actor.crouched
+			if dx > 0 and not actor.is_on_floor():
+				grounded = false
+			peak = maxf(peak, actor.position.y)
+			if actor.position.x > deck.rect.end.x + 0.7:
+				break
+		check(grounded and stood and absf(peak - top.y) < 0.045 and actor.position.y < 0.01
+			and actor.position.x > deck.rect.end.x, "Crouch, stand and cross both ramps %d grounded=%s height=%.3f" % [i, grounded, peak])
+		actor.queue_free()
+		await tree.process_frame
+
+
+# Stand at a legal activation point just behind the half wall. A guard
+# sees the exposed head, loses sight on crouch and cannot shoot through it.
+func _screened_site(i: int) -> void:
+	var observer := SaltActor.new()
+	var runner := SaltActor.new()
+	var actors: Array[SaltActor] = [observer, runner]
+	for n in 2:
+		actors[n].configure(n, n, "Sight", false)
+		market.add_child(actors[n])
+	var center := layout.zone_center(i)
+	var axis := Vector3.LEFT if i == 0 else Vector3.RIGHT
+	observer.spawn(center + axis * 9, -PI * 0.5 if i == 0 else PI * 0.5)
+	runner.spawn(center + axis * 1.46, 0)
+	var cmd := ActorCommand.new()
+	for j in 3:
+		await tree.physics_frame
+		runner.simulate(cmd, 1.0 / Tuning.HZ)
+	var contact := BotPerception.observe(observer, actors, 0)
+	check(contact.get("id") == 1 and observer.trace(-axis).target == runner, "Standing visible at site %d" % i)
+	cmd.crouch = true
+	for j in 8:
+		await tree.physics_frame
+		runner.simulate(cmd, 1.0 / Tuning.HZ)
+	var sight := (runner.eye() - observer.eye()).normalized()
+	check(layout.zone_index(runner.position) == i and runner.is_on_floor()
+		and BotPerception.observe(observer, actors, 8).is_empty() and observer.trace(sight).target == null,
+		"Crouched activation screened from sight and fire at site %d" % i)
+	for actor in actors:
+		actor.queue_free()
+	await tree.process_frame
 
 
 func _route(from: Vector3, to: Vector3, side: int) -> int:
@@ -121,7 +218,7 @@ func _route(from: Vector3, to: Vector3, side: int) -> int:
 		await tree.physics_frame
 		cmd.move = nav.next_direction()
 		actor.simulate(cmd, 1.0 / Tuning.HZ)
-		if not layout.fits(actor.position, 0.385) or absf(actor.position.y) > 0.05:
+		if not layout.fits(actor.position, 0.385) or absf(actor.position.y - layout.elevation(actor.position.x, actor.position.z)) > 0.06:
 			printerr("Invalid route position ", actor.position, " at ", i)
 			break
 		if actor.position.distance_to(to) < 0.57:

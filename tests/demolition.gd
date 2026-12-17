@@ -159,10 +159,10 @@ func _player_round(main: Node) -> void:
 	check(r.progress[0] == 0 and game.tick == stamp + 1, "R08 no buffered hold after resume")
 	Input.action_press("sw_use")
 	await frames(4)
-	game.player.position = point + Vector3.RIGHT * 4.01
+	game.player.position = point + Vector3.BACK * 4.01
 	await frames(1)
 	check(r.progress[0] == 0, "R06 leave zone discards hold")
-	game.player.position = point + Vector3.RIGHT * 4.0
+	game.player.position = point + Vector3.BACK * 4.0
 	await frames(1)
 	check(r.progress[0] == 1, "R06 return at exact zone boundary")
 	Input.action_press("sw_fire")
