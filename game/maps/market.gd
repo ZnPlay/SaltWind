@@ -7,7 +7,6 @@ const Surfaces = preload("res://game/maps/surfaces.gd")
 @export var source_hash: String
 var layout := MarketLayout.new()
 var valid := false
-var _relief: ShaderMaterial
 
 
 func _ready() -> void:
@@ -38,9 +37,11 @@ func show_medium_detail(enabled: bool) -> void:
 		light.light_data = load(BAKED_LIGHT) as LightmapGIData
 	elif not enabled and light.light_data:
 		light.light_data = null
-	if enabled and not _relief:
-		_relief = Surfaces.masonry(true)
-	$Masonry.material_override = _relief if enabled else null
+	# The override is also the cache. Clearing it frees both normal maps.
+	if enabled and not $Masonry.material_override:
+		$Masonry.material_override = Surfaces.masonry(true)
+	elif not enabled:
+		$Masonry.material_override = null
 	light.visible = enabled
 	$Detail.visible = enabled
 	# Ground, facade silhouettes and landmarks persist on both presets.

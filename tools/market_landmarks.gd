@@ -232,12 +232,23 @@ func _palm(town: Batch, base: Vector3, foliage: Batch, shadow: MeshBatch) -> voi
 func _wires(lines: Batch, a: Vector3, b: Vector3, count: int) -> void:
 	for c in count:
 		var drop := rng.randf_range(0.24, 0.945)
-		var offset := Vector3.UP * (c - count * 0.5) * 0.135
+		# Group service lines into thick bundles. Single strands become
+		# flickering dashes in a 720p image with no multisampling.
+		if c == 0:
+			continue
+		var offset := Vector3.UP * (c - count * 0.5) * 0.16
+		var side := a.direction_to(b).cross(Vector3.UP).normalized()
+		var cable := Color("45413a") if c == 1 else Color("645b52")
 		var prev := a + offset
 		for j in 12:
 			var t := (j + 1) / 12.0
 			var end := a.lerp(b, t) + offset - Vector3.UP * (t * (1.0 - t) * 4.0 * drop)
-			_beam(lines, prev, end, 0.011 + c * 0.003, DARK)
+			# The same pair of cross sections is shared along the curve,
+			# avoiding end caps at every segment.
+			for axis: Vector3 in [Vector3.UP, side]:
+				var r := axis * 0.022
+				lines.quad(prev - r, end - r, end + r, prev + r, cable)
+				lines.quad(prev + r, end + r, end - r, prev - r, cable)
 			prev = end
 
 

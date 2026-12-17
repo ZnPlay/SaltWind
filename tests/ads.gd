@@ -162,5 +162,9 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 	check(stable,"ADS center stays fixed during a step and kick")
 	pawn.velocity = old_velocity
 	pawn.charging = 0
-	view.kick = 0.0
-	view.update_view(pawn,0.0,0.25)
+	view.kick = 1.0
+	view.update_view(pawn, 1.0, 0.2)
+	var first := view.lens.position.z
+	view.update_view(pawn, 1.0, DT)
+	check(first > view.lens.position.z and view.kick == 0.0, "One impulse survives a slow frame")
+	view.update_view(pawn, 0.0, 0.25)

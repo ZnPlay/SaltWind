@@ -15,6 +15,7 @@ const SHADE := Color("332f2c")
 const ZINC := Color("555655")
 const WOOD := Color("71604b")
 const SHUTTERS := [Color("48625f"), Color("3b5360"), Color("654835"), Color("76816c")]
+var layout: MarketLayout
 var shell := MeshBatch.new()
 var props := Batch.new()
 var basin := Batch.new()
@@ -30,7 +31,8 @@ var front: Batch
 var detail: Batch
 
 
-func _init() -> void:
+func _init(data: MarketLayout) -> void:
+	layout = data
 	rng.seed = 804
 
 
@@ -50,6 +52,7 @@ func facade(p: Vector3, outward: Vector3, width: float) -> void:
 	var cell := Vector2i(floori(p.x / 20.0), floori(p.z / 20.0))
 	if not facades.has(cell):
 		facades[cell] = Batch.new()
+		facades[cell].distance_lods = true
 		fittings[cell] = Batch.new()
 	front = facades[cell]
 	detail = fittings[cell]
@@ -108,7 +111,7 @@ func _service_line(p: Vector3, b: Basis, width: float) -> void:
 	for i in 7:
 		var t := (i + 1) / 7.0
 		var end := p + b * Vector3(width * t, 4.62 - sin(t * PI) * droop, 0.089)
-		detail.rail(a, end, b.z, 0.032, SHADE)
+		detail.rail(a, end, b.z, 0.043, SHADE)
 		a = end
 
 
@@ -264,20 +267,43 @@ func _litter(p: Vector3, b: Basis, width: float) -> void:
 			detail.triangle(k, a, tip, leaf)
 
 
+# A thin block may border another street one or two metres behind this
+# facade. Check every touched grid cell before placing a second storey.
+func _block_depth(mid: Vector3, b: Basis, width: float, inset: float) -> float:
+	var edge := mid - b.x * (width * 0.5 - 0.02)
+	var last := mid + b.x * (width * 0.5 - 0.02)
+	for row in range(1, 5):
+		var first := edge - b.z * (row + 0.5)
+		var end := last - b.z * (row + 0.5)
+		for z in range(floori(minf(first.z, end.z)), floori(maxf(first.z, end.z)) + 1):
+			for x in range(floori(minf(first.x, end.x)), floori(maxf(first.x, end.x)) + 1):
+				if layout.walkable(x, z):
+					return minf(width * 0.5, (row - inset - 0.14) * 0.5)
+	return width * 0.5
+
+
 func _roof(mid: Vector3, b: Basis, width: float, plaster: Color, trim: Color) -> void:
 	var style := rng.randi_range(0, 8)
 	if style == 0:
 		return
 	var levels := 2 if style == 2 else 1
 	var height := 0.45 if style == 1 else 2.17 * levels + rng.randf_range(0.10, 1.09)
-	var depth := minf(width * 0.5, 1.75)
 	# Pull the upper storey back by different amounts. Avoid coplanar walls on
 	# the outside of the block, where two independent stretches may overlap.
 	var inset := rng.randf_range(0.21, 0.68) if style != 1 else 0.13
+	var coat := plaster.darkened(rng.randf_range(0.03, 0.18))
+	# Keep the approaches to the two landmarks readable from player height.
+	var toward_kilns := b.z.z < -0.9 and absf(mid.z - 73.0) < 0.01
+	var toward_tower := b.z.z > 0.9 and absf(mid.z - 6.0) < 0.01
+	if (toward_kilns and absf(mid.x - 63) < 10.9) or (toward_tower and absf(mid.x - 68) < 3.5):
+		var band := Color("b45b3d") if toward_kilns else Color("4b7c84")
+		front.face(mid + b * Vector3(0, 4.81, 0.017), b.x * width * 0.5, b.y * 0.068, band)
+		return
+	var depth := minf(_block_depth(mid, b, width, inset), 1.75)
+	if depth < 0.71:
+		return
 	var lower := mid - b.z * (depth + inset) + b.y * 4.743
 	var roof := lower + b.y * height
-	var half := width * 0.499
-	var coat := plaster.darkened(rng.randf_range(0.03, 0.18))
 	front.box(lower + b.y * height * 0.5, Vector3(width - 0.053, height, depth * 2), coat, b)
 	front.box(roof, Vector3(width + 0.081, 0.164, depth * 2 + 0.24), plaster, b)
 	var face := roof + b.z * (depth + 0.008)
@@ -293,11 +319,6 @@ func _roof(mid: Vector3, b: Basis, width: float, plaster: Color, trim: Color) ->
 				front.face(at + b.z * 0.017, b.x * 0.021, b.y * 0.602, trim)
 				front.face(at + b.z * 0.023 + b.y * 0.18, b.x * 0.376, b.y * 0.021, trim)
 				front.face(at + b.z * 0.023 - b.y * 0.647, b.x * 0.519, b.y * 0.051, STONE)
-			for s: float in [-1.0, 1.0]:
-				var side := b.x * s
-				var pos := c + side * half - b.z * depth
-				front.panel(pos, -b.z * s * 0.393, b.y * 0.566, Batch.WINDOW)
-				front.face(pos + side * 0.012, -b.z * s * 0.027, b.y * 0.535, trim)
 	if style in [3, 5]:
 		var tank := roof + b.x * width * 0.16
 		var tin := Color("5d6560") if style == 3 else Color("c4b596")

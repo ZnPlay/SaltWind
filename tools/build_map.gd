@@ -10,7 +10,7 @@ const BAKED := "res://game/maps/baked/"
 var data := MarketLayout.new()
 var world := MarketMap.new()
 var body := StaticBody3D.new()
-var art := MarketArt.new()
+var art := MarketArt.new(data)
 var debug := MeshBatch.new()
 var blockers := MeshBatch.new()
 var mesh_error := OK
@@ -204,12 +204,13 @@ func _zones() -> void:
 		_child(zones, marker, id)
 		var line := MeshBatch.new()
 		var radius: float = data.source.zone_radius
+		var inner := radius - 0.19
 		for i in 64:
 			var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 64.0)
 			var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 64.0)
 			var lift := Vector3.UP * 0.025
-			line.quad(lift + a * (radius - 0.12), lift + a * radius,
-				lift + b * radius, lift + b * (radius - 0.12), Color("4feddc"))
+			line.quad(lift + a * inner, lift + a * radius,
+				lift + b * radius, lift + b * inner, Color("4feddc"))
 		_store(marker, "Zone" + id, line)
 
 

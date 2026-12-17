@@ -18,6 +18,7 @@ const METER := 12
 const CANVAS := 13
 const HIDE := 14
 const GRIT := 15
+var distance_lods := false
 var panels: Dictionary[int, Rect2] = {}
 
 
@@ -49,7 +50,7 @@ func rail(a: Vector3, b: Vector3, normal: Vector3, width: float, dye: Color) -> 
 
 func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 	var result := super.mesh(material, tiled)
-	if panels.is_empty():
+	if panels.is_empty() and not distance_lods:
 		return result
 	var arrays := result.surface_get_arrays(0)
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
@@ -61,6 +62,32 @@ func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 		uv[start + 3] = rect.position
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	result.clear_surfaces()
-	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var lods := {}
+	if distance_lods:
+		# Use the same vertex buffer and draw call. Godot selects the index
+		# buffer by projected size, including the change of FOV during ADS.
+		lods[0.024] = _facade_indices(0.064)
+		lods[0.049] = _facade_indices(0.12)
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 	result.surface_set_material(0, material)
 	return result
+
+
+# Omit narrow bars and small upward-facing caps at a distance. Preserve
+# all printed panels, outlines of buildings and the separate collision mesh.
+func _facade_indices(minimum: float) -> PackedInt32Array:
+	var selected := PackedInt32Array()
+	for i in range(0, indices.size(), 3):
+		var k := indices[i]
+		if colors[k].a > 0.5:
+			var a := vertices[k]
+			var b := vertices[indices[i + 1]]
+			var c := vertices[indices[i + 2]]
+			var area2 := (b - a).cross(c - a).length()
+			var span := maxf(a.distance_to(b), maxf(a.distance_to(c), b.distance_to(c)))
+			if area2 < span * minimum or (a.y > 3.6 and normals[k].y > 0.99 and span < 1.4):
+				continue
+		selected.append(k)
+		selected.append(indices[i + 1])
+		selected.append(indices[i + 2])
+	return selected

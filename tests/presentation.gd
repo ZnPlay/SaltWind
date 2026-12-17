@@ -38,7 +38,10 @@ func run() -> bool:
 	var relief := masonry.get_active_material(0) as ShaderMaterial
 	check(light.visible and relief != low_material and relief.get_shader_parameter("sett_normal") != null,
 		"Medium uses LightmapGI and relief")
+	var material_ref: WeakRef = weakref(relief)
+	relief = null
 	market.show_medium_detail(false)
+	check(material_ref.get_ref() == null, "Low releases the medium-only normal map material")
 	check(masonry.get_active_material(0) == low_material and light.light_data == null,
 		"Low restores original material and releases GI")
 	market.show_medium_detail(true)
@@ -100,7 +103,7 @@ func run() -> bool:
 		actor.spawn(market.layout.starts[side][0], PI)
 		check(model.visible and not model.shield_marker.visible and model.scale == Vector3.ONE
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
-	for sample: AudioStreamWAV in [MatchFeedback.AWAKEN, MatchFeedback.HOLD, MatchFeedback.COUNTDOWN,
+	for sample: AudioStreamWAV in [MatchFeedback.PULSE, MatchFeedback.CHARGE, MatchFeedback.AWAKEN, MatchFeedback.HOLD, MatchFeedback.COUNTDOWN,
 			MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]:
 		check(sample.get_length() > 0.08 and sample.mix_rate == 22050, "Cue " + sample.resource_path.get_file())
 	market.queue_free()

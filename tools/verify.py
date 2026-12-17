@@ -95,8 +95,8 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
-    for screenshot in ("market", "ads"):
-        add(archive, f"docs/evidence/m7/{screenshot}.png")
+    for screenshot in ("hip", "ads"):
+        add(archive, f"docs/evidence/v08/mobile-low-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")
     for file in sorted(Path("assets/licenses").glob("*.txt")):
         add(archive, file)
@@ -140,8 +140,17 @@ def check_pack(content, platform):
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
                 "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
-    for folder in ("assets/audio", "assets/materials", "assets/kit", "assets/licenses"):
+    for folder in ("assets/audio", "assets/materials", "assets/kit", "game/maps/baked", "assets/licenses"):
         required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt"))
+    # Both 4.8 Windows x64 and macOS Universal use S3TC for these maps.
+    # Each import must resolve to a texture actually present inside the PCK.
+    for folder in ("assets/materials", "assets/ui"):
+        for source in Path(folder).glob("*.import"):
+            required.add(source.as_posix())
+            base_name = source.name.removesuffix(".import")
+            suffix = ".s3tc.ctex" if folder == "assets/materials" else ".ctex"
+            require(any(n.startswith(".godot/imported/" + base_name + "-") and n.endswith(suffix) for n in names),
+                    f"Missing {platform} compressed texture for {base_name}")
     require(not required - names, f"Missing {platform} resources: {sorted(required - names)}")
     require(any("whitewell.exr-" in n and n.endswith(".ctexarray") for n in names), "Missing baked lighting")
     print(f"{platform} PCK verified {count} files, SHA-256 {hashlib.sha256(content).hexdigest()}")
@@ -203,7 +212,7 @@ def pack_mac():
 
 def pack_source():
     with zipfile.ZipFile(SOURCE_ZIP, "w") as archive:
-        for name in (".gitattributes", ".gitignore", "docs/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
+        for name in (".gitattributes", ".gitignore", "docs/.gdignore", "tools/art/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
             add(archive, name)
         for folder in ("assets", "data", "docs", "game", "settings", "tests", "tools", "ui"):
             for file in sorted(Path(folder).rglob("*")):

@@ -42,7 +42,6 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	if cells != _lit_cells:
 		_lit_cells = cells
 		_cell_material.set_shader_parameter("cell_limit", (cells - 2) * 0.0068)
-	kick = move_toward(kick, 0.0, dt * 8.0)
 	var speed := Vector2(actor.velocity.x, actor.velocity.z).length()
 	_motion = move_toward(_motion, clampf(speed / Tuning.SPEED, 0.0, 1.0), dt * 7.0)
 	_stride = fmod(_stride + speed * dt * 2.87, TAU)
@@ -58,3 +57,5 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	lens.rotation += Vector3(0.134, -0.13, 0.52) * charge + Vector3(-0.28, -0.03, -0.10) * task
 	support.position = Vector3(-0.021, -0.017, 0.125) * charge + Vector3(-0.107, 0.109, -0.044) * task
 	support.rotation = Vector3(-0.106, -0.104, 0.246) * charge + Vector3(0.214, 0.16, -0.51) * task
+	# Draw the first impulse before decaying, even after a long GPU frame.
+	kick = move_toward(kick, 0.0, dt * 8.0)
