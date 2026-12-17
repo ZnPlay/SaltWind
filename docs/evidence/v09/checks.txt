@@ -1,7 +1,7 @@
 linux 17 runs, 477 passing checks; 4 expected nonzero runs verified.
-MOVE cap=120 frames=567 wall=4.837s ticks=300 distance=27.500050m
-MOVE cap=30 frames=149 wall=4.902s ticks=300 distance=27.500050m
-MOVE cap=60 frames=291 wall=4.818s ticks=300 distance=27.500050m
+MOVE cap=120 frames=521 wall=4.781s ticks=300 distance=27.500050m
+MOVE cap=30 frames=147 wall=4.843s ticks=300 distance=27.500050m
+MOVE cap=60 frames=283 wall=4.799s ticks=300 distance=27.500050m
 
 win-wine 17 runs, 477 passing checks; 4 expected nonzero runs verified.
 MOVE cap=120 frames=576 wall=4.791s ticks=300 distance=27.500050m

@@ -589,3 +589,9 @@
 
 - 在 Windows 封裝版用 960 × 540 視窗時，腰射準星的白線有時只剩深色外框。另用 Linux Compatibility 載入同一 PCK，對四個方向讀值，白色線段長度均為零。原先的 1.45 單位線寬經畫布縮放後不足 1 個像素，線又恰好落在像素交界。
 - 保留散布、射線和準星間距，根據 HUD 的最終縮放設定最小線寬與外框。在 [OpenGL](evidence/v09/scaling/hip-gl_compatibility.txt) 及 [Vulkan](evidence/v09/scaling/hip-mobile.txt) 的 8 種視窗尺寸[讀回畫面](evidence/v09/scaling/hip.gd)驗證。960 × 540 時四段各長 5 個像素，半徑仍為 13.52 像素。另包含奇數尺寸視窗及 4K。
+
+### 0.9.0　重新封裝與視窗回歸
+
+- 修正腰射準星後，在乾淨副本執行 Linux `verify.sh all`，17 組共 477 項正向檢查及四個預期退出碼皆通過。重新匯出及解壓，Windows 與 macOS 皆為 [247 個 PCK 項目](evidence/v09/packages/pck-files.txt)，相同的 SHA-256 為 `ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb`。兩個 renderer 各 8 種尺寸的讀回結果與工作專案一致。
+- 實際操作 Windows 玩家包（Wine 10）。[高畫質 960 × 540](evidence/v09/play/high9.txt)的[腰射白線](evidence/v09/play/compact.jpg)、[開鏡紅點](evidence/v09/play/compact-ads.jpg)與[十人計分板](evidence/v09/play/compact-scores.jpg)可見。高負載下曾在開局倒數時送出右鍵，測試器已改為核對時鐘開始減少再操作。另測[中畫質 16:10](evidence/v09/play/window9.txt)在 1280 × 800 視窗及 1600 × 1000 全螢幕間切換，以及[低畫質步槍、手槍與小刀](evidence/v09/play/gl-rifle.txt)。失焦、暫停、恢復及退出均通過。
+- 新包在兩區重新驗證蹲姿操作。第一次按住時，T 於第 56 步放開、CT 於第 48 步放開，進度均歸零。重新按住後，T 完成 180 步裝設、CT 完成 300 步解除。這次由模擬鍵鼠的視窗事件計時，首次放開的步數可因繪製速度而異。

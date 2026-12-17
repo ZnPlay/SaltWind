@@ -1,0 +1,28 @@
+Saltwind 0.9.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb
+EXE 3a1018c7afa090271a0bfe3360c6c976b9ced66ecab04368126491f18971fe44
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 2a94750d582ee34f55883b480d779d9dde545d385a9b260431d6e7d450b18b84
+Focus lost, no change during pause, resume, home, quit OK
+  14.1 Window bounds (16777219, 960, 540, 320, 230)
+  31.9 match 0 0 0 True 2 1.0
+  73.7 Focus window 0x1000003 game 0x1000003
+  75.6 Focus window 0x200020 game 0x1000003
+  78.1 Focus window 0x1000003 game 0x1000003
+  79.2 08_pause confirmed
+  90.2 09_pause_10
+  92.9 10_resume confirmed
+  96.4 11_home
+  98.2 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [78, 82, 70, 102, 92, 78, 90, 85, 97, 86]
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+
+Sight and scoreboard checks
+21.5 preset 2 True
+61.6 03_play confirmed
+64.1 04_ads confirmed
+67.2 04_return confirmed
+73.3 07_tab confirmed

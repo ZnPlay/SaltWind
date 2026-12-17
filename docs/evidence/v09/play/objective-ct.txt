@@ -1,9 +1,9 @@
 CASE CT actors=10 bots=9 initial_site=1
 SEND ADS
-CENTERED fov=48.0 equipment=true tick=40
-HOLD CT tick=81 offset=80 duration=300
-CLOSED fov=75.0 tick=96
-RELEASE reset=0 held_before=64 tick=145
-HOLD CT tick=217 offset=216 duration=300
-RESULT CT ticks=300 reset_after=64 site=1 left=1584 crouched=true valid=true
-COMPLETE CT zone=1 actor=0 tick=516 reason=目標已解除
+CENTERED fov=48.0 equipment=true tick=26
+HOLD CT tick=43 offset=42 duration=300
+CLOSED fov=75.0 tick=58
+RELEASE reset=0 held_before=48 tick=91
+HOLD CT tick=131 offset=130 duration=300
+RESULT CT ticks=300 reset_after=48 site=1 left=1670 crouched=true valid=true
+COMPLETE CT zone=1 actor=0 tick=430 reason=目標已解除
