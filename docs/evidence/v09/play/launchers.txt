@@ -1,0 +1,7 @@
+verify.ps1 PowerShell parser OK
+benchmark.ps1 PowerShell parser OK
+benchmark.ps1 PowerShell parser OK
+Mac executable modes, source shell scripts and packaged command scripts checked.
+Simulated x86_64 argument selection on Linux. Compatibility, default x3, high auto, quick and invalid count passed.
+Simulated arm64 argument selection on Linux. Compatibility, default x3, high auto, quick and invalid count passed.
+This checks script routing with a temporary argument recorder. No macOS execution claimed.

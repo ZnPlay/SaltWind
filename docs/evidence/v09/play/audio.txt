@@ -1,0 +1,43 @@
+Saltwind.exe SHA-256 3a1018c7afa090271a0bfe3360c6c976b9ced66ecab04368126491f18971fe44
+Saltwind.pck SHA-256 a6c115f625dae8c1bca8cf8ec42be0b40e937177c7b069336ac29c2525f4515a
+Saltwind 0.9.0, unmodified Windows x64 Release, offline in Wine 10. Private Xvfb display.
+Game audio output enabled, no override of the audio driver. PulseAudio 17.0 isolated null sink.
+Only one playback stream, application.name = Saltwind. The only source is the sink monitor.
+WASAPI outputs float32le stereo at 48 kHz. Monitor reads 4 seconds of signed 16-bit stereo per step.
+RMS and peaks are in 16-bit units. Intervals come from different moments and actions.
+This check covers output, mute and resume. It does not establish physical latency, spatial quality or hardware compatibility.
+All 27 audio resources loaded.
+
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720, CT, TDM, Easy, default first launch settings.
+16.6 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+35.5 SAMPLES active68 frames 192000 rms (left,right) [1214.937, 1215.164] peak 12582 nonzero 383237 L-R unequal 19461
+42.5 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+49.2 Volume set 0.0
+57.1 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+65.8 Volume set 1.0
+73.9 SAMPLES restored100 frames 192000 rms (left,right) [2686.004, 2686.01] peak 19456 nonzero 376675 L-R unequal 7001
+82.3 Volume set 0.68
+90.2 SAMPLES default68 frames 192000 rms (left,right) [1456.026, 1455.98] peak 12638 nonzero 383194 L-R unequal 14264
+99.1 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+100.3 exit 0
+Verified silence in menu, paused screen, muted active play and after returning home.
+Verified two non-silent channels during play before mute and twice after restoring volume.
+All 27 audio resources loaded.
+
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+1280x720, CT, TDM, Easy, default first launch settings.
+17.8 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+39.5 SAMPLES active68 frames 192000 rms (left,right) [1101.763, 1100.329] peak 14665 nonzero 351407 L-R unequal 8108
+46.2 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+52.4 Volume set 0.0
+60.7 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+70.4 Volume set 1.0
+78.4 SAMPLES restored100 frames 192000 rms (left,right) [2232.94, 2232.94] peak 18228 nonzero 383598 L-R unequal 0
+87.0 Volume set 0.68
+94.5 SAMPLES default68 frames 192000 rms (left,right) [1439.271, 1440.418] peak 12584 nonzero 369734 L-R unequal 29446
+103.8 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+106.7 exit 0
+Verified silence in menu, paused screen, muted active play and after returning home.
+Verified two non-silent channels during play before mute and twice after restoring volume.
+All tested runs exited normally.

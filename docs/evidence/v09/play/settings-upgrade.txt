@@ -1,0 +1,83 @@
+Unmodified 0.9.0 Windows player ZIP, independent profiles copied from prior versions.
+All commands sent to isolated X11 game windows in Wine 10.
+Only new settings and the automatic scale selection were added. No changes to the original profiles.
+
+load old3
+New default primary rifle, keys 1/2/3.
+10.8 SOURCE 0.3.0 SHA256 c220b8ce936e60eb57e3c7864923d0155d65c869261877b5bf5817042404aa53
+14.9 PROFILE initial-migration version 3 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+20.5 Countdown text pixel count 141
+27.7 Live reticle, countdown text pixel count 0
+27.7 PROFILE in-game version 3 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+30.2 open confirmed
+31.9 close confirmed
+42.2 PROFILE enabled-auto version 3 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+43.5 PROFILE final version 3 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+43.5 exit 0
+
+reopen old3
+New default primary rifle, keys 1/2/3.
+9.3 SOURCE 0.3.0 SHA256 c220b8ce936e60eb57e3c7864923d0155d65c869261877b5bf5817042404aa53
+9.3 PROFILE reopened version 3 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+16.0 PROFILE returned-manual version 3.0 automatic False manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+22.7 PROFILE returned-auto version 3.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+27.9 Countdown text pixel count 142
+32.7 Live reticle, countdown text pixel count 0
+32.7 PROFILE in-game version 3.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+34.9 open confirmed
+36.7 close confirmed
+41.6 PROFILE final version 3.0 automatic True manual 0.9 quality 0 volume 0.51 invert_y True focus 70 jump 75 mode 0 side 0 enemy 1
+41.6 exit 0
+
+load old71
+New default primary rifle, keys 1/2/3.
+16.7 SOURCE 0.7.1 SHA256 ac473c6dee4f63d21f98b552504b4a9157556931d0a9e1a6e1feb400ffb1cc16
+21.0 PROFILE initial-migration version 3 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+32.6 Countdown text pixel count 140
+38.9 Live reticle, countdown text pixel count 0
+39.0 PROFILE in-game version 3 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+41.0 open confirmed
+42.6 close confirmed
+52.6 PROFILE enabled-auto version 3 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+53.9 PROFILE final version 3 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+53.9 exit 0
+
+reopen old71
+New default primary rifle, keys 1/2/3.
+10.8 SOURCE 0.7.1 SHA256 ac473c6dee4f63d21f98b552504b4a9157556931d0a9e1a6e1feb400ffb1cc16
+10.8 PROFILE reopened version 3 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+17.5 PROFILE returned-manual version 3.0 automatic False manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+24.3 PROFILE returned-auto version 3.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+35.8 Countdown text pixel count 140
+42.5 Live reticle, countdown text pixel count 0
+42.5 PROFILE in-game version 3.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+44.6 open confirmed
+46.9 close confirmed
+52.4 PROFILE final version 3.0 automatic True manual 0.5 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 1 side 1 enemy 0
+52.4 exit 0
+
+load old8
+New default primary rifle, keys 1/2/3.
+9.1 SOURCE 0.8.0 SHA256 2a1321376fefaa8e56cf836cd5ef6a6ed8fadd8330f41415ba9364647f3570d9
+13.1 PROFILE initial-migration version 3 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+19.3 Countdown text pixel count 142
+25.1 Live reticle, countdown text pixel count 0
+25.1 PROFILE in-game version 3 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+27.4 open confirmed
+29.0 close confirmed
+33.7 PROFILE final version 3 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+33.7 exit 0
+
+reopen old8
+New default primary rifle, keys 1/2/3.
+8.0 SOURCE 0.8.0 SHA256 2a1321376fefaa8e56cf836cd5ef6a6ed8fadd8330f41415ba9364647f3570d9
+8.0 PROFILE reopened version 3 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+15.2 PROFILE returned-manual version 3.0 automatic False manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+21.5 PROFILE returned-auto version 3.0 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+26.5 Countdown text pixel count 142
+33.2 Live reticle, countdown text pixel count 0
+33.2 PROFILE in-game version 3.0 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+35.1 open confirmed
+37.3 close confirmed
+42.6 PROFILE final version 3.0 automatic True manual 1.0 quality 0 volume 0.68 invert_y False focus -2 jump 32 mode 0 side 0 enemy 0
+42.6 exit 0

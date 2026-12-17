@@ -578,3 +578,9 @@
 - [畫面對照](ART.md)新增高畫質、狙擊鏡、手槍、小刀、換彈、人物與掩體。凍結物理拍攝手槍時，準星會暫留步槍的寬度。修正截圖工具，切換後先更新武器狀態，重新輸出手槍截圖。正式對戰每個物理步都會更新。
 - 從 Windows ZIP 直接執行，在拒絕 IPv4／IPv6 TCP 及 UDP 連線下，以 XTest 操作 Wine 私有視窗。確認步槍開鏡、射擊與換彈，長按手槍射一發剩 11 發，中途切小刀、揮刀、滾輪換回仍有 11 發，按 1 取回已補充的步槍。Tab 顯示兩隊各五人。Alt+Tab 自動暫停逾 10 秒，畫面像素一致，繼續、回首頁與退出通過。
 - 另以 [Godot 測試腳本](evidence/v09/play/objective.gd)載入同一個 PCK，只預置站位和 CT 的啟動狀態。送入 C、右鍵、E 的視窗事件。T 與 CT 蹲在兩區半身掩體後，開始操作退出開鏡，放開 E 分別歸零，第二次按住後[裝設 180 步](evidence/v09/play/objective-t.txt)及[解除 300 步](evidence/v09/play/objective-ct.txt)通過。
+
+### 0.9.0　舊設定、啟動腳本與音訊輸出
+
+- Windows 玩家包用 0.3.0、0.7.1、0.8.0 的舊設定副本各啟動、升級、重新進入遊戲，合計[六次啟動](evidence/v09/play/settings-upgrade.txt)。V3 保留改鍵、垂直反轉、音量、陣營、模式、難度和原有縮放模式。舊玩家的主武器預設為 AR-30。測試後比對原始設定檔 SHA-256，未修改。
+- Wine 10 下斷網執行[解壓後的 Compatibility.cmd](evidence/v09/play/compatibility.txt)，使用 OpenGL，設定檔雜湊相同。Wine 的 WinRT 及 SDR 查詢有相容性訊息，未發生遊戲腳本錯誤。[啟動腳本檢查](evidence/v09/play/launchers.txt)也包含 PowerShell 語法、Mac 檔案權限和兩種架構的參數選擇。Mac 參數測試使用 Linux 上的引數記錄器，未執行 Mac 主程式。
+- 從 Windows ZIP 原檔在兩種 renderer 執行，WASAPI 各載入 27 個音效，透過隔離音訊裝置[各錄七段、每段 4 秒](evidence/v09/play/audio.txt)。選單、暫停、音量為零與回首頁均完全靜音，68%、100%、還原預設皆有左右聲道輸出。測試過的片段最大 19,456／32,767，實機延遲和定位感待驗。
