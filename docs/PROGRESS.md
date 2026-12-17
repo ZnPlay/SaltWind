@@ -603,3 +603,8 @@
 
 - 用 Windows 編輯器載入封裝後的 PCK，輪流切換三種畫質和兩種主武器。透過[正常結算與再戰訊號](evidence/v09/replay/sessions.gd)各測 [GL 40 次](evidence/v09/replay/gl_compatibility.csv)和 [Mobile 40 次](evidence/v09/replay/mobile.csv)，計時直接前進至最後一步，與完整比賽分開計算。
 - 兩邊每次結算都是 548 個節點、首頁 23 個，沒有孤兒節點、舊場景殘留或重複連接。低檔與退出後未快取光照和法線貼圖。後 20 次結算 RSS 在 GL 為 557.64–609.97 MiB，Mobile 為 1,027.34–1,030.98 MiB。回到首頁高於首次結算，仍須在原生系統觀察長時間用量。
+
+### 0.9.0　載入 Mac 包內的遊戲資料
+
+- 將 macOS Universal ZIP 解到有中文與空白的目錄，Linux 版 Godot 4.8 用 `--main-pack` 載入 `Saltwind.app/Contents/Resources/Saltwind.pck`。這一步只證明共用遊戲資料能載入，沒有執行 Mach-O 或使用 Metal。
+- [選單](evidence/v09/scaling/window.gd)在兩種 renderer 各測 15 組自動比例、手動 70% 和恢復預設，結果與直接執行專案一致。[對戰](evidence/v09/scaling/in_match.gd)則用十名角色各測 [GL 22 組](evidence/v09/scaling/match-gl_compatibility.txt)和 [Mobile 22 組](evidence/v09/scaling/match-mobile.txt)。4K 視窗自動切到低、中、高時 3D 解析度分別為 960 × 540、1600 × 900、2560 × 1440。紅點對準相機視線，還原預設可回到低檔，MSAA 和光照圖都能切換。
