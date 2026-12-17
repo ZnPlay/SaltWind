@@ -1,0 +1,9 @@
+renderer,view,variant,width,height,draws,primitives,mean_ms,p95_ms
+gl_compatibility,west,normal,1280,720,147,134800,83.796,88.855
+gl_compatibility,west,no_lightmap,1280,720,147,134800,84.119,102.116
+gl_compatibility,west,plain_masonry,1280,720,147,134800,73.837,83.045
+gl_compatibility,west,no_shadows,1280,720,113,74938,65.456,101.605
+gl_compatibility,west,no_palms,1280,720,144,127660,79.237,82.839
+gl_compatibility,west,no_gear,1280,720,144,120292,83.098,86.827
+gl_compatibility,west,half,1280,720,147,134800,60.638,66.372
+gl_compatibility,west,repeat,1280,720,147,134800,85.267,89.341
