@@ -157,7 +157,7 @@
 
 2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/tree/v0.3.0) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
 
-- Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單放在 [downloads 分支的 4dc97b7](https://github.com/ZnPlay/saltwind/tree/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757)。版本頁與首頁直接連到該次提交的檔案。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
+- Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單當時放在 `downloads` 分支的 `4dc97b7`。對應專案見 [v0.3.0 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.3.0)。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
 - 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
 - 以 `git clone --single-branch --branch main` 取得 `52138ee`，核對全部 291 個檔案與原始碼 ZIP 一致。在 Linux 上使用 Godot 4.8.stable.official.6b1d9928d，執行 `bash tools/verify.sh test`。乾淨匯入及 190 項檢查通過，四組負向測試分別回傳預期的 1、3、2、124。涵蓋 6 場模擬對局、20 次重開及完整 28,800 個對戰 tick。原生 Windows 與兩種 Mac 的驗收狀態維持待驗。
 
@@ -284,7 +284,7 @@
 | M5 四級 Bot 及 ADS | [0.5.0 · f7f21ab](https://github.com/ZnPlay/saltwind/archive/f7f21abcc75ccbef91c8b08832a4580b7c6a39bb.zip) | smoke 42、bots 32、ads 30 |
 | M6 畫面、音效與光照 | [0.6.0 · 57af36f](https://github.com/ZnPlay/saltwind/archive/57af36f34931ef12705bfda8686e6dab080e362e.zip) | smoke 42、presentation 31、benchmark 8 |
 
-- 0.7.0 的兩個玩家 ZIP 已用 ZnPlay 上傳至 [downloads-v0.7.0](https://github.com/ZnPlay/saltwind/tree/c623042e3319ccf5daeea91d75c567533de44220)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
+- 0.7.0 的兩個玩家 ZIP 當時由 ZnPlay 上傳至 `downloads-v0.7.0` 的 `c623042`。對應專案見 [v0.7.0 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.0)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
 - 斷網的 Windows x64 Release 由外部鍵鼠事件操作，Wine 10、Xvfb、低畫質、100% 3D。以預設 Mobile / Vulkan、1280 × 800、T、中等完成[爆破對局](evidence/m7/play/demo7.txt)。檢查[開鏡](evidence/m7/play/demo7-ads.png)、[第 4 回合 A 點倒數](evidence/m7/play/demo7-countdown.png)、[CT 5 比 0 解除獲勝](evidence/m7/play/demo7-result.png)，按再戰後[10 名角色全數到齊](evidence/m7/play/demo7-replay.png)。改用 Compatibility、1280 × 720、CT、中等打團隊死鬥，首場[45 比 50 結算](evidence/m7/play/soak7-result.png)及[再戰](evidence/m7/play/soak7-replay.png)。[CT 右鍵開鏡](evidence/m7/play/soak7-ads.png)與 T 的星盤四方向半徑中位數各相差最多 1 px。
 - [公開的 ZIP](evidence/m7/tests/public-packages.txt)和實際離線測試包的逐檔雜湊與 Unix 模式一致。用 Wine `cmd.exe` 和下載版的 `Benchmark.cmd` 做[傳參及失敗處理測試](evidence/m7/input/windows-batch.txt)。首次測試以 `OS.get_cmdline_args()` 檢查解析度與 VSync，這兩項參數已由 Godot 解析，清單為空。修正測試替身，讀取啟動後的視窗尺寸與 VSync 模式。死鬥與爆破各 3 次傳參正確，錯誤模式及中途出錯也能正常停止。效能數據另以完整玩家程式取得。
 
@@ -325,7 +325,7 @@
 
 ### M7　0.7.1 公開下載與輸入
 
-- 以 ZnPlay 建立 `downloads-v0.7.1` 分支，先上傳 Windows x64 和 macOS Universal 2 兩個玩家 ZIP。以未登入的 HTTP 請求按 [f326c71](https://github.com/ZnPlay/saltwind/commit/f326c71c60845bb8103904af2b5bc981ddcc7462) 下載，各回傳 200。[重驗兩包](evidence/m71/tests/public-packages.txt)的 ZIP 雜湊與乾淨建置相符，32 項內容、時間戳記及權限也相同。
+- 以 ZnPlay 建立 `downloads-v0.7.1` 分支，先上傳 Windows x64 和 macOS Universal 2 兩個玩家 ZIP。以未登入的 HTTP 請求按 `f326c71` 下載，各回傳 200。[重驗兩包](evidence/m71/tests/public-packages.txt)的 ZIP 雜湊與乾淨建置相符，32 項內容、時間戳記及權限也相同。
 - [Windows Compatibility 啟動](evidence/m71/input/compatibility.txt)在 Wine 10、120 dpi、Xvfb 上斷網執行。切換 1280 × 720 視窗和 [1600 × 1000 全螢幕](evidence/m71/input/fullscreen_panel.png)，改為 K 跳躍、F 按住開鏡、開鏡靈敏度 53%、音量 51%、反轉垂直。進入爆破 T 困難，核對[按住與放開](evidence/m71/input/ads.txt)、[失焦暫停](evidence/m71/input/focus.txt)、恢復、回首頁、重新啟動及恢復預設。失焦後間隔超過 10 秒的兩次畫面完全相同。字型表[覆蓋 308 個所需非 ASCII 字元](evidence/m71/input/fonts.txt)。
 - 使用另一批 seed 57203–57205，3 組相鄰難度各跑兩模式並交換陣營，對照[原版](evidence/m71/pace-reference.jsonl)及[實驗版](evidence/m71/pace-pause.jsonl)各 36 場。實驗版讓 Bot 每次發出遊戲脈衝後有 33% 機率額外等 12 至 30 tick。兩版的較高難度都贏 36 場，爆破以 5 比 0 結束的次數從 16 / 18 變成 17 / 18。[對照紀錄](evidence/m71/pace.txt)不足以支持調整。交付版保留既有節奏，後續優先收集真人的失敗原因與兩隊勝差。
 
@@ -350,7 +350,7 @@
 ### M7　0.7.1 更新公開玩家包
 
 - [Linux 編輯器的完整 347 項檢查](evidence/m71/linux-final)與 Windows / macOS Release 匯出均已完成。PCK 各 179 個檔案，SHA-256 同為 `a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a`。[與第一批比較](evidence/m71/hud/delta.txt)共有 177 項逐位元組相同，只有 `ui/hud.gdc` 和序列化的主場景 4 bytes 有變。
-- [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 [Windows](https://github.com/ZnPlay/saltwind/commit/14a143b80883c09f9037f2a88061b8bdf2ff10d2) 與 [macOS](https://github.com/ZnPlay/saltwind/commit/016eded8418f9b049babc2775a376e6bd54c6897)，保留原有提交歷史。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
+- [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 Windows（`14a143b`）與 macOS（`016eded`），專案見 [v0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.1)。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
 
 ### M7　0.7.1 玩家設定複驗
 
@@ -665,3 +665,8 @@
 
 - 原始碼 ZIP 的 1,463 個檔案逐一比對 Git 內容與執行權限。全新設定下執行 PowerShell 建置入口與 477 個正向案例，雙平台匯出和封包檢查通過。解開首次重建的 PCK 比較，主場景的根節點識別碼是唯一變化的資料。
 - 以 Godot 讀取兩份 PackedScene。場景同為單一 Saltwind 節點，腳本、屬性、連接與所有其他資料相同。在 `game/main.tscn` 寫入實際交付的節點 ID，再從空白目錄匯入、以 Windows Desktop 匯出 PCK。247 個項目與整份 PCK 都和已測的玩家包相同，遊戲邏輯與下載包沒有變動。
+
+### 0.9.0　交付檔案與下載驗證
+
+- 主場景固定節點識別碼後，另從原始碼 ZIP 以空白設定、含空白與中文的路徑，用 PowerShell 7 執行完整建置。Windows 和 macOS 包的 247 份遊戲資料與 PCK 均逐位元相符。ZIP 內的時間戳記等封裝資訊可能不同，整包驗證請使用下載分支的 [SHA-256 清單](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/SHA256SUMS.txt)。
+- 以 ZnPlay 帳號上傳兩個玩家包。由未登入連線分別從固定提交、下載分支及雙平台整包取得檔案並核對 ZIP 與 SHA-256。Windows 為 61,236,612 bytes，macOS 為 82,459,217 bytes。發行包只保留本版和 [0.8.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.8.0)，較早版本仍保留原始碼標籤。早期的驗證紀錄改以專案內的報表或對應標籤為索引。
