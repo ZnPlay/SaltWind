@@ -28,4 +28,4 @@ PASS Transfer at 114 ticks
 PASS Trigger with empty magazine reloads
 PASS Reset with T
 PASS Exit to home
-SUMMARY {"cases":28,"elapsed_ms":1933,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Exit to home","map":"whitewell_v2","result":"ok","seed":42001,"suite":"controller"}
+SUMMARY {"cases":28,"elapsed_ms":6585,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Exit to home","map":"whitewell_v2","result":"ok","seed":42001,"suite":"controller"}

@@ -1,7 +1,7 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-CYCLES nodes=[23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23] bytes=[148304649, 149814245, 149813197, 149814917, 149813813, 149815405, 149814245, 149815717, 149814645, 149816213, 149814981, 149816453, 149815461, 149817077, 149815845, 149817317, 149816085, 149818325, 149817453, 149819141]
+CYCLES nodes=[23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23] bytes=[148305905, 149815501, 149814453, 149816173, 149815069, 149816661, 149815501, 149816973, 149815901, 149817469, 149816237, 149817709, 149816717, 149818333, 149817101, 149818573, 149817341, 149819581, 149818709, 149820397]
 PASS R10 twenty returns, one live session and connection
 PASS R10 no node or timer growth
 PASS R10 static memory delta <2 MiB after warm-up
-SUMMARY {"cases":3,"elapsed_ms":7588,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"R10 static memory delta <2 MiB after warm-up","map":"whitewell_v2","result":"ok","seed":42001,"suite":"transitions"}
+SUMMARY {"cases":3,"elapsed_ms":8186,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"R10 static memory delta <2 MiB after warm-up","map":"whitewell_v2","result":"ok","seed":42001,"suite":"transitions"}

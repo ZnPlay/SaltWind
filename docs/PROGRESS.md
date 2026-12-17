@@ -608,3 +608,9 @@
 
 - 將 macOS Universal ZIP 解到有中文與空白的目錄，Linux 版 Godot 4.8 用 `--main-pack` 載入 `Saltwind.app/Contents/Resources/Saltwind.pck`。這一步只證明共用遊戲資料能載入，沒有執行 Mach-O 或使用 Metal。
 - [選單](evidence/v09/scaling/window.gd)在兩種 renderer 各測 15 組自動比例、手動 70% 和恢復預設，結果與直接執行專案一致。[對戰](evidence/v09/scaling/in_match.gd)則用十名角色各測 [GL 22 組](evidence/v09/scaling/match-gl_compatibility.txt)和 [Mobile 22 組](evidence/v09/scaling/match-mobile.txt)。4K 視窗自動切到低、中、高時 3D 解析度分別為 960 × 540、1600 × 900、2560 × 1440。紅點對準相機視線，還原預設可回到低檔，MSAA 和光照圖都能切換。
+
+### 0.9.0　解壓後連續對戰
+
+- 最後一次修正準星後，以乾淨目錄的 Windows 編輯器在 Wine 10 重跑 [17 組、477 項檢查](evidence/v09/checks.txt)，另確認四個預期非零退出碼。兩個編輯器在 30、60、120 FPS 上限各走 300 個物理步，位移均為 27.500050 m。
+- 解壓 Windows x64 最終版，在兩個獨立的 Wine 桌面限制外部網路。從選單使用鍵鼠送入操作、換彈、切武器、切出視窗、暫停、恢復、再戰。九場都使用正常勝負流程。[Mobile 死鬥](evidence/v09/play/tdm9vk.txt)以 CT、步槍結算 5 場，場內牆鐘 2,077.4 秒。[GL 爆破](evidence/v09/play/demo9gl.txt)以 T、狙擊槍結算 4 場，場內牆鐘 2,149.6 秒。每次結算再戰均確認十人，兩個程序皆正常退出。已核對原有設定的 SHA-256。
+- 操作腳本只控制部分步驟。場內秒數按主機實際時間計算，模擬時鐘可能較慢。此測試未量測原生系統幀率、長時間操控手感或真人勝率。

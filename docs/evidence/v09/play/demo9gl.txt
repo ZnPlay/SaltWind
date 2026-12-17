@@ -1,0 +1,49 @@
+Saltwind 0.9.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb
+EXE 3a1018c7afa090271a0bfe3360c6c976b9ced66ecab04368126491f18971fe44
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: 48707deb6f0d61ad00d3c53e8be685576ff4ab3c23e0b20538edb03331d63c22
+Focus lost, no change during pause, resume, home, quit OK
+   8.6 Window bounds (20971523, 1280, 720, 160, 140)
+  22.6 match 1 1 0 True 0 1.0
+  67.7 Focus window 0x1400003 game 0x1400003
+  69.6 Focus window 0x200020 game 0x1400003
+  72.0 Focus window 0x1400003 game 0x1400003
+  73.9 08_pause confirmed
+  85.1 09_pause_10
+  88.3 10_resume confirmed
+2279.8 sustained complete 4 matches 2187.1 seconds
+2283.5 14_home
+2285.1 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [179, 162, 158, 177, 174, 154, 183, 147, 173, 169]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 694.4 694.4 551.41 [179, 162, 158, 177, 174, 153, 183, 147, 173, 169] 83
+2 1153.9 1141.5 555.42 [179, 162, 158, 177, 174, 153, 183, 147, 173, 169] 83
+3 1723.5 1696.0 552.34 [179, 162, 158, 177, 174, 153, 183, 147, 173, 169] 83
+4 2187.1 2149.6 552.46 [179, 162, 158, 177, 174, 153, 183, 147, 173, 169] 83
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+
+Equipment checks
+22.6 primary 1
+41.1 primary_full
+42.8 primary_shot confirmed
+42.8 primary rounds after burst 4
+44.4 reload confirmed
+50.6 reloaded confirmed
+52.6 pistol confirmed
+54.5 pistol_single confirmed
+56.1 pistol_reload confirmed
+57.7 knife confirmed
+58.9 swing
+61.7 reselect_pistol confirmed
+64.9 reselect_primary confirmed
+64.9 verified ammo, reload, interruption, wheel and slots
+Sight and scoreboard checks
+35.9 03_play confirmed
+37.6 04_ads confirmed
+40.0 04_return confirmed
+67.2 07_tab confirmed

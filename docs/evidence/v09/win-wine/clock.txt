@@ -1,4 +1,3 @@
-wine: Unhandled page fault on read access to 0000000000000008 at address 00006FFFFE2F35E4 (thread 00a8), starting debugger...
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS Full 180-tick countdown
@@ -13,4 +12,4 @@ CLOCK 28800 00:00 actors=10 score=[0, 0]
 PASS All 28,800 ticks in order
 PASS Timeout produces one draw
 PASS Results stay frozen for 200 more ticks without recovery
-SUMMARY {"cases":4,"elapsed_ms":84042,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v2","result":"ok","seed":42001,"suite":"clock"}
+SUMMARY {"cases":4,"elapsed_ms":128598,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v2","result":"ok","seed":42001,"suite":"clock"}

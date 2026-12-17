@@ -32,4 +32,4 @@ PASS Memory available before expiry
 PASS Memory expires at 120 ticks
 PASS Behind view cone
 PASS Audible event expires
-SUMMARY {"cases":32,"elapsed_ms":218,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Audible event expires","map":"whitewell_v2","result":"ok","seed":42001,"suite":"bots"}
+SUMMARY {"cases":32,"elapsed_ms":309,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Audible event expires","map":"whitewell_v2","result":"ok","seed":42001,"suite":"bots"}

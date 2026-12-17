@@ -78,4 +78,4 @@ PASS Cue dial.res
 PASS Bounded impact pools
 PASS No idle impact updates
 PASS Clear impacts at round start
-SUMMARY {"cases":72,"elapsed_ms":971,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Clear impacts at round start","map":"whitewell_v2","result":"ok","seed":42001,"suite":"presentation"}
+SUMMARY {"cases":72,"elapsed_ms":2073,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Clear impacts at round start","map":"whitewell_v2","result":"ok","seed":42001,"suite":"presentation"}

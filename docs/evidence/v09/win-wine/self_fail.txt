@@ -1,4 +1,4 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 FAIL intentional failure
-SUMMARY {"cases":1,"elapsed_ms":22,"engine":"4.8-stable (official)","exit":1,"failures":["intentional failure"],"game":"0.9.0","last":"intentional failure","map":"whitewell_v2","result":"failed checks","seed":42001,"suite":"self_fail"}
+SUMMARY {"cases":1,"elapsed_ms":25,"engine":"4.8-stable (official)","exit":1,"failures":["intentional failure"],"game":"0.9.0","last":"intentional failure","map":"whitewell_v2","result":"failed checks","seed":42001,"suite":"self_fail"}
