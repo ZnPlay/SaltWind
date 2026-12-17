@@ -512,3 +512,8 @@
 ### 0.8.0　兩種渲染方式持續操作
 
 - 從 Windows ZIP 解壓並限制遊戲程序的網路，兩種 renderer 在 1280 × 720、低畫質及自動縮放下各連續再戰超過 30 分鐘。Compatibility 和 Mobile 各累計對局 1,919.5 秒、1,845.8 秒。計入三個單場測試共 22 場，每次正常結算後都能再戰並顯示十人的記分板。[詳細紀錄與原生待驗表](QA.md)已更新。
+
+### 0.8.0　低畫質相同鏡位比較
+
+- 將 0.7.1 和 0.8.0 Windows 玩家包的 PCK 分別載入同一套 Linux Godot 4.8 Standard。固定 1280 × 720、3D 100%、低畫質、10 名角色與 HUD，在西廊、開鏡、CT 起點、A 與 B 點測兩種 renderer。兩版交錯執行，各重複 3 輪，每個位置每輪取 60 個間隔。[鏡位與讀值](evidence/v08/views/summary.csv) · [3,600 個間隔](evidence/v08/views/timing.csv) · [CPU 排程](evidence/v08/views/scheduler.csv)
+- 五個視角、兩種 renderer 的三輪中位數均顯示改版後繪製呼叫下降 4.8–16.1%，圖元減少 62.7–74.2%。Compatibility 的貼圖監測值由 46.85 降到 40.95 MiB，Mobile 由 58.26 降到 44.45 MiB。平均幀時間縮短 35.2–45.4%。這組測試凍結物理，主要用來核對畫面負載，對戰幀時間另用 Release 玩家包量測。
