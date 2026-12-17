@@ -624,3 +624,7 @@
 
 - 用 [Godot Movie Maker 操作腳本](evidence/v09/play/handling.gd)載入最終 Windows PCK。核對三段的初始狀態、切槍和每次彈量變化、命中數、後座力、最高位置、裝設完成及退出碼。[逐步紀錄](evidence/v09/play/handling.txt)與準星修正前相同。
 - [26 秒影片](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.9.0/docs/evidence/v09/play/handling.mp4)採固定輸入與預置站位。剪接時首次編碼的最後一幀未正確標註顯示時間。改成固定 60 FPS 的時間基準，逐幀數量 1,537，影像與音訊時長差小於 1 ms。完整解碼通過，另抽看各秒畫面。
+
+### 0.9.0　同位置低畫質比對
+
+- 用 0.8.0、0.9.0 兩個玩家包的 PCK，固定 GL、1280 × 720、低畫質、100% 比例。檢查相機位置、FOV 和角色人數一致。保留[四組原始 PNG](evidence/v09/compare/README.md)，可比較腰射、開鏡與兩區掩體。只取圖，沒有計入效能量測。

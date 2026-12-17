@@ -2,6 +2,8 @@
 
 ## 遊戲畫面
 
+[**比較 0.8.0 和 0.9.0 的低畫質**](evidence/v09/compare/README.md)　從相同位置看 A、B 兩區的掩體、隊友、步槍和開鏡畫面。兩版都固定 1280 × 720 內部解析度。
+
 [**觀看 26 秒操作影片**](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.9.0/docs/evidence/v09/play/handling.mp4)　先看步槍腰射、開鏡與換彈，接著是手槍與小刀。第 11 秒走上 A 區高台狙擊，第 18 秒進入 B 區，在窯牆後蹲下裝設。Godot 以固定輸入逐幀錄製，目標站位已安排。[操作紀錄](evidence/v09/play/handling.txt)附有對應的命中、彈量和後座力。實際幀率另見[效能量測](PERFORMANCE.md)。
 
 使用 Godot 4.8 在同一關卡取景。`tools/capture.gd` 固定鏡位和角色姿勢，比較裝備、光影和地形。一般視角、開鏡及選單保留原介面。俯視圖和雙人近照用於檢查場景與模型，對戰無法切換到這些鏡位。Mobile 視窗為 1920 × 1080，Compatibility 為 1280 × 720。點圖可開啟 JPEG 原尺寸。這些畫面未用於效能採樣。
