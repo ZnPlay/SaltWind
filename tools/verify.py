@@ -96,8 +96,8 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
-    for screenshot in ("hip", "ads"):
-        add(archive, f"docs/evidence/v08/mobile-low-{screenshot}.jpg")
+    for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
+        add(archive, f"docs/evidence/v09/mobile-high-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")
     for file in sorted(Path("assets/licenses").glob("*.txt")):
         add(archive, file)
@@ -140,7 +140,8 @@ def check_pack(content, platform):
         names.add(name)
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
                 "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
-                "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
+                "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc",
+                "game/visual/operator_rig.gdc", "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
     for folder in ("assets/audio", "assets/materials", "assets/kit", "game/maps/baked", "assets/licenses"):
         required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt"))
     # Both 4.8 Windows x64 and macOS Universal use S3TC for these maps.

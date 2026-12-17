@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Progress before ADS deadline at 30 Hz
+PASS Fully open at tick 5 for 30 Hz
+PASS Exit at 30 Hz
+PASS Progress before ADS deadline at 60 Hz
+PASS Fully open at tick 10 for 60 Hz
+PASS Exit at 60 Hz
+PASS Progress before ADS deadline at 120 Hz
+PASS Fully open at tick 20 for 120 Hz
+PASS Exit at 120 Hz
+PASS Reversal starts from current pose
+PASS Sensitivity 0.2
+PASS Sensitivity 0.68
+PASS Sensitivity 1.0
+PASS Release exits hold mode
+PASS Old binding disabled
+PASS Physical key binding enters ADS
+PASS Physical key binding release
+PASS Ready rejects ADS
+VIEW_RADIUS 0 0.30260646343231 Sight 4
+PASS Collision clearance for AR-30
+VIEW_RADIUS 1 0.36860451102257 Sight 4
+PASS Collision clearance for SR-5
+VIEW_RADIUS 2 0.26956251263618 Primary 5
+PASS Collision clearance for P-12
+VIEW_RADIUS 3 0.24877162277699 Primary 5
+PASS Collision clearance for K-1
+PASS Fixed node count independent of loadout
+PASS No discharge on drawing a gun after a slash
+PASS ADS center stays fixed during a step and kick
+PASS One impulse survives a slow frame
+PASS Hip view center
+PASS ADS raises window and narrows field
+PASS Window projection is centered
+PASS Same target and center ray
+PASS Rifle ammo, delay and damage
+PASS Pause restores hip view immediately
+PASS No stale toggle or shot on resume
+PASS Reload clears ADS
+PASS Cannot open during reload
+PASS Open at site
+PASS Objective interaction exits ADS
+PASS Spectator starts unzoomed
+SUMMARY {"cases":38,"elapsed_ms":3560,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Spectator starts unzoomed","map":"whitewell_v2","result":"ok","seed":42001,"suite":"ads"}

@@ -1,40 +1,58 @@
 # 鹽風　Saltwind
 
-**0.8.0　｜　M7 雙平台交付候選版　｜　繁體中文　｜　單機離線 5 對 5**
+**0.9.0　｜　M7 雙平台交付候選版　｜　繁體中文　｜　單機離線 5 對 5**
 
 穿過西廊，到白井中庭找隊友。沿藍釉水塔往北是 A 點，沿紅陶窯牆往南是 B 點。在原創地圖「白井市集」選擇反恐方 CT 或恐怖方 T，和 4 位中等 Bot 一起挑戰 5 位對手。可選團隊死鬥、爆破，以及簡單、中等、困難、專家四級難度。
 
-本版重做白井市集的街景、兩隊制服、第一人稱手套和 SW-20 脈衝發射器。**第一次玩建議保留「低畫質」和「自動」3D 解析度。** 從舊版升級會保留原本的手動比例和按鍵，可到「設定」開啟自動縮放。
+**選步槍或狙擊槍，再帶上手槍和小刀出發。** 0.9.0 加入有備彈限制的彈匣、換彈動作、可回復的後座力與命中回饋。白井市集維持原有大小，在兩個爆破區增加掩體、斜坡和高台。第一次啟動採用低畫質和自動 3D 解析度。
 
 ## 下載與啟動
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
-| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.8.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
-| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.8.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v0.8.0.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
+| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v0.9.0.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.8.0) · [雙平台整包下載](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads-v0.8.0.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.8.0/SHA256SUMS.txt) · [舊版 0.7.1](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1) · [舊版 M3](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0)
+[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.9.0) · [雙平台整包下載](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads-v0.9.0.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/SHA256SUMS.txt) · [上一版 0.8.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.8.0)
 
 玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。個別連結無法下載時，請改用「雙平台整包下載」，再解開其中一個 ZIP。
 
 **發行狀態**　Windows 與 macOS 皆為測試包，原生硬體驗收尚未完成。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
-![白井市集，低畫質從西廊看中庭，左側為 CT、右側為 T](docs/evidence/v08/mobile-low-hip.jpg)
+![白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v09/mobile-high-hip.jpg)
 
 ## 3 分鐘上手
 
-1. 點「開始對戰」，選模式、陣營、對手難度，再按「開始」。第一次載入會準備圖形資源，進場後有 3 秒倒數。新玩家可先試「團隊死鬥、反恐方、簡單」。
-2. 用 WASD 移動，滑鼠轉向。小地圖上的金色箭頭是你，圓點和畫面上的角形記號是隊友。中間的白石井座需要繞行。
-3. 按左鍵發射脈衝，按右鍵開鏡瞄準（ADS）。每人 100 HP，每次有效命中扣 25 HP。牆壁與隊友能擋住脈衝，友傷關閉。按 R 可在 1.5 秒內補滿 20 格能量，備用能量無限。
-4. 按 Tab 看比分，Esc 暫停。切到其他視窗會自動暫停，回到遊戲後點「繼續」。結算後可選「再戰一場」、「對戰設定」或「回首頁」。下次沿用上次的模式、陣營及難度。
+1. 點「開始對戰」，選模式、陣營、對手難度和主武器，再按「開始」。建議先試「團隊死鬥、反恐方、簡單、AR-30」。載入後有 3 秒倒數。
+2. WASD 移動，滑鼠轉向。雷達上的金色箭頭是你，圓點和畫面中的藍色小箭頭是隊友。中間的白井必須繞行。
+3. 按右鍵開鏡，停步後用左鍵短點射。連發會讓槍口上揚，放開後逐漸回穩。移動、跳躍、腰射與長按連發會加大散布。蹲下可降低散布和後座力。打中對手有準星與聲音回饋，受擊會提示方向。
+4. 彈匣未滿時按 R 換彈。切換武器會中斷換彈，完成後才會從備彈扣除實際補入的數量。來不及換彈可按 2 取出手槍。每人 100 HP，牆壁、貨箱、窯牆和隊友都會擋住子彈。友傷關閉。
+5. 按 Tab 看比分，Esc 暫停。切換視窗會自動暫停，回到遊戲時點「繼續」。結算後可再戰、重新選擇對戰設定或回首頁。你的模式、陣營、難度和主武器會自動儲存。
+
+| 武器 | 彈匣 ＋ 備彈 | 命中傷害 | 換彈 | 操作 |
+|---|---:|---:|---:|---|
+| AR-30 步槍 | 30 ＋ 90 | 25 | 1.90 秒 | 全自動，右鍵紅點瞄具 |
+| SR-5 狙擊槍 | 5 ＋ 15 | 100 | 2.50 秒 | 左鍵單發，射後操作槍機，右鍵放大瞄準 |
+| P-12 手槍 | 12 ＋ 48 | 34 | 1.45 秒 | 左鍵單發，右鍵對齊照門與準星 |
+| K-1 小刀 | — | 55 | — | 左鍵揮刀，距離 1.85 m 以內，有揮動時間 |
+
+![SR-5 開鏡，中央紅點與距離分劃線](docs/evidence/v09/mobile-high-sniper-ads.jpg)
+
+### 勝負與裝設
 
 | 模式 | 如何取勝 |
 |---|---|
-| 團隊死鬥 | 每擊敗一人得 1 分。先得 50 分或 8 分鐘到時領先者勝，同分和局。出局 3 秒後重生，保護 1.5 秒，主動發射即解除。 |
+| 團隊死鬥 | 每擊敗一人得 1 分。先得 50 分或 8 分鐘到時領先者勝，同分和局。出局 3 秒後重生，保護 1.5 秒，主動攻擊即解除。 |
 | 爆破 | 每回合一命，先贏 5 回合。T 在 105 秒內進入 A 或 B 的標線範圍，停下按住 E 3 秒啟動裝置。啟動後換成 35 秒倒數，CT 在同一圈內按住 E 5 秒解除。 |
 
 爆破的互動進度屬於個人。放開、離圈、移動、改做其他動作或出局都會中止。啟動前 T 全員出局或逾時由 CT 勝，只有 CT 全員出局則由 T 勝。啟動後就算 T 全員出局，倒數仍會繼續。CT 成功解除才獲勝，倒數結束或 CT 全員出局由 T 勝。每回合結束後有 4 秒查看勝因。
+
+藍釉水塔下的 **A 區** 有木箱，陶窯旁的 **B 區** 有磚牆。兩區都有可完全遮身的掩體和能蹲下躲避、起身反擊的矮牆。裝置互動仍以腳下位置落在半徑 4 m 的圈內為準。站穩後可以蹲著操作。後方裝卸平台有兩側坡道，可以從另一邊繞上去。
+
+| A　藍釉水塔 | B　陶窯廣場 |
+|---|---|
+| ![A 區的貨箱與雙側坡道](docs/evidence/v09/mobile-high-site-A.jpg) | ![B 區的磚窯與高台](docs/evidence/v09/mobile-high-site-B.jpg) |
 
 ### 操作與開鏡
 
@@ -42,25 +60,30 @@
 |---|---|
 | 移動、轉向 | W A S D、滑鼠 |
 | 跳躍、慢走、蹲下 | Space、按住 Shift、按住 C |
-| 發射、補充能量 | 左鍵可按住、R |
+| 射擊或揮刀、換彈 | 左鍵、R |
+| 主武器、手槍、小刀 | 1、2、3，亦可用滾輪輪換 |
 | 開鏡瞄準 | 右鍵切換，可改成按住開鏡 |
 | 爆破互動 | 在目標區內停下，按住 E |
 | 切換觀戰隊友 | 爆破出局後按 ← 或 → |
 | 記分板、暫停 | 按住 Tab、Esc |
 
-「設定 → 開鏡瞄準」可切換操作方式、調整開鏡靈敏度（一般視角的 20–100%，預設 68%）。開鏡時 SW-20 會抬到畫面中央，紅點對準原本的命中射線。視野從 75° 變為 48°，鏡頭不跟著步伐晃動。補充能量、操作目標、暫停與出局都會退出開鏡。從 M3 升級會保留原有聚焦鍵。
+「設定 → 開鏡瞄準」可調整開鏡方式與滑鼠靈敏度。預設比例為一般視角的 68%，狙擊鏡再乘 0.38，方便微調。腰射 FOV 為 75°，開鏡後步槍 48°、狙擊槍 18°、手槍 56°。換彈、切槍、操作目標、暫停與出局時會退出開鏡。小刀沒有開鏡功能。
 
 「設定 → 按鍵配置」點選欄位後，按新鍵或滑鼠按鈕。Esc 可取消改鍵，完成後按「套用設定」。還可調整垂直反轉、音量、全螢幕、3D 解析度和畫質。恢復預設不會改變上次開局的選擇。
 
-![SW-20 開鏡與畫面中心紅點](docs/evidence/v08/mobile-low-ads.jpg)
+## 畫質與啟動問題
 
-## 啟動問題與效能
+| 畫質 | 適用情境 | 自動 3D 上限，16:9 | 主要差別 |
+|---|---|---:|---|
+| 低　流暢 | 文書機、內顯，建議先試 | 960 × 540 | 固定日照、接觸陰影、較早簡化遠景 |
+| 中　均衡 | 一般電腦 | 1600 × 900 | 近景動態陰影、法線貼圖、預烘焙間接光，Mobile 另開 FXAA |
+| 高　精細 | 顯示卡與記憶體有餘裕 | 2560 × 1440 | 更遠的細節與雙級陰影，2× MSAA |
 
-- Windows 預設 Mobile / Vulkan，較舊的 GPU 可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。若開啟失敗，請保留日誌與版本資料。
-- 預設視窗為 1280 × 720。開啟「自動」時，低畫質的 3D 像素數最多約為 1280 × 720，中畫質約為 1920 × 1080。只在改變視窗大小或套用設定時重算比例，介面和準星照常顯示。低畫質使用預先算好的日照，中畫質加入近景陰影、法線紋理及間接光。
-- 若移動不順，先確認已選「低」及「自動」。在 1280 × 720 視窗仍不順時，關閉「自動」再把滑桿降到 75% 或 50%。在 4K 全螢幕建議保留「自動」，因為 4K 手動 50% 仍要算 1920 × 1080。
-- 測試環境採 CPU 軟體繪圖，尚無原生 Windows 或 Mac 顯示卡的實測幀率。支援系統與效能目標請分開看。
-- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/PERFORMANCE.md)。
+- 「設定 → 操作與畫面」可在主選單或暫停時切換畫質，選好後按「套用設定」。三檔的遊戲規則、Bot 人數、命中判定完全相同。選擇建議尚待原生 Windows 和 Mac 顯示卡驗收。
+- 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。每次套用設定或調整視窗大小才重算。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
+- 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
+- Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
+- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/PERFORMANCE.md)。
 
 | 平台 | 設定、日誌與報表根目錄 `user://` |
 |---|---|
@@ -98,7 +121,7 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 | 腳本參數 | 工作 |
 |---|---|
-| `test` | 匯入、正負退出碼、操作、移動上限、地圖、轉角通行、Bot、兩模式規則、觀戰、時鐘、重開、ADS、材質與採樣路徑 |
+| `test` | 匯入、正負退出碼、操作、武器、移動上限、地圖、轉角通行、Bot、兩模式規則、觀戰、時鐘、重開、ADS、材質與採樣路徑 |
 | `build` | 匯入、雙平台 Release 匯出、檢查及打包 |
 | `all` | 預設值，依序測試與建置 |
 | `package` | 沿用原始匯出包，重新加入說明、授權與啟動腳本 |
@@ -108,9 +131,9 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 ### 素材與地圖
 
-地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
+地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
 
-[低、中畫質和舊版畫面對照](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.8.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
+[三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.9.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
 由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。可在新目錄只下載遊戲專案，略過存放歷代執行檔的分支。
 

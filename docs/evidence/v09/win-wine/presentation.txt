@@ -1,0 +1,81 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Market data matches scene
+PASS No lightmap upload on a low preset start
+PASS UV2 Masonry
+PASS UV, tangent Masonry
+PASS UV2 Well
+PASS UV, tangent Well
+PASS UV2 Awnings
+PASS 1K material lime
+PASS 1K material render
+PASS 1K material lime_normal
+PASS 1K material setts
+PASS 1K material sett_normal
+PASS 1K material dust
+PASS Daylight and ground masks cover all of Whitewell
+PASS Static shadows on low
+PASS Lightmap textures imported
+PASS Medium uses LightmapGI and relief
+PASS Low releases the optional normal map material
+PASS Low restores original material and releases GI
+PASS More detail, same collision
+PASS High detail preserves physics
+PASS Low avoids dynamic shadows and multisampling
+PASS One shadow pass on medium
+PASS High uses two splits, finer LOD and MSAA
+PASS Switching back down resets MSAA and shadows
+PASS Two distinct shared outfits
+PASS One shared skin, normalized weights and valid bones side 0
+PASS Blended cloth across joints side 0
+PASS Contact-only shadow side 0
+PASS Full model shadow without marker shadows side 0
+STANCE y=0.09799990057945..0.28997719287872 planted=0.09799990057945..0.09800010919571
+PASS Grounded stride side 0
+PASS Sidestep follows movement without sinking side 0
+PASS Airborne protected pose side 0
+PASS Crouched silhouette side 0
+PASS Exit animation never blocks side 0
+PASS Exit finished side 0
+PASS Respawn resets pose side 0
+PASS One shared skin, normalized weights and valid bones side 1
+PASS Blended cloth across joints side 1
+PASS Contact-only shadow side 1
+PASS Full model shadow without marker shadows side 1
+STANCE y=0.09799990057945..0.28997719287872 planted=0.09799990057945..0.09800010919571
+PASS Grounded stride side 1
+PASS Sidestep follows movement without sinking side 1
+PASS Airborne protected pose side 1
+PASS Crouched silhouette side 1
+PASS Exit animation never blocks side 1
+PASS Exit finished side 1
+PASS Respawn resets pose side 1
+RAMP side=1 ankle error=0.00104532134533 aligned=true
+PASS Ankles and soles follow slope 1
+RAMP_RUN side=1 ankle error=0.00190471601486
+PASS Uphill running keeps one supporting foot on grade 1
+RAMP side=-1 ankle error=0.00106667470932 aligned=true
+PASS Ankles and soles follow slope -1
+RAMP_RUN side=-1 ankle error=0.00164361786842
+PASS Uphill running keeps one supporting foot on grade -1
+PASS Cue rifle.res
+PASS Cue sniper.res
+PASS Cue pistol.res
+PASS Cue draw.res
+PASS Cue mag_out.res
+PASS Cue mag_in.res
+PASS Cue rack.res
+PASS Cue empty.res
+PASS Cue swing.res
+PASS Cue impact.res
+PASS Cue strike.res
+PASS Cue awaken.res
+PASS Cue hold.res
+PASS Cue countdown.res
+PASS Cue expire.res
+PASS Cue rest.res
+PASS Cue dial.res
+PASS Bounded impact pools
+PASS No idle impact updates
+PASS Clear impacts at round start
+SUMMARY {"cases":72,"elapsed_ms":971,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.9.0","last":"Clear impacts at round start","map":"whitewell_v2","result":"ok","seed":42001,"suite":"presentation"}

@@ -1,0 +1,9 @@
+CASE T actors=10 bots=9 initial_site=-1
+SEND ADS
+CENTERED fov=48.0 equipment=true tick=34
+HOLD T tick=67 offset=66 duration=180
+CLOSED fov=75.0 tick=90
+RELEASE reset=0 held_before=72 tick=139
+HOLD T tick=195 offset=194 duration=180
+RESULT T ticks=180 reset_after=72 site=0 left=2100 crouched=true valid=true
+COMPLETE T zone=0 actor=0 tick=378 reason=

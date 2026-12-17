@@ -117,6 +117,8 @@ func _equipment() -> void:
 		if kind >= Weapons.Kind.PISTOL:
 			gear.draw(Weapons.Slot.SIDEARM if kind == Weapons.Kind.PISTOL else Weapons.Slot.BLADE)
 			gear.draw_left = 0
+			# Physics is paused. Refresh the cone for the selected slot before capturing.
+			gear.advance(ActorCommand.new(), 0.0, false, true)
 		var label: String = FieldView.FILES[kind]
 		await _snap(label)
 		if kind == Weapons.Kind.KNIFE:

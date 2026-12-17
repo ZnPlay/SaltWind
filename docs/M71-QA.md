@@ -12,7 +12,7 @@
 | Windows x64 Release | Wine 10 下完成 23 場斷網對局和再戰、兩段超過 30 分鐘的連玩、視窗及輸入檢查、[28 輪基本測量與 8 輪對照](M71-PERFORMANCE.md) | Windows 10、11 原生機器的顯示、音效、幀率、輸入與簽署 |
 | macOS Universal 2 Release | 解壓、雙架構、權限、PCK 內容和 ad hoc 簽章資料均已核對 | Apple Silicon、Intel Mac 實際啟動和遊玩，Developer ID 簽署、公證與 Gatekeeper |
 
-所有 Wine 測試都在 Debian 上執行。可從[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1)取得對應的玩家 ZIP。下文註明哪些紀錄來自先前候選包，哪些直接來自更新後的檔案。
+所有 Wine 測試都在 Debian 上執行。此處記錄的是已封存的 [0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.1)及當時的試玩包。現有玩家包請見[下載頁](https://github.com/ZnPlay/saltwind/releases)。下文註明哪些紀錄來自先前候選包，哪些直接來自更新後的檔案。
 
 舊版 M3 另有[原始報告](M3-QA.md)與[灰盒量測](M3-PERFORMANCE.md)。使用者曾親自確認 M3 可玩，未指定機種。[0.7.0 首批試玩報告](https://github.com/ZnPlay/saltwind/blob/v0.7.0/docs/QA.md)記錄當時長測發現的轉角問題，下列結果以修正版為主。
 

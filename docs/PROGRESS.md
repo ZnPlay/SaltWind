@@ -155,7 +155,7 @@
 
 ### M3　GitHub 交付驗證
 
-2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.3.0) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
+2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/tree/v0.3.0) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
 
 - Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單放在 [downloads 分支的 4dc97b7](https://github.com/ZnPlay/saltwind/tree/4dc97b7ea4fe713cfacd2de0aed4460a0dd57757)。版本頁與首頁直接連到該次提交的檔案。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
 - 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
@@ -301,7 +301,7 @@
 
 ### M7　0.7.1 轉角通行修正
 
-- 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0 試玩包](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.0)。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
+- 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0](https://github.com/ZnPlay/saltwind/tree/v0.7.0) 試玩包。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
 - `game/bots/navigator.gd` 只在角色正面接觸另一個角色時，沿碰撞切線檢查兩側通行空間。優先通往後續路徑的方向，卡在牆角時沿牆側移。繞過後重新取得一次路徑。途中仍使用相同碰撞、速度與 2 秒停滯檢查，沒有取得對手的隱藏位置。保留舊路徑的對照組會折返，第一個轉角 152 組有 22 組未通過。另測純側移及貼牆情境，找出一組無法繞過的狹窄位置，再調整檢查順序。
 - 新增 `tests/obstruction.gd`，納入 `tests/run.gd`、`tools/verify.py`。以 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=obstruction` 在隔離目錄檢查[兩名角色迎面通過、兩方出生區共 12 個轉角](evidence/m71/corner-lab.txt)，每處 152 種合法站位。1,824 / 1,824 在 6 秒內通過，最慢 161 tick，停滯重查 0 次。另跑[修改角度和距離的 594 組](evidence/m71/corner-angles.txt)及[隨機偏移 1,627 組](evidence/m71/corner-jitter.txt)，皆通過。原有 `navigation` 43 項全通過，20 條路線最慢 13.583 秒。
 
@@ -436,7 +436,7 @@
 ### M7　0.7.1 延長觀察及交付狀態
 
 - 在空白程序用相同的 Windows 編輯器、PCK、Vulkan、1280 × 720 及上述腳本，只將 `REPLAYS` 從 40 改為 200。[200 次再戰](evidence/m71/replay/mobile-200.csv)每次都釋放舊場景，201 次結算各 592 個節點、413 份資源及 0 個孤立節點，最後回到首頁 24 個節點。第 40 至 200 次的 [RSS 從 1,272.74 降至 1,254.69 MiB](evidence/m71/replay/extended.txt)，相同期間 Godot 顯示記憶體、貼圖和 buffer 計數維持相同，靜態記憶體增加 38,072 bytes。這次延長測試中程序 RSS 沒有持續上升。原生系統仍應追蹤。
-- [遊戲及下載說明](../README.md)包含 3 分鐘入門、設定、按鍵與 ADS、兩平台相容模式及重建指令。Windows x64 啟動 `Saltwind.exe`，macOS 13 以上啟動 `Saltwind.app`。標準來源為 [ZnPlay/saltwind](https://github.com/ZnPlay/saltwind)，[0.7.1 下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v0.7.1)對應 `downloads-v0.7.1` 的兩份玩家包、原始碼及 SHA-256。M4–M6 的可啟動原始碼快照連結保留在各階段紀錄。
+- [遊戲及下載說明](../README.md)包含 3 分鐘入門、設定、按鍵與 ADS、兩平台相容模式及重建指令。Windows x64 啟動 `Saltwind.exe`，macOS 13 以上啟動 `Saltwind.app`。標準來源為 [ZnPlay/saltwind](https://github.com/ZnPlay/saltwind)，[0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.1)當時對應 `downloads-v0.7.1` 的兩份玩家包、原始碼及 SHA-256。M4–M6 的可啟動原始碼快照連結保留在各階段紀錄。
 - M4 至 M6 功能已實作及自動測試。M7 已完成可用環境的乾淨重建、雙平台匯出、離線對戰、再戰、操作及效能記錄。[第 10 節原生實機清單](QA.md#原生實機待驗表)尚未通過。下一步優先在 Windows、Apple Silicon 與 Intel Mac 各自實測兩種模式，查核四組硬體的逐輪 FPS、p95、首次載入、輸入和音效。接著以真人試玩調整相鄰難度的落差，確認 A 與 B 的使用頻率。正式發行前需處理簽署及 macOS 公證。
 
 ## 0.8.0　寫實美術改版與效能優先
@@ -570,3 +570,11 @@
 
 - 新增站立、轉身、蹲下、向上跑的支撐腳檢查。初次量測在斜坡沿用平地步態時，腳踝偏差最大 0.145 m。`RunnerModel` 現在利用 `move_and_slide` 取得的地面法線，把兩腳分別投影到坡面，依較低的一側調整髖高和接觸陰影，不需要為每名角色新增地面射線。
 - `presentation` 72 項通過。左右坡各 120 個姿勢步驟和 16 個上坡跑步步驟，量到的最大支撐腳誤差 1.91 mm。`ads` 38 項通過，含揮刀後換回槍枝不會殘留槍口火光。
+
+### 0.9.0　乾淨建置與硬體驗收範圍
+
+- Godot 4.8 stable Standard `6b1d9928d`。從兩份無快取的原始碼副本分別在 Linux 與 Windows x64 編輯器（Wine 10、含中文及空白的路徑）執行。兩者的[同名正向測試](evidence/v09/checks.txt)皆為 17 組 477 項，負向測試依序回傳 1、3、2、124。30、60、120 FPS 上限下，角色在 300 個物理步均移動 27.500050 m。
+- Linux 執行 `bash tools/verify.sh all` 匯出 [Windows x64 和 macOS Universal 2](evidence/v09/packages/packages.txt)。重新解壓兩包，17／21 個 ZIP 項目、247 個 PCK 資源逐項檢查，PCK 完全相同。另核對 Mac 兩架構啟動程式、每頁 CodeDirectory 雜湊與執行權限。此為靜態檢查。Windows 無發行簽章，Mac 僅有 ad hoc 簽章，原生安裝與效能待驗。
+- [畫面對照](ART.md)新增高畫質、狙擊鏡、手槍、小刀、換彈、人物與掩體。凍結物理拍攝手槍時，準星會暫留步槍的寬度。修正截圖工具，切換後先更新武器狀態，重新輸出手槍截圖。正式對戰每個物理步都會更新。
+- 從 Windows ZIP 直接執行，在拒絕 IPv4／IPv6 TCP 及 UDP 連線下，以 XTest 操作 Wine 私有視窗。確認步槍開鏡、射擊與換彈，長按手槍射一發剩 11 發，中途切小刀、揮刀、滾輪換回仍有 11 發，按 1 取回已補充的步槍。Tab 顯示兩隊各五人。Alt+Tab 自動暫停逾 10 秒，畫面像素一致，繼續、回首頁與退出通過。
+- 另以 [Godot 測試腳本](evidence/v09/play/objective.gd)載入同一個 PCK，只預置站位和 CT 的啟動狀態。送入 C、右鍵、E 的視窗事件。T 與 CT 蹲在兩區半身掩體後，開始操作退出開鏡，放開 E 分別歸零，第二次按住後[裝設 180 步](evidence/v09/play/objective-t.txt)及[解除 300 步](evidence/v09/play/objective-ct.txt)通過。
