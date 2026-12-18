@@ -1,0 +1,33 @@
+linux 20 runs, 749 passing checks and 4 expected nonzero runs verified.
+MOVE cap=120 frames=591 wall=4.920s ticks=300 distance=27.500050m
+MOVE cap=30 frames=149 wall=4.901s ticks=300 distance=27.500050m
+MOVE cap=60 frames=296 wall=4.917s ticks=300 distance=27.500050m
+
+win-wine 20 runs, 749 passing checks and 4 expected nonzero runs verified.
+MOVE cap=120 frames=572 wall=4.777s ticks=300 distance=27.500050m
+MOVE cap=30 frames=146 wall=4.830s ticks=300 distance=27.500050m
+MOVE cap=60 frames=290 wall=4.802s ticks=300 distance=27.500050m
+
+All positive check names in identical order within each respective suite.
+Suite                         Checks
+ads                           38
+benchmark                     28
+bots                          32
+clock                         4
+controller                    28
+demolition                    62
+gloves                        80
+headshots                     41
+movement-120                  2
+movement-30                   2
+movement-60                   2
+navigation                    69
+obstruction                   19
+presentation                  136
+rounds                        8
+rules                         37
+smoke                         52
+tactics                       61
+transitions                   3
+weapons                       45
+Expected exits: {"self_fail": 1, "self_empty": 3, "invalid": 2, "self_timeout": 124}

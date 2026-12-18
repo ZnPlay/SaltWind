@@ -1,0 +1,66 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS R03 activation on tick 6300 receives all 2100 ticks
+PASS R03 deduct only on next step
+PASS R03 one tick late
+PASS R04 disarm deadline + 0
+PASS R04 disarm deadline + 1
+PASS R04 exit on last disarm tick cancels hold
+PASS R05 double elimination active=0
+PASS R05 double elimination active=1
+PASS R05 active without T continues
+PASS R05 CT can still finish
+PASS R11 CT eliminated at 105s before expiry
+PASS R06 independent holds, CT cannot activate
+PASS R06 duplicate tick ignored
+PASS R06 lower id wins across A and B
+PASS R06 only correct team and site
+PASS R06 release restarts
+PASS R06 changing site loses progress
+PASS Exit processed before activation
+PASS Round 1 contains only two valid exits and one score
+PASS Reset and ignore old round 1
+PASS Round 2 contains only two valid exits and one score
+PASS Reset and ignore old round 2
+PASS Round 3 contains only two valid exits and one score
+PASS Reset and ignore old round 3
+PASS Round 4 contains only two valid exits and one score
+PASS Reset and ignore old round 4
+PASS Round 5 contains only two valid exits and one score
+PASS Reset and ignore old round 5
+PASS Round 6 contains only two valid exits and one score
+PASS Reset and ignore old round 6
+PASS Round 7 contains only two valid exits and one score
+PASS Reset and ignore old round 7
+PASS Round 8 contains only two valid exits and one score
+PASS Reset and ignore old round 8
+PASS Round 9 contains only two valid exits and one score
+PASS R07 no tenth round
+PASS Statistics persist across rounds
+PASS Menu starts T with zones
+PASS R08 hold paused 600 steps
+PASS R08 no buffered hold after resume
+PASS R06 leave zone discards hold
+PASS R06 return at exact zone boundary
+PASS R06 another action cancels hold
+PASS Player activation switches Bot task on same step
+PASS Active T objective has a live instruction and marker
+PASS R08 active countdown frozen
+PASS Resume no catch-up
+PASS Watch living teammate, cycle right
+PASS Cycle left
+PASS No allied survivor uses site camera
+PASS Round break starts with four seconds
+PASS Expired site replaces the T instruction with the result
+PASS No early respawn
+PASS Eliminated player returns next round, persistent score and stats
+PASS Fresh 105s
+PASS Next round restores the T objective and inactive site colours
+PASS Both scheduled sites in a round pair
+PASS T covers both sites with one operator
+PASS CT assignments are independent of the hidden choice
+PASS R06 operator reassigned
+PASS Bots reach, activate, and disarm under their own control
+PASS Disarmed site replaces the CT instruction with the result
+TASKS [{"activated_by":9,"disarmed_by":1,"reason":"目標已解除","round":1,"site":0,"team":0,"tick":1193}]
+SUMMARY {"cases":62,"elapsed_ms":5092,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.0","last":"Disarmed site replaces the CT instruction with the result","map":"whitewell_v2","result":"ok","seed":42001,"suite":"demolition"}

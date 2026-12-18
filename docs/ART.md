@@ -126,4 +126,4 @@ godot --path . --rendering-method gl_compatibility --resolution 1280x720 --fixed
 python3 tools/verify.py test
 ```
 
-[回到首頁](../README.md) · [開發進度](PROGRESS.md) · [測試報告](QA.md)
+[回到首頁](../README.md) · [開發進度](PROGRESS.md) · [測試報告](V10-QA.md)

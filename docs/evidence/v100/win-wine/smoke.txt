@@ -1,0 +1,55 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Godot 4.8 stable
+PASS physics 60 Hz
+PASS Bundled glyph 團
+PASS Bundled glyph 隊
+PASS Bundled glyph 死
+PASS Bundled glyph 鬥
+PASS Bundled glyph 設
+PASS Bundled glyph 定
+PASS Bundled glyph 開
+PASS Bundled glyph 始
+PASS Bundled glyph 對
+PASS Bundled glyph 戰
+PASS Bundled glyph 離
+PASS Bundled glyph 開
+PASS Bundled glyph 白
+PASS Bundled glyph 井
+PASS Bundled glyph 市
+PASS Bundled glyph 集
+PASS Title glyphs
+PASS Home screen uses test settings
+PASS Default CT
+PASS Select T
+PASS Exact 4 medium allies / 5 expert enemies
+PASS Player loadout and bot default
+PASS Repeat all settings
+PASS Selected weapon on replay
+PASS Duplicate input rejected
+PASS Key remap applied
+PASS Restore input defaults
+PASS Settings write and replace
+PASS Settings round trip
+PASS ADS hold and gain persisted
+PASS High quality and automatic budget persist
+PASS Office profile at native and 75% resolution
+PASS Separate 4K 3D budgets
+PASS 16:10 preserves area budget
+PASS Legacy fixed resolution preserved
+PASS Preserve occupied legacy slot key
+PASS M3 migration preserves camera binding and preferences
+PASS Invalid binding backup and reset
+PASS Truncated JSON preserved
+PASS Preserve invalid JSON field type and reset: version
+PASS Preserve invalid JSON field type and reset: team
+PASS Preserve invalid JSON field type and reset: quality
+PASS Preserve invalid JSON field type and reset: primary
+PASS Preserve invalid JSON field type and reset: ads_hold
+PASS Preserve invalid JSON field type and reset: ads_scale
+PASS Preserve invalid JSON field type and reset: auto_scale
+PASS FPS from interval count and elapsed time
+PASS Nearest-rank percentiles and strictly over 50 ms
+PASS Chronological order unchanged, no false result for empty sample
+PASS Bundled wind loop
+SUMMARY {"cases":52,"elapsed_ms":1971,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.0","last":"Bundled wind loop","map":"whitewell_v2","result":"ok","seed":42001,"suite":"smoke"}
