@@ -1,0 +1,43 @@
+Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: efcd90cb90bc0b859ba0624e2c83b0548cf3d010b79916c846a4708ee8c719b4
+Resume HUD: blue strip lit (94, 139, 172)
+Focus lost, no change during pause, resume, home, quit OK
+  17.5 Window bounds (18874371, 1280, 720, 160, 140)
+  35.8 match 0 0 1 True 0 1.0
+  88.0 Focus window 0x1200003 game 0x1200003
+  89.9 Focus window 0x200020 game 0x1200003
+  92.5 Focus window 0x1200003 game 0x1200003
+  94.3 08_pause confirmed
+ 105.5 09_pause_10
+ 109.1 10_resume confirmed
+ 113.1 11_home
+ 114.7 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [150, 162, 158, 177, 174, 141, 183, 153, 172, 168]
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+
+Equipment checks
+35.8 primary 0
+55.1 primary_full
+57.6 primary_shot confirmed
+57.6 primary rounds after burst 29
+60.0 reload confirmed
+66.6 reloaded confirmed
+70.3 pistol confirmed
+72.7 pistol_single confirmed
+75.3 pistol_reload confirmed
+78.0 knife confirmed
+79.5 swing
+81.6 reselect_pistol confirmed
+85.2 reselect_primary confirmed
+85.2 verified ammo, reload, interruption, wheel and slots
+Sight and scoreboard checks
+49.2 03_play confirmed
+51.5 04_ads confirmed
+54.0 04_return confirmed
+87.6 07_tab confirmed

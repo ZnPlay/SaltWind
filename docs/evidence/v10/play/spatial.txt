@@ -1,0 +1,16 @@
+Saltwind 0.10.0, Godot 4.8 Linux, engine Movie Maker, Compatibility, 60 fixed steps/s.
+PCK SHA-256 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+Test script SHA-256 9fd9d456ff22c363bb86eea9e61e5bbf6dd3c26b9fd1aa69420e1a07de34a19b
+Camera at listener.eye(), yaw 0. Left and right source offsets relative to the listener at (-4,0,-2) m and (+4,0,-2) m.
+Other actor ID 5, local ID 0. Each event calls MatchFeedback.movement(...,tick=0) once, except the ambient control.
+RMS for 19200 frames (0.40 s), stereo 48000 Hz PCM16, beginning at step * 800 samples, wind left on.
+Left/right dB = 20 log10(RMS left / RMS right). These data do not measure human perception or hardware latency.
+step  source                RMS-L     RMS-R   L/R dB    peak abs(L-R)
+  30  rifle left            1398.61    836.72    4.462             3118
+  90  rifle right            856.92   1413.28   -4.346             3118
+ 150  local rifle           4819.93   4819.93    0.000                0
+ 210  footstep left          398.19    374.82    0.525              798
+ 270  footstep right         430.30    448.84   -0.366              797
+ 330  rifle (-30,0,-2) m     434.99    434.99    0.000                0
+ 390  no shot or step        160.19    160.19    0.000                0
+Verified left/right response, centered player shot and no spatial voice allocated outside hearing range.

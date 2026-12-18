@@ -1,0 +1,37 @@
+Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: b0af955c3ddc7a680526a19541ccbea4c4d51e60393f69e16db9c818f7cfaada
+Resume HUD: blue strip lit (138, 200, 241)
+Focus lost, no change during pause, resume, home, quit OK
+  19.8 Window bounds (18874371, 1280, 720, 160, 140)
+  37.9 match 0 1 0 False 0 0.9
+  70.9 Focus window 0x1200003 game 0x1200003
+  73.2 Focus window 0x200020 game 0x1200003
+  77.2 Focus window 0x1200003 game 0x1200003
+  79.1 08_pause confirmed
+  90.7 09_pause_10
+  94.7 10_resume confirmed
+  98.9 11_home
+ 100.2 exit 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [181, 162, 158, 177, 173, 152, 180, 147, 173, 169]
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+
+Sight and scoreboard checks
+57.0 03_play confirmed
+60.2 04_ads confirmed
+62.2 04_return confirmed
+65.9 05_running
+68.2 06_charge
+70.5 07_tab confirmed
+
+Profile comparison at X11 -dpi 120 (Wine test only).
+Source: the previous 0.10.0 run copied to a private profile
+SR-5, hold F for ADS, K jump, V primary, ADS scale 0.53, inverted Y, fixed resolution 0.90
+Before SHA-256 6c3a740322d83ff91cc985129f65c0136affdd66eeec0a05a8e5bd2f8e6b9ab7
+After SHA-256 6c3a740322d83ff91cc985129f65c0136affdd66eeec0a05a8e5bd2f8e6b9ab7
+All preferences equal as parsed JSON. Settings files also match byte for byte.
