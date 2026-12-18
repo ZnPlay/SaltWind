@@ -43,12 +43,18 @@ func _run() -> void:
 	await _snap("menu")
 	main.show_settings()
 	await _snap("settings")
+	for i in 3:
+		main.settings.draft.quality = i
+		main.settings._build()
+		await _snap("settings-" + Preferences.QUALITY_NAMES[i])
 	main.settings._tab(1)
 	await _snap("keys")
 	main.settings.closed.emit()
 	main.menu.show_setup()
 	main.menu._mode(Tuning.DEMOLITION)
 	await _snap("setup")
+	main.menu._difficulty(Tuning.EXPERT)
+	await _snap("expert")
 	main.prefs.data.mode = Tuning.DEMOLITION
 	main.start_match(Tuning.CT, false, 42001)
 	game = main.arena
@@ -104,8 +110,14 @@ func _run() -> void:
 		await _snap("B")
 		_place(Vector3(47.0, 0.002, 37.1), -1.98, -0.094)
 		await _snap("well")
+		main.hud.hide()
+		game.equipment.hide()
+		game.set_process(false)
 		if quality == Preferences.Quality.HIGH:
 			await _show_sites(ally, rival)
+		await _details(ally, rival)
+		game.set_process(true)
+		main.hud.show()
 	main._quit(1 if failed else 0)
 
 
@@ -135,9 +147,6 @@ func _equipment() -> void:
 
 
 func _show_sites(ally: SaltActor, rival: SaltActor) -> void:
-	main.hud.visible = false
-	game.equipment.hide()
-	game.set_process(false)
 	game.camera.fov = 60
 	var views := [
 		[Vector3(76.7, 6.2, 21.2), Vector3(68, 0.5, 13.4)],
@@ -157,9 +166,32 @@ func _show_sites(ally: SaltActor, rival: SaltActor) -> void:
 		game.camera.position = views[i][0]
 		game.camera.look_at(views[i][1])
 		await _snap("site-" + layout.source.zones[i])
+
+
+func _details(ally: SaltActor, rival: SaltActor) -> void:
+	game.camera.position = Vector3(56.5, 1.65, 34.8)
+	game.camera.rotation = Vector3(0.20, -1.42, 0)
+	game.camera.fov = 38
+	await _snap("upper")
 	ally.spawn(Vector3(38.95, 0.001, 37.42), 1.85)
 	rival.spawn(Vector3(38.95, 0.001, 38.60), 1.21)
 	game.camera.position = Vector3(37, 1.19, 38)
 	game.camera.rotation = Vector3(-0.11, -PI / 2, 0)
 	game.camera.fov = 61
 	await _snap("operators")
+	ally.spawn(Vector3(43.2, 0.001, 35.6), 1.79)
+	rival.spawn(Vector3(43.6, 0.001, 42.1), 1.23)
+	game.camera.position = Vector3(37, 1.6, 38)
+	game.camera.rotation = Vector3(0.055, -1.519, 0)
+	game.camera.fov = Tuning.FOV
+	var hero := game.player
+	var gear := hero.weapon
+	_place(Vector3(37, 0.002, 38), -1.519, 0.055)
+	game.equipment.show()
+	gear.reload_left = roundi(Weapons.RELOAD[0] * 0.75)
+	game.equipment.update_view(hero, 0.0, 0.0)
+	await _snap("magazine")
+	gear.reload_left = 0
+	game.equipment.update_view(hero, 0.0, 0.0, 0.162)
+	await _snap("keypad")
+	game.equipment.update_view(hero, 0.0, 0.0)
