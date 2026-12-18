@@ -13,6 +13,10 @@ var post := Vector3.INF
 var objective := Vector3.INF
 var radius_squared := 0.0
 var operator := false
+var radio: SquadRadio
+var via := Vector3.INF
+var watch := Vector3.INF
+var lane := 0
 
 
 func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int,
@@ -33,6 +37,8 @@ func reset() -> void:
 	post = Vector3.INF
 	objective = Vector3.INF
 	operator = false
+	via = Vector3.INF
+	watch = Vector3.INF
 	_last_chase = Vector3.INF
 
 
@@ -41,13 +47,30 @@ func eliminated() -> void:
 	brain.state = BotBrain.State.OUT
 
 
-func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool) -> void:
+# Opening lanes: one mid, a pair at each site. Only tactical opponents
+# receive these orders. Demolition replaces them with round assignments.
+func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
+	radio = channel
+	lane = actor.actor_id % 5
+	if lane == 0:
+		var flank := -5.0 if actor.team == Tuning.T else 5.0
+		initial_goal = layout.center("M") + Vector3(flank, 0, 0)
+	elif lane < 3:
+		initial_goal = layout.zone_center(lane - 1)
+	else:
+		initial_goal = layout.terraces[lane - 3].center()
+
+
+func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
+		watch_point := Vector3.INF, route := Vector3.INF) -> void:
 	objective = center
 	radius_squared = radius * radius
 	operator = execute
-	post = center if execute else guard
+	post = center if execute and not radio else guard
+	watch = watch_point
+	via = route
 	initial_goal = Vector3.INF
-	navigator.intend(post)
+	navigator.intend(via if via.is_finite() else post)
 
 
 func sample(tick: int) -> ActorCommand:
@@ -62,17 +85,37 @@ func sample(tick: int) -> ActorCommand:
 	else:
 		_roam(tick)
 	var gear := actor.weapon
+	if radio and not operator and not gear.busy():
+		# A sidearm only helps if there are rounds left and a confirmed
+		# close contact. Return to the primary once clear of immediate fire.
+		if (gear.slot == Weapons.Slot.PRIMARY and gear.ammo == 0 and gear.magazines[Weapons.Kind.PISTOL] > 0
+				and brain.state == BotBrain.State.ENGAGE and actor.eye().distance_squared_to(brain.last_point) < 144):
+			cmd.slot = Weapons.Slot.SIDEARM
+			return cmd
+		if (gear.slot == Weapons.Slot.SIDEARM and not brain.visible and tick - brain.last_seen > 36
+				and gear.reserves[gear.primary] > 0):
+			cmd.slot = Weapons.Slot.PRIMARY
+			return cmd
 	if gear.kind != Weapons.Kind.KNIFE and gear.ammo == 0 and gear.reserve == 0:
 		cmd.slot = gear.slot + 1
 	elif gear.reserve > 0 and (gear.ammo == 0 or (gear.ammo < 8 and not brain.visible)):
 		cmd.reload_weapon = true
+	if radio and not operator and (cmd.reload_weapon or gear.reload_left > 0):
+		cmd.crouch = post.is_finite() and actor.position.distance_squared_to(post) < 3.24
 	return cmd
 
 
 func _objective_step(tick: int) -> void:
 	var offset := actor.position - objective
 	offset.y = 0.0
-	if operator and offset.length_squared() <= radius_squared:
+	var distance := actor.position.distance_squared_to(post)
+	if via.is_finite() and (navigator.finished or actor.position.distance_squared_to(via) < 1.44):
+		via = Vector3.INF
+		navigator.intend(post)
+	# Tactical operators prefer the marked, screened point. If a teammate
+	# occupies it, use the legal section of the zone already reached.
+	if operator and offset.length_squared() <= radius_squared and (
+			not radio or distance < 0.68 or navigator.finished or navigator.stalled > 30):
 		brain.state = BotBrain.State.INTERACT
 		if not navigator.finished:
 			navigator.stop()
@@ -84,24 +127,35 @@ func _objective_step(tick: int) -> void:
 		brain.state = BotBrain.State.REPLAN
 		print("PATH_REPLAN tick=", tick, " actor=", actor.actor_id, " at=", actor.position, " goal=", navigator.goal)
 		navigator.intend(brain.pick_goal(actor.position, patrol, navigator.goal))
-	var distance := actor.position.distance_squared_to(post)
+	if brain.state == BotBrain.State.ENGAGE and not operator:
+		_engage(tick)
+		return
 	if navigator.finished and distance > 1.44:
 		navigator.intend(post)
 	if brain.state == BotBrain.State.ENGAGE:
-		_engage(tick, operator)
-		if operator:
-			cmd.move = navigator.next_direction()
+		_engage(tick, true)
+		cmd.move = navigator.next_direction()
 		return
 	cmd.move = navigator.next_direction()
 	var look := cmd.move
+	var shared := radio.read(tick) if radio else Vector3.INF
 	if cmd.move.is_zero_approx():
 		var toward := brain.attention(tick)
 		if toward.is_finite():
 			look = toward - actor.position
+		elif shared.is_finite():
+			look = shared - actor.position
+		elif watch.is_finite():
+			var arc := 0.34 * sin(tick * 0.026 + lane * 1.45)
+			look = (watch - actor.position).rotated(Vector3.UP, arc)
+			cmd.focus = true
 		else:
 			var aim := (1.0 if actor.team == Tuning.CT else -1.0) * PI * 0.5
 			aim += 1.55 * sin(tick * 0.017 + actor.actor_id * 2.0)
 			look = Vector3.FORWARD.rotated(Vector3.UP, aim)
+	elif shared.is_finite() and shared.distance_squared_to(actor.position) < 256:
+		look = shared - actor.position
+		cmd.focus = true
 	if not look.is_zero_approx():
 		cmd.yaw = rotate_toward(cmd.yaw, atan2(-look.x, -look.z), Tuning.TURN_PER_TICK)
 	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
@@ -116,6 +170,10 @@ func _roam(tick: int) -> void:
 		brain.state = BotBrain.State.ROAM
 	if BotPerception.scheduled(actor.actor_id, tick):
 		var chase := brain.attention(tick)
+		if radio and not chase.is_finite() and not brain.visible:
+			var signal_point := radio.read(tick)
+			if signal_point.is_finite():
+				chase = _approach(signal_point)
 		if chase.is_finite():
 			# Heard positions already refer to feet. Visual snapshots use the
 			# torso, so project them near the correct deck before pathfinding.
@@ -139,18 +197,36 @@ func _roam(tick: int) -> void:
 	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
 
 
+func _approach(report: Vector3) -> Vector3:
+	var dest := report
+	dest.y = maxf(0, dest.y - 1.2)
+	if lane >= 3:
+		# The outside pair approach opposite sides of a reported position
+		# rather than sending all five players down the same sightline.
+		var line := (dest - actor.position).cross(Vector3.UP).normalized()
+		dest += line * (4.0 if lane == 3 else -4.0)
+	return dest
+
+
 func _engage(tick: int, keep_path := false) -> void:
 	if not keep_path and not navigator.finished:
 		navigator.stop()
-	var to_contact := brain.last_point - actor.eye()
-	var desired_yaw := atan2(-to_contact.x, -to_contact.z) + brain.error.x
-	var desired_pitch := asin(clampf(to_contact.normalized().y, -1, 1)) + brain.error.y
+	var to_contact := brain.aim_point(tick) - actor.eye()
+	var correction := actor.weapon.recoil * float(Tuning.RECOIL_CONTROL[brain.level])
+	var desired_yaw := atan2(-to_contact.x, -to_contact.z) + brain.error.x - correction.x
+	var desired_pitch := asin(clampf(to_contact.normalized().y, -1, 1)) + brain.error.y - correction.y
 	cmd.yaw = rotate_toward(cmd.yaw, desired_yaw, Tuning.TURN_PER_TICK)
 	cmd.pitch = move_toward(cmd.pitch, desired_pitch, Tuning.TURN_PER_TICK)
 	var aligned := absf(angle_difference(cmd.yaw, desired_yaw)) < 0.015 and absf(cmd.pitch - desired_pitch) < 0.015
 	var blade := actor.weapon.kind == Weapons.Kind.KNIFE
 	cmd.focus = not blade
 	cmd.fire = aligned and (to_contact.length() <= Weapons.REACH if blade else actor.weapon.ammo > 0)
+	var tactical := brain.level >= Tuning.HARD and not blade
+	var far := to_contact.length_squared() >= 9.0 * 9.0
+	if tactical and far:
+		# Keep the sight raised between bursts. A first sighting still has
+		# to pass the same response gate as a close-range engagement.
+		cmd.fire = cmd.fire and tick >= brain.resume_fire and tick >= brain.response_at + 5
 	cmd.trigger = cmd.fire and actor.weapon.cooldown <= 1
 	if tick >= brain.change_side_at:
 		brain.circle_sign = 1.0 if brain.rng.randi() % 2 == 0 else -1.0
@@ -158,6 +234,14 @@ func _engage(tick: int, keep_path := false) -> void:
 	var horizontal := Vector3(to_contact.x, 0, to_contact.z)
 	if blade:
 		cmd.move = horizontal.normalized()
+		return
+	if tactical and far and not keep_path:
+		# A short lateral step while the rifle settles. Brake for the next burst.
+		if tick + 4 < brain.resume_fire or actor.weapon.reload_left > 0:
+			cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.90
+		else:
+			cmd.walk = true
+			cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.13
 		return
 	var approach := clampf((horizontal.length() - 5.0) / 9.0, -0.48, 1.0)
 	cmd.move = horizontal.normalized() * approach + horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.35

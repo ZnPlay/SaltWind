@@ -7,6 +7,18 @@ const RETRY := 8 * Tuning.HZ
 # Local Z points towards mid. One guard for each site can take the high road.
 const POSTS := [Vector2(-5.5, -2.3), Vector2(5.5, 2.7), Vector2(-5.4, 2.8),
 	Vector2(5.6, -2.8), Vector2(0.0, 5.6)]
+# Whitewell sightlines. West and east are reversed for a defender and a
+# retaker. Ground positions are deliberately outside the solid boxes.
+const PLANT := [Vector3(69.20, 0, 13.8), Vector3(64.15, 0, 64.7)]
+const DISARM := [Vector3(66.84, 0, 14.1), Vector3(61.86, 0, 65.0)]
+const GUARDS := [
+	[Vector3(73.0, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12.0), Vector3(69.6, 0, 11.1)],
+	[Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60.0), Vector3(58.1, 0, 63.2), Vector3(62.8, 0, 68.0)]
+]
+var reserve: BotController
+var rotations := 0
+var _reinforcing := -1
+var _rotate_after := 0
 var layout: MarketLayout
 var squads: Array[Array] = [[], []]
 var chosen := 0
@@ -36,6 +48,9 @@ func start(now: int) -> void:
 	_paired_round = not _paired_round
 	_spread = _rng.randi_range(0, 2) != 0
 	assigned = null
+	reserve = null
+	_reinforcing = -1
+	_rotate_after = now
 	public_site = -2
 	_last_try = now - Tuning.HZ
 	update(-1, now)
@@ -50,6 +65,8 @@ func update(site: int, now: int) -> void:
 		_assign(side, target, now)
 		_position_team(1 - side)
 		return
+	if site < 0 and reserve and now % Tuning.THINK_EVERY == 0:
+		_reinforce(now)
 	if assigned == null:
 		if now - _last_try >= Tuning.HZ:
 			_assign(side, target, now)
@@ -100,6 +117,12 @@ func _position_team(side: int) -> void:
 	for bot: BotController in squads[side]:
 		if bot.actor.hp <= 0:
 			continue
+		if bot.radio:
+			_tactical_order(bot, row, support)
+			if bot != assigned:
+				support += 1
+			row += 1
+			continue
 		var site := public_site
 		if site < 0:
 			if side == Tuning.CT:
@@ -119,3 +142,54 @@ func _position_team(side: int) -> void:
 			guard = layout.terraces[site].center()
 		bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned)
 		row += 1
+
+
+func _tactical_order(bot: BotController, row: int, support: int) -> void:
+	var attacking := bot.actor.team == Tuning.T
+	var inactive := public_site < 0
+	var site := public_site
+	var slot := support
+	var route := Vector3.INF
+	if inactive:
+		if attacking:
+			# Three escorts arrive by two different routes. A fourth
+			# teammate draws attention on the opposite lane if available.
+			site = chosen if bot == assigned or support < 3 else 1 - chosen
+			if support == 2 and bot != assigned and not bot.post.is_finite():
+				route = layout.center("M") + Vector3(-5, 0, -5 if site == 0 else 5)
+		else:
+			# The CT opening is identical regardless of the hidden T plan.
+			site = row % 2
+			slot = row / 2
+			if row == 4:
+				reserve = bot
+				var mid := layout.center("M")
+				bot.assign_post(mid, mid + Vector3(7, 0, 0), 0, false, mid)
+				return
+	var center := layout.zone_center(site)
+	var watch := center + Vector3(13 if attacking else -13, 0, 0)
+	var guard := layout.terraces[site].center()
+	if bot == assigned:
+		guard = PLANT[site] if attacking else DISARM[site]
+	elif slot > 0:
+		var point := (slot + 1) % 4 if attacking else (slot - 1) % 4
+		guard = GUARDS[site][point]
+		if point == 1:
+			watch = center + Vector3(0, 0, 11 if site == 0 else -11)
+	bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned, watch, route)
+
+
+func _reinforce(now: int) -> void:
+	if reserve.actor.hp <= 0 or now < _rotate_after:
+		return
+	var signal_point := reserve.radio.read(now)
+	if not signal_point.is_finite():
+		return
+	for site in 2:
+		var center := layout.zone_center(site)
+		if site != _reinforcing and center.distance_squared_to(signal_point) < 18.0 * 18.0:
+			reserve.assign_post(center, GUARDS[site][1], layout.source.zone_radius, false, signal_point)
+			_reinforcing = site
+			_rotate_after = now + Tuning.HZ * 5
+			rotations += 1
+			return

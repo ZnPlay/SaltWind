@@ -25,6 +25,7 @@ var _beacons: Array[ZoneBeacon] = []
 var _site_intents := PackedInt32Array()
 var _spawn_points := PackedVector3Array()
 var _controllers: Array[BotController] = []
+var _radios := [SquadRadio.new(), SquadRadio.new()]
 # Test-only player adapter uses exactly the movement and perception path of a teammate.
 var automated_player := false
 var levels := PackedInt32Array([Tuning.MEDIUM, Tuning.MEDIUM])
@@ -125,6 +126,9 @@ func _begin() -> void:
 	if automated_player:
 		_controllers.append(BotController.new(player, layout.goals, seed_value, levels[team]))
 	_controllers.append_array(bots)
+	for bot in _controllers:
+		if bot.brain.level >= Tuning.HARD:
+			bot.join_squad(_radios[bot.actor.team], layout)
 	if prefs.data.mode == Tuning.DEMOLITION:
 		if benchmarking:
 			demolition = preload("res://game/match/benchmark_demolition.gd").new(match_id, teams)
@@ -285,10 +289,12 @@ func _physics_process(delta: float) -> void:
 		if bot.actor.hp <= 0:
 			continue
 		if BotPerception.scheduled(bot.actor.actor_id, tick):
-			bot.brain.perceive(BotPerception.observe(bot.actor, actors, tick),
+			bot.brain.perceive(BotPerception.observe(bot.actor, actors, tick, bot.brain.level >= Tuning.HARD),
 				BotPerception.listen(bot.actor, sounds, tick), tick)
+			if bot.radio:
+				bot.radio.report(bot.brain, tick)
 		if _move(bot.actor, bot.sample(tick), delta):
-			bot.brain.new_error()
+			bot.brain.fired(bot.actor.weapon.kind, tick)
 	for i in _emitters.size():
 		emit_attack(_emitters[i], _directions[i])
 	_emitters.clear()
@@ -487,6 +493,8 @@ func _next_round() -> void:
 		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
 	for bot in _controllers:
 		bot.reset()
+	for radio in _radios:
+		radio.clear()
 	director.start(tick)
 	for beacon in _beacons:
 		beacon.refresh(-1, tick)

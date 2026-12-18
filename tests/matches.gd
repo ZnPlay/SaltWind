@@ -131,8 +131,25 @@ func _play(main: Node, spec: Dictionary) -> Dictionary:
 		replans += bot.lost_paths
 		roster_ok = roster_ok and bot.brain.level == spec.levels[bot.actor.team]
 	var kills := [0, 0]
+	var shots := [0, 0]
+	var hits := [0, 0]
+	var heads := [0, 0]
+	var head_hits := [0, 0]
 	for actor in game.actors:
-		kills[actor.team] += result.eliminations[actor.actor_id]
+		var team := actor.team
+		var id := actor.actor_id
+		kills[team] += result.eliminations[id]
+		shots[team] += result.pulses[id]
+		hits[team] += result.hits[id]
+		heads[team] += result.headshots[id]
+		head_hits[team] += result.head_hits[id]
+		roster_ok = (roster_ok and result.headshots[id] <= result.eliminations[id]
+			and result.headshots[id] <= result.head_hits[id] and result.head_hits[id] <= result.hits[id]
+			and result.hits[id] <= result.pulses[id])
+	spec.shots = shots
+	spec.hits = hits
+	spec.headshots = heads
+	spec.head_hits = head_hits
 	var valid_result := false
 	if game.demolition:
 		var r := game.demolition
@@ -143,6 +160,7 @@ func _play(main: Node, spec: Dictionary) -> Dictionary:
 		spec.disarms = r.disarms
 		spec.handoffs = game.director.handoffs
 		spec.expired_tasks = game.director.expired_tasks
+		spec.rotations = game.director.rotations
 	else:
 		valid_result = (Array(result.score) == kills and game.tdm.pending.is_empty()
 			and game.tick <= Tuning.GAME_TICKS and (game.tick == Tuning.GAME_TICKS

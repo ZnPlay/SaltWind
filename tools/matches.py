@@ -51,6 +51,10 @@ def verify(rows, seed):
     for i, r in enumerate(rows):
         require(r["ok"] and r["index"] == i and r["players"] == 10 and
                 r["signals"] == 1 and r["recovery"] == 0 and r["tick"] > 0, f"Invalid row {i}")
+        for side_id in [0, 1]:
+            require(0 <= r["headshots"][side_id] <= r["head_hits"][side_id] <= r["hits"][side_id]
+                    <= r["shots"][side_id] and r["headshots"][side_id] <= r["kills"][side_id],
+                    f"Inconsistent shooting totals at {i}")
         if i < 48:
             side = i // 12 % 2
             levels = [1, 1]
@@ -81,7 +85,7 @@ def verify(rows, seed):
         print(f"mode={group[0]['mode']} higher_level={group[0]['levels'][0]} CT={wins[0]} T={wins[1]} "
               f"draws={draws} points={points}/40 goal=24")
     print("Verified 16 combinations over 48 matches and 120 side-swapped pairs.")
-    for key in ["activations", "disarms", "repaths", "replans", "expired_tasks", "recovery", "expanded"]:
+    for key in ["activations", "disarms", "rotations", "repaths", "replans", "expired_tasks", "recovery", "expanded"]:
         print(key, sum(r.get(key, 0) for r in rows))
 
 

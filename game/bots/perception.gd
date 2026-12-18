@@ -6,11 +6,12 @@ static func scheduled(actor_id: int, tick: int) -> bool:
 
 
 # Only this sensor sees other bodies. A contact is a snapshot, never a live node.
-static func observe(observer: SaltActor, actors: Array[SaltActor], now: int) -> Dictionary:
+static func observe(observer: SaltActor, actors: Array[SaltActor], now: int, detailed := false) -> Dictionary:
 	var eye := observer.eye()
 	var facing := Vector3.FORWARD.rotated(Vector3.UP, observer.yaw)
 	var best := INF
 	var contact := {}
+	var selected: SaltActor
 	var space := observer.get_world_3d().direct_space_state
 	for other in actors:
 		if other.team == observer.team or other.hp == 0:
@@ -32,7 +33,15 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int) -> 
 		if hit.get("collider") != other.zones:
 			continue
 		best = distance
+		selected = other
 		contact = {"id": other.actor_id, "point": point, "tick": now}
+	# Do not derive a hidden head from a visible torso. At most one extra
+	# ray is sent, and only for the selected opponent of a tactical bot.
+	if selected and detailed:
+		var point := selected.zones.head.global_position
+		var result := space.intersect_ray(observer.zones.ray(eye, point))
+		if result.get("collider") == selected.zones and selected.zones.is_head(result.shape):
+			contact.head = point
 	return contact
 
 

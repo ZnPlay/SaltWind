@@ -4,6 +4,7 @@ extends "res://tests/suite.gd"
 func run() -> bool:
 	_ammunition()
 	_precision()
+	_bursts()
 	await _play()
 	return true
 
@@ -119,7 +120,8 @@ func _precision() -> void:
 		var rest := gear.spread
 		gear.advance(cmd, 1, false, true)
 		var moving := gear.spread
-		gear.advance(cmd, 0, true, true)
+		for i in Weapons.SETTLE_TICKS:
+			gear.advance(cmd, 0, true, true)
 		var crouched := gear.spread
 		gear.advance(cmd, 1, false, false)
 		check(crouched < rest and rest < moving and moving < gear.spread, "Crouch, run, jump cones %s" % kind)
@@ -144,6 +146,39 @@ func _precision() -> void:
 		if gear.advance(cmd, 0, false, true):
 			replay.append(gear.shot_direction)
 	check(trace == replay, "Deterministic per-life attack stream")
+
+
+func _bursts() -> void:
+	var cmd := ActorCommand.new()
+	var gear := Loadout.new()
+	gear.reset(seed_value)
+	cmd.focus = true
+	_advance(gear, 20, cmd)
+	var rest := gear.spread
+	gear.advance(cmd, 1.0, false, true)
+	var peak := gear.spread
+	var previous := peak
+	var settling := true
+	for i in Weapons.SETTLE_TICKS:
+		gear.advance(cmd, 0, false, true)
+		settling = settling and gear.spread < previous
+		previous = gear.spread
+	check(settling and peak > rest and is_equal_approx(gear.spread, rest), "Running cone settles over six stationary ticks")
+	cmd.fire = true
+	var trajectory := PackedVector2Array()
+	for i in Weapons.INTERVAL[0] * 16:
+		var axis := gear.recoil
+		if gear.advance(cmd, 0, false, true):
+			trajectory.append(axis)
+	cmd.fire = false
+	check(trajectory[0].is_zero_approx() and trajectory[2].y > 0 and rad_to_deg(trajectory[2].y) < 0.65,
+		"Initial ADS burst stays controllable")
+	check(trajectory[-1].y > trajectory[2].y and rad_to_deg(trajectory[-1].y) <= 1.81,
+		"Long burst climbs further but remains bounded")
+	_advance(gear, 22, cmd)
+	check(gear.recoil.is_zero_approx(), "No counter-kick after trigger release")
+	_advance(gear, 28, cmd)
+	check(is_equal_approx(gear.spread, rest), "Spread also settles after a long burst")
 
 
 func _play() -> void:

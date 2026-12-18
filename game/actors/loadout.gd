@@ -25,7 +25,8 @@ var spread := 0.0
 var shot_direction := Vector3.FORWARD
 var _sight := 0.0
 var _bloom := 0.0
-var _kick_hold := 0
+var _recovery_tick := 0
+var _pace := 0.0
 var _buffer := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -43,7 +44,8 @@ func reset(random_seed: int) -> void:
 	slash_left = 0
 	cue = Cue.NONE
 	recoil = Vector2.ZERO
-	_kick_hold = 0
+	_recovery_tick = 0
+	_pace = 0.0
 	_sight = 0.0
 	_bloom = 0.0
 	_buffer = 0
@@ -99,11 +101,15 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 		_sight = maxf(_sight - 1.0 / (Tuning.HZ * Tuning.ADS_OUT), 0.0)
 	var blend := smoothstep(0.0, 1.0, _sight)
 	_bloom = maxf(_bloom - 0.048, 0.0)
-	spread = _cone(blend, movement, low, grounded)
-	if _kick_hold > 0:
-		_kick_hold -= 1
-	else:
-		recoil = recoil.move_toward(Vector2.ZERO, deg_to_rad(0.135))
+	# A stop settles over six ticks. Starting a run or leaving the ground
+	# affects this shot immediately. No movement or mouse input is delayed.
+	_pace = maxf(movement, _pace - 1.0 / Weapons.SETTLE_TICKS) if grounded else 1.0
+	spread = _cone(blend, _pace, low, grounded)
+	if not recoil.is_zero_approx():
+		_recovery_tick += 1
+		if _recovery_tick > Weapons.KICK_HOLD:
+			var speed := minf(0.18, 0.025 * (_recovery_tick - Weapons.KICK_HOLD))
+			recoil = recoil.move_toward(Vector2.ZERO, deg_to_rad(speed))
 	if draw_left or reload_left:
 		return false
 	if kind == Weapons.Kind.KNIFE:
@@ -172,7 +178,12 @@ func _fire(cmd: ActorCommand, blend: float, low: bool) -> void:
 	var offset := Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * tan(deg_to_rad(spread))
 	shot_direction = (direction * Vector3(offset.x, offset.y, -1)).normalized()
 	var lift: float = Weapons.KICK[kind] * (1.0 - 0.35 * blend) * (0.84 if low else 1.0)
+	# Ease into automatic fire. The opening burst is predominantly vertical.
+	# Sustained fire produces a little more horizontal travel and climb.
+	var sustained := smoothstep(0.38, 1.58, _bloom) if kind == Weapons.Kind.RIFLE else 0.0
+	lift *= 1.0 + 0.17 * sustained
+	var side := 0.145 + 0.16 * sustained
 	recoil.y = minf(deg_to_rad(2.8 - blend), recoil.y + deg_to_rad(lift))
-	recoil.x = clampf(recoil.x + deg_to_rad(lift * _rng.randf_range(-0.30, 0.30)), -0.012, 0.012)
-	_kick_hold = 6
+	recoil.x = clampf(recoil.x + deg_to_rad(lift * _rng.randf_range(-side, side)), -0.012, 0.012)
+	_recovery_tick = 0
 	_bloom = minf(_bloom + 0.62, 2.1)

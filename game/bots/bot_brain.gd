@@ -20,6 +20,11 @@ var listen_at := -1
 var error := Vector2.ZERO
 var circle_sign := 1.0
 var change_side_at := 0
+var velocity_estimate := Vector3.ZERO
+var observed_head := Vector3.INF
+var aim_high := false
+var burst := 0
+var resume_fire := 0
 
 
 func _init(random_seed: int, difficulty: int = Tuning.MEDIUM) -> void:
@@ -44,6 +49,7 @@ func clear() -> void:
 	listen_at = -1
 	error = Vector2.ZERO
 	change_side_at = 0
+	_reset_tracking()
 
 
 func perceive(contact: Dictionary, sound: Vector3, tick: int) -> void:
@@ -52,12 +58,25 @@ func perceive(contact: Dictionary, sound: Vector3, tick: int) -> void:
 			listen_at = tick + rng.randi_range(min_delay, max_delay)
 		heard = sound
 		heard_tick = tick
+	var continuous := visible
 	visible = not contact.is_empty()
 	if not visible:
+		_reset_tracking()
 		return
 	if last_id != contact.id or tick - last_seen >= memory:
 		response_at = tick + rng.randi_range(min_delay, max_delay)
 		new_error()
+		_reset_tracking()
+		aim_high = level >= Tuning.HARD and rng.randf() < (0.32 if level == Tuning.EXPERT else 0.16)
+	elif continuous and level >= Tuning.HARD:
+		var elapsed: int = contact.tick - last_seen
+		if elapsed > 0 and elapsed <= Tuning.THINK_EVERY:
+			var delta: Vector3 = contact.point - last_point
+			delta.y = 0.0
+			velocity_estimate = (delta * Tuning.HZ / elapsed).limit_length(Tuning.SPEED)
+		else:
+			velocity_estimate = Vector3.ZERO
+	observed_head = contact.get("head", Vector3.INF)
 	last_point = contact.point
 	last_seen = contact.tick
 	last_id = contact.id
@@ -69,6 +88,7 @@ func advance(tick: int) -> void:
 		last_point = Vector3.INF
 		visible = false
 		response_at = -1
+		_reset_tracking()
 	if tick - heard_tick >= memory:
 		heard = Vector3.INF
 	if visible:
@@ -81,6 +101,37 @@ func attention(tick: int) -> Vector3:
 	if last_point.is_finite() and tick >= response_at:
 		return last_point
 	return heard if tick >= listen_at else Vector3.INF
+
+
+func _reset_tracking() -> void:
+	observed_head = Vector3.INF
+	velocity_estimate = Vector3.ZERO
+	aim_high = false
+	burst = 0
+	resume_fire = 0
+
+
+# Aiming uses two consecutive visible samples. Never extend the prediction
+# beyond a single sensor interval or through the loss of line of sight.
+func aim_point(tick: int) -> Vector3:
+	if not visible or level < Tuning.HARD:
+		return last_point
+	var point := last_point
+	if aim_high and observed_head.is_finite() and tick - response_at >= 8:
+		point = observed_head
+	var lead := 0.98 if level == Tuning.EXPERT else 0.68
+	var age := clampi(tick - last_seen, 0, Tuning.THINK_EVERY)
+	return point + velocity_estimate * (age * lead / Tuning.HZ)
+
+
+func fired(kind: int, tick: int) -> void:
+	new_error()
+	if level < Tuning.HARD or kind != Weapons.Kind.RIFLE:
+		return
+	burst += 1
+	if burst >= 4:
+		burst = 0
+		resume_fire = tick + Weapons.INTERVAL[kind] + (6 if level == Tuning.EXPERT else 9)
 
 
 func new_error() -> void:

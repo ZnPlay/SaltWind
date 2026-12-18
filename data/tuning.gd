@@ -44,10 +44,13 @@ const HIT := 4
 # Millisecond ranges are rounded up once by BotBrain.
 const THINK_EVERY := 6
 const MEDIUM := 1
+const HARD := 2
+const EXPERT := 3
 const LEVELS := ["簡單", "中等", "困難", "專家"]
 const RESPONSE_MS := [Vector2i(550, 750), Vector2i(350, 500), Vector2i(230, 320), Vector2i(150, 210)]
 const MEMORY_TICKS := [HZ, 2 * HZ, 3 * HZ, 4 * HZ]
-const ERROR_DEGREES := [6.0, 4.0, 2.5, 1.5]
+const ERROR_DEGREES := [3.85, 2.22, 1.35, 0.88]
+const RECOIL_CONTROL := [0.40, 0.73, 0.86, 0.94]
 const VIEW_COS := cos(deg_to_rad(59.0))
 const TURN_PER_TICK := deg_to_rad(270.0) / HZ
 const HEARING := 23.0

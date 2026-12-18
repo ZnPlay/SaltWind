@@ -77,7 +77,7 @@ def test():
         require(movement, f"Missing movement report for {cap} FPS")
         distances.append(float(movement[1]))
     require(min(distances) > 0 and max(distances) / min(distances) <= 1.02, "Movement differs by >2%")
-    for suite in ("navigation", "obstruction", "bots", "rules", "demolition", "clock", "rounds", "transitions", "ads", "presentation", "benchmark"):
+    for suite in ("navigation", "obstruction", "bots", "tactics", "rules", "demolition", "clock", "rounds", "transitions", "ads", "presentation", "benchmark"):
         test_suite(suite)
 
 
