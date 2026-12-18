@@ -98,6 +98,7 @@ func test() -> void:
 		await snap(view)
 		if frames > 0:
 			await sample(view)
+		await hash_scene(view)
 	main._quit(1 if failed else 0)
 
 
@@ -116,6 +117,19 @@ func snap(view: String) -> void:
 		if status != OK:
 			printerr("FAILED screenshot ", view, ": ", error_string(status))
 			failed = true
+
+
+# Verify color output independently of any marker or typography changes.
+# Do the readback after timing, with the normal game camera and weapon.
+func hash_scene(view: String) -> void:
+	main.hud.hide()
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	var digest := HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	digest.update(root.get_texture().get_image().get_data())
+	print("WORLD ", view, " ", digest.finish().hex_encode())
+	main.hud.show()
 
 
 func sample(view: String) -> void:

@@ -86,6 +86,11 @@ func apply_quality(quality: int) -> void:
 		_quality = quality
 		primary.fit(true, _key, quality)
 		support.fit(false, _key, quality)
+		if WorldLight.front_to_back():
+			# Draw the opaque kit before the walls. Never reorder the additive flash.
+			for part: Mesh in _bodies + _mags + _slides + [terminal.mesh, primary.mesh,
+					support.mesh, primary.sleeve.mesh, support.sleeve.mesh]:
+				part.surface_get_material(0).render_priority = -2
 
 
 func _equip(kind: int) -> void:

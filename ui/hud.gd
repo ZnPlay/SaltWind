@@ -3,16 +3,24 @@ extends Control
 
 const SHADOW := Color("0b1016b9")
 const LIGHT := Color("f6f6f2")
-# Rasterize the two recurring symbols once per display scale. All four
-# teammates reuse the same textures, including on Retina displays.
+# Rasterize recurring HUD symbols once per display scale, including Retina.
 const DOT := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
 <circle cx="6" cy="6" r="4.8" fill="#%s"/>
 <circle cx="6" cy="6" r="3.4" fill="#%s"/></svg>"""
 const CHEVRON := """<svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14">
 <path d="M4 4L10 8L16 4" fill="none" stroke="#%s" stroke-opacity="0.725" stroke-width="6"/>
 <path d="M4 4L10 8L16 4" fill="none" stroke="#%s" stroke-width="3"/></svg>"""
+const SITE_MAP := """<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="10" fill="#%s" stroke="#%s" stroke-width="1.5"/></svg>"""
+const SITE_WORLD := """<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<circle cx="16" cy="16" r="15" fill="#%s" fill-opacity="0.725"/>
+<circle cx="16" cy="16" r="14" fill="none" stroke="#%s" stroke-width="1.8"/></svg>"""
+const SITE_B := Color("ffa573")
+const INACTIVE := Color("748e93")
 var game: MatchController
 var _optic := Control.new()
+var _map_icons: Dictionary[Color, DPITexture] = {}
+var _world_icons: Dictionary[Color, DPITexture] = {}
 var _ally_dot: DPITexture
 var _ally_arrow: DPITexture
 var _loading_image: Texture2D
@@ -35,6 +43,11 @@ func _ready() -> void:
 	var color := _color(game.team).to_html(false)
 	_ally_dot = DPITexture.create_from_string(DOT % [SwUI.INK.to_html(false), color])
 	_ally_arrow = DPITexture.create_from_string(CHEVRON % [SHADOW.to_html(false), color])
+	if not game.practice and game.prefs.data.mode == Tuning.DEMOLITION:
+		for tone: Color in [SwUI.SEA, SITE_B, SwUI.GOLD, INACTIVE]:
+			var ink := tone.to_html(false)
+			_map_icons[tone] = DPITexture.create_from_string(SITE_MAP % [SwUI.INK.to_html(false), ink])
+			_world_icons[tone] = DPITexture.create_from_string(SITE_WORLD % [SHADOW.to_html(false), ink])
 
 
 func _process(_delta: float) -> void:
@@ -301,8 +314,7 @@ func _map() -> void:
 			var center := layout.zone_center(i)
 			var spot := corner + Vector2(center.x, center.z) * k
 			var color := _zone_color(i)
-			draw_circle(spot, 10.0, SwUI.INK, true, -1, true)
-			draw_arc(spot, 10.0, 0, TAU, 24, color, 1.5, true)
+			draw_texture_rect(_map_icons[color], Rect2(spot - Vector2(12, 12), Vector2(24, 24)), false)
 			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
@@ -409,8 +421,8 @@ func _zone_color(index: int) -> Color:
 	if index == game.demolition.site and game.phase != MatchController.Phase.ROUND_END:
 		return SwUI.GOLD
 	if game.demolition.site >= 0:
-		return Color("748e93")
-	return SwUI.SEA if index == 0 else Color("ffa573")
+		return INACTIVE
+	return SwUI.SEA if index == 0 else SITE_B
 
 
 func _objectives(mid: Vector2) -> void:
@@ -431,8 +443,7 @@ func _objectives(mid: Vector2) -> void:
 			if pos.distance_squared_to(mid) < 85.0 * 85.0:
 				pos.y = mid.y - 87
 			var color := _zone_color(index)
-			draw_circle(pos, 15, SHADOW, true, -1, true)
-			draw_arc(pos, 14, 0, TAU, 32, color, 1.8, true)
+			draw_texture_rect(_world_icons[color], Rect2(pos - Vector2(16, 16), Vector2(32, 32)), false)
 			_label(layout.source.zones[index], pos + Vector2(0, 7), 20, color, SwUI.NUM)
 			_label("%d m" % roundi(distance), pos + Vector2(0, 32), 16, LIGHT, SwUI.NUM)
 	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.weapon.busy():

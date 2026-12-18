@@ -20,6 +20,25 @@ func _ready() -> void:
 		push_error("Whitewell JSON has changed. Run tools/build_map.gd.")
 		return
 	valid = true
+	if WorldLight.front_to_back():
+		_prime_depth($Masonry)
+
+
+# Fill depth from the same 458 triangles before shading the covered shops,
+# alleys and paving. Reuse the vertex buffers and the exact wall transform.
+func _prime_depth(block: MeshInstance3D) -> void:
+	var flat := StandardMaterial3D.new()
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flat.disable_fog = true
+	flat.albedo_color = Color("baa584")
+	flat.render_priority = -1
+	var solid := MeshInstance3D.new()
+	solid.name = "StreetDepth"
+	solid.mesh = block.mesh
+	solid.material_override = flat
+	solid.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	solid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	block.add_child(solid)
 
 
 func navigation_ready() -> bool:
@@ -59,6 +78,8 @@ func apply_quality(quality: int) -> void:
 		$Masonry.material_override = Surfaces.masonry(true)
 	elif not enabled:
 		$Masonry.material_override = null
+	if WorldLight.front_to_back():
+		$Masonry.get_active_material(0).render_priority = 1
 	light.visible = enabled
 	$Detail.visible = enabled
 	# Ground, facade silhouettes and landmarks persist on all presets.
