@@ -243,6 +243,7 @@ godot --headless --fixed-fps 60 --path . --script "$proof/aim_trials.gd" -- "$ou
 godot --headless --fixed-fps 60 --path . --script "$proof/sight_window.gd" -- "$out/sight-window.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/tracking.gd" -- "$out/tracking.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/follow_up.gd" -- "$out/follow-up.csv"
+godot --headless --fixed-fps 60 --path . --script "$proof/sidearm.gd" -- "$out/sidearm.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/groups.gd" -- "$out/groups.csv" "$out/points.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/last_tick.gd" > "$out/last-tick.txt"
 godot --headless --fixed-fps 60 --path . --script "$proof/follow_paths.gd" > "$out/follow-paths.txt"

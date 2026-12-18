@@ -945,3 +945,8 @@
 - 同步核對三份專案的 391 個檔案。Linux 與 Wine 10 下的 Windows x64 版 Godot 4.8 各通過 20 組 [723 項檢查](evidence/v10/checks.txt)，另外四組刻意失敗測試的結束碼都符合預期。兩邊 30、60、120 三種幀率上限的直線移動，每 300 步皆為 27.500050 m，六組掩體檢查均全數通過。
 - 第一次匯出使用的隔離資料夾缺少 Godot 匯出範本。改用已安裝同版範本的環境重新匯出。Windows 17 個 ZIP 項目、macOS 21 個皆已解壓逐檔比對。兩份 [PCK](evidence/v10/packages/packages.txt) 完全相同，SHA-256 為 `ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94`。與修正前比較，275 個項目中只有 `game/actors/actor.gdc` 改變。
 - [macOS App 的資料](evidence/v10/packages/mac-data.txt)由 Linux x86_64 release template 載入主場景，跑 360 幀正常退出。兩個架構的 Mach-O、簽章及 [相依檔](evidence/v10/packages/deps.txt)已做靜態檢查，原生開啟和效能仍待驗。
+
+### 0.10.0　空彈匣後的操作
+
+- 新增[切槍與換彈測試](evidence/v10/sidearm.gd)。兩把主武器、三個距離、瞄頭與瞄胸、四種後續操作各 256 次。除了命中位置，也核對冷卻、首次可開火時間、換彈中斷後的彈匣與備彈。專案和兩種編輯器載入玩家包的三份 [CSV](evidence/v10/sidearm.csv) 相同，SHA-256 為 `7d1069411de8c8cf6b340ee399c7757dcb39f890e54ea612f190f546f7782756`。
+- [固定靶結果](BALANCE.md#主武器打空後要換彈還是拔手槍)顯示 8 m 瞄胸，手槍拔出就射可早八步打出 100 傷害。28 m 則以瞄具到位再射的中位時間快六步。這項測試沒有改動槍枝參數。
