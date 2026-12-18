@@ -1,0 +1,63 @@
+Godot 4.8.stable.official.6b1d9928d. Linux editor and Windows editor on Wine 10.
+All probes used the v1.0.0 PCK 5a1c517d14594e29a829b3e07e56328e8f37e16fc27c2b4153a3f623c7fd925c.
+
+sight-window.csv SHA-256 f8af5932fb97f2aef00e2bad0f4c44079179e2680d8c3fcc030722781ec63dbd
+Identical to the v0.10.0 reference on both editors.
+Checked 8 m at 19968 shots
+Checked 16 m at 39936 shots
+Checked 28 m at 59904 shots
+Shots 59904 errors 0
+
+follow-up.csv SHA-256 e8193d068cc8813e76575509fa96c8cf6bc8801b05fe905e27692af54c000eb0
+Identical to the v0.10.0 reference on both editors.
+AR-30 volley=1 sequences=10240 failures=0
+AR-30 volley=3 sequences=20480 failures=0
+AR-30 volley=6 sequences=30720 failures=0
+SR-5 volley=1 sequences=35840 failures=0
+P-12 volley=1 sequences=40960 failures=0
+
+tracking.csv SHA-256 c411a94405f337aff1b10deccb38e076a51d7672c1fa53fb8f6e5067e7cbc418
+Identical to the v0.10.0 reference on both editors.
+Tracking low samples=11520 errors=0
+Tracking medium samples=23040 errors=0
+Tracking high samples=34560 errors=0
+
+linux glove checks SHA-256 ce18992ef7fc08f4e968367ed5dbf03d3279ba14557c6a784ab9fc10a5e1435b
+Identical results on v0.10.0 and v1.0.0 for this editor.
+tier=0 weapon=AR-30 samples=441 nearest_mm=39.6474981307983 at reload/22/Support wide_mm=39.6474981307983
+tier=0 weapon=SR-5 samples=546 nearest_mm=69.9524178504944 at device/149/Primary wide_mm=69.9524178504944
+tier=0 weapon=P-12 samples=420 nearest_mm=51.1754927635193 at reload/26/Support wide_mm=51.1754927635193
+tier=0 weapon=K-1 samples=302 nearest_mm=69.9524178504944 at device/149/Primary wide_mm=69.9524178504944
+tier=0 different blends L=138 R=47
+tier=1 weapon=AR-30 samples=441 nearest_mm=39.7190084457397 at reload/21/Support wide_mm=39.7190084457397
+tier=1 weapon=SR-5 samples=546 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=1 weapon=P-12 samples=420 nearest_mm=50.8471999168396 at reload/26/Support wide_mm=50.8471999168396
+tier=1 weapon=K-1 samples=302 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=1 different blends L=138 R=47
+tier=2 weapon=AR-30 samples=441 nearest_mm=39.7190084457397 at reload/21/Support wide_mm=39.7190084457397
+tier=2 weapon=SR-5 samples=546 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=2 weapon=P-12 samples=420 nearest_mm=50.8471999168396 at reload/26/Support wide_mm=50.8471999168396
+tier=2 weapon=K-1 samples=302 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=2 different blends L=138 R=47
+SAMPLES 5127 TRIANGLES 3235280 ANOMALIES 0
+
+win glove checks SHA-256 69d2f99ce45816d47ed663acd519cb0effeddd111365f86e5cb8c8077362d045
+Identical results on v0.10.0 and v1.0.0 for this editor.
+tier=0 weapon=AR-30 samples=441 nearest_mm=39.6474981307983 at reload/22/Support wide_mm=39.6474981307983
+tier=0 weapon=SR-5 samples=546 nearest_mm=69.9524178504944 at device/149/Primary wide_mm=69.9524178504944
+tier=0 weapon=P-12 samples=420 nearest_mm=51.1754927635193 at reload/26/Support wide_mm=51.1754927635193
+tier=0 weapon=K-1 samples=302 nearest_mm=69.9524178504944 at device/149/Primary wide_mm=69.9524178504944
+tier=0 different blends L=138 R=47
+tier=1 weapon=AR-30 samples=441 nearest_mm=39.7190084457397 at reload/21/Support wide_mm=39.7190084457397
+tier=1 weapon=SR-5 samples=546 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=1 weapon=P-12 samples=420 nearest_mm=50.8471968173981 at reload/26/Support wide_mm=50.8471968173981
+tier=1 weapon=K-1 samples=302 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=1 different blends L=138 R=47
+tier=2 weapon=AR-30 samples=441 nearest_mm=39.7190084457397 at reload/21/Support wide_mm=39.7190084457397
+tier=2 weapon=SR-5 samples=546 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=2 weapon=P-12 samples=420 nearest_mm=50.8471968173981 at reload/26/Support wide_mm=50.8471968173981
+tier=2 weapon=K-1 samples=302 nearest_mm=70.0722918510437 at device/147/Primary wide_mm=70.0722918510437
+tier=2 different blends L=138 R=47
+SAMPLES 5127 TRIANGLES 3235280 ANOMALIES 0
+
+Largest difference in reported minimum distances between editors in mm = 0.0000030994

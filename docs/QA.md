@@ -61,6 +61,27 @@
 - 同一份 Windows 玩家包、相同設定[再測](evidence/v100/input/snipe-wgl-b.txt)。狙擊槍從 5 發打到 4 發，換回 5 發。手槍從 12 發打到 11 發，換彈途中切刀，切回手槍仍為 11 發，最後可再切回狙擊槍。
 - [練習場切換腳本](evidence/v100/switch_path.gd)透過實際 InputMap，在換彈完成前兩步、前一步、剛完成、後一步、後兩步送入 `2`，確認抽出手槍後再按 `1`。每個時間點改變 8 次起始步數。過早切換會中斷補彈，完成後才轉移，總彈數始終維持 19。使用兩個 Godot 編輯器分別載入同一個 Release PCK，在固定 15／30／60／120 FPS 下 [320 組均通過](evidence/v100/switch-path.jsonl)。直接嘗試用 Linux 匯出執行檔載入外部測試腳本時未取得結果，另以編輯器執行。這組測試不計入幀率驗收。
 
+## 畫面、武器和角色動作
+
+- [固定場景對照](PERFORMANCE.md#畫面和繪製成本)以兩版原始 PCK、同一版 Linux 編輯器及 Mesa 比較。3D 畫面 30／30 組像素相同，HUD 標記有局部差異。另以新 PCK 產生 Vulkan 1080p 和 OpenGL 720p 各 51 張遊戲與選單截圖，未見執行錯誤。Vulkan 的 51 張與打包前用同一視角擷取的 51 張 JPEG 位元完全相同。
+- [呈現邊界回放](evidence/v100/pose_path.gd)使用有視窗的編輯器，建好遊戲攝影機、裝備和完整角色，但在這個姿勢檢查關閉 3D 光柵化。每版各兩種模式、三檔畫質、15／30／60 FPS 固定呈現頻率，跑到首個至少 2,400 tick 的畫面。15 FPS 為第 2,402 tick，其餘為 2,400。每版共 25,206 幀、43,212 tick、1,494 次射擊、2,400 個換彈畫面。低檔有 266 次從身後回到更新範圍。
+- [18 對回放](evidence/v100/poses.csv)的攝影機、視角、槍鏡、彈匣、槍機、雙手、槍口、各 Bot 的生命值與命中區等狀態摘要都一致。彈匣在歸位時有浮點正零和負零的位元差，統一精確零向量的符號後比較。共 176,146 個需呈現的角色樣本，其全身骨架的逐幀序列摘要均相同。另有 [30 對 9 人骨架負載測試](PERFORMANCE.md#動作和模擬成本)確認最終姿勢。
+
+[另四場完整對戰的動作檢查](evidence/v100/live-poses.jsonl)把九名 Bot 的實際骨架放回 headless 測試，沿用 [live_pose.gd](evidence/v10/live_pose.gd)，抽樣 214,301 個姿勢，含 186,476 筆移動、1,733 筆斜坡。無效姿勢與 `head_out` 計數均為 0。除版本識別摘要以外，四場的對戰與動作欄位均與 [0.10.0](evidence/v10/poses-final.jsonl)一致。
+
+### 射擊、移動追蹤與手套
+
+Linux 與 Windows（Wine）兩個編輯器各自載入相同的 Release PCK，重跑下表。前三組輸出逐位元比對 0.10.0 的 CSV，兩邊均一致。檢查分項與 SHA-256 可見[量測摘要](evidence/v100/probes.txt)。
+
+| 檢查 | 每個編輯器的數量 | 內容與判定 |
+|---|---:|---|
+| [瞄準、停步與首發](evidence/v10/sight_window.gd) | 59,904 發 | 8、16、28 m，[舊版 CSV](evidence/v10/sight-window.csv) 全部相同 |
+| [連發後補射](evidence/v10/follow_up.gd) | 40,960 組 | AR-30、SR-5、P-12 的時機與分布，[舊版 CSV](evidence/v10/follow-up.csv) 全部相同 |
+| [橫移頭部追蹤](evidence/v10/tracking.gd) | 34,560 筆 | 三檔合計，使用動態關節和實際命中區，[舊版 CSV](evidence/v10/tracking.csv) 全部相同 |
+| [雙手與動作](evidence/v10/glove_path.gd) | 5,127 個姿勢，3,235,280 個三角形 | 三檔、四種武器、一般與超寬視角，異常數為 0 |
+
+中高檔 P-12 換彈第 26 步的最近距離，Windows 與 Linux 最大差異約 0.0000031 mm。用同一個 Windows 編輯器回測 0.10.0，確認兩版本在各自編輯器的手套輸出逐項相同。原生顯示、輸入延遲與真人手感另驗。
+
 ## 重跑檢查
 
 建置需 Godot 4.8-stable Standard、同一版官方 Export Templates 和 Python 3.9 以上。使用乾淨的專案資料夾。在 Windows 亦可使用 `tools/verify.ps1`。原生效能測試請使用玩家包內的啟動器，[量測指引](PERFORMANCE.md#在實機執行)列有完整命令及解析度。
