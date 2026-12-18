@@ -41,6 +41,26 @@
 - [時間步檢查](evidence/v100/clock.csv)在 Linux Release 範本實測。正常測試兩版都完成。從引擎參數指定 `--fixed-fps 30` 時，0.10.0 仍記為完成，1.0.0 記為不合格並回傳 5。即使畫面正常顯示，固定步長回放仍無法作原生效能驗收。
 - Wine 10 的視窗啟動記有 `CreateDispatcherQueueController` 回傳 `0x80004001`、SDR 白階與執行緒偏好設定訊息。測試用 PowerShell 在 Linux 也無法取得 Windows 電源狀態，記為 unknown。這些現象保留在相容環境紀錄中，待原生確認。
 
+## 離線玩家操作
+
+使用已解壓的 Windows 程式和 Mac 包內的 PCK，後者搭配 Linux Release 範本。每輪使用獨立的本機設定，在 Xvfb 開 1280 × 720 視窗，用鍵盤與滑鼠事件操作。阻止遊戲程序新建對外網路 socket，保留本機視窗通訊。所有測試使用 Dummy 音訊，未檢驗實體輸出。完整操作都從「低、自動」開始，確認 ADS 與退鏡、Tab 計分板、失焦自動暫停、等待十秒、繼續、結算、再戰十人、返回主選單與正常離開。
+
+| 實際執行環境 | 玩法與玩家陣營 | 結算畫面，CT 比 T | 再戰 |
+|---|---|---|---|
+| [Windows／Wine，OpenGL](evidence/v100/input/play-wgl.txt) | 中等死鬥 CT | [49 比 50](evidence/v100/input/play-wgl-result-01.png) | [十人](evidence/v100/input/play-wgl-ten-01.png) |
+| [Windows／Wine，Vulkan](evidence/v100/input/play-wvk.txt) | 困難爆破 T | [5 比 0，目標解除](evidence/v100/input/play-wvk-result-01.png) | [十人](evidence/v100/input/play-wvk-ten-01.png) |
+| [Linux，OpenGL](evidence/v100/input/play-lgl.txt) | 中等爆破 CT | [1 比 5，倒數結束](evidence/v100/input/play-lgl-result-01.png) | [十人](evidence/v100/input/play-lgl-ten-01.png) |
+| [Linux，Vulkan](evidence/v100/input/play-lvk.txt) | 中等死鬥 T | [44 比 50](evidence/v100/input/play-lvk-result-01.png) | [十人](evidence/v100/input/play-lvk-ten-01.png) |
+
+這四場和額外的狙擊槍操作用來驗證[遊戲流程](evidence/v100/input/players.csv)。試玩腳本沒有扮演熟練射手，比分不適合用來判斷難度。Linux 兩場載入的是共用遊戲資料，無法由此推論 Mac 原生相容性。
+
+### 狙擊槍換彈與切槍
+
+首次對戰中，[換彈完成](evidence/v100/input/first-reloaded.jpg)後未能在 145 秒內確認手槍準星。[逾時畫面](evidence/v100/input/first-timeout.png)已換到另一個出生點，備彈也恢復為 15。重生會重設武器，原始記錄不足以判定切換當下的狀態。這次逾時單獨列出。
+
+- 同一份 Windows 玩家包、相同設定[再測](evidence/v100/input/snipe-wgl-b.txt)。狙擊槍從 5 發打到 4 發，換回 5 發。手槍從 12 發打到 11 發，換彈途中切刀，切回手槍仍為 11 發，最後可再切回狙擊槍。
+- [練習場切換腳本](evidence/v100/switch_path.gd)透過實際 InputMap，在換彈完成前兩步、前一步、剛完成、後一步、後兩步送入 `2`，確認抽出手槍後再按 `1`。每個時間點改變 8 次起始步數。過早切換會中斷補彈，完成後才轉移，總彈數始終維持 19。使用兩個 Godot 編輯器分別載入同一個 Release PCK，在固定 15／30／60／120 FPS 下 [320 組均通過](evidence/v100/switch-path.jsonl)。直接嘗試用 Linux 匯出執行檔載入外部測試腳本時未取得結果，另以編輯器執行。這組測試不計入幀率驗收。
+
 ## 重跑檢查
 
 建置需 Godot 4.8-stable Standard、同一版官方 Export Templates 和 Python 3.9 以上。使用乾淨的專案資料夾。在 Windows 亦可使用 `tools/verify.ps1`。原生效能測試請使用玩家包內的啟動器，[量測指引](PERFORMANCE.md#在實機執行)列有完整命令及解析度。

@@ -1,0 +1,47 @@
+5.8 01_menu
+7.2 02_setup confirmed
+12.5 02_team
+16.3 primary 1
+16.3 match 0 1 1 True 0 1.0
+16.5 03_loading
+16.7 03_ready
+21.8 03_play confirmed
+23.0 04_ads confirmed
+23.9 04_return confirmed
+24.0 primary_full
+24.4 primary_shot confirmed
+24.4 primary rounds after burst 4
+24.8 reload confirmed
+24.8 charging with 4
+24.9 time after input reloaded 0.12 mag 4 pistol reticle False
+25.2 time after input reloaded 0.361 mag 4 pistol reticle False
+25.5 time after input reloaded 0.734 mag 4 pistol reticle False
+25.8 time after input reloaded 1.041 mag 4 pistol reticle False
+26.1 time after input reloaded 1.315 mag 4 pistol reticle False
+26.4 time after input reloaded 1.564 mag 4 pistol reticle False
+26.6 time after input reloaded 1.833 mag 4 pistol reticle False
+26.9 time after input reloaded 2.112 mag 4 pistol reticle False
+27.2 time after input reloaded 2.389 mag 5 pistol reticle False
+27.2 reloaded confirmed
+27.9 time after input pistol 0.112 mag 12 pistol reticle True
+27.9 pistol confirmed
+28.7 time after input pistol_single 0.195 mag 11 pistol reticle True
+28.7 pistol_single confirmed
+29.0 pistol_reload confirmed
+29.8 knife confirmed
+30.1 swing
+30.5 time after input reselect_pistol 0.094 mag 11 pistol reticle False
+30.7 time after input reselect_pistol 0.361 mag 11 pistol reticle True
+30.7 reselect_pistol confirmed
+31.5 reselect_primary confirmed
+31.5 verified ammo, reload, interruption, wheel and slots
+33.0 07_tab confirmed
+36.1 focusout confirmed
+38.9 08_pause confirmed
+38.9 pause loss of focus
+49.4 09_pause_10
+51.9 10_resume confirmed
+52.6 pause_exit confirmed
+54.0 11_home confirmed
+55.3 exit 0
+55.3 Checked offline socket denials and software renderer. No game errors.

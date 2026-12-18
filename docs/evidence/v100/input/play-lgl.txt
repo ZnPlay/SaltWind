@@ -1,0 +1,32 @@
+1.8 01_menu
+3.2 02_setup confirmed
+8.4 02_team
+12.3 primary 0
+12.3 match 1 0 1 True 0 1.0
+12.4 03_loading
+12.7 03_ready
+17.8 03_play confirmed
+19.0 04_ads confirmed
+19.9 04_return confirmed
+22.2 05_running
+22.9 06_charge
+24.4 07_tab confirmed
+27.3 focusout confirmed
+30.1 08_pause confirmed
+30.1 pause loss of focus
+40.8 09_pause_10
+43.2 10_resume confirmed
+43.2 round 1 start
+102.0 playing 1 58 s 440540 KiB
+160.3 playing 1 117 s 447516 KiB
+219.9 playing 1 176 s 446072 KiB
+279.3 playing 1 236 s 446072 KiB
+317.6 result-01
+317.6 finished {'match': 1, 'elapsed_s': 274.4, 'in_match_s': 274.4, 'rss_kib': 443804}
+319.1 replay-01
+320.0 ten-01 confirmed
+320.2 sustained complete 1 matches 274.4 seconds
+320.8 pause_exit confirmed
+322.2 14_home confirmed
+323.5 exit 0
+323.5 Checked offline socket denials and software renderer. No game errors.
