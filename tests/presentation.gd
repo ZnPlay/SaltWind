@@ -102,31 +102,12 @@ func run() -> bool:
 		check(model.body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			and model.shield_marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"Full model shadow without marker shadows side %d" % side)
-		var low := INF
-		var high := -INF
-		var left := INF
-		var right := -INF
-		for i in 90:
-			model.pose(Tuning.SPEED / 60, false, 0, 0, false)
-			for leg in 2:
-				var height := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg).origin.y
-				low = minf(low, height)
-				high = maxf(high, height)
-			var nearest := minf(model.get_bone_global_pose(OperatorRig.Joint.FOOT_L).origin.y,
-				model.get_bone_global_pose(OperatorRig.Joint.FOOT_R).origin.y)
-			left = minf(left, nearest)
-			right = maxf(right, nearest)
-		print("STANCE y=", low, "..", high, " planted=", left, "..", right)
-		check(low >= 0.095 and high > 0.24 and left >= 0.097 and right < 0.099, "Grounded stride side %d" % side)
-		var side_span := 0.0
-		var planted := true
-		for i in 30:
-			model.pose(Tuning.SPEED / 60, false, 0, 0, false, 0.0, 0, false, Vector3.RIGHT)
-			var x := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L).origin.x
-			side_span = maxf(side_span,absf(x))
-			for leg in 2:
-				planted = planted and model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg).origin.y >= 0.095
-		check(planted and side_span > 0.25, "Sidestep follows movement without sinking side %d" % side)
+		_stride(model, side, Vector3.FORWARD, Tuning.WALK_SPEED, false)
+		_stride(model, side, Vector3.FORWARD, Tuning.SPEED, false)
+		_stride(model, side, Vector3.BACK, Tuning.SPEED, false)
+		_stride(model, side, Vector3.RIGHT, Tuning.SPEED, false)
+		_stride(model, side, Vector3.FORWARD, Tuning.LOW_SPEED, true)
+		_pivot(model, side)
 		model.pose(0, false, PI, 0, true, 0.0, 0, true)
 		check(model.shield_marker.visible and not model.shade.visible, "Airborne protected pose side %d" % side)
 		for i in 8:
@@ -141,6 +122,7 @@ func run() -> bool:
 		actor.spawn(market.layout.starts[side][0], PI)
 		check(model.visible and not model.shield_marker.visible and model.scale == Vector3.ONE
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
+	await _cadence(people[0])
 	await _on_ramps(people[0], market.layout)
 	var sounds := MatchFeedback.REPORTS + MatchFeedback.HANDLING.slice(1) + [
 		MatchFeedback.IMPACT, MatchFeedback.STRIKE, MatchFeedback.AWAKEN, MatchFeedback.HOLD,
@@ -162,6 +144,109 @@ func run() -> bool:
 	return true
 
 
+# Measure the final bones, including the boot rotating about its toe/heel.
+func _sole(foot: Transform3D, normal: Vector3, ground: Vector3) -> float:
+	var heel := normal.dot((foot * OperatorGait.HEEL) - ground)
+	var toe := normal.dot((foot * OperatorGait.TOE) - ground)
+	return minf(heel, toe)
+
+
+func _stride(model: RunnerModel, side: int, heading: Vector3, speed: float, low: bool) -> void:
+	var label := "%d %s %.1f m/s" % [side, str(heading), speed]
+	model.respawn(0)
+	var step := heading * speed / Tuning.HZ
+	var previous: Array[Vector3] = [Vector3.INF, Vector3.INF]
+	var worst := 0.0
+	var steady := 0
+	var height := 0.0
+	var clearance := INF
+	var kneepad := INF
+	var head_error := 0.0
+	var flight := 0
+	var longest := 0
+	var sides := 0.0
+	for tick in 180:
+		model.pose(step.length(), low, 0, 0, false, 0, 0, false, step)
+		var contact := false
+		for i in 2:
+			var foot := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + i)
+			var sole := _sole(foot, Vector3.UP, Vector3.ZERO)
+			contact = contact or sole < 0.002
+			clearance = minf(clearance, sole)
+			height = maxf(height, foot.origin.y)
+			sides = maxf(sides, absf(foot.origin.x))
+			var knee := model.get_bone_global_pose(OperatorRig.Joint.KNEE_L + i)
+			kneepad = minf(kneepad, knee.origin.y)
+			if tick >= 40 and absf(foot.origin.y - 0.098) < 0.0015 and absf(foot.basis.z.y) < 0.01:
+				var world := foot.origin + step * tick
+				if previous[i].is_finite():
+					worst = maxf(worst, world.distance_to(previous[i]))
+					steady += 1
+				previous[i] = world
+			else:
+				previous[i] = Vector3.INF
+		flight = 0 if contact else flight + 1
+		longest = maxi(longest, flight)
+		if tick >= 5:
+			var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
+			head_error = maxf(head_error, head.origin.distance_to(HitZones.head_offset(low)))
+	print("GAIT ", label, " flat=", steady, " slip=", worst, " flight=", longest,
+		" low=", clearance, " knee=", kneepad, " head=", head_error)
+	check(steady >= 20 and worst < 0.002, "Stable contact " + label)
+	check(clearance > -0.002 and kneepad > 0.145, "Boots and knees clear floor " + label)
+	check(head_error < 0.047, "Visible head follows hit zone " + label)
+	if speed == Tuning.SPEED:
+		check(height > 0.24 and longest in range(3, 9), "Bounded running flight " + label)
+	else:
+		check(height > 0.15 and longest == 0, "No hovering during walk " + label)
+	if heading == Vector3.RIGHT:
+		check(sides > 0.25, "Lateral step " + label)
+
+
+func _pivot(model: RunnerModel, side: int) -> void:
+	var valid := true
+	var yaw := 0.0
+	for tick in 121:
+		if tick < 80:
+			yaw += Tuning.TURN_PER_TICK
+		var step := Vector3.FORWARD * Tuning.SPEED / Tuning.HZ if tick < 32 else Vector3.ZERO
+		model.pose(step.length(), tick >= 49 and tick <= 96, yaw, 0, false, 0, 0, false, step)
+		for i in 2:
+			var knee := model.get_bone_global_pose(OperatorRig.Joint.KNEE_L + i)
+			var boot := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + i)
+			valid = valid and knee.origin.y > 0.141 and boot.is_finite()
+			valid = valid and _sole(boot, Vector3.UP, Vector3.ZERO) > -0.002
+			if tick == 120:
+				valid = valid and absf(boot.origin.y - 0.098) < 0.001
+	check(valid, "Turn, crouch and stop without knee clipping side %d" % side)
+
+
+func _cadence(actor: SaltActor) -> void:
+	var cmd := ActorCommand.new()
+	var contact := true
+	var counts := PackedInt32Array()
+	for kind in 3:
+		actor.spawn(Vector3(36, 0.01, 39), -PI / 2)
+		cmd.clear()
+		cmd.yaw = actor.yaw
+		cmd.walk = kind == 1
+		cmd.crouch = kind == 2
+		cmd.move = Vector3.RIGHT
+		var heard := 0
+		for tick in 120:
+			await tree.physics_frame
+			actor.simulate(cmd, 1.0 / Tuning.HZ)
+			if actor.stepped:
+				heard += 1
+				var leg := floori(actor.step_cycle)
+				var boot := actor.model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg)
+				contact = contact and absf(_sole(boot, Vector3.UP, Vector3.ZERO)) < 0.002
+		counts.append(heard)
+	print("CADENCE ", counts)
+	check(counts[0] == 8 and contact, "Eight audible steps match eight contacts over a two-second run")
+	check(counts[1] == 0 and counts[2] == 0, "No footstep cue in walk and crouch")
+
+
 func _on_ramps(actor: SaltActor, layout: MarketLayout) -> void:
 	var cmd := ActorCommand.new()
 	var rig := actor.model
@@ -181,17 +266,22 @@ func _on_ramps(actor: SaltActor, layout: MarketLayout) -> void:
 				continue
 			var normal := actor.get_floor_normal()
 			var surface := Vector3(x, t.height * 0.5, t.center().z)
+			var planted := INF
 			for i in 2:
 				var foot := rig.global_transform * rig.get_bone_global_pose(OperatorRig.Joint.FOOT_L + i)
-				var clearance := normal.dot(foot.origin - surface)
-				worst = maxf(worst, absf(clearance - 0.098))
-				aligned = aligned and foot.basis.y.dot(normal) > 0.99
-		print("RAMP side=", side, " ankle error=", worst, " aligned=", aligned)
+				var clearance := _sole(foot, normal, surface)
+				planted = minf(planted, clearance)
+				aligned = aligned and foot.basis.y.dot(normal) > 0.99 and clearance >= -0.012
+			worst = maxf(worst, absf(planted))
+		print("RAMP side=", side, " contact error=", worst, " aligned=", aligned)
 		check(worst < 0.012 and aligned, "Ankles and soles follow slope %d" % side)
 		cmd.yaw = -PI * side * 0.5
 		cmd.crouch = false
 		cmd.move = Vector3.RIGHT * side
 		worst = 0.0
+		var contacts := 0
+		var flight := 0
+		var longest := 0
 		for step in 16:
 			await tree.physics_frame
 			actor.simulate(cmd, 1.0 / Tuning.HZ)
@@ -200,7 +290,11 @@ func _on_ramps(actor: SaltActor, layout: MarketLayout) -> void:
 			var planted := INF
 			for leg in 2:
 				var foot := rig.global_transform * rig.get_bone_global_pose(OperatorRig.Joint.FOOT_L + leg)
-				planted = minf(planted, normal.dot(foot.origin - surface))
-			worst = maxf(worst, absf(planted - 0.098))
-		print("RAMP_RUN side=", side, " ankle error=", worst)
-		check(worst < 0.012, "Uphill running keeps one supporting foot on grade %d" % side)
+				planted = minf(planted, _sole(foot, normal, surface))
+			worst = maxf(worst, -planted)
+			contacts += int(planted < 0.012)
+			flight = 0 if planted < 0.012 else flight + 1
+			longest = maxi(longest, flight)
+		print("RAMP_RUN side=", side, " depth=", worst, " contact=", contacts, " flight=", longest)
+		check(worst < 0.012 and contacts >= 6 and longest <= 8,
+			"Uphill stride lands and never sinks into grade %d" % side)

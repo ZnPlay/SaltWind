@@ -109,7 +109,8 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 		_equip(gear.kind)
 	var speed := Vector2(actor.velocity.x, actor.velocity.z).length()
 	_motion = move_toward(_motion, clampf(speed / Tuning.SPEED, 0.0, 1.0), dt * 7.0)
-	_stride = fmod(_stride + speed * dt * 2.87, TAU)
+	# Smooth the same heel-strike phase as the world model across render frames.
+	_stride = wrapf(lerp_angle(_stride, actor.step_cycle * PI, minf(1.0, dt * 39.0)), 0.0, TAU)
 	var blade := _kind == Weapons.Kind.KNIFE
 	var sniper := _kind == Weapons.Kind.SNIPER
 	var pistol := _kind == Weapons.Kind.PISTOL

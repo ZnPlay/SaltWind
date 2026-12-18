@@ -17,7 +17,7 @@ var shape: CollisionShape3D
 var zones: HitZones
 var model: RunnerModel
 var last_safe := Vector3.ZERO
-var step_distance := 0.0
+var step_cycle := Stride.START
 var stepped := false
 var _headroom: PhysicsShapeQueryParameters3D
 
@@ -54,7 +54,7 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	hp = Tuning.HP
 	weapon.reset(shot_seed + actor_id * 7907 + life * 7919)
 	protection = Tuning.PROTECTION if protected_spawn else 0
-	step_distance = 0.0
+	step_cycle = Stride.START
 	stepped = false
 	velocity = Vector3.ZERO
 	position = at
@@ -118,17 +118,16 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	zones.force_update_transform()
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
 	stepped = false
-	if is_on_floor():
-		step_distance += travelled
-		if step_distance >= 2.05:
-			step_distance -= 2.05
-			stepped = not (cmd.walk or crouched)
+	if is_on_floor() and travelled > 0.00001:
+		var previous := floori(step_cycle)
+		step_cycle = fposmod(step_cycle + travelled / Stride.length_at(travelled / dt, crouched), 2.0)
+		stepped = floori(step_cycle) != previous and not (cmd.walk or crouched)
 	var emitted := weapon.advance(cmd, clampf(travelled / (Tuning.SPEED * dt), 0.0, 1.0), crouched, is_on_floor())
 	if emitted or weapon.cue == Loadout.Cue.SLASH:
 		protection = 0
 	if model:
 		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
-			position - before, weapon.kind)
+			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire)
 	return emitted
 
 

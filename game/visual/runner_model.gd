@@ -2,11 +2,10 @@ class_name RunnerModel
 extends Skeleton3D
 
 # The entire uniform shares one continuous skinned surface per team. Character
-# collision and hit detection always use the same gameplay capsule.
+# hit detection and locomotion are independent of visible geometry.
 const J := OperatorRig.Joint
 const HIP := OperatorRig.HIP
 const SEGMENT := OperatorRig.SEGMENT
-const ANKLE_HEIGHT := 0.098
 const EXIT_TIME := 0.61
 var body := MeshInstance3D.new()
 var carried := MeshInstance3D.new()
@@ -17,18 +16,16 @@ var _shade_material := ShaderMaterial.new()
 var _equipment: Dictionary[int, Mesh] = {}
 var _flash := MeshInstance3D.new()
 var _kind := -1
-var stride := 0.0
-var swing := 0.0
-var drop := 0.0
+var gait := OperatorGait.new()
 var timer := 0.0
 var _pose_height := HIP
-var _direction := Vector3.FORWARD
 var _flinch := 0.0
 var _breath := 0.0
+var _carry := 0.0
 var _spine := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _walker: CharacterBody3D
-var _feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _falling := false
 var _exit_height := HIP
 var _exit_angle := 0.0
 var _exit_tilt := 0.0
@@ -97,13 +94,12 @@ func set_full_shadows(enabled: bool) -> void:
 
 func respawn(facing: float) -> void:
 	set_physics_process(false)
+	_falling = false
 	timer = 0.0
-	stride = 0.0
-	swing = 0.0
-	drop = 0.0
+	gait.reset(facing)
 	_flinch = 0.0
+	_carry = 0.0
 	_breath = fmod(position.x + position.z + float(get_index()), TAU)
-	_direction = Vector3.FORWARD
 	visible = true
 	pose(0, false, facing, 0, false)
 
@@ -122,20 +118,23 @@ func pose(
 	reload_left := 0,
 	airborne := false,
 	travel := Vector3.FORWARD,
-	kind := Weapons.Kind.RIFLE
+	kind := Weapons.Kind.RIFLE,
+	step_cycle := -1.0,
+	focused := false
 ) -> void:
 	rotation = Vector3(0, yaw, 0)
-	stride = fmod(stride + distance * 2.87, TAU)
-	swing = move_toward(swing, clampf(distance * 12.0, 0.0, 1.0), 0.116)
-	drop = move_toward(drop, 1.0 if low else 0.0, 0.24)
+	var normal := Vector3.UP
+	if not airborne and _walker and _walker.is_on_floor():
+		var floor_normal := _walker.get_floor_normal()
+		if floor_normal.y > 0.7 and floor_normal.y < 0.999:
+			normal = floor_normal.rotated(Vector3.UP, -yaw)
+	gait.update(distance, low, yaw, travel, normal, airborne, step_cycle)
+	_pose_height = gait.hips.y
+	var sweep := gait.twist
+	var drop := gait.drop
 	_breath = fmod(_breath + 0.033, TAU)
-	if distance > 0.0001:
-		var heading := Vector3(travel.x, 0, travel.z).normalized().rotated(Vector3.UP, -yaw)
-		_direction = _direction.lerp(heading, 0.37)
-	var sweep := sin(stride) * swing
-	var lift := absf(cos(stride)) * swing
-	_pose_height = HIP - 0.453 * drop - 0.043 * swing + lift * 0.037
-	_spine = Vector3(-0.163 - 0.241 * drop - 0.064 * swing, 0.164 + 0.080 * sweep, -0.036 * sweep)
+	_spine = Vector3(-0.128 - 0.275 * drop - 0.058 * gait.motion,
+		0.164 - 0.075 * sweep, -0.036 * sweep)
 	_spine.x += 0.106 * _flinch + 0.007 * sin(_breath)
 	_spine.z -= 0.071 * _flinch
 	_flinch = maxf(0.0, _flinch - 0.086)
@@ -143,28 +142,21 @@ func pose(
 	var reload_pose := sin(PI * reload_left / maxi(Weapons.RELOAD[kind], 1))
 	var blade := kind == Weapons.Kind.KNIFE
 	var slash := sin(PI * clampf((32 - cooldown) / 19.0, 0.0, 1.0)) if blade else 0.0
-	var eye := Vector3(pitch * 0.67 - _spine.x - 0.161 - 0.14 * reload_pose, -_spine.y, -0.138)
+	var eye := Vector3(pitch * 0.67 - _spine.x - 0.193 - 0.14 * reload_pose, -_spine.y, -0.138)
 	_aim = Vector3(clampf(pitch, -0.76, 0.57) - _spine.x + 0.060 * impulse - 0.32 * reload_pose,
 		-_spine.y + 0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.041)
-	var normal := Vector3.UP
-	if not airborne and _walker and _walker.is_on_floor():
-		var floor_normal := _walker.get_floor_normal()
-		if floor_normal.y > 0.7 and floor_normal.y < 0.999:
-			normal = floor_normal.rotated(Vector3.UP, -yaw)
-	for i in 2:
-		var side := -1.0 if i == 0 else 1.0
-		var step := _direction * side * sweep * (0.248 - 0.115 * drop)
-		var rise := maxf(0.0, side * cos(stride)) * swing * 0.192
-		var foot := Vector3(step.x * 0.78 + side * (0.087 + 0.061 * drop - 0.042 * swing),
-			rise, step.z + side * (0.104 + 0.078 * drop - 0.054 * swing))
-		if normal.y < 0.999:
-			foot = _on_grade(foot, side, normal)
-		_feet[i] = foot
+	# Patrol at low ready. Lead from the shoulders, then settle the
+	# fore-end before a burst. Never modify the actual firing direction.
+	var moving := gait.motion * (1.0 - drop * 0.56)
+	_carry = 0.0 if impulse > 0 else move_toward(_carry, 0.0 if focused else moving, 0.134)
+	_aim += Vector3(-0.284 + 0.05 * sweep, 0.127 + 0.076 * sweep, 0.10 * sweep) * _carry
 	_pose_upper(eye, reload_pose, kind)
 	_flash.visible = impulse > 0.77 and not blade
+	var pelvis := gait.pelvis.transposed()
 	for i in 2:
-		var foot := _feet[i]
-		_leg(i, foot.x, foot.z, foot.y, airborne, normal)
+		var foot := gait.feet[i]
+		var target: Vector3 = pelvis * (foot.ankle - gait.hips) - OperatorRig.REST[J.THIGH_L + i]
+		_leg(i, target, pelvis * foot.basis, pelvis * normal)
 	shield_marker.visible = shield
 	shade.visible = not airborne
 	var cast := Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, deg_to_rad(144.0) - yaw)
@@ -172,25 +164,25 @@ func pose(
 	shade.position.y = 0.013 - Tuning.RADIUS * (1.0 / normal.y - 1.0)
 
 
-# Project each ankle onto the contact plane already found by move_and_slide.
-# A capsule rides a slope slightly above the surface at its centre. Account
-# for that lift, then lower the hips only enough for the downhill leg to reach.
-func _on_grade(foot: Vector3, side: float, normal: Vector3) -> Vector3:
-	var x := foot.x + side * OperatorRig.HALF_WIDTH
-	var z := foot.z + 0.054 + 0.074 * drop
-	foot.y -= (x * normal.x + z * normal.z + (Tuning.RADIUS - ANKLE_HEIGHT) * (1.0 - normal.y)) / normal.y
-	var down := sqrt(maxf(0.0, 4.0 * SEGMENT * SEGMENT - foot.x * foot.x - foot.z * foot.z))
-	_pose_height = minf(_pose_height, foot.y + ANKLE_HEIGHT + down)
-	return foot
-
-
 func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
-	var pelvis := Transform3D(Basis.IDENTITY, Vector3(0, _pose_height, 0.054 + 0.074 * drop))
-	var spine := Transform3D(Basis.from_euler(_spine).scaled_local(Vector3(1, 1.0 - 0.16 * drop, 1)), Vector3.ZERO)
+	var at := gait.hips
+	at.y = _pose_height
+	var pelvis := Transform3D(gait.pelvis, at)
+	# Counter-rotation isolates the sight line from lower-body turning.
+	var height := 1.0 - 0.165 * gait.drop
+	if not _falling:
+		height += clampf((HIP - OperatorGait.LOWER * gait.drop - at.y) * 0.80, 0, 0.075)
+	var upper := Basis.from_euler(_spine).scaled_local(Vector3(1, height, 1))
+	var spine := Transform3D(pelvis.basis.transposed() * upper, Vector3.ZERO)
 	var arms := Transform3D(Basis.from_euler(_aim), OperatorRig.REST[J.ARMS])
 	set_bone_pose(J.PELVIS, pelvis)
 	set_bone_pose(J.SPINE, spine)
-	set_bone_pose(J.HEAD, Transform3D(Basis.from_euler(eye), OperatorRig.REST[J.HEAD]))
+	var skull: Vector3 = OperatorRig.REST[J.HEAD]
+	if not _falling:
+		# Keep a little natural breath/bob within the common head capsule.
+		var center := HitZones.head_offset(false).lerp(HitZones.head_offset(true), gait.drop)
+		skull = skull.lerp(upper.inverse() * (center - at), 0.73)
+	set_bone_pose(J.HEAD, Transform3D(Basis.from_euler(eye), skull))
 	set_bone_pose(J.ARMS, arms)
 	var fold := Vector3(-0.48, -0.54, 0.46) * reach
 	if kind == Weapons.Kind.PISTOL:
@@ -205,28 +197,31 @@ func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
 	carried.transform = pelvis * spine * arms
 
 
-# Analytic two-link gait. The middle joint shares half the bend, retaining
-# volume through a deep crouch while the boot stays parallel to the ground.
-func _leg(i: int, lateral: float, reach: float, rise: float, airborne: bool, normal := Vector3.UP) -> void:
-	var down := _pose_height - ANKLE_HEIGHT - rise
-	if airborne:
-		down -= 0.14 if i == 0 else 0.04
-	# A distant foot target should shorten the stride, not lift the planted
-	# boot or stretch the leg once both segments are fully extended.
-	var stride_target := Vector2(lateral, reach)
-	var max_stride := sqrt(maxf(0.0, 4.0 * SEGMENT * SEGMENT - down * down))
-	stride_target = stride_target.limit_length(max_stride)
-	lateral = stride_target.x
-	reach = stride_target.y
-	var plane := sqrt(down * down + lateral * lateral)
-	var lean := atan2(lateral, down)
-	var angle := atan2(-reach, plane)
-	var bend := acos(clampf(Vector2(reach, plane).length() / (2.0 * SEGMENT), 0.0, 1.0))
-	var thigh := Basis(Vector3.BACK, lean) * Basis(Vector3.RIGHT, angle + bend)
-	var toe := rise * 0.51 if normal.y > 0.999 else 0.0
-	var boot := Basis(Vector3.RIGHT, bend - angle + toe) * Basis(Vector3.BACK, -lean)
-	if normal.y < 0.999:
-		boot *= Basis(Quaternion(Vector3.UP, normal))
+# Analytic two-link IK. The middle joint shares half the bend, retaining
+# volume through a deep crouch. The foot compensates for both leg rotations.
+func _leg(i: int, target: Vector3, boot_basis: Basis, normal := Vector3.UP) -> void:
+	var axis := target.normalized()
+	var side := i * 2.0 - 1.0
+	var outward := 0.053 + 0.34 * gait.drop
+	var pole := Vector3(side * outward, 0, -1).slide(axis).normalized()
+	var bend := acos(clampf(target.length() / (2.0 * SEGMENT), 0.0, 1.0))
+	# The knee traces a circle around the hip-to-ankle axis. On grade or in
+	# a deep squat rotate that circle outward enough to clear the kneepad.
+	var hip_point := gait.pelvis.transposed() * gait.hips + Vector3.RIGHT * side * OperatorRig.HALF_WIDTH
+	var center := normal.dot(hip_point + target * 0.5) + Tuning.RADIUS * (1.0 - normal.y)
+	var radius := SEGMENT * sin(bend)
+	if center + normal.dot(pole) * radius < 0.151 and not _falling:
+		var projected := normal.slide(axis)
+		var up := projected.normalized()
+		var out := axis.cross(up)
+		if out.x * side < 0:
+			out = -out
+		var k := clampf((0.151 - center) / maxf(0.001, radius * projected.length()), -1.0, 1.0)
+		pole = up * k + out * sqrt(1.0 - k*k)
+	var right := axis.cross(pole).normalized()
+	var y := -(target * 0.5 + pole * radius).normalized()
+	var thigh := Basis(right, y, right.cross(y))
+	var boot := Basis(Vector3.RIGHT, 2.0 * bend) * thigh.transposed() * boot_basis
 	set_bone_pose(J.THIGH_L + i, Transform3D(thigh, OperatorRig.REST[J.THIGH_L + i]))
 	set_bone_pose_rotation(J.KNEE_L + i, Quaternion(Vector3.RIGHT, -bend))
 	set_bone_pose_rotation(J.SHIN_L + i, Quaternion(Vector3.RIGHT, -2.0 * bend))
@@ -234,6 +229,7 @@ func _leg(i: int, lateral: float, reach: float, rise: float, airborne: bool, nor
 
 
 func retire() -> void:
+	_falling = true
 	timer = 0.0
 	shield_marker.visible = false
 	_flash.hide()
@@ -254,7 +250,8 @@ func _physics_process(delta: float) -> void:
 	_aim.x = lerpf(_exit_tilt, 0.64, fold)
 	_pose_upper(Vector3(-0.25 * fold, 0, 0), 0.0, _kind)
 	for i in 2:
-		_leg(i, -0.07 if i == 0 else 0.12, 0.125 if i == 0 else 0.28, 0.0, false)
+		_leg(i, Vector3(-0.07 if i == 0 else 0.12, OperatorGait.ANKLE - _pose_height,
+			0.125 if i == 0 else 0.28), Basis.IDENTITY)
 	if t >= 1.0:
 		visible = false
 		set_physics_process(false)
