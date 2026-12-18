@@ -66,7 +66,7 @@ func _draw() -> void:
 			draw_arc(mid, 122, from - 0.33, from + 0.33, 22, flash, 6.0, true)
 		if game.credit_ticks > 0:
 			draw_rect(Rect2(mid + Vector2(-105, 112), Vector2(210, 39)), SHADOW)
-			_label("擊敗   " + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
+			_label(("爆頭   " if game.headshot_credit else "擊敗   ") + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
 	elif game.demolition:
 		_spectate(mid)
 	elif game.rules:
@@ -74,7 +74,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("08152657"))
 		draw_rect(Rect2(mid + Vector2(-192, -75), Vector2(384, 148)), SHADOW)
 		_label("已出局", mid + Vector2(0, -28), 28, SwUI.T)
-		var source := "超出邊界" if game.last_out == "出界" else "遭 " + game.last_out + " 擊敗"
+		var how := " 爆頭" if game.headshot_out else " 擊敗"
+		var source := "超出邊界" if game.last_out == "出界" else "遭 " + game.last_out + how
 		_label(source, mid + Vector2(0, 7), 18)
 		_label("%.1f 秒後重生" % (remaining / 60.0), mid + Vector2(0, 49), 22, SwUI.GOLD)
 	if game.phase == MatchController.Phase.READY:
@@ -188,6 +189,10 @@ func _crosshair(mid: Vector2) -> void:
 		var tone := SwUI.GOLD if game.last_hit_was_out else Color.WHITE
 		tone.a = minf(1, game.hit_ticks / 5.0)
 		var radius := 10.0 + 0.6 * game.hit_ticks
+		if game.last_hit_was_head:
+			tone = Color(1.0, 0.54, 0.28, tone.a)
+			draw_arc(mid, radius + 0.5, 0, TAU, 36, Color(0, 0, 0, tone.a * 0.75), 4.5, true)
+			draw_arc(mid, radius + 0.5, 0, TAU, 36, tone, 2.0, true)
 		for i in 4:
 			var d := Vector2.from_angle(PI * (0.5 * i + 0.25))
 			var a := mid + d * radius
@@ -329,7 +334,8 @@ func _feed() -> void:
 		if source >= 0:
 			var credited := game.actors[source]
 			_label(credited.callsign, pos + Vector2(48, 22), 16, _color(credited.team))
-			_label("擊敗", pos + Vector2(117, 22), 14, SwUI.MUTE)
+			_label("爆頭" if event.headshot else "擊敗", pos + Vector2(117, 22), 14,
+				SwUI.GOLD if event.headshot else SwUI.MUTE)
 		else:
 			_label("出界", pos + Vector2(83, 22), 16, SwUI.MUTE)
 		_label(victim.callsign, pos + Vector2(186, 22), 16, _color(victim.team))
@@ -344,7 +350,8 @@ func _scoreboard(mid: Vector2) -> void:
 		var base := corner + Vector2(32 + side * 484, 80)
 		draw_rect(Rect2(base, Vector2(462, 3)), _color(side))
 		_label(Tuning.TEAM_NAMES[side], base + Vector2(70, 41), 21, _color(side))
-		_label("擊敗", base + Vector2(246, 41), 16, SwUI.MUTE)
+		_label("擊敗", base + Vector2(195, 41), 16, SwUI.MUTE)
+		_label("爆頭", base + Vector2(256, 41), 16, SwUI.MUTE)
 		_label("出局", base + Vector2(317, 41), 16, SwUI.MUTE)
 		_label("狀態", base + Vector2(404, 41), 16, SwUI.MUTE)
 		var y := 59
@@ -357,7 +364,8 @@ func _scoreboard(mid: Vector2) -> void:
 			draw_rect(Rect2(origin, Vector2(462, 47)), Color(_color(side), 0.2 if selected else 0.065))
 			_label(actor.callsign if selected else actor.callsign + "   ·   Bot", origin + Vector2(19, 31), 17,
 				SwUI.GOLD if selected else LIGHT, SwUI.FONT, false)
-			_label(str(game.rules.eliminations[id]), origin + Vector2(246, 33), 25, LIGHT, SwUI.NUM)
+			_label(str(game.rules.eliminations[id]), origin + Vector2(195, 33), 25, LIGHT, SwUI.NUM)
+			_label(str(game.rules.headshots[id]), origin + Vector2(256, 33), 25, SwUI.GOLD, SwUI.NUM)
 			_label(str(game.rules.deaths[id]), origin + Vector2(317, 33), 25, LIGHT, SwUI.NUM)
 			var status := "已出局" if game.demolition else "重生中"
 			_label(status if actor.hp == 0 else "在場", origin + Vector2(404, 31), 16, SwUI.MUTE)

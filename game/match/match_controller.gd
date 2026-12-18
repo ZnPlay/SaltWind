@@ -53,6 +53,9 @@ var hit_ticks := 0
 var hurt_ticks := 0
 var hurt_yaw := 0.0
 var last_hit_was_out := false
+var last_hit_was_head := false
+var headshot_credit := false
+var headshot_out := false
 var show_scores := false
 var pilot: Callable
 var simulation_only := false
@@ -354,11 +357,16 @@ func resolve_attacks() -> void:
 		# all nine bots in play instead of sending them to spectate.
 		if benchmarking and target and (target == player or demolition) and target.hp <= shot.damage:
 			target.hp = Tuning.HP
+			# A single headshot can exceed max HP. Only the timed camera
+			# run suppresses lethal damage to its persistent participants.
+			shot.damage = mini(shot.damage, Tuning.HP - 1)
 		if target and target.take_hit(source, shot.damage):
 			if rules:
 				rules.hits[source.actor_id] += 1
+				if shot.headshot:
+					rules.head_hits[source.actor_id] += 1
 				if target.hp == 0:
-					_record_exit(target, source)
+					_record_exit(target, source, shot.headshot)
 			if target == player:
 				hurt_ticks = 20
 				var to_attacker := source.position - player.position
@@ -368,15 +376,17 @@ func resolve_attacks() -> void:
 			if source == player:
 				hit_ticks = 11
 				last_hit_was_out = target.hp == 0
+				last_hit_was_head = shot.headshot
 				if feedback:
-					feedback.cue(MatchFeedback.CREDIT if last_hit_was_out else MatchFeedback.HIT)
+					feedback.cue(MatchFeedback.CREDIT if last_hit_was_out else MatchFeedback.HIT,
+						-5.0, 1.34 if last_hit_was_head else 1.0)
 	_pending.clear()
 
 
-func _record_exit(target: SaltActor, source: SaltActor) -> void:
+func _record_exit(target: SaltActor, source: SaltActor, headshot := false) -> void:
 	var credit := source.actor_id if source else -1
 	var id := target.actor_id
-	if not rules.record_exit(match_id, rules.round_id, tick, id, target.life, credit):
+	if not rules.record_exit(match_id, rules.round_id, tick, id, target.life, credit, headshot):
 		return
 	if id > 0:
 		bots[id - 1].eliminated()
@@ -384,11 +394,13 @@ func _record_exit(target: SaltActor, source: SaltActor) -> void:
 		if automated_player:
 			_controllers[0].eliminated()
 		last_out = source.callsign if source else "出界"
+		headshot_out = headshot
 		clear_input()
 	if source == player:
 		credit_ticks = Tuning.HZ + 15
 		last_credit = target.callsign
-	feed.append({"source": credit, "victim": id, "expires": tick + 4 * Tuning.HZ})
+		headshot_credit = headshot
+	feed.append({"source": credit, "victim": id, "headshot": headshot, "expires": tick + 4 * Tuning.HZ})
 	if feed.size() > 4:
 		feed.pop_front()
 
@@ -487,6 +499,8 @@ func _next_round() -> void:
 	credit_ticks = 0
 	last_credit = ""
 	last_out = ""
+	headshot_out = false
+	headshot_credit = false
 	ready_left = Tuning.READY_TICKS
 	phase = Phase.READY
 

@@ -14,6 +14,7 @@ var eye_height := Tuning.EYE
 var yaw := 0.0
 var pitch := 0.0
 var shape: CollisionShape3D
+var zones: HitZones
 var model: RunnerModel
 var last_safe := Vector3.ZERO
 var step_distance := 0.0
@@ -36,6 +37,8 @@ func configure(id: int, side: int, title: String, render_body: bool) -> void:
 	shape.shape = capsule
 	add_child(shape)
 	shape.position.y = Tuning.STAND * 0.5
+	zones = HitZones.new()
+	add_child(zones)
 	_headroom = PhysicsShapeQueryParameters3D.new()
 	_headroom.shape = capsule.duplicate()
 	_headroom.exclude = [get_rid()]
@@ -63,6 +66,8 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	collision_layer = Tuning.BODY
 	collision_mask = Tuning.WORLD | Tuning.BODY
 	shape.disabled = false
+	zones.collision_layer = Tuning.HIT
+	zones.rotation.y = facing
 	visible = true
 	if model:
 		model.respawn(facing)
@@ -80,6 +85,7 @@ func can_stand() -> bool:
 
 func _set_height(low: bool) -> void:
 	crouched = low
+	zones.set_low(low)
 	var height := Tuning.CROUCH if low else Tuning.STAND
 	(shape.shape as CapsuleShape3D).height = height
 	shape.position.y = height * 0.5
@@ -107,6 +113,9 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		velocity.y -= Tuning.GRAVITY * dt
 	var before := position
 	move_and_slide()
+	zones.rotation.y = yaw
+	# Actors commit their attacks after the last actor moves this tick.
+	zones.force_update_transform()
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
 	stepped = false
 	if is_on_floor():
@@ -128,7 +137,7 @@ func trace(direction: Vector3) -> Dictionary:
 	var blade := weapon.kind == Weapons.Kind.KNIFE
 	var length := Weapons.REACH if blade else Tuning.MAP_LIMIT
 	var end := origin + direction * length
-	var query := PhysicsRayQueryParameters3D.create(origin, end, Tuning.WORLD | Tuning.BODY, [get_rid()])
+	var query := zones.ray(origin, end)
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(query)
 	# A short arc helps at arm's length. A blocked centre ray cannot hit
@@ -139,8 +148,11 @@ func trace(direction: Vector3) -> Dictionary:
 			hit = space.intersect_ray(query)
 			if not hit.is_empty():
 				break
+	var zone := hit.get("collider") as HitZones
+	var headshot := zone != null and not blade and zone.is_head(hit.shape)
 	return {"origin": origin, "point": hit.get("position", end), "normal": hit.get("normal", Vector3.ZERO),
-		"target": hit.get("collider") as SaltActor, "damage": Weapons.DAMAGE[weapon.kind]}
+		"target": zone.get_parent() if zone else null, "headshot": headshot,
+		"damage": Weapons.HEAD_DAMAGE[weapon.kind] if headshot else Weapons.DAMAGE[weapon.kind]}
 
 
 func take_hit(source: SaltActor, damage: int) -> bool:
@@ -165,6 +177,7 @@ func eliminate() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	shape.disabled = true
+	zones.collision_layer = 0
 	if model:
 		model.retire()
 	else:

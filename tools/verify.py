@@ -69,6 +69,7 @@ def test():
         test_suite(name, code)
     test_suite("controller")
     test_suite("weapons")
+    test_suite("headshots")
     distances = []
     for cap in (30, 60, 120):
         report = test_suite("movement", cap=cap)

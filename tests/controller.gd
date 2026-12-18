@@ -123,7 +123,7 @@ func _shots(game: MatchController) -> void:
 		await tree.physics_frame
 		if a.simulate(cmd, DT):
 			shots.append(i)
-			game.emit_attack(a, Vector3.FORWARD)
+			game.emit_attack(a, a.eye().direction_to(b.position + Vector3.UP * 1.1))
 			game.resolve_attacks()
 			check(b.hp == 100 - 25 * shots.size(), "Hit %d HP %d" % [shots.size(), b.hp])
 	check(shots == [0, 8, 16, 24] and a.weapon.ammo == 26, "Rifle interval of eight ticks")

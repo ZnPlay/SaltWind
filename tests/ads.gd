@@ -42,7 +42,8 @@ func run() -> bool:
 	Input.action_press("sw_fire")
 	await frames(1)
 	Input.action_release("sw_fire")
-	check(target.hp == 75 and player.weapon.ammo == 29 and player.weapon.cooldown == 8, "Rifle ammo, delay and damage")
+	check(target.hp == 0 and game.last_hit_was_head and player.weapon.ammo == 29 and player.weapon.cooldown == 8,
+		"Settled ADS at eye level scores a rifle headshot")
 	main.pause_game()
 	check(game.equipment.lens.position.x > 0.09 and game.controls.aim == 0.0 and game.camera.fov == Tuning.FOV, "Pause restores hip view immediately")
 	main.resume_game()

@@ -22,14 +22,14 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int) -> 
 			continue
 		if facing.dot(Vector3(toward.x, 0, toward.z).normalized()) < Tuning.VIEW_COS:
 			continue
-		var query := PhysicsRayQueryParameters3D.create(eye, point, Tuning.WORLD | Tuning.BODY, [observer.get_rid()])
+		var query := observer.zones.ray(eye, point)
 		var hit := space.intersect_ray(query)
-		if hit.get("collider") is StaticBody3D and not other.crouched:
+		if hit.get("collider") != other.zones:
 			# A low crate may screen the chest but leave the head exposed.
-			point = other.eye()
+			point = other.zones.head.global_position
 			query.to = point
 			hit = space.intersect_ray(query)
-		if hit.get("collider") != other:
+		if hit.get("collider") != other.zones:
 			continue
 		best = distance
 		contact = {"id": other.actor_id, "point": point, "tick": now}

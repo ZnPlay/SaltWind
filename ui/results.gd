@@ -37,13 +37,13 @@ func open(game: MatchController) -> void:
 		SwUI.text(card, str(result.score[side]), x + 218, 235, 105, 99, 76,
 			SwUI.PAPER, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
 	SwUI.text(card, "個人表現", 50, 364, 712, 36, 17, SwUI.MUTE)
-	var stats := [str(result.eliminations[0]), str(result.deaths[0]), "%.0f%%" % result.accuracy(0)]
-	for i in 3:
-		var x := 50 + i * 240
+	var stats := [str(result.eliminations[0]), str(result.headshots[0]), str(result.deaths[0]), "%.0f%%" % result.accuracy(0)]
+	for i in stats.size():
+		var x := 50 + i * 180
 		if i > 0:
 			SwUI.box(card, x - 5, 406, 1, 71, SwUI.LINE)
-		SwUI.text(card, stats[i], x, 392, 232, 56, 44, SwUI.PAPER, SwUI.NUM, HORIZONTAL_ALIGNMENT_CENTER)
-		SwUI.text(card, ["擊敗", "出局", "命中率"][i], x, 451, 232, 30, 17, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_CENTER)
+		SwUI.text(card, stats[i], x, 392, 172, 56, 44, SwUI.PAPER, SwUI.NUM, HORIZONTAL_ALIGNMENT_CENTER)
+		SwUI.text(card, ["擊敗", "爆頭擊敗", "出局", "命中率"][i], x, 451, 172, 30, 17, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_CENTER)
 	SwUI.box(card, 50, 510, 712, 1, SwUI.LINE)
 	SwUI.button(card, "回首頁", 50, 536, 170, 58, home.emit)
 	SwUI.button(card, "對戰設定", 232, 536, 196, 58, setup.emit)
