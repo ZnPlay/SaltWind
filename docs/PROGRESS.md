@@ -910,7 +910,7 @@
 
 ### 0.10.0　玩家包連續操作
 
-- 在 Wine 10 重跑 Windows x64 玩家包。Vulkan [死鬥 9 場](evidence/v10/play/round-tdm.txt)，OpenGL [爆破 7 場](evidence/v10/play/round-demo.txt)，各按再戰 9 次和 7 次。能回首頁、退出，兩次退出碼 0。[16 場結算](evidence/v10/play/scorecards.jpg)顯示遊戲內分別累計 26 分 33 秒及 23 分 55 秒。測試程序在對局中累計 1,820.4 秒和 1,815.5 秒，含畫面擷取和等待。
+- 在 Wine 10 重跑修正箱角前的 Windows x64 玩家包。Vulkan [死鬥 9 場](https://github.com/ZnPlay/saltwind/blob/bbf171a001e52467a76296178caeb50723f28a47/docs/evidence/v10/play/round-tdm.txt)，OpenGL [爆破 7 場](https://github.com/ZnPlay/saltwind/blob/bbf171a001e52467a76296178caeb50723f28a47/docs/evidence/v10/play/round-demo.txt)，各按再戰 9 次和 7 次。能回首頁、退出，兩次退出碼 0。[16 場結算](https://github.com/ZnPlay/saltwind/blob/bbf171a001e52467a76296178caeb50723f28a47/docs/evidence/v10/play/scorecards.jpg)顯示遊戲內分別累計 26 分 33 秒及 23 分 55 秒。測試程序在對局中累計 1,820.4 秒和 1,815.5 秒，含畫面擷取和等待。
 - [第一次死鬥與重跑](evidence/v10/play/held-scoreboard.txt)保留兩輪。高負載時曾出現 2,090 筆按鍵佇列訊息，該輪失敗。限制背景模擬的 CPU 分配後，同一玩家包重跑沒有佇列訊息，長按 Tab 另外 75.76 秒的 15 次取樣均成功。模擬程序已恢復原分配。另有 [Wine 退出異常](evidence/v10/play/wine-shutdown.txt)。正式的 Windows 與 macOS 原生驗收維持待驗。
 
 ### 0.10.0　Linux 標準對局
@@ -979,5 +979,10 @@
 
 ### 0.10.0　確認兩支示範影片
 
-- 使用玩家包遊戲資料[重錄四段](evidence/v10/film-check.txt)。第一次狙擊槍重錄在第 337 幀正常結束遊戲步驟，AVI 共有 339 幀，較初次剪輯來源多一幀。該次未通過長度檢查。用同一腳本重跑後有 338 幀，整檔 SHA-256 相符。音訊關閉時的 120 ms 等候使用牆上時間，不能以最後的遊戲步數預測原始錄影長度。
+- 使用玩家包遊戲資料[重錄四段](evidence/v10/film-check.txt)。第一次狙擊槍重錄在第 337 幀正常結束遊戲步驟，AVI 共有 339 幀，較初次剪輯來源多一幀。該次未通過長度檢查。用同一腳本重跑後有 338 幀，整檔 SHA-256 相符。音訊關閉時的 120 ms 等候按實際經過時間計算，不能以最後的遊戲步數預測原始錄影長度。
 - 四段重錄通過的 AVI 均與剪輯來源逐位元組相符。兩支 MP4 共 2,487 幀，完整解碼通過。比對影片中的命中、擊敗、換彈及揮刀提示音，重算結果與[原紀錄](evidence/v10/play/feedback.txt)一致。
+
+### 0.10.0　最終 Windows 玩家包連續再戰
+
+- Wine 10 下各跑一輪連續死鬥與爆破。[8 場死鬥](evidence/v10/play/round-tdm.txt)和[7 場爆破](evidence/v10/play/round-demo.txt)每場都能結算和再戰。Tab 長按測試再維持 75.22 秒，15 次讀到計分板。兩輪沒有按鍵佇列訊息，回到首頁退出碼均為 0。背景模擬在操作檢查後已恢復原 CPU 分配。
+- [結算時鐘](evidence/v10/play/scorecards.jpg)合計為 23 分 53 秒和 26 分 39 秒。外部測試程序記錄對局內分別經過 1,863.1 秒和 2,015.5 秒，含擷取畫面和等待。兩者分列，均未計為原生實機通過。
