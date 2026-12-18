@@ -1,0 +1,74 @@
+Saltwind 0.10.0, Windows x64 TDM in Wine 10 + Xvfb + Vulkan llvmpipe on Linux.
+PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+Neither execution measured native hardware performance.
+
+First attempt, counted as a failure. The game was running alongside other automated checks.
+The Xvfb keyboard had auto-repeat on with 660 ms delay and 25 repeats/s.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Win32 key event buffer messages in the complete player log: 2090
+Observed events in elapsed wall seconds, including automated screen capture time:
+177.9 06_charge
+189.7 07_tab confirmed
+1214.5 replay-01
+1217.4 ten-01 confirmed
+2029.4 replay-02
+2098.9 ten-02 confirmed
+2568.9 replay-03
+2570.2 ten-03 confirmed
+2570.3 sustained complete 3 matches 2338.2 seconds
+2574.3 14_home confirmed
+2576.6 exit 0
+The second restart HUD to scoreboard interval was 69.5 s.
+2,090 messages already present after that interval. The game resumed.
+The original driver log has no timestamps. Counts cannot be assigned to individual keys.
+
+Rerun. Background simulations assigned to CPUs 0-2, player retained access to all five CPU IDs under a shared four-CPU quota.
+Same executable, team, mode, difficulty, primary, video and repeat settings.
+The last replay included an additional 75-second continuous hold, outside the match totals.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Win32 key event buffer messages in the complete player log: 0
+Observed events in elapsed wall seconds, including automated screen capture time:
+0.0 X keyboard auto repeat ON, delay 660 ms, repeat rate 25/s
+0.0 Test scheduling [0, 1, 2, 3, 4]
+39.2 06_charge
+41.2 07_tab confirmed
+41.6 Scoreboard 07_tab press to release incl. key-up wait (s) 2.37 key queue messages so far 0
+247.8 replay-01
+248.9 ten-01 confirmed
+249.0 Scoreboard ten-01 press to release incl. key-up wait (s) 1.13 key queue messages so far 0
+471.2 replay-02
+472.5 ten-02 confirmed
+472.6 Scoreboard ten-02 press to release incl. key-up wait (s) 1.39 key queue messages so far 0
+673.2 replay-03
+674.4 ten-03 confirmed
+674.5 Scoreboard ten-03 press to release incl. key-up wait (s) 1.27 key queue messages so far 0
+878.2 replay-04
+879.4 ten-04 confirmed
+879.5 Scoreboard ten-04 press to release incl. key-up wait (s) 1.3 key queue messages so far 0
+1086.2 replay-05
+1087.7 ten-05 confirmed
+1087.8 Scoreboard ten-05 press to release incl. key-up wait (s) 1.58 key queue messages so far 0
+1307.1 replay-06
+1308.4 ten-06 confirmed
+1308.5 Scoreboard ten-06 press to release incl. key-up wait (s) 1.39 key queue messages so far 0
+1532.8 replay-07
+1534.0 ten-07 confirmed
+1534.1 Scoreboard ten-07 press to release incl. key-up wait (s) 1.3 key queue messages so far 0
+1758.2 replay-08
+1759.4 ten-08 confirmed
+1759.5 Scoreboard ten-08 press to release incl. key-up wait (s) 1.37 key queue messages so far 0
+1963.8 replay-09
+1965.3 ten-09 confirmed
+2041.1 Additional hold after appearance (s) 75.76 15/15 visible at 5 s intervals
+2041.2 Scoreboard ten-09 press to release incl. key-up wait (s) 77.35 key queue messages so far 0
+2042.7 after-75 confirmed
+2042.7 sustained complete 9 matches 1899.9 seconds
+2045.7 14_home confirmed
+2047.3 exit 0
+2047.3 Total native key queue messages 0
+
+The Windows port buffers up to 512 records in the engine, before GDScript input.
+This does not establish why dispatch was delayed or whether it can happen on native Windows.
+https://github.com/godotengine/godot/blob/4.8-stable/platform/windows/display_server_windows.h#L241
+https://github.com/godotengine/godot/blob/4.8-stable/platform/windows/display_server_windows.cpp#L4616-L4661
+https://github.com/godotengine/godot/blob/4.8-stable/platform/windows/display_server_windows.cpp#L7015-L7036

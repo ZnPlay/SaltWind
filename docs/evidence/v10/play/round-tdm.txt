@@ -1,0 +1,57 @@
+Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
+PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
+Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
+Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
+Pause pixel files identical at >10s: e2ee4379750c6c399bdf3dee5a9d5f730dc7aeff69dbf06d0111903622503d78
+Resume HUD: blue strip lit (138, 200, 241)
+Focus lost, no change during pause, resume, home, quit OK
+   9.8 Window bounds (18874371, 1280, 720, 160, 140)
+  22.3 match 0 1 1 True 0 1.0
+  41.6 Focus window 0x1200003 game 0x1200003
+  43.8 Focus window 0x200020 game 0x1200003
+  46.4 Focus window 0x1200003 game 0x1200003
+  47.4 08_pause confirmed
+  57.9 09_pause_10
+  60.7 10_resume confirmed
+2042.7 sustained complete 9 matches 1899.9 seconds
+2045.7 14_home confirmed
+2047.3 exit 0
+   0.0 X keyboard auto repeat ON, delay 660 ms, repeat rate 25/s
+   0.0 Test scheduling [0, 1, 2, 3, 4]
+  41.6 Scoreboard 07_tab press to release incl. key-up wait (s) 2.37 key queue messages so far 0
+ 249.0 Scoreboard ten-01 press to release incl. key-up wait (s) 1.13 key queue messages so far 0
+ 472.6 Scoreboard ten-02 press to release incl. key-up wait (s) 1.39 key queue messages so far 0
+ 674.5 Scoreboard ten-03 press to release incl. key-up wait (s) 1.27 key queue messages so far 0
+ 879.5 Scoreboard ten-04 press to release incl. key-up wait (s) 1.3 key queue messages so far 0
+1087.8 Scoreboard ten-05 press to release incl. key-up wait (s) 1.58 key queue messages so far 0
+1308.5 Scoreboard ten-06 press to release incl. key-up wait (s) 1.39 key queue messages so far 0
+1534.1 Scoreboard ten-07 press to release incl. key-up wait (s) 1.3 key queue messages so far 0
+1759.5 Scoreboard ten-08 press to release incl. key-up wait (s) 1.37 key queue messages so far 0
+2041.1 Additional hold after appearance (s) 75.76 15/15 visible at 5 s intervals
+2041.2 Scoreboard ten-09 press to release incl. key-up wait (s) 77.35 key queue messages so far 0
+2042.7 after-75 confirmed
+2047.3 Total native key queue messages 0
+Scoreboard text coverage: player names on each side, left to right, top to bottom.
+Initial game [182, 163, 158, 177, 174, 154, 185, 151, 172, 168]
+match   elapsed_s   in_match_s   rss_at_result_MiB    name_pixels[10]  min_stat_pixels
+1 183.9 183.9 866.29 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+2 406.8 397.2 897.58 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+3 609.6 589.7 907.26 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+4 814.0 784.7 901.62 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+5 1021.9 982.6 904.3 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+6 1243.0 1193.3 904.44 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+7 1468.9 1409.1 892.26 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+8 1694.0 1624.5 899.0 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+9 1899.9 1820.4 905.37 [180, 162, 158, 177, 174, 153, 185, 147, 172, 168] 80
+Each replay shows ten names, identical row pixel counts and score column counts at match start.
+Replans 0 expanded spawn search 0 expired assignments 0
+No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
+
+Sight and scoreboard checks
+31.3 03_play confirmed
+33.2 04_ads confirmed
+34.6 04_return confirmed
+37.6 05_running
+39.2 06_charge
+41.2 07_tab confirmed

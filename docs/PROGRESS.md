@@ -905,3 +905,8 @@
 
 - [14.8 秒對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4)左側為 0.9.0，右側為 0.10.0。走跑、步槍、手槍和裝置操作皆由[同一腳本](evidence/v10/handling.gd)各自驅動。每版重播 1,282 步。比較[動作時序](evidence/v10/gait-alignment.csv)，起跑、橫移、停步及蹲下的步數相同。兩個角色的位置差異小於 5 mm，沒有調整動作速度。
 - [完整操作](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4)由與玩家包相同的 PCK 輸出。兩片經完整解碼，分別為 888、1,599 幀。逐幀錄製未量測 FPS。[檢查錄音](evidence/v10/play/feedback.txt)找到 7 次命中或擊敗提示，以及步槍、手槍和揮刀的 7 處操作音。普通擊敗第二音為 1,842 Hz，爆頭擊敗為 2,468–2,469 Hz。
+
+### 0.10.0　玩家包連續操作
+
+- 在 Wine 10 重跑 Windows x64 玩家包。Vulkan [死鬥 9 場](evidence/v10/play/round-tdm.txt)，OpenGL [爆破 7 場](evidence/v10/play/round-demo.txt)，各按再戰 9 次和 7 次。能回首頁、退出，兩次退出碼 0。[16 場結算](evidence/v10/play/scorecards.jpg)顯示遊戲內分別累計 26 分 33 秒及 23 分 55 秒。測試程序在對局中累計 1,820.4 秒和 1,815.5 秒，含畫面擷取和等待。
+- [第一次死鬥與重跑](evidence/v10/play/held-scoreboard.txt)保留兩輪。高負載時曾出現 2,090 筆按鍵佇列訊息，該輪失敗。限制背景模擬的 CPU 分配後，同一玩家包重跑沒有佇列訊息，長按 Tab 另外 75.76 秒的 15 次取樣均成功。模擬程序已恢復原分配。另有 [Wine 退出異常](evidence/v10/play/wine-shutdown.txt)。正式的 Windows 與 macOS 原生驗收維持待驗。
