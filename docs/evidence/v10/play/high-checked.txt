@@ -1,38 +1,34 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
+PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: 0f003aa709d23e5e01ae0952f5280961684f7e7f9ff6188854c57566271ca970
+Pause pixel files identical at >10s: 755000d60d341eb678aabc6e0f61b5a25343f1c1f890aecdf25feb7fe737e6dd
 Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  22.8 Window bounds (18874371, 1280, 720, 160, 140)
-  41.4 match 0 0 0 True 2 1.0
- 163.3 Focus window 0x1200003 game 0x1200003
- 165.5 Focus window 0x200020 game 0x1200003
- 173.8 Focus window 0x200020 game 0x1200003
- 174.2 Focus window 0x200020 game 0x1200003
- 174.8 Focus window 0x200020 game 0x1200003
- 175.2 Focus window 0x200020 game 0x1200003
- 175.7 Focus window 0x200020 game 0x1200003
- 176.1 Focus window 0x1200003 game 0x1200003
- 178.3 08_pause confirmed
- 189.6 09_pause_10
- 198.3 10_resume confirmed
- 207.7 11_home confirmed
- 210.1 exit 0
+  23.6 Window bounds (18874371, 1280, 720, 160, 140)
+  41.2 match 0 0 0 True 2 1.0
+ 156.6 Focus window 0x1200003 game 0x1200003
+ 158.9 Focus window 0x200020 game 0x1200003
+ 163.8 Focus window 0x200020 game 0x1200003
+ 164.3 Focus window 0x1200003 game 0x1200003
+ 166.2 08_pause confirmed
+ 177.6 09_pause_10
+ 184.5 10_resume confirmed
+ 196.7 11_home confirmed
+ 200.8 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
-Initial game [150, 162, 158, 177, 172, 142, 183, 152, 172, 169]
+Initial game [150, 162, 158, 177, 173, 142, 183, 152, 172, 169]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Sight and scoreboard checks
-132.4 03_play confirmed
-138.9 04_ads confirmed
-146.0 04_return confirmed
-150.5 05_running
-154.2 06_charge
-162.8 07_tab confirmed
+128.9 03_play confirmed
+138.1 04_ads confirmed
+145.2 04_return confirmed
+148.4 05_running
+150.5 06_charge
+156.2 07_tab confirmed
 
 Profile comparison at X11 -dpi 120 (Wine test only).
 Source: a 0.9.0 settings.json test file copied to a private profile

@@ -1,33 +1,34 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
+PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: dc386927feacc9b99573e9812c3917d273db02177694ce47f870499748b8ca48
+Pause pixel files identical at >10s: 209f0f553662471fa7fb5ee44afe915944f1e0b24e844101a8fc7274f4182f7b
 Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  34.3 Window bounds (18874371, 1280, 720, 160, 140)
-  58.5 fullscreen config True 1 0.9
-  71.1 restored window False 1 0.9
-  85.9 match 0 0 1 False 1 0.9
- 165.0 Focus window 0x1200003 game 0x1200003
- 167.3 Focus window 0x200020 game 0x1200003
- 172.8 Focus window 0x200020 game 0x1200003
- 173.3 Focus window 0x1200003 game 0x1200003
- 175.3 08_pause confirmed
- 187.0 09_pause_10
- 193.2 10_resume confirmed
- 202.1 11_home confirmed
- 206.5 exit 0
+  29.4 Window bounds (16777219, 1280, 720, 160, 140)
+  47.5 fullscreen bounds (16777219, 1600, 1000, 0, 0)
+  50.2 fullscreen config True 1 0.9
+  59.7 window_again bounds (16777219, 1280, 720, 160, 140)
+  61.9 restored window False 1 0.9
+  75.3 match 0 0 1 False 1 0.9
+ 152.9 Focus window 0x1000003 game 0x1000003
+ 155.1 Focus window 0x200020 game 0x1000003
+ 159.9 Focus window 0x1000003 game 0x1000003
+ 162.0 08_pause confirmed
+ 173.5 09_pause_10
+ 191.4 10_resume confirmed
+ 199.2 11_home confirmed
+ 204.4 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
 Initial game [150, 162, 158, 177, 174, 142, 184, 149, 173, 169]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Sight and scoreboard checks
-141.6 03_play confirmed
-147.2 04_ads confirmed
-151.8 04_return confirmed
-156.6 05_running
-160.3 06_charge
-164.6 07_tab confirmed
+130.1 03_play confirmed
+135.4 04_ads confirmed
+141.7 04_return confirmed
+146.1 05_running
+148.5 06_charge
+152.4 07_tab confirmed

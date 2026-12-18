@@ -1,33 +1,33 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
+PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: 5af399613eb2454fe43ddfa50b3cf2566ed5740dd3ca0531ea770bd2fd3589f7
+Pause pixel files identical at >10s: b6c4c52bedb220f7822bc0712b2f3d59f100bb34f775f427a90d1b0aa1bd88b1
 Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  22.3 Window bounds (18874371, 1280, 720, 160, 140)
-  40.6 match 0 1 0 False 0 0.9
-  83.0 Focus window 0x1200003 game 0x1200003
-  85.2 Focus window 0x200020 game 0x1200003
-  89.1 Focus window 0x1200003 game 0x1200003
-  91.5 08_pause confirmed
- 103.7 09_pause_10
- 108.6 10_resume confirmed
- 116.9 11_home confirmed
- 118.9 exit 0
+  19.8 Window bounds (20971523, 1280, 720, 160, 140)
+  37.4 match 0 1 0 False 0 0.9
+  69.2 Focus window 0x1400003 game 0x1400003
+  71.5 Focus window 0x200020 game 0x1400003
+  74.5 Focus window 0x1400003 game 0x1400003
+  76.5 08_pause confirmed
+  88.3 09_pause_10
+  93.1 10_resume confirmed
+ 100.3 11_home confirmed
+ 103.0 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
-Initial game [181, 162, 158, 177, 173, 152, 180, 147, 173, 169]
+Initial game [180, 162, 158, 177, 173, 152, 180, 147, 173, 169]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Sight and scoreboard checks
-64.3 03_play confirmed
-68.0 04_ads confirmed
-71.3 04_return confirmed
-76.6 05_running
-79.6 06_charge
-82.5 07_tab confirmed
+53.0 03_play confirmed
+56.2 04_ads confirmed
+58.8 04_return confirmed
+63.4 05_running
+66.1 06_charge
+68.8 07_tab confirmed
 
 Profile comparison at X11 -dpi 120 (Wine test only).
 Source: the previous 0.10.0 run copied to a private profile
