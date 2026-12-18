@@ -31,4 +31,14 @@ PASS Blade cannot receive head bonus
 PASS SR-5 head damage
 PASS AI uses identical headshot rules
 PASS The stone well stops the shot
-SUMMARY {"cases":31,"elapsed_ms":4309,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"The stone well stops the shot","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}
+PASS Presented shot stops at the well
+PASS Presented teammates still block shots
+PASS A respawn cannot restore an old blocker
+PASS Displayed pose expires after the next physics step
+PASS Knife contact always uses the live positions
+PASS A fresh life cannot fire from an old eye position
+PASS Control rays distinguish the poses
+PASS Local fire uses the displayed eye and pose exactly once
+PASS Live colliders restored before damage and bot response
+PASS Both lethal shots resolve in the same tick
+SUMMARY {"cases":41,"elapsed_ms":7012,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Both lethal shots resolve in the same tick","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}

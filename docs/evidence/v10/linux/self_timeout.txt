@@ -1,3 +1,3 @@
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
-SUMMARY {"cases":0,"elapsed_ms":1001,"engine":"4.8-stable (official)","exit":124,"failures":[],"game":"0.10.0","last":"start","map":"whitewell_v2","result":"timeout","seed":42001,"suite":"self_timeout"}
+SUMMARY {"cases":0,"elapsed_ms":1023,"engine":"4.8-stable (official)","exit":124,"failures":[],"game":"0.10.0","last":"start","map":"whitewell_v2","result":"timeout","seed":42001,"suite":"self_timeout"}

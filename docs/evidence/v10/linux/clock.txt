@@ -12,4 +12,4 @@ CLOCK 28800 00:00 actors=10 score=[0, 0]
 PASS All 28,800 ticks in order
 PASS Timeout produces one draw
 PASS Results stay frozen for 200 more ticks without recovery
-SUMMARY {"cases":4,"elapsed_ms":239197,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v2","result":"ok","seed":42001,"suite":"clock"}
+SUMMARY {"cases":4,"elapsed_ms":211598,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Results stay frozen for 200 more ticks without recovery","map":"whitewell_v2","result":"ok","seed":42001,"suite":"clock"}

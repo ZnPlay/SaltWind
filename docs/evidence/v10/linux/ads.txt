@@ -42,4 +42,4 @@ PASS Cannot open during reload
 PASS Open at site
 PASS Objective interaction exits ADS
 PASS Spectator starts unzoomed
-SUMMARY {"cases":38,"elapsed_ms":6564,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Spectator starts unzoomed","map":"whitewell_v2","result":"ok","seed":42001,"suite":"ads"}
+SUMMARY {"cases":38,"elapsed_ms":4136,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Spectator starts unzoomed","map":"whitewell_v2","result":"ok","seed":42001,"suite":"ads"}

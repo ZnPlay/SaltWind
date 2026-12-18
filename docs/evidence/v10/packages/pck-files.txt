@@ -231,6 +231,8 @@ game/match/match_controller.gd.remap
 game/match/match_controller.gdc
 game/match/match_rules.gd.remap
 game/match/match_rules.gdc
+game/match/shot_frame.gd.remap
+game/match/shot_frame.gdc
 game/visual/contact.gdshader
 game/visual/feedback.gd.remap
 game/visual/feedback.gdc

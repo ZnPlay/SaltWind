@@ -8,6 +8,6 @@ Verified Mach-O arm64 ad-hoc CodeDirectory sha256 17049 pages
 Verified Mach-O arm64 ad-hoc CodeDirectory sha1 17049 pages
 Verified Mach-O x86_64 ad-hoc CodeDirectory sha256 18917 pages
 Verified Mach-O x86_64 ad-hoc CodeDirectory sha1 18917 pages
-Verified Godot pack Saltwind.pck 273 file entries ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
-Verified Godot pack Saltwind.pck 273 file entries ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
+Verified Godot pack Saltwind.pck 275 file entries 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+Verified Godot pack Saltwind.pck 275 file entries 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
 Shared PCK identical: True

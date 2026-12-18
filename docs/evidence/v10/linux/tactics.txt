@@ -61,4 +61,4 @@ PASS Delayed reserve rotation 3
 PASS Tactical squads activate and disarm without relying on eliminations 3
 PASS Valid navigation and assignment 3
 PASS Clear tactical messages between rounds 3
-SUMMARY {"cases":61,"elapsed_ms":32594,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Clear tactical messages between rounds 3","map":"whitewell_v2","result":"ok","seed":42001,"suite":"tactics"}
+SUMMARY {"cases":61,"elapsed_ms":36092,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Clear tactical messages between rounds 3","map":"whitewell_v2","result":"ok","seed":42001,"suite":"tactics"}

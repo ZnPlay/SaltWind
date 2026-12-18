@@ -78,4 +78,4 @@ PASS P-12/2 separate hands during grip and reload
 PASS Attached wrists, magazine and valid weights for AR-30
 PASS Attached wrists, magazine and valid weights for SR-5
 PASS Attached wrists, magazine and valid weights for P-12
-SUMMARY {"cases":75,"elapsed_ms":6932,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Attached wrists, magazine and valid weights for P-12","map":"whitewell_v2","result":"ok","seed":42001,"suite":"gloves"}
+SUMMARY {"cases":75,"elapsed_ms":4068,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Attached wrists, magazine and valid weights for P-12","map":"whitewell_v2","result":"ok","seed":42001,"suite":"gloves"}

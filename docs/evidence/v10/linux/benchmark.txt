@@ -5,14 +5,14 @@ PASS Benchmark parses automatic profile medium
 PASS Benchmark parses automatic profile high
 PASS Headless timings rejected for tdm
 PASS Benchmark defaults to a fixed percentage
-ROUTE tdm [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1292},{"room":"W","tick":1803},{"room":"M","tick":2006},{"room":"A","tick":2395},{"room":"B","tick":3123}]
+ROUTE tdm [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1292},{"room":"W","tick":1832},{"room":"M","tick":2041},{"room":"A","tick":2389},{"room":"B","tick":3135}]
 PASS Full W M A B route tdm
 PASS Continuous load tdm
 PASS Deathmatch load
 PASS Headless timings rejected for demolition
 PASS Benchmark defaults to a fixed percentage
-ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1389},{"room":"W","tick":1931},{"room":"M","tick":2152},{"room":"A","tick":2514},{"room":"B","tick":3243}]
+ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1404},{"room":"W","tick":1946},{"room":"M","tick":2165},{"room":"A","tick":2543},{"room":"B","tick":3274}]
 PASS Full W M A B route demolition
 PASS Continuous load demolition
 PASS Objective cycle without a break
-SUMMARY {"cases":13,"elapsed_ms":48265,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}
+SUMMARY {"cases":13,"elapsed_ms":53401,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}
