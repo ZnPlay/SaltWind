@@ -1,43 +1,43 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+PCK b9a31a1dfff72ff4381db0a8efc237980bcb7640b074a4ff23eee61837309cb1
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: 6dfd4997d710232ee2d700ece1c38eb8aa988af9a603d49933beb0b8180accb8
+Pause pixel files identical at >10s: ad645c7b2f651aeea0c893cff92bedb1cef94beb3c8826ececfab29c18e88493
 Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  18.4 Window bounds (18874371, 1280, 720, 160, 140)
-  33.3 match 1 1 3 True 0 1.0
-  94.1 Focus window 0x1200003 game 0x1200003
-  96.0 Focus window 0x200020 game 0x1200003
-  99.0 Focus window 0x1200003 game 0x1200003
- 100.7 08_pause confirmed
- 112.2 09_pause_10
- 115.9 10_resume confirmed
- 120.2 11_home
- 122.1 exit 0
+  17.3 Window bounds (18874371, 1280, 720, 160, 140)
+  33.8 match 1 1 3 True 0 1.0
+ 105.0 Focus window 0x1200003 game 0x1200003
+ 107.3 Focus window 0x200020 game 0x1200003
+ 112.5 Focus window 0x1200003 game 0x1200003
+ 114.2 08_pause confirmed
+ 125.5 09_pause_10
+ 130.5 10_resume confirmed
+ 135.7 11_home confirmed
+ 138.0 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
 Initial game [180, 162, 158, 177, 174, 154, 185, 147, 173, 169]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Equipment checks
-33.3 primary 1
-57.8 primary_full
-59.9 primary_shot confirmed
-59.9 primary rounds after burst 4
-62.0 reload confirmed
-72.1 reloaded confirmed
-75.2 pistol confirmed
-78.1 pistol_single confirmed
-80.7 pistol_reload confirmed
-83.2 knife confirmed
-84.8 swing
-87.6 reselect_pistol confirmed
-91.0 reselect_primary confirmed
-91.0 verified ammo, reload, interruption, wheel and slots
+33.8 primary 1
+63.8 primary_full
+66.4 primary_shot confirmed
+66.4 primary rounds after burst 4
+69.9 reload confirmed
+80.4 reloaded confirmed
+84.2 pistol confirmed
+87.8 pistol_single confirmed
+90.0 pistol_reload confirmed
+93.3 knife confirmed
+95.1 swing
+98.3 reselect_pistol confirmed
+101.5 reselect_primary confirmed
+101.5 verified ammo, reload, interruption, wheel and slots
 Sight and scoreboard checks
-51.0 03_play confirmed
-54.0 04_ads confirmed
-56.4 04_return confirmed
-93.7 07_tab confirmed
+57.5 03_play confirmed
+60.7 04_ads confirmed
+62.9 04_return confirmed
+104.6 07_tab confirmed

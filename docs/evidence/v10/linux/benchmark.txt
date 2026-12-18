@@ -11,8 +11,8 @@ PASS Continuous load tdm
 PASS Deathmatch load
 PASS Headless timings rejected for demolition
 PASS Benchmark defaults to a fixed percentage
-ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1389},{"room":"W","tick":1931},{"room":"M","tick":2139},{"room":"A","tick":2487},{"room":"B","tick":3247}]
+ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1389},{"room":"W","tick":1931},{"room":"M","tick":2152},{"room":"A","tick":2514},{"room":"B","tick":3243}]
 PASS Full W M A B route demolition
 PASS Continuous load demolition
 PASS Objective cycle without a break
-SUMMARY {"cases":13,"elapsed_ms":28839,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}
+SUMMARY {"cases":13,"elapsed_ms":24970,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}

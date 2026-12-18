@@ -66,4 +66,4 @@ PASS Support hand clears the near plane while racking 2
 PASS Attached wrists, magazine and valid weights for AR-30
 PASS Attached wrists, magazine and valid weights for SR-5
 PASS Attached wrists, magazine and valid weights for P-12
-SUMMARY {"cases":63,"elapsed_ms":1541,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Attached wrists, magazine and valid weights for P-12","map":"whitewell_v2","result":"ok","seed":42001,"suite":"gloves"}
+SUMMARY {"cases":63,"elapsed_ms":802,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Attached wrists, magazine and valid weights for P-12","map":"whitewell_v2","result":"ok","seed":42001,"suite":"gloves"}
