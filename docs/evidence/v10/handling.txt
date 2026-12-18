@@ -1,8 +1,8 @@
 Saltwind 0.10.0 / handling.gd
 Offline, fixed input. No FPS measurement.
 Godot 4.8 stable, Linux OpenGL Compatibility, high, 1280x720 at 60 physics ticks/s.
-Game PCK SHA-256 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
-Recording script SHA-256 d1809c33be4fcf01b656eca6e570db82e0c256dd61c9a4f0c8da66b057aecf6d
+Game PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+Recording script SHA-256 b9714135768ca48d02078918c68696aeed6120cb4f5d97f774e01f128082099b
 Godot Movie Maker with --write-movie, --fixed-fps 60 and --take=0/1/2/3.
 Video trimmed before the action and at the end of each take. Audio cut at the same samples with 15ms fades.
 PCK identical to both release archives. AI controllers disabled for the four staged sequences.
@@ -45,4 +45,4 @@ ACTION tick=191 weapon=SR-5 magazine=4 reserve=15 contacts=1 head=1 target_hp=0/
 END take=3 frame=337 tick=333 contacts=1 head_kills=1 recoil_peak_degrees=1.27399996771957 cues={ 4: 1 } valid=true
 
 H.264 1280x720, 1599 frames at 60 fps, 26.650s. Stereo AAC at 48 kHz.
-MP4 SHA-256 1d1a18b53ea29132a5376d3b245679d0074c1b624fc4238813d74fbcf6434be6
+MP4 SHA-256 7a73630e1830d6216c1c3722ec4ee6892f0fc109454455a87559f6228207c172

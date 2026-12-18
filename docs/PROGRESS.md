@@ -900,3 +900,8 @@
 
 - 相鄰難度交手時，有一場以 25 比 51 結束。額外檢查一開始錯把 50 當成終場比分上限。依[規格第 04 節](../Saltwind-Plan.md)，達到 50 就在該物理步結算，該步的擊敗全部計分。
 - [重播腳本](evidence/v10/last_tick.gd)記錄 Linux 批次第 57 號對局的最後兩個物理步。[重播結果](evidence/v10/last-tick.json)與整場資料逐欄相同。第 8,566 步由 25 比 49 變成 25 比 51，兩名不同對手出局，其中一次是爆頭，結算訊號一次。
+
+### 0.10.0　同一組輸入的新舊動作比較
+
+- [14.8 秒對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4)左側為 0.9.0，右側為 0.10.0。走跑、步槍、手槍和裝置操作皆由[同一腳本](evidence/v10/handling.gd)各自驅動。每版重播 1,282 步。比較[動作時序](evidence/v10/gait-alignment.csv)，起跑、橫移、停步及蹲下的步數相同。兩個角色的位置差異小於 5 mm，沒有調整動作速度。
+- [完整操作](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4)由與玩家包相同的 PCK 輸出。兩片經完整解碼，分別為 888、1,599 幀。逐幀錄製未量測 FPS。[檢查錄音](evidence/v10/play/feedback.txt)找到 7 次命中或擊敗提示，以及步槍、手槍和揮刀的 7 處操作音。普通擊敗第二音為 1,842 Hz，爆頭擊敗為 2,468–2,469 Hz。

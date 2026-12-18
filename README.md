@@ -22,7 +22,7 @@
 
 ![白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v10/mobile-high-hip.jpg)
 
-[觀看換彈、步態、裝置和爆頭示範](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/BALANCE.md)
+[新舊版手勢與步態對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4) · [換彈、裝置和爆頭示範](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/BALANCE.md)
 
 ## 3 分鐘上手
 
@@ -40,6 +40,8 @@
 | K-1 小刀 | — | 55 | 55 | — | 左鍵揮刀，距離 1.85 m 以內，有揮動時間 |
 
 **橘色圓環**和較高的提示音代表子彈擊中頭部。擊敗紀錄、Tab 計分板和結算的「爆頭」只算最後一擊。手槍打頭再補一發身體可擊敗滿血對手，這種情況計為一般擊敗。小刀沒有頭部加成。角色的頭部判定會跟隨轉向和蹲姿，三種畫質都相同。
+
+**跟槍時把準星留在目標上。** 玩家開火時，遊戲會用剛顯示的角色位置檢查射線。無須為子彈飛行時間預留距離。射擊仍會受移動散布、後座力、隊友和掩體影響。
 
 ![SR-5 開鏡，中央紅點與距離分劃線](docs/evidence/v10/mobile-high-sniper-ads.jpg)
 

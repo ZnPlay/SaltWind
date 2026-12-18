@@ -1,0 +1,46 @@
+Saltwind / gait and first-person hand comparison
+Both game packs recorded separately with the same handling.gd, input sequence and scenario marks.
+Godot 4.8 stable on Linux, Compatibility, high detail, 1280x720 Movie Maker at 60 fixed steps/s.
+Script SHA-256 b9714135768ca48d02078918c68696aeed6120cb4f5d97f774e01f128082099b
+Central crops at full pixel size, two 800x720 panels, 4px separator. Cut on the same tick. No retiming.
+Left panel: 0.9.0. Right panel and audio: 0.10.0. Each chapter has 15ms audio fades at its edges.
+This is a scripted animation comparison. AI and hardware performance are evaluated separately.
+0.9.0 PCK SHA-256 ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb
+0.10.0 PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+0.9.0 take 0: BEGIN frame 4, END frame 587, ticks 583
+0.10.0 take 0: BEGIN frame 4, END frame 587, ticks 583
+
+Take 0: all 583 physics ticks checked in an additional headless replay of both packs.
+  All 9 ACTION lines in each original movie log reproduced verbatim in that build.
+  Tick, weapon, magazine, reserve, teammate stance and yaw and staged movement flags agree between builds.
+  player origin: max 3D distance 0.00000 mm, horizontal distance 0.00000 mm.
+  teammate origin: max 3D distance 0.00000 mm, horizontal distance 0.00000 mm.
+  8 movie log checkpoints before the final cut. Maximum teammate position difference in printed coordinates 0.00000 mm.
+0.9.0 take 1: BEGIN frame 4, END frame 293, ticks 289
+0.10.0 take 1: BEGIN frame 4, END frame 293, ticks 289
+
+Take 1: all 289 physics ticks checked in an additional headless replay of both packs.
+  All 5 ACTION lines in each original movie log reproduced verbatim in that build.
+  Tick, weapon, magazine, reserve, teammate stance and yaw and staged movement flags agree between builds.
+  player origin: max 3D distance 0.00000 mm, horizontal distance 0.00000 mm.
+  teammate origin: max 3D distance 4.87408 mm, horizontal distance 0.06104 mm. 3D maximum at tick 140.
+  5 movie log checkpoints before the final cut. Maximum teammate position difference in printed coordinates 1.68277 mm.
+  See gait-alignment.csv for 289 additional tick samples. Both cameras track the actor root with the same offsets.
+  Positions are emergent physics results. No resampling, pose snapping or speed adjustments were applied.
+0.9.0 take 2: BEGIN frame 4, END frame 414, ticks 410
+0.10.0 take 2: BEGIN frame 4, END frame 414, ticks 410
+
+Take 2: all 410 physics ticks checked in an additional headless replay of both packs.
+  All 5 ACTION lines in each original movie log reproduced verbatim in that build.
+  Tick, weapon, magazine, reserve, teammate stance and yaw and staged movement flags agree between builds.
+  player origin: max 3D distance 3.07537 mm, horizontal distance 0.16040 mm. 3D maximum at tick 41.
+  teammate origin: max 3D distance 0.00000 mm, horizontal distance 0.00000 mm.
+  1 movie log checkpoints before the final cut. Maximum teammate position difference in printed coordinates 0.00000 mm.
+
+Chapter 1 走跑、橫移與蹲姿, start 0.000s, take 1, frames [BEGIN+3,BEGIN+288), x [240,1040).
+Chapter 2 步槍換彈, start 4.750s, take 0, frames [BEGIN+109,BEGIN+259), x [240,1040).
+Chapter 3 手槍開火與換彈, start 7.250s, take 0, frames [BEGIN+290,BEGIN+494), x [240,1040).
+Chapter 4 蹲下操作裝置, start 10.650s, take 2, frames [BEGIN+71,BEGIN+320), x [240,1040).
+
+H.264 1600x900, 888 frames at 60 fps, 14.800s. Stereo AAC at 48 kHz.
+MP4 SHA-256 4b5f6eeb026fb22082297158b7d4b1db6c9102d6f13078373b00685a0ba5255d

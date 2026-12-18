@@ -1,5 +1,5 @@
 Saltwind 0.10.0 - audio checks in the published handling.mp4 (AAC decoded and downmixed to mono at 48000 Hz).
-SHA256 1d1a18b53ea29132a5376d3b245679d0074c1b624fc4238813d74fbcf6434be6
+SHA256 7a73630e1830d6216c1c3722ec4ee6892f0fc109454455a87559f6228207c172
 Reference: exported hit and credit WAV resources, linear interpolation to 48000 Hz at 1.00x or 1.34x.
 corr = maximum normalized cross-correlation within -4 to +6 frames of the event in the audio mix.
 control = same window at the other pitch. Require corr > 0.11 and a margin > 0.06 over the control.

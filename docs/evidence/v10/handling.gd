@@ -15,6 +15,9 @@ var cues := {}
 var max_recoil := 0.0
 var last_ammo := -1
 var last_kind := -1
+# Use identical inputs for the 0.9.0 comparison. Its rifle has a single
+# damage value and its scoreboard has no head counters.
+var original: bool = ProjectSettings.get_setting("application/config/version") == "0.9.0"
 
 
 func _initialize() -> void:
@@ -84,16 +87,20 @@ func _run() -> void:
 		if gear.kind != last_kind or gear.ammo != last_ammo or (take == 1 and frame % 60 == 0):
 			print("ACTION tick=", game.tick, " weapon=", Weapons.CODES[gear.kind],
 				" magazine=", gear.ammo, " reserve=", gear.reserve,
-				" contacts=", game.rules.hits[0], " head=", game.rules.head_hits[0],
+				" contacts=", game.rules.hits[0], " head=", _counter(&"head_hits"),
 				" target_hp=", game.actors[5].hp, "/", game.actors[6].hp,
 				" ally=", game.actors[1].position)
 			last_kind = gear.kind
 			last_ammo = gear.ammo
 	var ok := _check(gear)
 	print("END take=", take, " frame=", Engine.get_frames_drawn(), " tick=", game.tick,
-		" contacts=", game.rules.hits[0], " head_kills=", game.rules.headshots[0],
+		" contacts=", game.rules.hits[0], " head_kills=", _counter(&"headshots"),
 		" recoil_peak_degrees=", max_recoil, " cues=", cues, " valid=", ok)
 	main._quit(0 if ok else 4)
+
+
+func _counter(field: StringName) -> int:
+	return 0 if original else game.rules.get(field)[0]
 
 
 func _check(gear: Loadout) -> bool:
@@ -102,15 +109,20 @@ func _check(gear: Loadout) -> bool:
 	if take == 1:
 		var ally := game.actors[1]
 		return ally.position.z < 36.0 and ally.position.x > 48.0 and ally.crouched
-	if game.actors[5].hp > 0 or max_recoil <= 0:
+	if max_recoil <= 0:
+		return false
+	var expected_hp := 75 if original and take == 0 else 0
+	if game.actors[5].hp != expected_hp:
 		return false
 	if take == 0:
-		return game.actors[6].hp == 0 and gear.kind == Weapons.Kind.KNIFE and game.rules.headshots[0] >= 1 \
+		var hit := game.rules.hits[0] == 4 if original else _counter(&"headshots") >= 1
+		return hit and game.actors[6].hp == 0 and gear.kind == Weapons.Kind.KNIFE \
 			and gear.magazines[0] == 30 and gear.reserves[0] == 89 and gear.magazines[2] == 12 \
 			and gear.reserves[2] == 45 and cues.get(Loadout.Cue.SLASH, 0) == 1
 	if take == 2:
-		return game.demolition.site == 1 and game.demolition.activated_by == 0
-	return game.rules.headshots[0] == 1 and gear.ammo == 4 and gear.reserve == 15
+		return game.demolition.site == 1 and game.demolition.activated_by == 0 and game.rules.hits[0] > 0
+	var counted := game.rules.hits[0] == 1 if original else _counter(&"headshots") == 1
+	return counted and gear.ammo == 4 and gear.reserve == 15
 
 
 func drive(match_game: MatchController) -> ActorCommand:
