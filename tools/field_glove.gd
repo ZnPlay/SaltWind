@@ -260,8 +260,10 @@ func _thumb_curve() -> PackedVector3Array:
 			return PackedVector3Array([Vector3(-38,42,53), Vector3(-25,48,53), Vector3(-10,44,51),
 				Vector3(4,44,47), Vector3(17,42,42), Vector3(27,40,33), Vector3(31,39,27)])
 		"Device":
-			return PackedVector3Array([Vector3(-44,41,51), Vector3(-43,46,42), Vector3(-39,51,33),
-				Vector3(-35,60,27), Vector3(-30,70,24), Vector3(-26,78,21), Vector3(-23,82,18)])
+			# Clear the web before curling over the top corner. The terminal
+			# stays in the same place, as do the fingertip and thumb pad.
+			return PackedVector3Array([Vector3(-44,43,51), Vector3(-43,51,42), Vector3(-39,57,33),
+				Vector3(-35,64,27), Vector3(-30,71,24), Vector3(-26,78,21), Vector3(-23,82,18)])
 		"Relax":
 			return PackedVector3Array([Vector3(-38,40,53), Vector3(-25,49,51), Vector3(-11,57,46),
 				Vector3(1,63,37), Vector3(10,66,25), Vector3(16,67,13), Vector3(18,66,6)])

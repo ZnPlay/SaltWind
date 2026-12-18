@@ -30,6 +30,9 @@ func run() -> bool:
 			var poses := glove.surface_get_blend_shape_arrays(0)
 			for k in poses.size():
 				check(_oriented(poses[k], indices), label + " " + str(glove.get_blend_shape_name(k)))
+			if hand.left:
+				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+					label + " device thumb clears the palm")
 			if i == 1:
 				var nearest := INF
 				for p: Vector3 in poses[3][Mesh.ARRAY_VERTEX]:
@@ -71,6 +74,36 @@ func _oriented(arrays: Array, indices: PackedInt32Array) -> bool:
 		var face := (p[c] - p[a]).cross(p[b] - p[a])
 		if not face.is_finite() or face.dot(n[a] + n[b] + n[c]) <= 0.0:
 			return false
+	return true
+
+
+# The glove pattern places the thumb beyond the first 45 mm on its
+# positive Y axis. Omit the saddle where thumb and palm share edges.
+func _web_clear(p: PackedVector3Array, index: PackedInt32Array, uv: PackedVector2Array) -> bool:
+	# Work in millimetres for the segment queries.
+	var thumb := PackedVector3Array()
+	var palm := PackedVector3Array()
+	for i in range(0, index.size(), 3):
+		var ids := Vector3i(index[i], index[i+1], index[i+2])
+		var thumb_vertices := 0
+		for j in 3:
+			if uv[ids[j]].y * 224.0 - 72.0 > 45.1:
+				thumb_vertices += 1
+		if thumb_vertices in [1, 2]:
+			continue
+		var points := thumb if thumb_vertices == 3 else palm
+		for j in 3:
+			points.append(p[ids[j]] * 1000)
+	if thumb.is_empty() or palm.is_empty():
+		return false
+	var mesh := TriangleMesh.new()
+	if not mesh.create_from_faces(thumb):
+		return false
+	for k in range(0, palm.size(), 3):
+		for j in 3:
+			var contact := mesh.intersect_segment(palm[k+j], palm[k+(j+1) % 3])
+			if not contact.is_empty():
+				return false
 	return true
 
 
