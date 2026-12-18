@@ -986,3 +986,10 @@
 
 - Wine 10 下各跑一輪連續死鬥與爆破。[8 場死鬥](evidence/v10/play/round-tdm.txt)和[7 場爆破](evidence/v10/play/round-demo.txt)每場都能結算和再戰。Tab 長按測試再維持 75.22 秒，15 次讀到計分板。兩輪沒有按鍵佇列訊息，回到首頁退出碼均為 0。背景模擬在操作檢查後已恢復原 CPU 分配。
 - [結算時鐘](evidence/v10/play/scorecards.jpg)合計為 23 分 53 秒和 26 分 39 秒。外部測試程序記錄對局內分別經過 1,863.1 秒和 2,015.5 秒，含擷取畫面和等待。兩者分列，均未計為原生實機通過。
+
+### 0.10.0　掩體轉角修正後的標準對局
+
+- 最終遊戲邏輯的對局簽章為 `3def2882a12d8db88c90aca830b2725f3ca07b948bcbb2cc791ea3f091a55fd0`。[Linux 重新模擬 288 場](evidence/v10/matches-linux.jsonl)，沒有沿用上一批的結算。與修正前逐欄比較，只有簽章改變。死鬥 CT／T 各贏 71／73 場，爆破各贏 70／74 場，六組相鄰難度隊伍都通過原規格。
+- 再次核對[最後一步兩次擊敗](evidence/v10/last-tick.json)、[五次路徑重查和裝置啟動後同歸於盡](evidence/v10/paths.jsonl)。每場均符合新批次結算。21、159、180 號三場重查後的位移均超過 0.7 m，花費 8 至 12 步，沒有更換目標。
+- [Wine 10 中的 Windows x64 版 Godot](evidence/v10/matches-windows-wine.jsonl)獨立重跑 36 批、每批八場。兩個環境的 [288 場逐欄比較](evidence/v10/cross-platform.txt)全部相同。兩份 JSONL 的 SHA-256 均為 `67457cb02f33e0d59767e17a24ce6bc2e7f2e0c333a5d571fe25e56161482b4f`。這是 288 組情境的重複驗證，沒有加總場數。
+- [單方進階](evidence/v10/squad-pairs.jsonl)和[雙方同配置](evidence/v10/squad-controls.jsonl)各重跑 80 場。各場全部欄位與轉角修正前相同。當 T 使用進階配置時，加入協作後困難 CT 從 4 勝增至 7 勝，專家 CT 從 4 勝增至 10 勝，各組皆 20 場。詳見[戰術比較](BALANCE.md#槍法相同時戰術帶來多少差異)。

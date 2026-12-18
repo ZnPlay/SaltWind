@@ -1,5 +1,5 @@
-Linux x86_64 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 1459c0890c400e53dd22fb11a151d64fb20f811c6856ef93aecd8a42db81719c
-Signature c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db
+Linux x86_64 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 67457cb02f33e0d59767e17a24ce6bc2e7f2e0c333a5d571fe25e56161482b4f
+Signature 3def2882a12d8db88c90aca830b2725f3ca07b948bcbb2cc791ea3f091a55fd0
 16 combinations x 3 games and 120 paired swaps x 2 games
 Deathmatch 144 games, winners (CT, T, draw): 71 73 0
 Last tick min / median / max 6341 7924.0 10551
@@ -20,8 +20,8 @@ Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
 Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
 Rotations 33
 
-Windows x64 editor in Wine 10 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 1459c0890c400e53dd22fb11a151d64fb20f811c6856ef93aecd8a42db81719c
-Signature c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db
+Windows x64 editor in Wine 10 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 67457cb02f33e0d59767e17a24ce6bc2e7f2e0c333a5d571fe25e56161482b4f
+Signature 3def2882a12d8db88c90aca830b2725f3ca07b948bcbb2cc791ea3f091a55fd0
 16 combinations x 3 games and 120 paired swaps x 2 games
 Deathmatch 144 games, winners (CT, T, draw): 71 73 0
 Last tick min / median / max 6341 7924.0 10551
