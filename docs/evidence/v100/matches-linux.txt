@@ -1,0 +1,15 @@
+mode=0 higher_level=1 CT=20 T=20 draws=0 points=40.0/40 goal=24
+mode=0 higher_level=2 CT=20 T=20 draws=0 points=40.0/40 goal=24
+mode=0 higher_level=3 CT=20 T=20 draws=0 points=40.0/40 goal=24
+mode=1 higher_level=1 CT=20 T=20 draws=0 points=40.0/40 goal=24
+mode=1 higher_level=2 CT=20 T=20 draws=0 points=40.0/40 goal=24
+mode=1 higher_level=3 CT=20 T=20 draws=0 points=40.0/40 goal=24
+Verified 16 combinations over 48 matches and 120 side-swapped pairs.
+activations 565
+disarms 206
+rotations 33
+repaths 5
+replans 0
+expired_tasks 0
+recovery 0
+expanded 0

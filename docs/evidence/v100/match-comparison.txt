@@ -1,0 +1,43 @@
+linux: 288/288 identical v0.10.0 match records after removing the signature field.
+  SHA-256 of original JSONL: 51ee8bed3f0fb45c2d421f35c0150b25c83350bd7ed5017aa8062fefd1d26aff
+  SHA-256 of compact sorted UTF-8 JSON array without signatures: 26f5a133440b25acdfd64ae20c1b92db35198ad6b98110fc017b6a14557d28a2
+  shots: 162025
+  hits: 60392
+  head_hits: 6075
+  headshots: 6075
+  kills: 17233
+  tick: 2333597
+  activations: 565
+  disarms: 206
+  rotations: 33
+  handoffs: 1551
+  repaths: 5
+  replans: 0
+  expired_tasks: 0
+  expanded: 0
+  recovery: 0
+  Demolition rounds: 818
+  Site A: 271 activations, 100 disarms
+  Site B: 294 activations, 106 disarms
+windows-wine: 288/288 identical v0.10.0 match records after removing the signature field.
+  SHA-256 of original JSONL: 51ee8bed3f0fb45c2d421f35c0150b25c83350bd7ed5017aa8062fefd1d26aff
+  SHA-256 of compact sorted UTF-8 JSON array without signatures: 26f5a133440b25acdfd64ae20c1b92db35198ad6b98110fc017b6a14557d28a2
+  shots: 162025
+  hits: 60392
+  head_hits: 6075
+  headshots: 6075
+  kills: 17233
+  tick: 2333597
+  activations: 565
+  disarms: 206
+  rotations: 33
+  handoffs: 1551
+  repaths: 5
+  replans: 0
+  expired_tasks: 0
+  expanded: 0
+  recovery: 0
+  Demolition rounds: 818
+  Site A: 271 activations, 100 disarms
+  Site B: 294 activations, 106 disarms
+Cross-editor comparison (Linux, Windows on Wine): all 288 parsed records identical, including signatures.
