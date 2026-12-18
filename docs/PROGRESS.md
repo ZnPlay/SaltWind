@@ -910,3 +910,8 @@
 
 - 在 Wine 10 重跑 Windows x64 玩家包。Vulkan [死鬥 9 場](evidence/v10/play/round-tdm.txt)，OpenGL [爆破 7 場](evidence/v10/play/round-demo.txt)，各按再戰 9 次和 7 次。能回首頁、退出，兩次退出碼 0。[16 場結算](evidence/v10/play/scorecards.jpg)顯示遊戲內分別累計 26 分 33 秒及 23 分 55 秒。測試程序在對局中累計 1,820.4 秒和 1,815.5 秒，含畫面擷取和等待。
 - [第一次死鬥與重跑](evidence/v10/play/held-scoreboard.txt)保留兩輪。高負載時曾出現 2,090 筆按鍵佇列訊息，該輪失敗。限制背景模擬的 CPU 分配後，同一玩家包重跑沒有佇列訊息，長按 Tab 另外 75.76 秒的 15 次取樣均成功。模擬程序已恢復原分配。另有 [Wine 退出異常](evidence/v10/play/wine-shutdown.txt)。正式的 Windows 與 macOS 原生驗收維持待驗。
+
+### 0.10.0　Linux 標準對局
+
+- [288 場逐場紀錄](evidence/v10/matches-linux.jsonl)包括 16 種對戰設定各 3 場與 120 對交換陣營測試。每場十人，只結算一次。死鬥 144 場、爆破 144 場（818 回合）。A 點啟動 271 次、解除 100 次，B 點啟動 294 次、解除 106 次。
+- [相鄰難度](BALANCE.md#相鄰難度交手)與上一版都由高一級全勝。中等對困難的爆破 0 比 5 從 29 降到 19 場，簡單對中等則從 25 增至 29 場。這批全 Bot 測試通過原先每組 24 分門檻，仍須收集真人體感。
