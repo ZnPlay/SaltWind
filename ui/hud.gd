@@ -3,7 +3,18 @@ extends Control
 
 const SHADOW := Color("0b1016b9")
 const LIGHT := Color("f6f6f2")
+# Rasterize the two recurring symbols once per display scale. All four
+# teammates reuse the same textures, including on Retina displays.
+const DOT := """<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+<circle cx="6" cy="6" r="4.8" fill="#%s"/>
+<circle cx="6" cy="6" r="3.4" fill="#%s"/></svg>"""
+const CHEVRON := """<svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14">
+<path d="M4 4L10 8L16 4" fill="none" stroke="#%s" stroke-opacity="0.725" stroke-width="6"/>
+<path d="M4 4L10 8L16 4" fill="none" stroke="#%s" stroke-width="3"/></svg>"""
 var game: MatchController
+var _optic := Control.new()
+var _ally_dot: DPITexture
+var _ally_arrow: DPITexture
 var _loading_image: Texture2D
 var _map_surface: ImageTexture
 var _cached_zone := ""
@@ -14,9 +25,21 @@ var _last_view := -1
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# Keep the scope's fixed rings and tick marks behind the live HUD.
+	# CanvasItem reuses them until the scope is shown again or resized.
+	_optic.hide()
+	_optic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_optic.show_behind_parent = true
+	_optic.draw.connect(_scope)
+	SwUI.fill(self, _optic)
+	var color := _color(game.team).to_html(false)
+	_ally_dot = DPITexture.create_from_string(DOT % [SwUI.INK.to_html(false), color])
+	_ally_arrow = DPITexture.create_from_string(CHEVRON % [SHADOW.to_html(false), color])
 
 
 func _process(_delta: float) -> void:
+	_optic.visible = is_instance_valid(game) and game.phase != MatchController.Phase.LOADING \
+		and game.player.hp > 0 and game.player.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85
 	queue_redraw()
 
 
@@ -46,8 +69,6 @@ func _draw() -> void:
 		return
 	_loading_image = null
 	var actor := game.player
-	if actor.hp > 0 and actor.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85:
-		_scope(mid)
 	if game.rules:
 		_top(mid.x)
 		_map()
@@ -117,7 +138,6 @@ func _vitals(actor: SaltActor) -> void:
 	var gear := actor.weapon
 	var kind := gear.kind
 	draw_rect(Rect2(right, Vector2(248, 59)), SHADOW)
-	var key := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[gear.slot]])
 	_label(Weapons.CODES[kind], right + Vector2(14, 36), 23, SwUI.MUTE, SwUI.NUM, false)
 	_label(Weapons.NAMES[kind], right + Vector2(78, 35), 16, LIGHT, SwUI.FONT, false)
 	if kind == Weapons.Kind.KNIFE:
@@ -132,6 +152,7 @@ func _vitals(actor: SaltActor) -> void:
 			draw_rect(Rect2(right + Vector2(14 + i * width, 49), Vector2(width - 1.6, 3)),
 				SwUI.GOLD if i < gear.ammo else SwUI.LINE)
 	if game.phase == MatchController.Phase.READY or gear.draw_left:
+		var key := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[gear.slot]])
 		var names := [Weapons.NAMES[gear.primary], "手槍", "小刀"]
 		for i in 3:
 			var k := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[i]])
@@ -204,26 +225,26 @@ func _crosshair(mid: Vector2) -> void:
 
 # One projection for the world and the optical reticle. The opaque surround
 # masks the view model without a second viewport or an extra 3D scene pass.
-func _scope(mid: Vector2) -> void:
+func _scope() -> void:
+	var mid := _optic.size * 0.5
 	var r := minf(mid.x, mid.y) * 0.88
 	var edge := mid.length() - r + 3.0
-	draw_arc(mid, r + edge * 0.5, 0.0, TAU, 128, Color("080a0c"), edge, true)
+	_optic.draw_arc(mid, r + edge * 0.5, 0.0, TAU, 128, Color("080a0c"), edge, true)
 	for i in 6:
-		draw_arc(mid, r - i * 4.0, 0.0, TAU, 128, Color(0.01, 0.02, 0.03, 0.65 - i * 0.11), 5.0)
-	draw_arc(mid, r + 4, 0, TAU, 128, Color("404346"), 1.6, true)
-	draw_arc(mid, r + 9, 0, TAU, 128, Color("25292c"), 3.0, true)
+		_optic.draw_arc(mid, r - i * 4.0, 0.0, TAU, 128, Color(0.01, 0.02, 0.03, 0.65 - i * 0.11), 5.0)
+	_optic.draw_arc(mid, r + 4, 0, TAU, 128, Color("404346"), 1.6, true)
+	_optic.draw_arc(mid, r + 9, 0, TAU, 128, Color("25292c"), 3.0, true)
 	var ink := Color("101214")
 	for i in 4:
 		var d := Vector2.from_angle(PI * 0.5 * i)
-		draw_line(mid + d * 4, mid + d * r, ink, 1.4, true)
+		_optic.draw_line(mid + d * 4, mid + d * r, ink, 1.4, true)
 		if i != 3:
-			draw_line(mid + d * r * 0.43, mid + d * r, ink, 5.5, true)
+			_optic.draw_line(mid + d * r * 0.43, mid + d * r, ink, 5.5, true)
 		for j in range(1, 8):
 			var tick := mid + d * j * r * 0.05
 			var half := d.orthogonal() * (5.0 if j % 2 == 0 else 2.5)
-			draw_line(tick - half, tick + half, ink, 1.5, true)
-	draw_circle(mid, 2, Color("be2814"), true, -1, true)
-
+			_optic.draw_line(tick - half, tick + half, ink, 1.5, true)
+	_optic.draw_circle(mid, 2, Color("be2814"), true, -1, true)
 
 
 func _top(x: float) -> void:
@@ -294,8 +315,7 @@ func _map() -> void:
 			draw_colored_polygon(PackedVector2Array([pos + ahead * 9, pos - ahead * 6 + right * 6,
 				pos - ahead * 3, pos - ahead * 6 - right * 6]), SwUI.GOLD)
 		else:
-			draw_circle(pos, 4.8, SwUI.INK, true, -1, true)
-			draw_circle(pos, 3.4, _color(unit.team), true, -1, true)
+			draw_texture_rect(_ally_dot, Rect2(pos - Vector2(6, 6), Vector2(12, 12)), false)
 	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6 or _last_view != game.watching:
 		_last_view = game.watching
 		_cached_zone = layout.location(game.view_actor().position)
@@ -320,9 +340,7 @@ func _team_markers() -> void:
 		var p := game.camera.unproject_position(world)
 		if not Rect2(Vector2.ZERO, size).has_point(p) or p.distance_to(size * 0.5) < 28.0:
 			continue
-		var points := PackedVector2Array([p + Vector2(-6, -3), p + Vector2(0, 1), p + Vector2(6, -3)])
-		draw_polyline(points, SHADOW, 6, true)
-		draw_polyline(points, _color(unit.team), 3.0, true)
+		draw_texture_rect(_ally_arrow, Rect2(p - Vector2(10, 7), Vector2(20, 14)), false)
 
 
 func _feed() -> void:

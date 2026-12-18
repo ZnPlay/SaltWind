@@ -42,9 +42,26 @@ func run() -> bool:
 		_rack(view, actor, tier)
 		_clear_hands(view, actor, tier)
 	_reload(view, actor)
+	_scope(view, actor)
 	view.free()
 	actor.free()
 	return true
+
+
+func _scope(view: FieldView, actor: SaltActor) -> void:
+	var rifle := actor.weapon
+	rifle.primary = Weapons.Kind.SNIPER
+	rifle.reset(42)
+	view.update_view(actor, 1.0, DT)
+	view.kick = 1.0
+	rifle.delays[rifle.kind] = Weapons.INTERVAL[rifle.kind] - 28
+	view.update_view(actor, 1.0, 0.2)
+	check(not view.lens.visible and not view.primary.visible and not view.support.visible and view.kick == 0.0,
+		"Scope hides the mesh without freezing recoil")
+	view.update_view(actor, 0.84, DT)
+	check(view.lens.visible and view.primary.visible and view.support.visible and not view.flash.visible
+		and is_equal_approx(view.action.position.z, 0.054) and view.primary.get_blend_shape_value(1) > 0.9,
+		"Exit the scope at the current bolt and hand positions")
 
 
 func _closed(indices: PackedInt32Array, count: int) -> bool:
@@ -160,6 +177,16 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 				valid = valid and total <= 1.00001 and part.sleeve.transform.is_finite()
 				valid = valid and part.sleeve.position.distance_to(part.transform * wrist) < 0.001
 		check(valid and grab != Vector3.ZERO, "Attached wrists, magazine and valid weights for " + Weapons.CODES[kind])
+		gear.reload_left = 0
+		view.update_view(actor, 0.0, 0.0)
+		var grip := view.support.transform
+		gear.reload_left = roundi(duration * 0.56)
+		view.update_view(actor, 0.0, 0.0)
+		var removed := view.magazine.position.length() > 0.1
+		gear.reload_left = 0
+		view.update_view(actor, 0.0, 0.0)
+		check(removed and view.magazine.position == Vector3.ZERO and view.support.transform.is_equal_approx(grip),
+			"Interruption restores the same magazine and grip for " + Weapons.CODES[kind])
 
 
 # The support hand changes shape and rotates in the same frame. Check the

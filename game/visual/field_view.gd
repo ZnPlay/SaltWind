@@ -157,6 +157,11 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	if flash.visible:
 		flash.rotation.z += 1.47
 		flash.scale = Vector3.ONE * (0.69 if pistol else 1.0)
+	# Looking through the scope hides both hands and the bolt. The muzzle still follows
+	# the interpolated lens, and drawing the hands again uses the live cooldown.
+	if scoped and gear.reload_left == 0:
+		kick = move_toward(kick, 0.0, dt * 11.0)
+		return
 	var t := 0.0
 	if gear.reload_left > 0:
 		t = 1.0 - float(gear.reload_left) / Weapons.RELOAD[_kind]
@@ -193,6 +198,17 @@ func _firing_hand(pistol: bool, bolt_hand: float) -> void:
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
+	var rest := Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
+	if pistol:
+		# Wrap the support palm over the curled fingers of the firing hand.
+		rest = Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
+	var neutral := FieldHand.BRACE if pistol else Vector4.ZERO
+	if t == 0.0:
+		# Also restore a magazine left partway out by an interrupted reload.
+		if magazine.position != Vector3.ZERO:
+			magazine.position = Vector3.ZERO
+		support.pose(lens.transform * rest, neutral)
+		return
 	var tilt := smoothstep(0, 0.21, t) - smoothstep(0.81, 1, t)
 	var exchange := smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
 	lens.position += Vector3(-0.007, 0.059, -0.039) * tilt
@@ -206,11 +222,6 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 	# Pull straight down before sweeping the old magazine out of frame.
 	var pull := Vector3(0, -0.175, 0.044 if pistol else -0.021)
 	magazine.position = pull * exchange + Vector3(-0.094, -0.171, 0.148) * out
-	var rest := Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
-	if pistol:
-		# Wrap the support palm over the curled fingers of the firing hand.
-		rest = Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
-	var neutral := FieldHand.BRACE if pistol else Vector4.ZERO
 	var bottom := Vector3(0, -0.163 if sniper else -0.191, -0.078 if sniper else -0.067)
 	var grab := Transform3D(Basis(Vector3.RIGHT, -0.26 if pistol else 0.115),
 		(Vector3(0, -0.213, 0.069) if pistol else bottom) + magazine.position)
