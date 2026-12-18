@@ -1,6 +1,6 @@
 Release ZIP executable SHA-256
 Saltwind.exe 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
-Saltwind e2e81976346241ca58d8763af0dc602d73a82b0c43351b7f23407eef7bf916b9
+Saltwind 4c74b2d14244d885718cccb6f7784f0947de1109879322a88b2942506d18766a
 Windows x64 direct PE imports (case insensitive) 31
 advapi32.dll api-ms-win-core-processthreads-l1-1-0.dll api-ms-win-core-registry-l1-1-0.dll api-ms-win-core-synch-l1-2-0.dll api-ms-win-core-winrt-string-l1-1-0.dll api-ms-win-security-base-l1-1-0.dll api-ms-win-security-lsalookup-l2-1-0.dll avrt.dll bcrypt.dll combase.dll crypt32.dll dwmapi.dll dwrite.dll dxgi.dll gdi32.dll hid.dll imm32.dll iphlpapi.dll kernel32.dll msvcrt.dll ntdll.dll ole32.dll oleaut32.dll shcore.dll shell32.dll shlwapi.dll uiautomationcore.dll user32.dll winmm.dll ws2_32.dll wsock32.dll
 macOS arm64

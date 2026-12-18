@@ -15,4 +15,4 @@ ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tic
 PASS Full W M A B route demolition
 PASS Continuous load demolition
 PASS Objective cycle without a break
-SUMMARY {"cases":13,"elapsed_ms":56597,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}
+SUMMARY {"cases":13,"elapsed_ms":35258,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}

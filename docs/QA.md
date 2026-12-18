@@ -96,7 +96,7 @@
 
 ## Godot 4.8 回歸測試
 
-使用 4.8.stable.official.6b1d9928d Standard、GodotPhysics3D、白井市集 v2。Linux x86_64 編輯器與 Windows x64 編輯器各執行 20 組正向測試，各 **717 項通過**。同一組在兩邊的檢查名稱、順序、數量均一致。測試機為 Debian 13 x86_64、4 vCPU、16 GiB，Windows 程式以 Wine 10 執行，專案路徑包含中文及空白。所有 Linux 和 Wine 渲染皆為 CPU 軟體渲染。
+使用 4.8.stable.official.6b1d9928d Standard、GodotPhysics3D、白井市集 v2。Linux x86_64 編輯器與 Windows x64 編輯器各執行 20 組正向測試，各 **723 項通過**。同一組在兩邊的檢查名稱、順序、數量均一致。測試機為 Debian 13 x86_64、4 vCPU、16 GiB，Windows 程式以 Wine 10 執行，專案路徑包含中文及空白。所有 Linux 和 Wine 渲染皆為 CPU 軟體渲染。
 
 | 涵蓋範圍 | 每個編輯器的檢查數 | Linux 紀錄 | Windows 編輯器，Wine |
 |---|---:|---|---|
@@ -104,13 +104,14 @@
 | 移動一致性 | 2 × 3 | [30](evidence/v10/linux/movement-30.txt)、[60](evidence/v10/linux/movement-60.txt)、[120](evidence/v10/linux/movement-120.txt) | [30](evidence/v10/win-wine/movement-30.txt)、[60](evidence/v10/win-wine/movement-60.txt)、[120](evidence/v10/win-wine/movement-120.txt) |
 | 射擊、瞄準及爆頭 | 45 ＋ 38 ＋ 41 | [weapons](evidence/v10/linux/weapons.txt)、[ads](evidence/v10/linux/ads.txt)、[headshots](evidence/v10/linux/headshots.txt) | [weapons](evidence/v10/win-wine/weapons.txt)、[ads](evidence/v10/win-wine/ads.txt)、[headshots](evidence/v10/win-wine/headshots.txt) |
 | 手套、骨架、畫質與街景 | 75 ＋ 130 | [gloves](evidence/v10/linux/gloves.txt)、[presentation](evidence/v10/linux/presentation.txt) | [gloves](evidence/v10/win-wine/gloves.txt)、[presentation](evidence/v10/win-wine/presentation.txt) |
-| 地形、動線與避讓 | 69 ＋ 13 | [navigation](evidence/v10/linux/navigation.txt)、[obstruction](evidence/v10/linux/obstruction.txt) | [navigation](evidence/v10/win-wine/navigation.txt)、[obstruction](evidence/v10/win-wine/obstruction.txt) |
+| 地形、動線與避讓 | 69 ＋ 19 | [navigation](evidence/v10/linux/navigation.txt)、[obstruction](evidence/v10/linux/obstruction.txt) | [navigation](evidence/v10/win-wine/navigation.txt)、[obstruction](evidence/v10/win-wine/obstruction.txt) |
 | 感知、反應與協作 | 32 ＋ 61 | [bots](evidence/v10/linux/bots.txt)、[tactics](evidence/v10/linux/tactics.txt) | [bots](evidence/v10/win-wine/bots.txt)、[tactics](evidence/v10/win-wine/tactics.txt) |
 | 勝負、目標及時間 | 37 ＋ 62 ＋ 4 ＋ 8 | [rules](evidence/v10/linux/rules.txt)、[demolition](evidence/v10/linux/demolition.txt)、[clock](evidence/v10/linux/clock.txt)、[rounds](evidence/v10/linux/rounds.txt) | [rules](evidence/v10/win-wine/rules.txt)、[demolition](evidence/v10/win-wine/demolition.txt)、[clock](evidence/v10/win-wine/clock.txt)、[rounds](evidence/v10/win-wine/rounds.txt) |
 | 場景切換與量測工具 | 3 ＋ 13 | [transitions](evidence/v10/linux/transitions.txt)、[benchmark](evidence/v10/linux/benchmark.txt) | [transitions](evidence/v10/win-wine/transitions.txt)、[benchmark](evidence/v10/win-wine/benchmark.txt) |
 
-- [測試總表](evidence/v10/checks.txt)另列刻意失敗的退出碼。`self_fail` 為 1、`self_empty` 為 3、`invalid` 為 2、`self_timeout` 為 124，全部符合預期。這四組不列入 717 項。
-- **移動和避讓**　30、60、120 三種幀率上限的 300 個物理步位移均為 27.500050 m。出生出口逐一排列阻擋者，初測有一例擠在角落，碰撞只回報地面。增加停滯時的短距離探測，沿用原本的側移流程。相同六秒期限下，兩邊各 1,824／1,824 通過，最慢 160 步（2.67 秒），沒有停滯重試。
+- [測試總表](evidence/v10/checks.txt)另列刻意失敗的退出碼。`self_fail` 為 1、`self_empty` 為 3、`invalid` 為 2、`self_timeout` 為 124，全部符合預期。這四組不列入 723 項。
+- **移動和避讓**　30、60、120 三種幀率上限的 300 個物理步位移均為 27.500050 m。出生出口逐一排列阻擋者，初測有一例擠在角落，碰撞只回報地面。增加停滯時的短距離探測，沿用原本的側移流程。相同六秒期限下，兩邊各 1,824／1,824 通過，最慢 175 步（2.92 秒），沒有停滯重試。
+- **離開箱角**　[種子 44004 的實際接觸位置](evidence/v10/corner.txt)在六組地面掩體的 24 個角落重播。每角使用七個細微偏移、八種方向或阻擋情境、三種速度，分立即起步與先停步兩種。開放方向需在十步內走出至少八步的距離，容許 1 mm 誤差。逐步檢查有無超速、進入牆體或穿過隊友。修正前 Linux 有 5,347／8,064 組通過，修正後 Linux 及 Wine 下的 Windows 各 8,064／8,064。這些排列分六項計入測試總表。
 - **難度**　各 100 次首次可見事件，簡單、中等、困難、專家反應延遲中位數分別為 38、25、17、11 個物理步。另檢查無法透牆追蹤、通報延遲與失效、換彈與副武器、遠距離點射間隔、CT 無法提前得知選點。見[實際走位](BALANCE.md#戰術在對局中如何運作)。
 - **生命週期**　20 次場景切換後各回到 23 個節點。暖機後靜態記憶體差值小於 2 MiB。`benchmark` 檢驗量測路線、計時和統計功能，沒有執行參考機 FPS 驗收。
 
@@ -135,9 +136,9 @@
 
 | 0.10.0 檔案 | SHA-256 |
 |---|---|
-| Saltwind-Windows-x64.zip | `408c6c12db98c4235aebb6a773d3c655e1109063615274cbe24a5ed89d9061d8` |
-| Saltwind-macOS-Universal.zip | `2eb1c4d73b8f5b9e8d5d01ca21c4494f33643cdd047eb89ed751157c78f24ce2` |
-| 兩包的 Saltwind.pck | `89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165` |
+| Saltwind-Windows-x64.zip | `00f3f086d8dec17642a9fa641ad054140f32e9ccbe6970c2b8275208a9215213` |
+| Saltwind-macOS-Universal.zip | `f6997b30fe14db2554a78091bf3252c68c94f779ab73ac98d2dccd226a9bf5ad` |
+| 兩包的 Saltwind.pck | `ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94` |
 
 解壓後比對 PCK 的 [275 個檔案](evidence/v10/packages/pck-files.txt)，逐項雜湊和完整 PCK 相同。[封包檢查](evidence/v10/packages/packages.txt)包含 ZIP 路徑、長度、Windows x64、macOS 13+ 的 arm64 和 x86_64。逐頁比對兩個架構的 ad hoc 簽章與三個 CodeResources 資源。[靜態相依項](evidence/v10/packages/deps.txt)只涵蓋直接載入項，沒有驗證作業系統安全政策或真機驅動。
 

@@ -1,12 +1,12 @@
-linux 20 runs, 717 passing checks and 4 expected nonzero runs verified.
-MOVE cap=120 frames=458 wall=4.811s ticks=300 distance=27.500050m
-MOVE cap=30 frames=143 wall=4.787s ticks=300 distance=27.500050m
-MOVE cap=60 frames=263 wall=4.785s ticks=300 distance=27.500050m
+linux 20 runs, 723 passing checks and 4 expected nonzero runs verified.
+MOVE cap=120 frames=579 wall=4.853s ticks=300 distance=27.500050m
+MOVE cap=30 frames=148 wall=4.870s ticks=300 distance=27.500050m
+MOVE cap=60 frames=293 wall=4.867s ticks=300 distance=27.500050m
 
-win-wine 20 runs, 717 passing checks and 4 expected nonzero runs verified.
-MOVE cap=120 frames=509 wall=4.777s ticks=300 distance=27.500050m
-MOVE cap=30 frames=145 wall=4.809s ticks=300 distance=27.500050m
-MOVE cap=60 frames=277 wall=4.775s ticks=300 distance=27.500050m
+win-wine 20 runs, 723 passing checks and 4 expected nonzero runs verified.
+MOVE cap=120 frames=569 wall=4.789s ticks=300 distance=27.500050m
+MOVE cap=30 frames=146 wall=4.804s ticks=300 distance=27.500050m
+MOVE cap=60 frames=289 wall=4.790s ticks=300 distance=27.500050m
 
 All positive check names in identical order within each respective suite.
 Suite                         Checks
@@ -22,7 +22,7 @@ movement-120                  2
 movement-30                   2
 movement-60                   2
 navigation                    69
-obstruction                   13
+obstruction                   19
 presentation                  130
 rounds                        8
 rules                         37

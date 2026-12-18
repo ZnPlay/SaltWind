@@ -41,4 +41,4 @@ PASS Control rays distinguish the poses
 PASS Local fire uses the displayed eye and pose exactly once
 PASS Live colliders restored before damage and bot response
 PASS Both lethal shots resolve in the same tick
-SUMMARY {"cases":41,"elapsed_ms":7012,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Both lethal shots resolve in the same tick","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}
+SUMMARY {"cases":41,"elapsed_ms":1354,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Both lethal shots resolve in the same tick","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}
