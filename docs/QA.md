@@ -114,6 +114,21 @@
 - **難度**　各 100 次首次可見事件，簡單、中等、困難、專家反應延遲中位數分別為 38、25、17、11 個物理步。另檢查無法透牆追蹤、通報延遲與失效、換彈與副武器、遠距離點射間隔、CT 無法提前得知選點。見[實際走位](BALANCE.md#戰術在對局中如何運作)。
 - **生命週期**　20 次場景切換後各回到 23 個節點。暖機後靜態記憶體差值小於 2 MiB。`benchmark` 檢驗量測路線、計時和統計功能，沒有執行參考機 FPS 驗收。
 
+## 標準對局與例外重播
+
+[Linux 逐場紀錄](evidence/v10/matches-linux.jsonl)與[檢查結果](evidence/v10/matches-linux.txt)使用 Godot 4.8、60 Hz，固定 seed 從 42001 起算。第 0–47 號檢查兩種模式、兩個陣營和四級難度各三次。第 48–287 號為相鄰難度各 20 對交換陣營。分開看[代替真人位置的中等隊](BALANCE.md#用中等-bot-代替玩家時)及[五人同級隊伍](BALANCE.md#相鄰難度交手)。
+
+| 模式 | 場數 | CT 勝 | T 勝 | 單場物理步數最少／中位／最多 |
+|---|---:|---:|---:|---:|
+| 死鬥 | 144 | 71 | 73 | 6,341／7,924／10,551 |
+| 爆破 | 144 | 70 | 74 | 3,561／8,147.5／15,442 |
+
+爆破 818 回合，A 點啟動 271 次、解除 100 次，B 點啟動 294 次、解除 106 次。啟動前 CT 預備隊增援 33 次，啟動或解除任務交接 1,551 次。沒有任務逾期、換目標重規劃、擴大範圍重生或出界回復。這批對局混合多種難度，不能單用總勝場比較地圖兩端的優勢。
+
+- [第 57 號死鬥](evidence/v10/last-tick.json)在第 8,566 步有兩次不同的擊敗。比分從 25 比 49 變成 25 比 51，只結算一次。
+- [另外四場重播](evidence/v10/paths.jsonl)觀察控制器，不改輸入。第 21、159、180 號共觸發五次停滯重查。查路前 120 個有導航意圖的更新步沒有離開原檢查點 0.7 m 以上。查路後分別經 8、8、8、12、8 步，原角色都移出重查位置 0.7 m 以上。這是位移量，不代表已到目的地。
+- 第 261 號爆破第三回合，B 點已啟動。第 5,365 步只剩角色 0 和 7，第 5,366 步兩人互相擊敗，依 R05 判 T 勝。上述重播的逐場資料全都與原批次相同，不重複計入統計。
+
 ## 匯出與版本核對
 
 | 0.10.0 檔案 | SHA-256 |
@@ -227,6 +242,7 @@ godot --headless --fixed-fps 60 --path . --script "$proof/tracking.gd" -- "$out/
 godot --headless --fixed-fps 60 --path . --script "$proof/follow_up.gd" -- "$out/follow-up.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/groups.gd" -- "$out/groups.csv" "$out/points.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/last_tick.gd" > "$out/last-tick.txt"
+godot --headless --fixed-fps 60 --path . --script "$proof/follow_paths.gd" > "$out/follow-paths.txt"
 godot --headless --fixed-fps 60 --path . --script "$proof/squad_trace.gd" -- "$out/squad.jsonl"
 for mode in 0 1; do
   for level in 0 1 2 3; do
