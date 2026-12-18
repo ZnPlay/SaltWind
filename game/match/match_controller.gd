@@ -61,6 +61,7 @@ var show_scores := false
 var pilot: Callable
 var simulation_only := false
 var _pending: Array[Dictionary] = []
+var _shot_frame := preload("res://game/match/shot_frame.gd").new()
 
 
 func setup(settings: Preferences, side: int, serial: int) -> void:
@@ -235,6 +236,8 @@ func _process(delta: float) -> void:
 		_spectator_camera()
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
+	if phase == Phase.PLAYING and player.hp > 0 and not automated_player:
+		_shot_frame.capture(actors, camera.global_position, tick)
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
 		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
 	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], controls.aim)
@@ -327,23 +330,31 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		actor.eliminate()
 		_record_exit(actor, null)
 		return false
-	if fired:
-		_emitters.append(actor)
-		_directions.append(actor.weapon.shot_direction)
-		if rules:
-			rules.pulses[actor.actor_id] += 1
+	if fired and rules:
+		rules.pulses[actor.actor_id] += 1
 	if fired or actor.stepped:
 		sounds.append({"tick": tick, "point": actor.position, "team": actor.team,
 			"radius": Tuning.HEARING if fired and actor.weapon.kind != Weapons.Kind.KNIFE else Tuning.HEARING * 0.52})
 	if feedback and (fired or actor.stepped or actor.weapon.cue != Loadout.Cue.NONE):
 		feedback.movement(actor, view_actor(), fired, tick)
+	if fired:
+		# A local shot samples the displayed positions before the bots move.
+		# Damage still resolves together, so they can shoot back this tick.
+		if actor == player and not automated_player and _shot_frame.applies(player, tick):
+			_queue_contact(player, _shot_frame.trace(player, actors, actor.weapon.shot_direction))
+		else:
+			_emitters.append(actor)
+			_directions.append(actor.weapon.shot_direction)
 	return fired
 
 
 # Calculate all contacts first. Disabling a defeated collider cannot change another
 # actor's already committed attack in the same tick.
 func emit_attack(source: SaltActor, direction: Vector3) -> void:
-	var contact := source.trace(direction)
+	_queue_contact(source, source.trace(direction))
+
+
+func _queue_contact(source: SaltActor, contact: Dictionary) -> void:
 	contact.source = source
 	_pending.append(contact)
 	if feedback:

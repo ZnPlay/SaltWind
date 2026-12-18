@@ -94,6 +94,12 @@ func run() -> bool:
 	foe.spawn(Vector3(60, 0.002, 40), PI / 2)
 	await frames(2)
 	check(foe.trace(Vector3.LEFT).target == null, "The stone well stops the shot")
+	game._shot_frame.capture(game.actors, player.eye(), game.tick)
+	var wall := game._shot_frame.trace(player, game.actors, Vector3.RIGHT)
+	check(wall.target == null and wall.point.distance_to(player.eye()) < 10.0, "Presented shot stops at the well")
+	main.start_match(Tuning.CT, true, seed_value)
+	await frames(2)
+	await _displayed_shot(main.arena)
 	main.queue_free()
 	await tree.process_frame
 	return true
@@ -143,3 +149,60 @@ func _stance_changes() -> void:
 			target.zones.head.position == HitZones.head_offset(false), "Respawn clears partial stance %d" % tier)
 	yard.queue_free()
 	await tree.process_frame
+
+
+func _displayed_shot(game: MatchController) -> void:
+	game.set_physics_process(false)
+	var player := game.player
+	var foe := game.actors[1]
+	var friend := game.actors[2]
+	friend.team = player.team
+	var start := Vector3(13, 0.002, 14)
+	var end := Vector3(13, 0.002, 4)
+	player.spawn(start, 0.0)
+	foe.spawn(end, PI)
+	friend.spawn(start.lerp(end, 0.5), PI)
+	var cmd := ActorCommand.new()
+	cmd.focus = true
+	for step in 14:
+		await tree.physics_frame
+		player.simulate(cmd, DT)
+	var origin := player.eye()
+	var direction := origin.direction_to(foe.zones.head.global_position)
+	var shown := game._shot_frame
+	shown.capture(game.actors, origin, game.tick)
+	check(shown.trace(player, game.actors, direction).target == friend, "Presented teammates still block shots")
+	friend.spawn(start + Vector3.RIGHT * 5, PI)
+	check(shown.trace(player, game.actors, direction).target == foe, "A respawn cannot restore an old blocker")
+	check(shown.applies(player, game.tick + 1) and not shown.applies(player, game.tick + 2),
+		"Displayed pose expires after the next physics step")
+	player.weapon.draw(Weapons.Slot.BLADE)
+	check(not shown.applies(player, game.tick + 1), "Knife contact always uses the live positions")
+	player.spawn(start, 0.0)
+	check(not shown.applies(player, game.tick + 1), "A fresh life cannot fire from an old eye position")
+	for step in 14:
+		await tree.physics_frame
+		player.simulate(cmd, DT)
+	shown.capture(game.actors, player.eye(), game.tick)
+	game.tick += 1
+	# Separate the observed and live poses deliberately. The scratch area
+	# transform must be restored before enemies perform any ray queries.
+	foe.position.x += 0.19
+	foe.zones.force_update_transform()
+	player.position.x -= 0.16
+	player.zones.force_update_transform()
+	var other := player.eye().direction_to(foe.zones.head.global_position)
+	check(not player.trace(direction).headshot and player.trace(other).headshot, "Control rays distinguish the poses")
+	cmd.face(direction)
+	cmd.fire = true
+	cmd.trigger = true
+	var fired := game._move(player, cmd, DT)
+	check(fired and game._emitters.is_empty() and game._pending.size() == 1 and game._pending[0].headshot
+		and game._pending[0].target == foe and game._pending[0].origin.is_equal_approx(shown.eye),
+		"Local fire uses the displayed eye and pose exactly once")
+	check(foe.hp == 100 and player.trace(other).headshot and not player.trace(direction).headshot
+		and PhysicsServer3D.area_get_transform(foe.zones.get_rid()).is_equal_approx(foe.zones.global_transform),
+		"Live colliders restored before damage and bot response")
+	game.emit_attack(foe, foe.eye().direction_to(player.zones.head.global_position))
+	game.resolve_attacks()
+	check(foe.hp == 0 and player.hp == 0 and game._pending.is_empty(), "Both lethal shots resolve in the same tick")

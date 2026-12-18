@@ -69,6 +69,8 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	shape.disabled = false
 	zones.collision_layer = Tuning.HIT
 	zones.rotation.y = facing
+	# A local shot can arrive after a respawn and before this actor moves.
+	zones.force_update_transform()
 	visible = true
 	if model:
 		model.respawn(facing)
@@ -118,7 +120,7 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	var before := position
 	move_and_slide()
 	zones.rotation.y = yaw
-	# Actors commit their attacks after the last actor moves this tick.
+	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
 	stepped = false
@@ -136,7 +138,10 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 
 
 func trace(direction: Vector3) -> Dictionary:
-	var origin := eye()
+	return trace_from(eye(), direction)
+
+
+func trace_from(origin: Vector3, direction: Vector3) -> Dictionary:
 	var blade := weapon.kind == Weapons.Kind.KNIFE
 	var length := Weapons.REACH if blade else Tuning.MAP_LIMIT
 	var end := origin + direction * length
