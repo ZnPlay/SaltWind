@@ -1,0 +1,26 @@
+Saltwind 0.10.0 • Godot 4.8 Standard, Linux and Windows x64 editor under Wine 10, fixed 60 Hz physics.
+Exported PCK SHA-256 ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
+Results describe repeatability of the game simulation and fixed inputs. Hardware frame times were not tested.
+
+Linux and Windows editor using the same exported PCK.
+Both CSV outputs match the corresponding project CSV, including row order.
+SHA-256                                                           File                 Rows   Trials
+f8af5932fb97f2aef00e2bad0f4c44079179e2680d8c3fcc030722781ec63dbd  sight-window.csv    234    59904
+e8193d068cc8813e76575509fa96c8cf6bc8801b05fe905e27692af54c000eb0  follow-up.csv       160    40960
+c411a94405f337aff1b10deccb38e076a51d7672c1fa53fb8f6e5067e7cbc418  tracking.csv        270    34560
+7d1069411de8c8cf6b340ee399c7757dcb39f890e54ea612f190f546f7782756  sidearm.csv          48    12288
+
+Linux using the exported PCK. First-person glove positions and deformation checks.
+ac5aa0fd201a01383e384f0a13e5709d83188cd37c0a298c34c0b0b991a31ed0  play/gloves.txt
+SAMPLES 5127 TRIANGLES 3235280 ANOMALIES 0
+
+Linux, Compatibility. Rendered moving target, same 720 rays from exported PCK and source project.
+1969d7693e0a9380afe2493908d653a6d8b86d34b43fae560d338a8497fcaaaf  displayed-hits.csv
+30 Hz  Views 16 center hits before 0 after 16 max marker error px 0.08428166806698 failures 0
+60 Hz  Views 32 center hits before 0 after 32 max marker error px 0.19626209139824 failures 0
+90 Hz  Views 32 center hits before 16 after 32 max marker error px 0.19626209139824 failures 0
+120 Hz  Views 32 center hits before 16 after 32 max marker error px 0.19626209139824 failures 0
+144 Hz  Views 32 center hits before 32 after 32 max marker error px 0.20434388518333 failures 0
+
+Linux, Mobile renderer, exported PCK. Same 160 rays as Compatibility at fixed rate 60.
+60 Hz  Views 32 center hits before 0 after 32 max marker error px 0.19626209139824 failures 0

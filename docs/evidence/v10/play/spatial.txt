@@ -1,5 +1,5 @@
 Saltwind 0.10.0, Godot 4.8 Linux, engine Movie Maker, Compatibility, 60 fixed steps/s.
-PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+PCK SHA-256 ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
 Test script SHA-256 9fd9d456ff22c363bb86eea9e61e5bbf6dd3c26b9fd1aa69420e1a07de34a19b
 Camera at listener.eye(), yaw 0. Left and right source offsets relative to the listener at (-4,0,-2) m and (+4,0,-2) m.
 Other actor ID 5, local ID 0. Each event calls MatchFeedback.movement(...,tick=0) once, except the ambient control.

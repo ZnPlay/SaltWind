@@ -90,7 +90,7 @@
 
 [720 條射線](evidence/v10/displayed-hits.csv)中，修正後 432 條內側及中心射線全部命中頭部，288 條外側都未算成爆頭。測得標記中心和骨骼投影最多差 0.21 像素。固定更新率只控制取樣時機，不代表電腦能以該 FPS 運行。這項測試未涵蓋滑鼠硬體、顯示器延遲和任意角度的身體姿勢。
 
-使用匯出的 PCK 重跑上述測試。Compatibility 的五組原始紀錄與原始專案逐位元組相同。再以 Mobile／Vulkan 重跑 60 這一組，32 個時刻的標記中心座標及 160 條射線判定，逐項與 Compatibility 相同。這是相同情境的交叉驗證，沒有多算 160 個樣本。
+使用匯出的 PCK [重跑上述測試](evidence/v10/packages/handling-checks.txt)。Compatibility 的五組原始紀錄與原始專案逐位元組相同。再以 Mobile／Vulkan 重跑 60 這一組，32 個時刻的標記中心座標及 160 條射線判定，逐項與 Compatibility 相同。這是相同情境的交叉驗證，沒有多算 160 個樣本。
 
 另在對戰流程測試重生與同一步交火。初次出現[重生後舊位置仍會擋子彈](evidence/v10/respawn-before.txt)，改成重生時立即同步射擊碰撞後，[全部 41 項通過](evidence/v10/respawn-after.txt)。確認查詢結束時已還原即時位置，受擊 Bot 在這個物理步仍可反擊，雙方已開的槍會一起結算。
 
@@ -172,6 +172,8 @@
 | ![蹲姿啟動，低畫質](evidence/v10/play/device-low-T-A-key-24.jpg) | ![中畫質，指尖操作按鍵](evidence/v10/play/device-medium-CT-B-key-68.jpg) | ![高畫質，接近解除](evidence/v10/play/mobile-full-CT-A-key-94.jpg) |
 
 ### Wine 中的異常退出與長按測試
+
+本節保留修正箱角前的候選包紀錄，供追蹤 Wine 的退出和輸入行為。該包的 PCK 雜湊開頭為 `89b65def`，與本次匯出包相比，只有 `game/actors/actor.gdc` 的內容改變。以下的退出異常仍需在原生 Windows 驗證。
 
 - **哪些失敗**　重載舊設定時有一次讀圖過早，仍停留在首頁，改用畫面出現按鈕作為下一步的條件。另有首次步槍操作、兩次載入改鍵設定，以及一次載入舊版高畫質設定，都在回到首頁按下離開後收到 Linux 訊號 9。這四輪列為失敗。當時執行環境的記憶體不足終止計數是 0。
 - **訊號來源**　其中一次[行程追蹤](evidence/v10/play/wine-shutdown.txt)顯示，`wineserver` 先檢查行程四次，接著送出 `SIGKILL`，同一行程幾乎同時呼叫 `exit_group(0)`。這與 [Wine 10 的退出計時](https://github.com/wine-mirror/wine/blob/wine-10.0/server/process.c#L609-L635)一致。追蹤輪另有 Wine 輔助行程錯誤，這份追蹤只能確認該次訊號的來源。錯開兩個視窗測試後，步槍以原指令重跑退出碼 0。將背景模擬移出一個 CPU 核心後，舊版改鍵設定、再次載入及高畫質重跑也能正常結束。
