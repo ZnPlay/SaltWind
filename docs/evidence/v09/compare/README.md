@@ -9,7 +9,7 @@
 | ![A 區原本的空地](v08-north.png) | ![A 區木箱與卸貨平台](v09-north.png) |
 | ![B 區原本的空地](v08-south.png) | ![B 區分段窯牆與高台](v09-south.png) |
 
-A、B 兩個互動區都保留半徑 4 m。進入圈內後，可以用較高的箱子或窯牆擋住一側火線。在矮牆後按住 C 蹲下操作，站起來觀察另一邊。防守方可由任一側斜坡上高台，注意來自另一端的繞行。從上方看兩處布局，請見[地形與角色畫面](../../../ART.md)。
+A、B 兩個互動區都保留半徑 4 m。進入圈內後，可以用較高的箱子或窯牆擋住一側火線。在矮牆後按住 C 蹲下操作，站起來觀察另一邊。防守方可由任一側斜坡上高台，注意來自另一端的繞行。從上方看兩處布局，請見[0.9.0 地形與角色畫面](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md)。
 
 ## 西廊朝中庭
 
@@ -24,4 +24,4 @@ A、B 兩個互動區都保留半徑 4 m。進入圈內後，可以用較高的�
 
 以 Godot 4.8 stable Standard 的 Compatibility 模式分別讀取兩版 Windows 玩家包內的 PCK，開局後暫停物理，保留十人、HUD 和第一人稱模型。兩版使用相同的相機位置和朝向。西廊位置為 (37, 1.602, 38)，A 為 (67.8, 1.602, 22.3)，B 為 (63.2, 1.602, 56.3)。一般視角的垂直 FOV 為 75°。截圖沒有納入幀率成績。
 
-[0.8.0 拍攝程式](https://github.com/ZnPlay/saltwind/blob/v0.8.0/tools/compare_views.gd) · [0.9.0 拍攝程式](../../../../tools/compare_views.gd) · [效能量測](../../../PERFORMANCE.md) · [下載與操作](../../../../README.md)
+[0.8.0 拍攝程式](https://github.com/ZnPlay/saltwind/blob/v0.8.0/tools/compare_views.gd) · [0.9.0 拍攝程式](../../../../tools/compare_views.gd) · [0.9.0 效能量測](../../../V09-PERFORMANCE.md) · [下載與操作](../../../../README.md)

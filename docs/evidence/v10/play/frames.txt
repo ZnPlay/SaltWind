@@ -1,5 +1,5 @@
 Saltwind 0.10.0  /  still-frame verification with Godot 4.8 on Linux + Mesa
-Exported PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+Exported PCK SHA-256 ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
 Fixed 60 Hz. These are scripted screenshots, not frame rate measurements.
 Game scenes use tools/capture.gd with external output and JPEG quality 0.95.
 HUD uses hudshots.gd with JPEG quality 0.97. AR-30 vs one opponent.
