@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Give nine bots their in-game rigs in two headless batch replays. Do not
+# Give nine bots their in-game rigs in four headless batch replays. Do not
 # drive the skeleton from a recorded path or replace the live controllers.
 const Matches := preload("res://tests/matches.gd")
 const J := OperatorRig.Joint
@@ -33,9 +33,10 @@ func _run() -> void:
 	suite.seed_value = 42001
 	suite.tree = self
 	physics_frame.connect(_observe)
-	for index in [9, 30]:
+	for index in [9, 30, 27, 42]:
 		report = {"poses": 0, "grounded": 0, "invalid": 0, "sloped": 0, "tilt_limit": 0,
 			"knee_min": 1.0, "sole_min": 1.0, "head_max": 0.0, "head_out": 0, "transitions": 0,
+			"instant_max": 0.0, "instant_out": 0,
 			"changing_max": 0.0, "changing_out": 0, "moving": 0, "low": 0, "levels": [0, 0, 0]}
 		ready = false
 		previous = -1
@@ -97,6 +98,12 @@ func _sample(actor: SaltActor) -> void:
 	if not head.is_finite():
 		report.invalid += 1
 	if rig.gait.drop != float(actor.crouched):
+		# Check the old, instantaneous target position against this very same
+		# rendered skeleton. Keep live collision volumes and gameplay untouched.
+		var instant := head - HitZones.head_offset(actor.crouched)
+		var nearest := Vector3.UP * clampf(instant.y, -axis, axis)
+		report.instant_max = maxf(report.instant_max, instant.length())
+		report.instant_out += int(instant.distance_to(nearest) > HitZones.HEAD_RADIUS)
 		report.transitions += 1
 		report.changing_max = maxf(report.changing_max, delta.length())
 		report.changing_out += int(outside)
