@@ -920,3 +920,8 @@
 
 - [重播四場](evidence/v10/paths.jsonl)覆蓋本次標準批次所有五次導航停滯重查。重查後 8–12 步內，五名角色均移出重查位置 0.7 m 以上。這批測試沒有因再次失敗而改選目標，仍可能看到短暫卡位。
 - 另有一回合在 B 點啟動後雙方只剩各一人，同一步互相擊敗。核對兩次擊敗與出局前後的名單，依 R05 判 T 勝。[觀察腳本](evidence/v10/follow_paths.gd)未改動對局，資料逐欄對齊原始結算。
+
+### 0.10.0　Windows Godot 重跑
+
+- [Windows x64 版 Godot](evidence/v10/matches-windows-wine.jsonl)在 Wine 10 下另跑同樣 288 場。使用 36 批，未跳過任何舊場次。[所有結算欄位相同](evidence/v10/cross-platform.txt)，兩份 JSONL 的 SHA-256 都是 `1459c0890c400e53dd22fb11a151d64fb20f811c6856ef93aecd8a42db81719c`。
+- 這項檢查不包含原生硬體輸入、音訊、渲染或幀時間，也不保證不同平台的物理步完全可重現。

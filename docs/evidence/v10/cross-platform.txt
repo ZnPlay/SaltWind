@@ -1,0 +1,48 @@
+Linux x86_64 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 1459c0890c400e53dd22fb11a151d64fb20f811c6856ef93aecd8a42db81719c
+Signature c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db
+16 combinations x 3 games and 120 paired swaps x 2 games
+Deathmatch 144 games, winners (CT, T, draw): 71 73 0
+Last tick min / median / max 6341 7924.0 10551
+Exceptions {'replans': 0, 'repaths': 4, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Demolition 144 games, winners (CT, T, draw): 70 74 0
+Last tick min / median / max 3561 8147.5 15442
+Exceptions {'replans': 0, 'repaths': 1, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Rounds 818 {'恐怖方全員出局': 172, '反恐方全員出局': 439, '目標已解除': 206, '雙方全員出局，目標已啟動': 1}
+Activations and disarms by site
+A 271 100
+B 294 106
+Task handoffs 1551
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Rotations 33
+
+Windows x64 editor in Wine 10 Godot 4.8 stable, fixed 60 Hz. 288 matches. SHA-256 of archive 1459c0890c400e53dd22fb11a151d64fb20f811c6856ef93aecd8a42db81719c
+Signature c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db
+16 combinations x 3 games and 120 paired swaps x 2 games
+Deathmatch 144 games, winners (CT, T, draw): 71 73 0
+Last tick min / median / max 6341 7924.0 10551
+Exceptions {'replans': 0, 'repaths': 4, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Demolition 144 games, winners (CT, T, draw): 70 74 0
+Last tick min / median / max 3561 8147.5 15442
+Exceptions {'replans': 0, 'repaths': 1, 'expired_tasks': 0, 'recovery': 0, 'expanded': 0}
+Rounds 818 {'恐怖方全員出局': 172, '反恐方全員出局': 439, '目標已解除': 206, '雙方全員出局，目標已啟動': 1}
+Activations and disarms by site
+A 271 100
+B 294 106
+Task handoffs 1551
+Higher level 1 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 2 CT wins / T wins / draws / points 20 20 0 40.0
+Higher level 3 CT wins / T wins / draws / points 20 20 0 40.0
+Rotations 33
+
+0.10.0 Linux vs Windows Godot under Wine, all fields.  288 / 288 identical records. Differences by field: {}
+Equal scores 288
+Same winner or draw 288
+Same last tick 288
