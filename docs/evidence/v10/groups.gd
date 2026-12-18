@@ -9,12 +9,13 @@ const DISTANCE := 20.0
 const PROFILES := ["hip", "hold", "crouch", "run", "stop", "recover", "air", "burst"]
 var gear := Loadout.new()
 var error := false
+var points: FileAccess
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1:
-		printerr("Supply one output CSV path after --")
+	if args.size() not in [1, 2] or (args.size() == 2 and args[0] == args[1]):
+		printerr("Supply a summary CSV path and optionally a separate AR-30 points CSV path after --")
 		quit(2)
 		return
 	var out := FileAccess.open(args[0], FileAccess.WRITE)
@@ -22,6 +23,13 @@ func _initialize() -> void:
 		printerr(error_string(FileAccess.get_open_error()))
 		quit(2)
 		return
+	if args.size() == 2:
+		points = FileAccess.open(args[1], FileAccess.WRITE)
+		if not points:
+			printerr(error_string(FileAccess.get_open_error()))
+			quit(2)
+			return
+		points.store_line("profile,seed,shot,x_cm,y_cm")
 	out.store_line("weapon,profile,shot,tick,n,inside,cone_deg,mean_y_cm,mean_abs_x_cm,p90_radius_cm,peak_deg,return_ticks")
 	for kind in 3:
 		for profile in PROFILES:
@@ -29,6 +37,8 @@ func _initialize() -> void:
 				continue
 			_series(out, kind, profile)
 	out.close()
+	if points:
+		points.close()
 	print("GROUPS ", ProjectSettings.get_setting("application/config/version"), " ", SAMPLES, " per profile")
 	quit(1 if error else 0)
 
@@ -64,6 +74,9 @@ func _series(out: FileAccess, kind: int, profile: String) -> void:
 			if gear.advance(cmd, 1.0 if profile == "run" else 0.0, low, profile != "air"):
 				var ray := gear.shot_direction
 				var offset := Vector2(ray.x, ray.y) * (-DISTANCE / ray.z)
+				if points and kind == Weapons.Kind.RIFLE and profile in ["hold", "crouch", "burst"]:
+					points.store_csv_line(PackedStringArray([profile, FIRST + trial, shot + 1,
+						"%.6f" % (offset.x * 100), "%.6f" % (offset.y * 100)]))
 				var row := records[shot]
 				row.offsets.append(offset.length() * 100.0)
 				row.tick = tick
