@@ -2,6 +2,7 @@ extends "res://tests/suite.gd"
 
 
 func run() -> bool:
+	_test_office_budget()
 	# Exercise the load, including its route, without reporting a synthetic FPS.
 	for i in Preferences.QUALITY_NAMES.size():
 		var probe := BenchmarkRun.new()
@@ -11,6 +12,11 @@ func run() -> bool:
 		check(message == "Use a real-time window with rendering enabled." and profile.data.auto_scale
 			and profile.data.quality == i, "Benchmark parses automatic profile " + Preferences.QUALITY_NAMES[i])
 		probe.free()
+	for label in ["session-2_3", "", "C:/root", "..", "../outside", "a?b", "x".repeat(65)]:
+		var run_label := BenchmarkRun.new()
+		var message := run_label.configure(PackedStringArray(["--benchmark", "--batch=" + label]), Preferences.new())
+		check(message.begins_with("Use a real-time") == (label == "session-2_3"), "Report directory guard " + label)
+		run_label.free()
 	for mode in ["tdm", "demolition"]:
 		var bench := BenchmarkRun.new()
 		var prefs := Preferences.new()
@@ -43,3 +49,58 @@ func run() -> bool:
 		bench.free()
 		await tree.process_frame
 	return true
+
+# Inject wall clocks rather than depending on the speed of the test host.
+func _test_office_budget() -> void:
+	var cap := MatchController.OfficeScale.new()
+	var hd := Vector2i(1280, 720)
+	var t := 1_000_000
+	cap.sample(hd, t, true)
+	var changes: Array[float] = []
+	for i in 121:
+		t += 50_000
+		var ratio := cap.sample(hd, t, false)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "Low waits for ADS, firing and interactions to finish")
+	t += 50_000
+	check(is_equal_approx(cap.sample(hd, t, true), 0.675), "Sustained pressure steps down to 864x486")
+	for i in 245:
+		t += 50_000
+		var ratio := cap.sample(hd, t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.size() == 1 and is_equal_approx(changes[0], 0.6), "Low never drops below its 768x432 budget")
+	changes.clear()
+	for i in 480:
+		t += 33_334
+		var ratio := cap.sample(hd, t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "Stable 30 Hz does not cycle buffers")
+	for i in 1250:
+		t += 20_000
+		var ratio := cap.sample(hd, t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.size() == 2 and is_equal_approx(changes[0], 0.675) and changes[1] == 0.75,
+		"Sustained headroom restores the full Low budget in two steps")
+	changes.clear()
+	for i in 650:
+		t += 250_000 if i % 200 == 0 else 16_667
+		var ratio := cap.sample(hd, t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "One stutter per period does not reduce resolution")
+	for i in 240:
+		t += 50_000 if i % 95 else 2_000_000
+		var ratio := cap.sample(hd, t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "Pauses clear old pressure")
+	for i in 300:
+		t += 50_000
+		var ratio := cap.sample(Vector2i(640, 360), t, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "Never shrink an already small window")

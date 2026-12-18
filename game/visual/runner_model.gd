@@ -27,6 +27,16 @@ var _carry := 0.0
 var _spine := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _walker: CharacterBody3D
+# Keep the firing origin and planted feet current at 60 Hz. In a rendered
+# match only the final pose of a catch-up batch needs a skin upload.
+var batch_skin := false
+var _pending_skin := false
+var _floor := Vector3.UP
+var _head_pose := Transform3D.IDENTITY
+var _support_pose := Transform3D.IDENTITY
+var _arm_pose := Transform3D.IDENTITY
+var _pelvis_pose := Transform3D.IDENTITY
+var _spine_pose := Transform3D.IDENTITY
 var _falling := false
 var _exit_height := HIP
 var _exit_angle := 0.0
@@ -114,6 +124,7 @@ func respawn(facing: float) -> void:
 	_breath = fmod(position.x + position.z + float(get_index()), TAU)
 	visible = true
 	pose(0, false, facing, 0, false)
+	_apply_skin()
 
 
 func react() -> void:
@@ -165,16 +176,45 @@ func pose(
 	_aim += Vector3(-0.284 + 0.05 * sweep, 0.127 + 0.076 * sweep, 0.10 * sweep) * _carry
 	_pose_upper(eye, reload_pose, kind)
 	_flash.visible = impulse > 0.77 and not blade
-	var pelvis := gait.pelvis.transposed()
-	for i in 2:
-		var foot := gait.feet[i]
-		var target: Vector3 = pelvis * (foot.ankle - gait.hips) - OperatorRig.REST[J.THIGH_L + i]
-		_leg(i, target, pelvis * foot.basis, pelvis * normal)
+	_floor = normal
+	_pending_skin = true
+	if not batch_skin:
+		_apply_skin()
 	shield_marker.visible = shield
 	shade.visible = not airborne
 	var cast := Basis(Quaternion(Vector3.UP, normal)) * Basis(Vector3.UP, deg_to_rad(144.0) - yaw)
 	shade.basis = cast.scaled_local(Vector3(1, 1, 1.0 - drop * 0.34))
 	shade.position.y = 0.013 - Tuning.RADIUS * (1.0 / normal.y - 1.0)
+
+
+func present(view: Transform3D) -> void:
+	if not _pending_skin or not visible:
+		return
+	# Conservative sphere around the uniform with interpolation margin.
+	# Off-camera models still cast visible shadows on Medium and High.
+	if _quality == 0 and view.basis.z.dot(global_position + Vector3.UP - view.origin) > 2.5:
+		return
+	_apply_skin()
+
+
+func _apply_skin() -> void:
+	if not _pending_skin:
+		return
+	_pending_skin = false
+	_apply_upper()
+	var pelvis := gait.pelvis.transposed()
+	for i in 2:
+		var foot := gait.feet[i]
+		var target: Vector3 = pelvis * (foot.ankle - gait.hips) - OperatorRig.REST[J.THIGH_L + i]
+		_leg(i, target, pelvis * foot.basis, pelvis * _floor)
+
+
+func _apply_upper() -> void:
+	set_bone_pose(J.PELVIS, _pelvis_pose)
+	set_bone_pose(J.SPINE, _spine_pose)
+	set_bone_pose(J.HEAD, _head_pose)
+	set_bone_pose(J.ARMS, _arm_pose)
+	set_bone_pose(J.SUPPORT, _support_pose)
 
 
 func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
@@ -188,21 +228,21 @@ func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
 	var upper := Basis.from_euler(_spine).scaled_local(Vector3(1, height, 1))
 	var spine := Transform3D(pelvis.basis.transposed() * upper, Vector3.ZERO)
 	var arms := Transform3D(Basis.from_euler(_aim), OperatorRig.REST[J.ARMS])
-	set_bone_pose(J.PELVIS, pelvis)
-	set_bone_pose(J.SPINE, spine)
+	_pelvis_pose = pelvis
+	_spine_pose = spine
 	var skull: Vector3 = OperatorRig.REST[J.HEAD]
 	if not _falling:
 		# Keep a little natural breath/bob within the common head capsule.
 		var center := HitZones.center(gait.drop)
 		skull = skull.lerp(upper.inverse() * (center - at), 0.73)
-	set_bone_pose(J.HEAD, Transform3D(Basis.from_euler(eye), skull))
-	set_bone_pose(J.ARMS, arms)
+	_head_pose = Transform3D(Basis.from_euler(eye), skull)
+	_arm_pose = arms
 	var fold := Vector3(-0.48, -0.54, 0.46) * reach
 	if kind == Weapons.Kind.PISTOL:
 		fold += Vector3(0.02, -0.64, 0.0)
 	elif kind == Weapons.Kind.KNIFE:
 		fold += Vector3(-1.33, 0.37, -0.056)
-	set_bone_pose(J.SUPPORT, Transform3D(Basis.from_euler(fold), OperatorRig.ELBOW))
+	_support_pose = Transform3D(Basis.from_euler(fold), OperatorRig.ELBOW)
 	if kind != _kind:
 		_kind = kind
 		carried.mesh = _equipment.get(kind, _equipment[Weapons.Kind.RIFLE])
@@ -242,6 +282,7 @@ func _leg(i: int, target: Vector3, boot_basis: Basis, normal := Vector3.UP) -> v
 
 
 func retire() -> void:
+	_apply_skin()
 	_falling = true
 	timer = 0.0
 	shield_marker.visible = false
@@ -262,6 +303,7 @@ func _physics_process(delta: float) -> void:
 	_spine.z = -0.32 * fold
 	_aim.x = lerpf(_exit_tilt, 0.64, fold)
 	_pose_upper(Vector3(-0.25 * fold, 0, 0), 0.0, _kind)
+	_apply_upper()
 	for i in 2:
 		_leg(i, Vector3(-0.07 if i == 0 else 0.12, OperatorGait.ANKLE - _pose_height,
 			0.125 if i == 0 else 0.28), Basis.IDENTITY)

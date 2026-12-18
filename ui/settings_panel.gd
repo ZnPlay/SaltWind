@@ -41,7 +41,8 @@ func _build() -> void:
 		if draft.auto_scale:
 			var size_limit: Vector2i = Preferences.BUDGETS[draft.quality]
 			var target := "%d × %d" % [size_limit.x, size_limit.y]
-			SwUI.text(card, "上限約  " + target + "    ·    介面維持原解析度", 330, 425, 530, 42, 18, SwUI.PAPER)
+			var note := "依流暢度調整，介面維持原解析度" if draft.quality == Preferences.Quality.LOW else "介面維持原解析度"
+			SwUI.text(card, "上限約  " + target + "    ·    " + note, 330, 425, 530, 42, 18, SwUI.PAPER)
 			SwUI.text(card, "3D 解析度", 48, 425, 147, 42)
 		else:
 			_slider(card, 425, "3D 解析度", "scale", 0.5, 1.0, 0.05)

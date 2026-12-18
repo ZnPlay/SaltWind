@@ -5,6 +5,7 @@ signal load_failed(reason: String)
 signal ended(serial: int)
 
 const MARKET := preload("res://game/maps/whitewell.tscn")
+const OfficeScale = preload("res://game/visual/office_scale.gd")
 enum Phase { LOADING, READY, PLAYING, ROUND_END, RESULTS }
 
 var practice := false
@@ -61,6 +62,7 @@ var show_scores := false
 var pilot: Callable
 var simulation_only := false
 var _pending: Array[Dictionary] = []
+var _office_scale: OfficeScale
 var _shot_frame := preload("res://game/match/shot_frame.gd").new()
 
 
@@ -160,11 +162,14 @@ func _add_actor(side: int, title: String, at: Vector3, facing: float) -> SaltAct
 	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only, prefs.data.quality)
 	add_child(actor)
 	actor.spawn(at, facing)
+	if actor.model:
+		actor.model.batch_skin = true
 	actors.append(actor)
 	return actor
 
 
 func apply_quality(quality: int) -> void:
+	_configure_scale(quality)
 	if light:
 		light.apply_quality(quality)
 	if market:
@@ -176,9 +181,18 @@ func apply_quality(quality: int) -> void:
 			actor.model.apply_quality(quality)
 
 
+func _configure_scale(quality: int) -> void:
+	_office_scale = null
+	if not simulation_only and not benchmarking and not prefs.transient:
+		prefs.apply_scale(get_viewport())
+		if quality == Preferences.Quality.LOW and prefs.data.auto_scale:
+			_office_scale = OfficeScale.new()
+
+
 func _setup_view() -> void:
 	if simulation_only:
 		return
+	_configure_scale(prefs.data.quality)
 	light = WorldLight.new()
 	add_child(light)
 	light.build(prefs.data.quality)
@@ -234,6 +248,7 @@ func _process(delta: float) -> void:
 		return
 	if demolition and player.hp == 0:
 		_spectator_camera()
+		_present_runners()
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
 	if phase == Phase.PLAYING and player.hp > 0 and not automated_player:
@@ -241,9 +256,23 @@ func _process(delta: float) -> void:
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
 		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
 	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], controls.aim)
+	_present_runners()
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
 	equipment.update_view(player, controls.aim, delta, progress)
+	if _office_scale and phase == Phase.PLAYING:
+		var can_resize := controls.aim == 0.0 and not controls.command.focus and not controls.command.fire \
+			and not controls.command.interact and not player.weapon.busy() and player.weapon.cooldown == 0 and progress == 0.0
+		var ratio := _office_scale.sample(get_window().size, Time.get_ticks_usec(), can_resize)
+		if ratio > 0.0:
+			get_viewport().scaling_3d_scale = ratio
+
+
+func _present_runners() -> void:
+	var view := camera.global_transform
+	for actor in actors:
+		if actor.model:
+			actor.model.present(view)
 
 
 func _physics_process(delta: float) -> void:

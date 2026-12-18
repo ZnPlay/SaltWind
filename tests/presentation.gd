@@ -76,6 +76,7 @@ func run() -> bool:
 		people.append(actor)
 	check(people[0].model.body.mesh == people[2].model.body.mesh
 		and people[1].model.body.mesh != people[0].model.body.mesh, "Two distinct shared outfits")
+	_batch_skin(people[0].model, people[2].model)
 	_operator_quality(people)
 	for side in 2:
 		var actor := people[side]
@@ -144,6 +145,36 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
+	var behind := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.FORWARD * 5)
+	var facing := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.BACK * 5)
+	batched.batch_skin = true
+	for quality in 3:
+		for model: RunnerModel in [reference, batched]:
+			model.apply_quality(quality)
+			model.respawn(0.0)
+		var identical := true
+		var timely := true
+		for i in 240:
+			for model: RunnerModel in [reference, batched]:
+				model.pose(0.06, i % 80 > 50, i * 0.02, i % 7, false, 0.02, i % 30,
+					i % 65 < 5, Vector3.FORWARD * 0.06, Weapons.Kind.PISTOL)
+			timely = timely and reference.hand.transform == batched.hand.transform \
+				and reference.carried.transform == batched.carried.transform
+			if i % 3 == 2:
+				batched.present(behind)
+				timely = timely and batched._pending_skin == (quality == 0)
+				batched.present(facing)
+				for bone in batched.get_bone_count():
+					identical = identical and batched.get_bone_pose(bone) == reference.get_bone_pose(bone)
+		check(timely, "Keep the muzzle current on every tick, including behind the camera %d" % quality)
+		check(identical, "All 13 poses match on the first visible frame after catch-up %d" % quality)
+	batched.batch_skin = false
+	for model: RunnerModel in [reference, batched]:
+		model.apply_quality(0)
+		model.respawn(0.0)
 
 
 func _streets(market: MarketMap) -> void:
