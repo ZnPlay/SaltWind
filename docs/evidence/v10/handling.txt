@@ -5,7 +5,7 @@ Game PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e58039916
 Recording script SHA-256 b9714135768ca48d02078918c68696aeed6120cb4f5d97f774e01f128082099b
 Godot Movie Maker with --write-movie, --fixed-fps 60 and --take=0/1/2/3.
 Video trimmed before the action and at the end of each take. Audio cut at the same samples with 15ms fades.
-PCK identical to both release archives. AI controllers disabled for the four staged sequences.
+PCK from the initial recording session. AI controllers disabled for the four staged sequences.
 
 Take 0, retain frames [7,586) starting at 0.000s.
 BEGIN take=0 frame=4
@@ -46,3 +46,6 @@ END take=3 frame=337 tick=333 contacts=1 head_kills=1 recoil_peak_degrees=1.2739
 
 H.264 1280x720, 1599 frames at 60 fps, 26.650s. Stereo AAC at 48 kHz.
 MP4 SHA-256 7a73630e1830d6216c1c3722ec4ee6892f0fc109454455a87559f6228207c172
+
+Final release verified with PCK SHA-256 ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
+Re-recorded identical raw footage. See film-check.txt for both builds and the AVI digests.

@@ -44,3 +44,6 @@ Chapter 4 蹲下操作裝置, start 10.650s, take 2, frames [BEGIN+71,BEGIN+320)
 
 H.264 1600x900, 888 frames at 60 fps, 14.800s. Stereo AAC at 48 kHz.
 MP4 SHA-256 4b5f6eeb026fb22082297158b7d4b1db6c9102d6f13078373b00685a0ba5255d
+
+Final release verified with PCK SHA-256 ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
+Re-recorded identical raw footage. See film-check.txt for both builds and the AVI digests.
