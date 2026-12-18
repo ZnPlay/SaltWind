@@ -1,0 +1,128 @@
+Saltwind 0.10.0  /  still-frame verification with Godot 4.8 on Linux + Mesa
+Exported PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+Fixed 60 Hz. These are scripted screenshots, not frame rate measurements.
+Game scenes use tools/capture.gd with external output and JPEG quality 0.95.
+HUD uses hudshots.gd with JPEG quality 0.97. AR-30 vs one opponent.
+A line marked saved matches the published image byte for byte.
+
+Compatibility 1280x720, 51 art captures, 3 saved
+test  76e1a7edeb664d74a142655038b7ec7f1441a6dbdd8500869fc55f33c50b0b60 gl_compatibility-expert.jpg
+test  044224fa4a18a5b6f1b9bf8d20b00c5d21a03a113fb5eb1b1118e4b1b80ea819 gl_compatibility-high-A.jpg
+test  c3e9ecccce5033fafccf1d3217695175068b484e0f1519f272c83e073850cadd gl_compatibility-high-B.jpg
+test  9c5b3cb18b6b08af1b046d6812177af38c04c17184a2ec9e4cc12edf5995cc92 gl_compatibility-high-ads.jpg
+test  8f01948dc5e18e69ca71f3bf3ef3c703ceb3641b9f76a0fd0ffd51144928f8db gl_compatibility-high-blade.jpg
+saved 4dccdfabbb76a269b8d6acec53caf455835ec3715789533731683e2e8200a1e0 gl_compatibility-high-hip.jpg
+test  21c5adb0cceb9936fe30032938c55a9f56c7444b3aa1ffe4b8850fbca652c52b gl_compatibility-high-keypad.jpg
+test  4ee779a0c46b3651dbe2c605fd656ad62ee5b2b1f8735a19506cf7271dd41b69 gl_compatibility-high-magazine.jpg
+test  02b18c1f2a7e1349d44ced4e90768ac8142925c74134975ea2b92b77772e2caf gl_compatibility-high-operators.jpg
+test  331f46917a9117d59cf0eaf1a6fc0b7a8a232d8b5a49a3ccb0f920c09a447307 gl_compatibility-high-pistol-ads.jpg
+test  a05c8041da19c3a866da2b512ba64ff8a599192deba3401d1a28def2cfc11f7d gl_compatibility-high-pistol-reload.jpg
+test  46d2b6f46a6578593cb9d18e071023228ca4f5499cf78b631cffca72f3af13be gl_compatibility-high-pistol.jpg
+test  549e31c378b900b4785d1572d55e680af9f656111e6db1062a3dbe0191b04d8b gl_compatibility-high-site-A.jpg
+test  f1a069657f7bb80488381c328773db0c6dfc87fb47c52c7a59c4b6070c10e8a4 gl_compatibility-high-site-B.jpg
+test  28daa5f04ddea4a6701198da34c0d506f609621e18f79c8b57853244f78dbcbc gl_compatibility-high-slash.jpg
+test  bd5eb5be0f8ea47efcf4ed8f080fcc0240e910b991123e4c2fd61df85085f7f9 gl_compatibility-high-sniper-ads.jpg
+test  c653599224a754c0db456e194059be59c25be8721c6fd2a47e344a43c75969df gl_compatibility-high-sniper-reload.jpg
+test  6e1c523c32a070e8490511ac59700d4d80003e934866e1e0c8ed081976ec6983 gl_compatibility-high-sniper.jpg
+test  9c5b3cb18b6b08af1b046d6812177af38c04c17184a2ec9e4cc12edf5995cc92 gl_compatibility-high-unit-ads.jpg
+test  d74ce2bb031c6213b7fe03a0bcbb1dda36eafe0b000ef1938c58bfe14cb5a452 gl_compatibility-high-unit-reload.jpg
+test  4dccdfabbb76a269b8d6acec53caf455835ec3715789533731683e2e8200a1e0 gl_compatibility-high-unit.jpg
+test  ef0673c0bffe7683a74dbde244755e0cc6ecb20ae34a1291d1388bb835b7254c gl_compatibility-high-upper.jpg
+test  b60c5ad2ac4a1277db4fcdda2057ce91e3c0452260781e2b3144e9308c39a852 gl_compatibility-high-well.jpg
+test  6ebae55cea287bd751f237feacf6a4d582c647d25ca37dd07a8b7df5cf11b3ab gl_compatibility-high-west.jpg
+test  0b65c7305d6ed6571d166f24d6ffdaed05b68c82d5c2362eadebfcc46c7b874e gl_compatibility-keys.jpg
+test  996d5d50595b5afd926b551fa4b3b39bda0701bf57fb6d55f44258b28f47be8c gl_compatibility-low-A.jpg
+test  bab60e35274f1c25f07c592ff71622de1a4703f8b45a7f21658a6a7590eda646 gl_compatibility-low-B.jpg
+test  8dc7a74052d1daca6e1cb03131701457b376f415f1572c4a103a3a973f6420af gl_compatibility-low-ads.jpg
+saved 7ec180697cec1eb6c59a39efab6cff1961b68868df404c2b1bd0c3097189c5b0 gl_compatibility-low-hip.jpg
+test  ca771a25c59d57106bdff14120849162922dd41ad859f9c4d7b10ec8aaa96857 gl_compatibility-low-keypad.jpg
+test  500eb8e4d7e52b18a1d35883f659e3956938e0d0d3a5844d0fcc10f33d56c526 gl_compatibility-low-magazine.jpg
+test  8d58c832eca7a41b9f67838eecb0d75032e98109b85a98db812552a60e073f6f gl_compatibility-low-operators.jpg
+test  282fd8301197cd07f5722a1761ce34f10392f45664ddf39dc50c380d1b032924 gl_compatibility-low-upper.jpg
+test  80466a9e5661826ffbd18a2c0c6b88edad3143f4165778df39dc7dc739759588 gl_compatibility-low-well.jpg
+test  4f0e420f6f34c0c26585993076332547f042b1cd3d9de12144aa8ca36fca5eef gl_compatibility-low-west.jpg
+test  563b4d774608b4a9469cb008d6eb872d47dfc53ccaf3a62eb3c17b3e4a8f79ca gl_compatibility-medium-A.jpg
+test  59c28b2663741e6233e5071b1a1b3c1f4d9b1402a2d2dc001e77efab08d4fb7b gl_compatibility-medium-B.jpg
+test  f13e1126d9cdcc5f4bd7d8928ddac55b25d8956b5fbf00fab8d71a436d0e44de gl_compatibility-medium-ads.jpg
+saved d257534e0d272bf8f60e1fc655b38c6e989d22ec2dd829e33311c3625e091474 gl_compatibility-medium-hip.jpg
+test  13519bfb1d3aba1d279fb1997058d2445cee0a2428c0b770589d7c27bbde346a gl_compatibility-medium-keypad.jpg
+test  c79984a902afe923db179df076430954e75703b496becba48f3d2ccf63faec91 gl_compatibility-medium-magazine.jpg
+test  737cd42d8fe8906f01c474cb874ff0f9849c238db4b3d2c26d38501f87fc5746 gl_compatibility-medium-operators.jpg
+test  215890b859ca8de27b72a586a4c543b9dcfb72b7e79f224bf372b94552527260 gl_compatibility-medium-upper.jpg
+test  26a542777278867688ede8dc226274f696312c89b6f3c81f6273df5557e52289 gl_compatibility-medium-well.jpg
+test  ed3b595efa2cba797a1f93197bb76c3e4ba551333c1f3f5c22c884db24797afd gl_compatibility-medium-west.jpg
+test  6dc85b97029a38dc67e42ee2f4195f8b3de8ad5b315fa124a9dec2760c24483f gl_compatibility-menu.jpg
+test  ad219abe4a6e496a2d35a8ef0e272dcfd84a308cca711a916ad431f38b6453ba gl_compatibility-settings-high.jpg
+test  8c76510d11f4dfdfd9832de0e728e41f7726fcb8b99c38a8a616f30521580565 gl_compatibility-settings-low.jpg
+test  95f71fd926f8bdad699881ba7bb89fc28882aed0ed371d14f684fb02ddbd708c gl_compatibility-settings-medium.jpg
+test  8c76510d11f4dfdfd9832de0e728e41f7726fcb8b99c38a8a616f30521580565 gl_compatibility-settings.jpg
+test  313dc376682334be6bfd802dbb78724a97debedd82a08a9c913e3f4f2d2d7603 gl_compatibility-setup.jpg
+
+Mobile 1920x1080, 51 art captures, 33 saved
+test  c3962130302570fe256bc3288f79d88611d80497cd0606677a0f8284ab3a09d2 mobile-expert.jpg
+test  d14c96d7a4915c4d01351f4fd477ae68d759c319b8c3df0e642e26605bb522d7 mobile-high-A.jpg
+test  b07f1e950e566431276d50f13380be3947c73a3c1e850dedae1058d7113877e9 mobile-high-B.jpg
+saved 1cb9697b9293d52e38ed0e567eac2773326b4fe57b39633329a7a1902efd9c46 mobile-high-ads.jpg
+saved aceaf3636820f8ef8ab7d6671929dadae121dbc3585482790811f1ddb4108c3b mobile-high-blade.jpg
+saved 00e4ba2120480ad8df45e4ff50656b5303b17479e38a795875733652b1433d21 mobile-high-hip.jpg
+saved 62921c5faff114efcff49e4284816899bd954d60c0af85dde16208fb0e5a64cf mobile-high-keypad.jpg
+saved e972e1e8417a007a7e0536984489a9d3e778a30be062f241b1cdc136fa0a7854 mobile-high-magazine.jpg
+saved 97f533fb2aba3454b9a814392d10b38ea82b1441f00522d353579f128a42bec6 mobile-high-operators.jpg
+saved c351e503f6e841f30bbcd8fca14ad14174fb1c348ae2c1cfcdc0c6ae9746bd09 mobile-high-pistol-ads.jpg
+test  6444ef4728c023674a32f35867c8d2bd51c0df281381016474284130a346aa64 mobile-high-pistol-reload.jpg
+saved f55f88d37738aff410aa9979d2a62f43e22edfa66467b3eaa57ddc2be71aa50f mobile-high-pistol.jpg
+saved e14ea49819cfd7f29d60052b787b634a92f0e4ff8d9b9968363bd704bd53aa19 mobile-high-site-A.jpg
+saved 5034c5c3428ca4478c1577a4a078c857787d523eda9d1a7489cbcfac9c5566c1 mobile-high-site-B.jpg
+saved 3b7304396c72efea380fe004a3155ebec4c748aa3c685f4ae17c13aad4421b39 mobile-high-slash.jpg
+saved d4d16fbb9501987365cb985cc0047570a63f21f0e46d4398d7f5272355950e0d mobile-high-sniper-ads.jpg
+saved 4dae719a6f8eb4d3967c0197d010cd8099d1ccb1e18dcd0fd97cba51236a4985 mobile-high-sniper-reload.jpg
+saved d4e2ee2bb20632265097184c2cc296edfaa70e367b639d80eacafd31b177eeb8 mobile-high-sniper.jpg
+test  1cb9697b9293d52e38ed0e567eac2773326b4fe57b39633329a7a1902efd9c46 mobile-high-unit-ads.jpg
+saved 10aaeabd16154310bc62fed8ddcc7247eec3daaecb7531bf88d3a5450c07355b mobile-high-unit-reload.jpg
+test  00e4ba2120480ad8df45e4ff50656b5303b17479e38a795875733652b1433d21 mobile-high-unit.jpg
+saved 49a44fa24b47a3ba10cafe4fb245bdb787634281ef8e4506094aebe7a8250965 mobile-high-upper.jpg
+saved 5cba968957dcc5ae77092a4806a20390b334b78c80a2773aeca7559dfb7c7bb2 mobile-high-well.jpg
+test  6f27109c4b4aeab9b5dd2ebb9a57a7c3a8b1538d6502fd58de900ba7115bc29e mobile-high-west.jpg
+saved 5dbe14463c5fcfe9b7e6893249e7e04126bd41697f06d211eb79d70099e9ff12 mobile-keys.jpg
+test  479a1145c5c032bcba585a29cb07ae8c7654a20828e5410472883ece43019b98 mobile-low-A.jpg
+test  4bc17626f05ce73c6afa36f9e1ac45127db2ae1fa8c06b6e674105655e874389 mobile-low-B.jpg
+saved ac69015313704375a00cd11cef3d7987925c4a0307633e5723341d28593ecb62 mobile-low-ads.jpg
+saved 493714e3ed1e6440cc72f05552ffe79df6d84d028241469a1a4775cf285d0b4e mobile-low-hip.jpg
+saved 2f66b7fe46c757be655500a2c8f1d103d6e8079c8db8f95c06c74c7f4a89996d mobile-low-keypad.jpg
+saved 6d5ea5ac83d3a37a43d4f9dffabacb3e6652c53f2a2bbaf0f8f7611d745617b4 mobile-low-magazine.jpg
+saved a6d2be930792216002dc5eb5f7820b2950536278022283656f03972030642297 mobile-low-operators.jpg
+saved 1f1320a8a6ed2eb9ab2e8281736c37e60a22edb241dafefbc6def840f2528e36 mobile-low-upper.jpg
+test  41932fc2522093333590369c092e98bfefcc6cde1a7445a85a3591de687f7eb9 mobile-low-well.jpg
+test  5d494bc8774be7676f8f762950d7b281b0d4681f1e258b9df2b4392a58303fd5 mobile-low-west.jpg
+test  237527171817a6ba47b1e3e641d85241cafa8b1b1d971cc3745e61f1d9e6b269 mobile-medium-A.jpg
+test  24f0ac28fe8329cf07392e55c2617986a0f7510ab91b937afd79d2800a306177 mobile-medium-B.jpg
+saved cc8517769c24f44373fa24d07ff4162bd3a92a8020e73068d85e83ec67975df5 mobile-medium-ads.jpg
+saved b162c55f3c598a51da794a8ed50082f0f004a0e459e27fae4cc9174ec4e97cae mobile-medium-hip.jpg
+saved 92d7e123f2aeee16722698b81fa28406b98bd67390c87027acf10577929f721b mobile-medium-keypad.jpg
+saved f0b96279a0747d2169526ac137dd6ddbca347f4298c5c6ced87954bca053a349 mobile-medium-magazine.jpg
+saved 2bf9247e94b75c4a2448461ffd4c4cb79aee15b43bf8ec522b90e6ff54c96e56 mobile-medium-operators.jpg
+saved 8c3b37800770ed66fc8eee52c8b32fab5fd092f5e0f55f73474a5c9671080a6f mobile-medium-upper.jpg
+test  c25aa56fbdcec4ac29a7b054d2a2af42ae430c7b2f77606b5ac4e8fc2eebb8af mobile-medium-well.jpg
+test  88efb93b11d7c09675657b997e6fe65e0225832aaec52b334fa303891ecf2c17 mobile-medium-west.jpg
+saved 02d5cd63eacdfa7e735107368a3d4201d654618f82632241640213872c977750 mobile-menu.jpg
+test  837c4f7a84cc01733caecd3b495ff8c4270d7bb406fc36f3779b168da528781b mobile-settings-high.jpg
+test  0c9e3396f8f24b670cfa2c6ea87c2035c3b4a39225bb6c3946814b3c4c2e558e mobile-settings-low.jpg
+test  c33274f27f6d21e70eb244422eb7a2e14481ce80caef011dbd572e7b61a170da mobile-settings-medium.jpg
+saved 0c9e3396f8f24b670cfa2c6ea87c2035c3b4a39225bb6c3946814b3c4c2e558e mobile-settings.jpg
+saved fb7c39d4f4dcbb751b8bd35735e73ec1d3aade2abe0c7d156acc24c642dd668c mobile-setup.jpg
+
+Compatibility 960x540, 3 HUD captures, 0 saved
+test  f17306eec8d513cb679f10427384de06bdb81de46be3a187b75129e84769eac1 headshot.jpg
+      CAPTURE headshot (960, 540) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0
+test  08fd7d0ae8dbd2fb461d89846e302ab2ab07681bd0496792dbbf9bd451c7fad3 results.jpg
+      CAPTURE results (960, 540) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0
+test  af13c85673a703aaff7ae7f6858d8d2977a4f4e95c88605fd1dfd8892d2c3484 tab.jpg
+      CAPTURE tab (960, 540) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0
+
+Mobile 1920x1080, 3 HUD captures, 3 saved
+saved a99c1d2d6e99e717cc118f015bc1043d6e679b160e0b6815e0988d7fd90c1ffc headshot.jpg
+      CAPTURE headshot (1920, 1080) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0
+saved 0d03f475002be4c186f5ec3ecb2f636702884d249318d33f067d0f76eea853d9 results.jpg
+      CAPTURE results (1920, 1080) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0
+saved e169c81ba610d4cb663dbf243085f37476a16d911bad939c1f1de466b5f7bbd3 tab.jpg
+      CAPTURE tab (1920, 1080) scores=[1, 0, 0, 0, 0, 0, 0, 0, 0, 0] error=0

@@ -880,3 +880,8 @@
 - 將 0.9.0 [改鍵設定](evidence/v10/play/saved-keys.txt)及[高畫質設定](evidence/v10/play/high-checked.txt)的副本交給 Wine 下的 Windows 玩家包。全部 JSON 值相同，只將數字 3 儲存為 3.0。[再次啟動](evidence/v10/play/reopen-keys.txt)後的檔案逐位元組相同。SR-5 按住 F 開鏡，AR-30 用右鍵切換開鏡，均可正常退出瞄準。
 - 中畫質用 Vulkan、90% 手動 3D 解析度，[視窗與全螢幕往返](evidence/v10/play/medium-window.txt)為 1280 × 720 → 1600 × 1000 → 1280 × 720。再次進場、切出視窗、恢復及正常結束通過。
 - [音訊輸出](evidence/v10/play/audio.txt)用隔離的 48 kHz 虛擬音效裝置。OpenGL 和 Vulkan 各載入 27 個音效，各收集 7 段 4 秒的雙聲道 PCM。首頁、暫停、靜音和回首頁共 8 段全為零，其餘 6 段兩聲道都有訊號。未測原生硬體延遲或主觀聽感。
+
+### 0.10.0　匯出包的爆頭回饋和三檔畫面
+
+- 以相同的玩家包資料在 Linux 重拍 108 張圖。Compatibility 與 Mobile 各 51 張場景，另各有 3 張爆頭介面。[畫面核對清單](evidence/v10/play/frames.txt)記錄 PCK 及每張 JPEG 的 SHA-256。文件選用的 39 張截圖與重拍結果逐位元組相同。
+- [固定站位](evidence/v10/hudshots.gd)用 AR-30 打中一名對手頭部。在 960 × 540 和 1920 × 1080 均能看到橘色命中環與爆頭擊敗提示。計分板十列和結算都正確計入一次爆頭擊敗。
