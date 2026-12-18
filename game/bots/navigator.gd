@@ -86,17 +86,13 @@ func next_direction() -> Vector3:
 	var heading := waypoint - actor.position
 	heading.y = 0
 	heading = heading.normalized()
-	# A close contact can pin a runner between a stationary teammate and a
-	# corner. Only probe for clearance after a collision, never on open paths.
 	if _detour_ticks == 0:
-		for i in actor.get_slide_collision_count():
-			var contact := actor.get_slide_collision(i)
-			if contact.get_collider() is SaltActor and heading.dot(contact.get_normal()) < -0.38:
-				if goal.distance_squared_to(actor.position) < 1.44:
-					finished = true
-					return Vector3.ZERO
-				_avoid(contact.get_normal())
-				break
+		var normal := _blocker(heading)
+		if normal != Vector3.ZERO:
+			if goal.distance_squared_to(actor.position) < 1.44:
+				finished = true
+				return Vector3.ZERO
+			_avoid(normal)
 	if _detour_ticks > 0:
 		_detour_ticks -= 1
 		if _detour_ticks == 0:
@@ -106,6 +102,26 @@ func next_direction() -> Vector3:
 			agent.target_position = goal
 		return _sidestep if _detour_ticks >= PASS_TICKS else _exit_step
 	return heading
+
+
+func _blocker(heading: Vector3) -> Vector3:
+	for i in actor.get_slide_collision_count():
+		var contact := actor.get_slide_collision(i)
+		if contact.get_collider() is SaltActor and heading.dot(contact.get_normal()) < -0.38:
+			return contact.get_normal()
+	# A grounded capsule squeezed into a corner may report only the floor.
+	# Check above it at most once per six ticks, and only if motion stopped.
+	if stalled == 0 or stalled % 6 != 0 or not actor.is_on_floor():
+		return Vector3.ZERO
+	var delta := actor.get_position_delta()
+	if delta.x * delta.x + delta.z * delta.z >= 0.000001:
+		return Vector3.ZERO
+	var probe := KinematicCollision3D.new()
+	var start := actor.global_transform.translated(Vector3.UP * 0.02)
+	if actor.test_move(start, heading * 0.15, probe) and probe.get_collider() is SaltActor:
+		if heading.dot(probe.get_normal()) < -0.38:
+			return probe.get_normal()
+	return Vector3.ZERO
 
 
 # Slide along the tangent, then clear the other capsule. Two runners meeting
