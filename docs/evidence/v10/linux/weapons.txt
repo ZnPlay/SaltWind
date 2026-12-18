@@ -48,4 +48,4 @@ PASS Single contact at strike tick
 PASS No duplicate strike
 PASS Blade cannot pass through cover
 PASS Spawn resets all weapon state
-SUMMARY {"cases":45,"elapsed_ms":2673,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Spawn resets all weapon state","map":"whitewell_v2","result":"ok","seed":42001,"suite":"weapons"}
+SUMMARY {"cases":45,"elapsed_ms":4941,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Spawn resets all weapon state","map":"whitewell_v2","result":"ok","seed":42001,"suite":"weapons"}

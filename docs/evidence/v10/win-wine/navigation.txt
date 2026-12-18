@@ -71,4 +71,4 @@ PASS T3 to B 11.483s
 PASS T4 to A 12.517s
 PASS T4 to B 11.367s
 NAVIGATION runs=20 slowest=13.583s
-SUMMARY {"cases":69,"elapsed_ms":15610,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"T4 to B 11.367s","map":"whitewell_v2","result":"ok","seed":42001,"suite":"navigation"}
+SUMMARY {"cases":69,"elapsed_ms":23790,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"T4 to B 11.367s","map":"whitewell_v2","result":"ok","seed":42001,"suite":"navigation"}

@@ -52,4 +52,4 @@ PASS FPS from interval count and elapsed time
 PASS Nearest-rank percentiles and strictly over 50 ms
 PASS Chronological order unchanged, no false result for empty sample
 PASS Bundled wind loop
-SUMMARY {"cases":52,"elapsed_ms":3450,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Bundled wind loop","map":"whitewell_v2","result":"ok","seed":42001,"suite":"smoke"}
+SUMMARY {"cases":52,"elapsed_ms":7074,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Bundled wind loop","map":"whitewell_v2","result":"ok","seed":42001,"suite":"smoke"}

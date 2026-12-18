@@ -39,4 +39,4 @@ DUEL tick=2 hits=[1, 0, 0, 0, 0, 1, 0, 0, 0, 0] score=[50, 50]
 PASS R01 two physical contacts committed in one tick
 PASS R01 live game draws on simultaneous 50
 PASS R02 no respawn after results
-SUMMARY {"cases":37,"elapsed_ms":2935,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"R02 no respawn after results","map":"whitewell_v2","result":"ok","seed":42001,"suite":"rules"}
+SUMMARY {"cases":37,"elapsed_ms":7960,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"R02 no respawn after results","map":"whitewell_v2","result":"ok","seed":42001,"suite":"rules"}

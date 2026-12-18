@@ -31,4 +31,4 @@ PASS Blade cannot receive head bonus
 PASS SR-5 head damage
 PASS AI uses identical headshot rules
 PASS The stone well stops the shot
-SUMMARY {"cases":31,"elapsed_ms":2013,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"The stone well stops the shot","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}
+SUMMARY {"cases":31,"elapsed_ms":4309,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"The stone well stops the shot","map":"whitewell_v2","result":"ok","seed":42001,"suite":"headshots"}

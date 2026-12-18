@@ -14,4 +14,4 @@ PASS R09 spawn exit (95.40009, 0.001893, 42.9994) passed 152/152 in six seconds
 PASS R09 spawn exit (104.9994, 0.001893, 32.40009) passed 152/152 in six seconds
 PASS R09 spawn exit (104.9994, 0.001893, 47.59991) passed 152/152 in six seconds
 OBSTRUCTION trials=1824 slowest=160 ticks stall_retries=0
-SUMMARY {"cases":13,"elapsed_ms":51317,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"R09 spawn exit (104.9994, 0.001893, 47.59991) passed 152/152 in six seconds","map":"whitewell_v2","result":"ok","seed":42001,"suite":"obstruction"}
+SUMMARY {"cases":13,"elapsed_ms":83632,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"R09 spawn exit (104.9994, 0.001893, 47.59991) passed 152/152 in six seconds","map":"whitewell_v2","result":"ok","seed":42001,"suite":"obstruction"}

@@ -63,4 +63,4 @@ PASS R06 operator reassigned
 PASS Bots reach, activate, and disarm under their own control
 PASS Disarmed site replaces the CT instruction with the result
 TASKS [{"activated_by":9,"disarmed_by":1,"reason":"目標已解除","round":1,"site":0,"team":0,"tick":1193}]
-SUMMARY {"cases":62,"elapsed_ms":9158,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Disarmed site replaces the CT instruction with the result","map":"whitewell_v2","result":"ok","seed":42001,"suite":"demolition"}
+SUMMARY {"cases":62,"elapsed_ms":21442,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Disarmed site replaces the CT instruction with the result","map":"whitewell_v2","result":"ok","seed":42001,"suite":"demolition"}

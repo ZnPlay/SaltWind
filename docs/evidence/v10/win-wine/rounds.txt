@@ -25,4 +25,4 @@ DEMOLITION side=1 ticks=10899 rounds=7 score=[5, 2] activated=5 disarmed=3 hando
 PASS First to five in at most nine rounds
 PASS One point per round, no recovery
 PASS Replay keeps mode and side
-SUMMARY {"cases":8,"elapsed_ms":93296,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Replay keeps mode and side","map":"whitewell_v2","result":"ok","seed":42001,"suite":"rounds"}
+SUMMARY {"cases":8,"elapsed_ms":164655,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Replay keeps mode and side","map":"whitewell_v2","result":"ok","seed":42001,"suite":"rounds"}
