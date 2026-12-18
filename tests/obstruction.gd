@@ -5,6 +5,10 @@ extends "res://tests/suite.gd"
 const MAP := preload("res://game/maps/whitewell.tscn")
 const RADII := [0.802, 0.86, 1.0, 1.15, 1.45, 2.2]
 const LIMIT := 6 * Tuning.HZ
+# Recorded bottom-center of a grounded capsule during match 44004.
+# Rounding the coordinates to six decimals can hide the contact.
+const CONTACT := Vector3(72.39971923828125, 0.0018908845959231257, 15.000377655029297)
+const STEP := 1.0 / Tuning.HZ
 var market: MarketMap
 var longest := 0
 var attempted := 0
@@ -22,6 +26,7 @@ func run() -> bool:
 		check(false, "Navigation region not ready")
 		market.queue_free()
 		return false
+	await _cover_edges()
 	await _crossing()
 	for x: float in [10.0, 102.0]:
 		var inward := 1.0 if x == 10.0 else -1.0
@@ -116,3 +121,69 @@ func _crossing() -> void:
 	a.queue_free()
 	b.queue_free()
 	await tree.process_frame
+
+
+# Mirror the observed contact around all street-level cover. Directions include
+# walking away, following the edge, pressing into it and a blocked exit.
+func _cover_edges() -> void:
+	var offset := CONTACT - Vector3(72, 0, 15)
+	for block in market.layout.cover:
+		if block.base > 0.0:
+			continue
+		var passes := 0
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				var corner := Vector3(block.rect.end.x if x > 0 else block.rect.position.x,
+					offset.y, block.rect.end.y if z > 0 else block.rect.position.y)
+				var outward := Vector3.RIGHT * x
+				var along := Vector3.BACK * z
+				var directions := [outward, along, outward + along, -along, outward - along,
+					-outward, -outward - along, outward]
+				for bias in range(-3, 4):
+					var start := corner + outward * offset.x + along * (offset.z + bias * 0.00001)
+					for index in directions.size():
+						for speed: float in [Tuning.SPEED, Tuning.WALK_SPEED, Tuning.LOW_SPEED]:
+							for rest in [false, true]:
+								if await _leave_cover(start, directions[index].normalized(), speed,
+										rest, index < 5, index == 7):
+									passes += 1
+		check(passes == 1344, "R09 cover %s corner motion %d/1344" % [block.rect.position, passes])
+
+
+func _leave_cover(start: Vector3, direction: Vector3, speed: float, rest: bool,
+		free_path: bool, occupied: bool) -> bool:
+	var blocker := _actor(0, start + direction * 0.86) if occupied else null
+	var runner := _actor(1, start)
+	var cmd := ActorCommand.new()
+	cmd.walk = speed == Tuning.WALK_SPEED
+	cmd.crouch = speed == Tuning.LOW_SPEED
+	await frames(2)
+	if rest:
+		for i in 2:
+			runner.simulate(cmd, STEP)
+			await tree.physics_frame
+	cmd.move = direction
+	var valid := true
+	var budget := speed * STEP
+	for i in 10:
+		var before := runner.position
+		runner.simulate(cmd, STEP)
+		var delta := runner.position - before
+		if Vector2(delta.x, delta.z).length() > budget + 0.003 \
+				or not market.layout.fits(runner.position, Tuning.RADIUS - 0.004) \
+				or (blocker and runner.position.distance_to(blocker.position) < 2 * Tuning.RADIUS - 0.004):
+			valid = false
+			break
+		await tree.physics_frame
+	# Allow two settling steps and 1 mm of collision/float tolerance.
+	var advance := direction.dot(runner.position - start)
+	if (free_path and advance < 8 * budget - 0.001) or (occupied and advance > 0.1):
+		valid = false
+	if not valid:
+		printerr("Contact at ", start, " moving ", direction, " speed=", speed,
+			" rest=", rest, " blocker=", occupied, " ended ", runner.position)
+	if blocker:
+		blocker.queue_free()
+	runner.queue_free()
+	await tree.process_frame
+	return valid

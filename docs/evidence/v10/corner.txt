@@ -1,0 +1,29 @@
+Saltwind 0.10.0 | Godot 4.8 Standard Linux, 60 Hz, GodotPhysics3D
+Pre-fix gameplay at a10f30f2a34a4f149c60f32fe468bb58a2cbe939, same tests/obstruction.gd as final.
+Selected raw lines: per-cover checks and exit totals, instrumented replay of the seed 44004, side 1 match from peers.gd -- 0 0 4.
+The pre-fix cover suite is expected to fail. Full release results are in linux/obstruction.txt and win-wine/obstruction.txt.
+
+Before
+FAIL R09 cover (70, 12) corner motion 935/1344
+FAIL R09 cover (64, 13) corner motion 1045/1344
+FAIL R09 cover (69, 17) corner motion 642/1344
+FAIL R09 cover (59, 64) corner motion 1022/1344
+FAIL R09 cover (65, 63) corner motion 1112/1344
+FAIL R09 cover (59, 61) corner motion 591/1344
+Passed 5347/8064
+OBSTRUCTION trials=1824 slowest=160 ticks stall_retries=0
+PATH_REPLAN tick=7567 actor=5 at=(72.39972, 0.001891, 15.00038) goal=(66.0, 0.0, 18.0)
+PATH_REPLAN tick=7807 actor=5 at=(72.39972, 0.001891, 15.00038) goal=(90.0, 0.0, 64.0)
+PATH_REPLAN tick=8047 actor=5 at=(72.39972, 0.001891, 15.00038) goal=(63.0, 0.0, 65.0)
+MATCH {"expanded":0,"group":"peers","head_hits":[12,17],"headshots":[12,17],"hits":[154,168],"kills":[43,50],"levels":[0,0],"mode":0,"ok":true,"players":10,"reason":"達到 50 分上限","recovery":0,"repaths":8,"replans":3,"score":[43,50],"seed":44004,"shots":[555,611],"side":1,"signals":1,"tick":10194,"winner":1}
+
+After
+PASS R09 cover (70, 12) corner motion 1344/1344
+PASS R09 cover (64, 13) corner motion 1344/1344
+PASS R09 cover (69, 17) corner motion 1344/1344
+PASS R09 cover (59, 64) corner motion 1344/1344
+PASS R09 cover (65, 63) corner motion 1344/1344
+PASS R09 cover (59, 61) corner motion 1344/1344
+Passed 8064/8064
+OBSTRUCTION trials=1824 slowest=175 ticks stall_retries=0
+MATCH {"expanded":0,"group":"peers","head_hits":[18,15],"headshots":[18,15],"hits":[175,163],"kills":[50,47],"levels":[0,0],"mode":0,"ok":true,"players":10,"reason":"達到 50 分上限","recovery":0,"repaths":0,"replans":0,"score":[50,47],"seed":44004,"shots":[666,668],"side":1,"signals":1,"tick":10206,"winner":0}

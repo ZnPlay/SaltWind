@@ -1,6 +1,8 @@
 class_name SaltActor
 extends CharacterBody3D
 
+const FLOOR_CLEARANCE := 0.008
+
 var actor_id: int
 var team: int
 var callsign: String
@@ -20,6 +22,7 @@ var last_safe := Vector3.ZERO
 var step_cycle := Stride.START
 var stepped := false
 var _headroom: PhysicsShapeQueryParameters3D
+var _clearance: PhysicsShapeQueryParameters3D
 
 
 func configure(id: int, side: int, title: String, render_body: bool, quality := 0) -> void:
@@ -43,6 +46,12 @@ func configure(id: int, side: int, title: String, render_body: bool, quality := 
 	_headroom.shape = capsule.duplicate()
 	_headroom.exclude = [get_rid()]
 	_headroom.collision_mask = Tuning.WORLD | Tuning.BODY
+	_clearance = PhysicsShapeQueryParameters3D.new()
+	var clearance := CapsuleShape3D.new()
+	clearance.radius = Tuning.RADIUS - safe_margin
+	_clearance.shape = clearance
+	_clearance.exclude = [get_rid()]
+	_clearance.collision_mask = _headroom.collision_mask
 	if render_body:
 		model = RunnerModel.new()
 		add_child(model)
@@ -82,7 +91,7 @@ func eye() -> Vector3:
 
 
 func can_stand() -> bool:
-	_headroom.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (0.5 * Tuning.STAND + 0.008))
+	_headroom.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (0.5 * Tuning.STAND + FLOOR_CLEARANCE))
 	return get_world_3d().direct_space_state.intersect_shape(_headroom, 1).is_empty()
 
 
@@ -90,6 +99,7 @@ func _set_height(low: bool) -> void:
 	crouched = low
 	var height := Tuning.CROUCH if low else Tuning.STAND
 	(shape.shape as CapsuleShape3D).height = height
+	(_clearance.shape as CapsuleShape3D).height = height - FLOOR_CLEARANCE
 	shape.position.y = height * 0.5
 
 
@@ -118,7 +128,7 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	else:
 		velocity.y -= Tuning.GRAVITY * dt
 	var before := position
-	move_and_slide()
+	_slide_body(wish * dt)
 	zones.rotation.y = yaw
 	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()
@@ -135,6 +145,32 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
 			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance)
 	return emitted
+
+
+func _slide_body(motion: Vector3) -> void:
+	var before := position
+	var last := get_position_delta()
+	var starting := not is_on_floor() or Vector2(last.x, last.z).length_squared() < safe_margin * safe_margin
+	move_and_slide()
+	if motion.is_zero_approx() or not is_on_floor() or is_on_wall() or get_floor_normal().y < 0.999:
+		return
+	# At a box corner GodotPhysics can use all slide attempts on the floor.
+	# Only retry an entirely unused step. Validate the end as well as the
+	# sweep because a sweep can ignore a shape already touching the capsule.
+	if position == before and get_slide_collision_count() == max_slides:
+		if _step_is_clear(before + motion):
+			move_and_collide(motion, false, safe_margin * 0.5)
+	# On the first step out of contact the floor can instead mask a wall.
+	# Reject an invalid move before syncing shots, footsteps or interpolation.
+	elif starting and absf(position.y - before.y) < 0.01 and not _step_is_clear(position):
+		position = before
+
+
+func _step_is_clear(feet: Vector3) -> bool:
+	var shell := _clearance.shape as CapsuleShape3D
+	var center := feet + Vector3.UP * (shell.height * 0.5 + FLOOR_CLEARANCE)
+	_clearance.transform = Transform3D(Basis.IDENTITY, center)
+	return get_world_3d().direct_space_state.intersect_shape(_clearance, 1).is_empty()
 
 
 func trace(direction: Vector3) -> Dictionary:
