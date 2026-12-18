@@ -53,7 +53,7 @@ func reset(yaw: float) -> void:
 
 
 func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vector3,
-		airborne: bool, step_cycle: float) -> void:
+		airborne: bool, step_cycle: float, stance: float) -> void:
 	var speed := minf(distance * Tuning.HZ, Tuning.SPEED)
 	var running := smoothstep(Tuning.WALK_SPEED, Tuning.SPEED, speed)
 	var moving := speed >= 0.06 and not airborne
@@ -64,7 +64,9 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 		cycle = step_cycle
 	elif moving:
 		cycle = fposmod(cycle + distance / length, 2.0)
-	drop = move_toward(drop, float(low), 0.31)
+	# Actors supply the physics pose. Standalone animation previews
+	# advance by the same amount without needing a collision body.
+	drop = stance if stance >= 0.0 else Stride.next_stance(drop, low)
 	motion = move_toward(motion, minf(1.0, speed) if moving else 0.0, 0.15)
 	var change := Vector3.ZERO
 	if moving:

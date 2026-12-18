@@ -9,6 +9,12 @@ const WALK := 0.78
 const LOW := 0.64
 
 
+# Match the body animation over four physics ticks. A reversal continues
+# from the current pose, including in the headless simulation.
+static func next_stance(amount: float, crouched: bool) -> float:
+	return move_toward(amount, float(crouched), 0.31)
+
+
 static func length_at(speed: float, crouched: bool) -> float:
 	if crouched:
 		return LOW

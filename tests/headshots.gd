@@ -6,6 +6,7 @@ const DT := 1.0 / Tuning.HZ
 
 
 func run() -> bool:
+	await _stance_changes()
 	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
 	main.prefs.data.mode = Tuning.TDM
@@ -96,3 +97,49 @@ func run() -> bool:
 	main.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _stance_changes() -> void:
+	var yard := PracticeYard.new()
+	tree.root.add_child(yard)
+	var observer := SaltActor.new()
+	var target := SaltActor.new()
+	observer.configure(0, Tuning.CT, "Observer", false)
+	target.configure(5, Tuning.T, "Target", true)
+	yard.add_child(observer)
+	yard.add_child(target)
+	observer.spawn(Vector3(13, 0.002, 14), 0)
+	var mark := Vector3(13, 0.002, 4)
+	var cmd := ActorCommand.new()
+	cmd.yaw = PI
+	for tier in 3:
+		target.model.apply_quality(tier)
+		target.spawn(mark, PI)
+		var aligned := true
+		var legal := true
+		var previous := 0.0
+		# Both full transitions, a reversal after two ticks, then respawn
+		# while lowering. Trace directly at the animated joint on every tick.
+		for i in 14:
+			cmd.crouch = i < 4 or i in [8, 9, 12, 13]
+			await tree.physics_frame
+			target.simulate(cmd, DT)
+			var head := target.model.get_bone_global_pose(OperatorRig.Joint.HEAD).origin
+			var point := target.model.to_global(head)
+			var ray := observer.trace(observer.eye().direction_to(point))
+			var torso := target.global_position + Vector3.UP * (head.y - 0.4)
+			var body := observer.trace(observer.eye().direction_to(torso))
+			aligned = aligned and target.model.gait.drop == target.zones.stance \
+				and point.distance_to(target.zones.head.global_position) < 0.09 \
+				and ray.target == target and ray.headshot and body.target == target and not body.headshot
+			var current := target.zones.stance
+			legal = legal and absf(current - previous) <= 0.311 \
+				and (current > previous if cmd.crouch else current < previous)
+			previous = current
+		check(legal and previous > 0.0 and previous < 1.0, "Continuous crouch and reversal %d" % tier)
+		check(aligned, "Rays match the visible head and body throughout crouching %d" % tier)
+		target.spawn(mark, PI)
+		check(target.zones.stance == 0.0 and target.model.gait.drop == 0.0 and
+			target.zones.head.position == HitZones.head_offset(false), "Respawn clears partial stance %d" % tier)
+	yard.queue_free()
+	await tree.process_frame

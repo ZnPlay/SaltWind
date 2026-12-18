@@ -132,7 +132,8 @@ func pose(
 	travel := Vector3.FORWARD,
 	kind := Weapons.Kind.RIFLE,
 	step_cycle := -1.0,
-	focused := false
+	focused := false,
+	stance := -1.0
 ) -> void:
 	rotation = Vector3(0, yaw, 0)
 	var normal := Vector3.UP
@@ -140,7 +141,7 @@ func pose(
 		var floor_normal := _walker.get_floor_normal()
 		if floor_normal.y > 0.7 and floor_normal.y < 0.999:
 			normal = floor_normal.rotated(Vector3.UP, -yaw)
-	gait.update(distance, low, yaw, travel, normal, airborne, step_cycle)
+	gait.update(distance, low, yaw, travel, normal, airborne, step_cycle, stance)
 	_pose_height = gait.hips.y
 	var sweep := gait.twist
 	var drop := gait.drop
@@ -192,7 +193,7 @@ func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
 	var skull: Vector3 = OperatorRig.REST[J.HEAD]
 	if not _falling:
 		# Keep a little natural breath/bob within the common head capsule.
-		var center := HitZones.head_offset(false).lerp(HitZones.head_offset(true), gait.drop)
+		var center := HitZones.center(gait.drop)
 		skull = skull.lerp(upper.inverse() * (center - at), 0.73)
 	set_bone_pose(J.HEAD, Transform3D(Basis.from_euler(eye), skull))
 	set_bone_pose(J.ARMS, arms)

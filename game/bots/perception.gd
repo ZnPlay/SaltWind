@@ -16,7 +16,7 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int, det
 	for other in actors:
 		if other.team == observer.team or other.hp == 0:
 			continue
-		var point := other.global_position + Vector3.UP * (0.80 if other.crouched else 1.20)
+		var point := other.global_position + Vector3.UP * lerpf(1.20, 0.80, other.zones.stance)
 		var toward := point - eye
 		var distance := toward.length_squared()
 		if distance >= best:

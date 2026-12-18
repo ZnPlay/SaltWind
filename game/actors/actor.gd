@@ -62,6 +62,7 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	pitch = 0.0
 	yaw = facing
 	_set_height(false)
+	zones.set_stance(0.0)
 	eye_height = Tuning.EYE
 	collision_layer = Tuning.BODY
 	collision_mask = Tuning.WORLD | Tuning.BODY
@@ -85,7 +86,6 @@ func can_stand() -> bool:
 
 func _set_height(low: bool) -> void:
 	crouched = low
-	zones.set_low(low)
 	var height := Tuning.CROUCH if low else Tuning.STAND
 	(shape.shape as CapsuleShape3D).height = height
 	shape.position.y = height * 0.5
@@ -99,6 +99,10 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	pitch = cmd.pitch
 	if cmd.crouch != crouched and (cmd.crouch or can_stand()):
 		_set_height(cmd.crouch)
+	# The locomotion capsule must clear low obstacles immediately. Only
+	# the two shot volumes follow the visible neck and torso in transit.
+	if zones.stance != float(crouched):
+		zones.set_stance(Stride.next_stance(zones.stance, crouched))
 	var desired_eye := Tuning.LOW_EYE if crouched else Tuning.EYE
 	eye_height = move_toward(eye_height, desired_eye, 6.5 * dt)
 	if crouched:
@@ -127,7 +131,7 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		protection = 0
 	if model:
 		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
-			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire)
+			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance)
 	return emitted
 
 

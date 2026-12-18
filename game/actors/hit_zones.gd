@@ -9,6 +9,7 @@ const BODY_RADIUS := 0.263
 const LEAN := 0.105
 const LOW_LEAN := 0.131
 
+var stance := 0.0
 var head := CollisionShape3D.new()
 var body := CollisionShape3D.new()
 
@@ -31,15 +32,20 @@ func _init() -> void:
 	trunk.radius = BODY_RADIUS
 	body.shape = trunk
 	add_child(body)
-	set_low(false)
+	set_stance(0.0)
 
 
 static func head_offset(low: bool) -> Vector3:
 	return Vector3(0, Tuning.LOW_EYE + 0.017, -LOW_LEAN) if low else Vector3(0, Tuning.EYE + 0.024, -LEAN)
 
 
-func set_low(low: bool) -> void:
-	head.position = head_offset(low)
+static func center(amount: float) -> Vector3:
+	return head_offset(false).lerp(head_offset(true), amount)
+
+
+func set_stance(amount: float) -> void:
+	stance = amount
+	head.position = center(amount)
 	var height := head.position.y - 0.102
 	(body.shape as CapsuleShape3D).height = height
 	body.position.y = height * 0.5
