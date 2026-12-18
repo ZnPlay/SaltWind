@@ -40,6 +40,7 @@ func run() -> bool:
 				check(nearest < 0.001, label + " actual pointer touches the index reference")
 		_operation(view, actor, tier)
 		_rack(view, actor, tier)
+		_clear_hands(view, actor, tier)
 	_reload(view, actor)
 	view.free()
 	actor.free()
@@ -96,12 +97,16 @@ func _web_clear(p: PackedVector3Array, index: PackedInt32Array, uv: PackedVector
 			points.append(p[ids[j]] * 1000)
 	if thumb.is_empty() or palm.is_empty():
 		return false
+	return _separate(thumb, palm)
+
+
+func _separate(faces: PackedVector3Array, edges: PackedVector3Array) -> bool:
 	var mesh := TriangleMesh.new()
-	if not mesh.create_from_faces(thumb):
+	if not mesh.create_from_faces(faces):
 		return false
-	for k in range(0, palm.size(), 3):
+	for k in range(0, edges.size(), 3):
 		for j in 3:
-			var contact := mesh.intersect_segment(palm[k+j], palm[k+(j+1) % 3])
+			var contact := mesh.intersect_segment(edges[k+j], edges[k+(j+1) % 3])
 			if not contact.is_empty():
 				return false
 	return true
@@ -156,6 +161,53 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 				valid = valid and part.sleeve.position.distance_to(part.transform * wrist) < 0.001
 		check(valid and grab != Vector3.ZERO, "Attached wrists, magazine and valid weights for " + Weapons.CODES[kind])
 
+
+# The support hand changes shape and rotates in the same frame. Check the
+# deformed surfaces at the closest passes, including the two-handed grip.
+func _clear_hands(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var frames := [[76, 87, 95], [31, 96], [0, 7, 82]]
+	for kind in frames.size():
+		actor.weapon.kind = kind as Weapons.Kind
+		var valid := true
+		for tick: int in frames[kind]:
+			actor.weapon.reload_left = Weapons.RELOAD[kind] - tick
+			view.update_view(actor, 0.0, DT)
+			var primary := _posed_faces(view.primary)
+			var support := _posed_faces(view.support)
+			if not _separate(primary, support) or not _separate(support, primary):
+				print("Gloves intersect at reload tick ", tick)
+				valid = false
+				break
+		check(valid, "%s/%d separate hands during grip and reload" % [Weapons.CODES[kind], tier])
+	actor.weapon.kind = Weapons.Kind.RIFLE
+	actor.weapon.reload_left = 0
+
+
+func _posed_faces(hand: FieldHand) -> PackedVector3Array:
+	var base := hand.mesh.surface_get_arrays(0)
+	var points := _posed_points(hand, base[Mesh.ARRAY_VERTEX], hand.mesh.surface_get_blend_shape_arrays(0))
+	var faces := PackedVector3Array()
+	for index: int in base[Mesh.ARRAY_INDEX]:
+		faces.append(points[index] * 1000.0)
+	return faces
+
+
+func _posed_points(hand: FieldHand, base: PackedVector3Array, keys: Array) -> PackedVector3Array:
+	var weights := Vector4.ZERO
+	for j in 4:
+		weights[j] = hand.get_blend_shape_value(j)
+	var rest := 1.0 - weights.dot(Vector4.ONE)
+	var points := PackedVector3Array()
+	points.resize(base.size())
+	for i in base.size():
+		var local := base[i] * rest
+		for j in 4:
+			if weights[j] > 0.0:
+				local += keys[j][Mesh.ARRAY_VERTEX][i] * weights[j]
+		points[i] = hand.transform * local
+	return points
+
+
 # A shape key can be perfectly valid at rest but clip the lens as the wrist
 # passes the charging handle. Project the actual deformed support vertices
 # on a 16:9 view and keep a margin beyond the 23 mm camera near plane.
@@ -171,17 +223,8 @@ func _rack(view: FieldView, actor: SaltActor, tier: int) -> void:
 	for tick in range(floori(duration * 0.64), ceili(duration * 0.93)):
 		actor.weapon.reload_left = duration - tick
 		view.update_view(actor, 0.0, DT)
-		var weights := Vector4.ZERO
-		for j in 4:
-			weights[j] = hand.get_blend_shape_value(j)
-		var rest := 1.0 - weights.dot(Vector4.ONE)
 		var screen := Vector2(INF, -INF)
-		for i in base.size():
-			var local := base[i] * rest
-			for j in 4:
-				if weights[j] > 0.0:
-					local += keys[j][Mesh.ARRAY_VERTEX][i] * weights[j]
-			var p := hand.transform * local
+		for p in _posed_points(hand, base, keys):
 			var depth := -p.z
 			if absf(p.y) > depth * half_height or absf(p.x) > depth * half_width:
 				continue

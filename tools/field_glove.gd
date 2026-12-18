@@ -256,7 +256,12 @@ func _thumb_curve() -> PackedVector3Array:
 		"Rail":
 			return PackedVector3Array([Vector3(-41,37,53), Vector3(-30,44,53), Vector3(-14,51,49),
 				Vector3(-2,59,46), Vector3(10,64,43), Vector3(20,68,39), Vector3(24,70,35)])
-		"Magazine", "Brace":
+		"Brace":
+			# The support thumb lies forward along the frame. Bringing it
+			# round the grip would cross the firing thumb at the back.
+			return PackedVector3Array([Vector3(-44,44,51), Vector3(-45,52,42), Vector3(-45,59,29),
+				Vector3(-43,65,15), Vector3(-38,67,0), Vector3(-31,67,-12), Vector3(-25,66,-22)])
+		"Magazine":
 			return PackedVector3Array([Vector3(-38,42,53), Vector3(-25,48,53), Vector3(-10,44,51),
 				Vector3(4,44,47), Vector3(17,42,42), Vector3(27,40,33), Vector3(31,39,27)])
 		"Device":

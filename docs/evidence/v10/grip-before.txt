@@ -1,0 +1,90 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Support/0 shared pattern
+PASS Support/0 additional geometry
+PASS Support/0 watertight with no seams
+PASS Support/0 rest normals
+PASS Support/0 Magazine
+PASS Support/0 Brace
+PASS Support/0 Relax
+PASS Support/0 Device
+PASS Support/0 device thumb clears the palm
+PASS Primary/0 shared pattern
+PASS Primary/0 additional geometry
+PASS Primary/0 watertight with no seams
+PASS Primary/0 rest normals
+PASS Primary/0 Press
+PASS Primary/0 Handle
+PASS Primary/0 Relax
+PASS Primary/0 Point
+PASS Primary/0 actual pointer touches the index reference
+PASS Nine aligned key presses on tier 0
+PASS Release does not delay a shot on tier 0
+RACK tier=0 nearest_mm=38.8739643096924 width=0.41732501238585
+PASS Support hand clears the near plane while racking 0
+Gloves intersect at reload tick 76
+FAIL AR-30/0 separate hands during grip and reload
+Gloves intersect at reload tick 31
+FAIL SR-5/0 separate hands during grip and reload
+Gloves intersect at reload tick 0
+FAIL P-12/0 separate hands during grip and reload
+PASS Support/1 shared pattern
+PASS Support/1 additional geometry
+PASS Support/1 watertight with no seams
+PASS Support/1 rest normals
+PASS Support/1 Magazine
+PASS Support/1 Brace
+PASS Support/1 Relax
+PASS Support/1 Device
+PASS Support/1 device thumb clears the palm
+PASS Primary/1 shared pattern
+PASS Primary/1 additional geometry
+PASS Primary/1 watertight with no seams
+PASS Primary/1 rest normals
+PASS Primary/1 Press
+PASS Primary/1 Handle
+PASS Primary/1 Relax
+PASS Primary/1 Point
+PASS Primary/1 actual pointer touches the index reference
+PASS Nine aligned key presses on tier 1
+PASS Release does not delay a shot on tier 1
+RACK tier=1 nearest_mm=38.9895734786987 width=0.41120778769255
+PASS Support hand clears the near plane while racking 1
+Gloves intersect at reload tick 76
+FAIL AR-30/1 separate hands during grip and reload
+Gloves intersect at reload tick 31
+FAIL SR-5/1 separate hands during grip and reload
+Gloves intersect at reload tick 0
+FAIL P-12/1 separate hands during grip and reload
+PASS Support/2 shared pattern
+PASS Support/2 additional geometry
+PASS Support/2 watertight with no seams
+PASS Support/2 rest normals
+PASS Support/2 Magazine
+PASS Support/2 Brace
+PASS Support/2 Relax
+PASS Support/2 Device
+PASS Support/2 device thumb clears the palm
+PASS Primary/2 shared pattern
+PASS Primary/2 additional geometry
+PASS Primary/2 watertight with no seams
+PASS Primary/2 rest normals
+PASS Primary/2 Press
+PASS Primary/2 Handle
+PASS Primary/2 Relax
+PASS Primary/2 Point
+PASS Primary/2 actual pointer touches the index reference
+PASS Nine aligned key presses on tier 2
+PASS Release does not delay a shot on tier 2
+RACK tier=2 nearest_mm=38.9895734786987 width=0.4114882722497
+PASS Support hand clears the near plane while racking 2
+Gloves intersect at reload tick 76
+FAIL AR-30/2 separate hands during grip and reload
+Gloves intersect at reload tick 31
+FAIL SR-5/2 separate hands during grip and reload
+Gloves intersect at reload tick 0
+FAIL P-12/2 separate hands during grip and reload
+PASS Attached wrists, magazine and valid weights for AR-30
+PASS Attached wrists, magazine and valid weights for SR-5
+PASS Attached wrists, magazine and valid weights for P-12
+SUMMARY {"cases":75,"elapsed_ms":6437,"engine":"4.8-stable (official)","exit":1,"failures":["AR-30/0 separate hands during grip and reload","SR-5/0 separate hands during grip and reload","P-12/0 separate hands during grip and reload","AR-30/1 separate hands during grip and reload","SR-5/1 separate hands during grip and reload","P-12/1 separate hands during grip and reload","AR-30/2 separate hands during grip and reload","SR-5/2 separate hands during grip and reload","P-12/2 separate hands during grip and reload"],"game":"0.10.0","last":"Attached wrists, magazine and valid weights for P-12","map":"whitewell_v2","result":"failed checks","seed":42001,"suite":"gloves"}

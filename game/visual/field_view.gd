@@ -206,11 +206,12 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 	# Pull straight down before sweeping the old magazine out of frame.
 	var pull := Vector3(0, -0.175, 0.044 if pistol else -0.021)
 	magazine.position = pull * exchange + Vector3(-0.094, -0.171, 0.148) * out
-	var brace := Transform3D(Basis(Vector3.RIGHT, -0.23), Vector3(-0.014, -0.142, 0.030))
-	var rail := Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
-	var rest := brace if pistol else rail
+	var rest := Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
+	if pistol:
+		# Wrap the support palm over the curled fingers of the firing hand.
+		rest = Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
 	var neutral := FieldHand.BRACE if pistol else Vector4.ZERO
-	var bottom := Vector3(0, -0.163 if sniper else -0.191, -0.067)
+	var bottom := Vector3(0, -0.163 if sniper else -0.191, -0.078 if sniper else -0.067)
 	var grab := Transform3D(Basis(Vector3.RIGHT, -0.26 if pistol else 0.115),
 		(Vector3(0, -0.213, 0.069) if pistol else bottom) + magazine.position)
 	var reach := smoothstep(0.04, 0.21, t)
@@ -226,12 +227,16 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 		else:
 			var take := smoothstep(0.64, 0.76, t)
 			var back := smoothstep(0.85, 0.98, t)
-			var thumb := Vector3(-0.016, -0.030, 0.044) if pistol else Vector3(-0.029, -0.063, 0.090)
+			var thumb := Vector3(-0.016, -0.030, 0.044) if pistol else Vector3(-0.029, -0.051, 0.090)
 			var lever := Transform3D(Basis(Vector3.BACK, -0.19), thumb + action.position)
 			pose = grab.interpolate_with(lever, take).interpolate_with(rest, back)
 			shape = FieldHand.MAGAZINE.lerp(neutral, back)
-			arc = sin(PI * take) + sin(PI * back)
-	pose.origin += Vector3(-0.068, -0.019, 0.035) * arc
+			var lift := sin(PI * take)
+			arc = lift + sin(PI * back)
+			if not pistol:
+				# Clear the trigger hand before reaching back for the handle.
+				pose.origin.z -= lift * 0.068
+	pose.origin += Vector3(-0.084 if pistol else -0.068, -0.019, 0.035) * arc
 	shape = shape.lerp(FieldHand.RELAX, 0.93 * arc)
 	support.pose(lens.transform * pose, shape)
 
