@@ -75,6 +75,7 @@ func run() -> bool:
 		people.append(actor)
 	check(people[0].model.body.mesh == people[2].model.body.mesh
 		and people[1].model.body.mesh != people[0].model.body.mesh, "Two distinct shared outfits")
+	_operator_quality(people)
 	for side in 2:
 		var actor := people[side]
 		var model := actor.model
@@ -142,6 +143,31 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _operator_quality(people: Array[SaltActor]) -> void:
+	var previous := Vector2i.ZERO
+	var first := people[0].model
+	first.pose(0.072, false, 0.4, 0, false)
+	var left_foot := first.get_bone_global_pose(OperatorRig.Joint.FOOT_L)
+	var skeleton := first.body.skin
+	for quality in 3:
+		for actor in people:
+			actor.model.apply_quality(quality)
+		for side in 2:
+			var skin := people[side].model.body.mesh as ArrayMesh
+			var count := skin.surface_get_array_index_len(0) / 3
+			check(count > previous[side] and skin.get_surface_count() == 1 and
+				skin.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS].size() == 4 * skin.surface_get_array_len(0),
+				"Increasing single-surface character geometry %d/%d" % [quality, side])
+			previous[side] = count
+		check(first.body.skin == skeleton and first.body.mesh == people[2].model.body.mesh
+			and first.get_bone_global_pose(OperatorRig.Joint.FOOT_L).is_equal_approx(left_foot),
+			"Quality switch preserves pose and sharing %d" % quality)
+	var previous_detail: WeakRef = weakref(first.body.mesh)
+	for actor in people:
+		actor.model.apply_quality(Preferences.Quality.LOW)
+	check(previous_detail.get_ref() == null, "Unused detailed character buffers released")
 
 
 # Measure the final bones, including the boot rotating about its toe/heel.

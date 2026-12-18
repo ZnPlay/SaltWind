@@ -22,7 +22,7 @@ var stepped := false
 var _headroom: PhysicsShapeQueryParameters3D
 
 
-func configure(id: int, side: int, title: String, render_body: bool) -> void:
+func configure(id: int, side: int, title: String, render_body: bool, quality := 0) -> void:
 	actor_id = id
 	team = side
 	callsign = title
@@ -46,7 +46,7 @@ func configure(id: int, side: int, title: String, render_body: bool) -> void:
 	if render_body:
 		model = RunnerModel.new()
 		add_child(model)
-		model.build(team)
+		model.build(team, quality)
 
 
 func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:

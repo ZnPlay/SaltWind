@@ -14,6 +14,8 @@ var shield_marker: MeshInstance3D
 var shade: MeshInstance3D
 var _shade_material := ShaderMaterial.new()
 var _equipment: Dictionary[int, Mesh] = {}
+var _outfit: String
+var _quality := -1
 var _flash := MeshInstance3D.new()
 var _kind := -1
 var gait := OperatorGait.new()
@@ -31,12 +33,11 @@ var _exit_angle := 0.0
 var _exit_tilt := 0.0
 
 
-func build(team: int) -> void:
+func build(team: int, quality := 0) -> void:
 	_walker = get_parent() as CharacterBody3D
-	var suffix: String = Tuning.TEAM_CODES[team].to_lower()
+	_outfit = "res://assets/kit/" + Tuning.TEAM_CODES[team].to_lower() + "_operator_"
 	body.name = "Uniform"
 	body.skin = OperatorRig.bind(self)
-	body.mesh = load("res://assets/kit/" + suffix + "_operator.res")
 	body.skeleton = NodePath("..")
 	body.custom_aabb = AABB(Vector3(-0.59, -0.29, -0.96), Vector3(1.18, 2.24, 1.67))
 	body.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -57,6 +58,7 @@ func build(team: int) -> void:
 	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hand.add_child(_flash)
 	_ground_markers(team)
+	apply_quality(quality)
 	respawn(0.0)
 
 
@@ -82,6 +84,16 @@ func _ground_markers(team: int) -> void:
 	shield_marker.position.y = 0.016
 	shield_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shield_marker)
+
+
+func apply_quality(quality: int) -> void:
+	if quality == _quality:
+		return
+	# Keep the active pose and skin. Only this team's selected mesh is
+	# referenced, so dropping a tier also releases its larger buffers.
+	body.mesh = load(_outfit + str(quality) + ".res")
+	set_full_shadows(quality > 0)
+	_quality = quality
 
 
 func set_full_shadows(enabled: bool) -> void:

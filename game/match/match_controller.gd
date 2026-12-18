@@ -156,9 +156,7 @@ func _add_actor(side: int, title: String, at: Vector3, facing: float) -> SaltAct
 	actor.shot_seed = seed_value
 	if actors.is_empty() and not benchmarking:
 		actor.weapon.primary = prefs.data.primary as Weapons.Kind
-	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only)
-	if actor.model:
-		actor.model.set_full_shadows(prefs.data.quality > 0)
+	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only, prefs.data.quality)
 	add_child(actor)
 	actor.spawn(at, facing)
 	actors.append(actor)
@@ -174,7 +172,7 @@ func apply_quality(quality: int) -> void:
 		equipment.apply_quality(quality)
 	for actor in actors:
 		if actor.model:
-			actor.model.set_full_shadows(quality > 0)
+			actor.model.apply_quality(quality)
 
 
 func _setup_view() -> void:

@@ -20,6 +20,19 @@ var stance: String
 var tier: int
 
 
+# Third-person gloves use the same continuous pattern with fewer rings,
+# baked into the uniform and carried by its existing shoulder bones.
+func carried(right: bool, smooth: bool) -> Array:
+	tier = 0
+	stance = "Trigger" if right else "Rail"
+	cage = Cage.new()
+	_pattern()
+	if smooth:
+		cage.refine()
+	_padding()
+	return cage.arrays(right, true)
+
+
 func bake(right: bool, quality: int, material: Material) -> ArrayMesh:
 	tier = quality
 	var mesh := ArrayMesh.new()

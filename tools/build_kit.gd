@@ -19,6 +19,10 @@ func _initialize() -> void:
 	material.set_shader_parameter("weave", preload("res://assets/materials/weave.jpg"))
 	material.set_shader_parameter("stamps", preload("res://assets/materials/field_print.png"))
 	var gear := Equipment.new()
+	if "--operators" in OS.get_cmdline_user_args():
+		_operators()
+		quit(1 if failed else 0)
+		return
 	_hands(gear)
 	if "--hands" in OS.get_cmdline_user_args():
 		quit(1 if failed else 0)
@@ -33,14 +37,20 @@ func _initialize() -> void:
 		_store(prefix + "_action", gear.moving_parts(kind), false)
 	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.PISTOL, Weapons.Kind.KNIFE]:
 		_store("carried_" + str(kind), gear.carried(kind))
+	_operators()
+	quit(1 if failed else 0)
+
+
+func _operators() -> void:
 	for team in 2:
 		var key: String = Tuning.TEAM_CODES[team].to_lower()
-		var mesh := Body.new().bake(team, material)
-		var status := ResourceSaver.save(mesh, OUT + key + "_operator.res", ResourceSaver.FLAG_COMPRESS)
-		if status != OK:
-			push_error(error_string(status))
-			failed = true
-	quit(1 if failed else 0)
+		for tier in 3:
+			var mesh := Body.new().bake(team, material, tier)
+			var path := OUT + key + "_operator_" + str(tier) + ".res"
+			var status := ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
+			if status != OK:
+				push_error(error_string(status))
+				failed = true
 
 
 func _hands(gear: Equipment) -> void:
