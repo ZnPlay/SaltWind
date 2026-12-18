@@ -1,0 +1,64 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Observation cannot bypass delay 0
+PASS Lead from successive positions only 0
+PASS No instantaneous report 0
+PASS Only tactical levels relay an immutable position 0
+PASS No extrapolation through cover 0
+PASS Report expires at original observation deadline 0
+PASS Only high tiers pause after a burst 0
+PASS Reset aim state 0
+PASS Observation cannot bypass delay 1
+PASS Lead from successive positions only 1
+PASS No instantaneous report 1
+PASS Only tactical levels relay an immutable position 1
+PASS No extrapolation through cover 1
+PASS Report expires at original observation deadline 1
+PASS Only high tiers pause after a burst 1
+PASS Reset aim state 1
+PASS Observation cannot bypass delay 2
+PASS Lead from successive positions only 2
+PASS No instantaneous report 2
+PASS Only tactical levels relay an immutable position 2
+PASS No extrapolation through cover 2
+PASS Report expires at original observation deadline 2
+PASS Only high tiers pause after a burst 2
+PASS Reset aim state 2
+PASS Observation cannot bypass delay 3
+PASS Lead from successive positions only 3
+PASS No instantaneous report 3
+PASS Only tactical levels relay an immutable position 3
+PASS No extrapolation through cover 3
+PASS Report expires at original observation deadline 3
+PASS Only high tiers pause after a burst 3
+PASS Reset aim state 3
+PASS Independent visible torso and head
+PASS Visible torso never reveals a screened head
+PASS Opponents open in five posts, allies keep medium movement
+PASS Distant contact waits for the sight
+PASS Aligned contact opens fire
+PASS Side step during recovery
+PASS Brake before next burst
+PASS Close empty primary prompts emergency sidearm
+PASS Switch back after disengaging
+PASS Shared sighting cannot authorize a shot
+PASS Wing pair investigate different sides
+PASS Guards and operators stand on the navmesh 2/0
+PASS Guards and operators stand on the navmesh 2/1
+PASS Defenders cannot read planned site 2
+PASS One screened operator and a split route 2
+PASS No rotation before report 2
+PASS Delayed reserve rotation 2
+PASS Tactical squads activate and disarm without relying on eliminations 2
+PASS Valid navigation and assignment 2
+PASS Clear tactical messages between rounds 2
+PASS Guards and operators stand on the navmesh 3/0
+PASS Guards and operators stand on the navmesh 3/1
+PASS Defenders cannot read planned site 3
+PASS One screened operator and a split route 3
+PASS No rotation before report 3
+PASS Delayed reserve rotation 3
+PASS Tactical squads activate and disarm without relying on eliminations 3
+PASS Valid navigation and assignment 3
+PASS Clear tactical messages between rounds 3
+SUMMARY {"cases":61,"elapsed_ms":15894,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Clear tactical messages between rounds 3","map":"whitewell_v2","result":"ok","seed":42001,"suite":"tactics"}

@@ -57,7 +57,8 @@ func _draw() -> void:
 		_round_banner(mid)
 	elif actor.hp > 0:
 		_vitals(actor)
-		_crosshair(mid)
+		if not game.demolition or game.demolition.progress[0] == 0:
+			_crosshair(mid)
 		if game.hurt_ticks > 0:
 			var flash := Color(0.98, 0.18, 0.10, 0.032 * game.hurt_ticks)
 			draw_rect(Rect2(Vector2.ZERO, size), flash, false, 12)
@@ -428,11 +429,18 @@ func _objectives(mid: Vector2) -> void:
 	var detail := "停下並按住 %s   ·   %s %s" % [key, verb, label]
 	if progress > 0:
 		detail = "%s %s 中    %.1f 秒" % [verb, label, (rules.duration() - progress) / float(Tuning.HZ)]
-	var at := Vector2(mid.x, size.y - 126)
-	draw_rect(Rect2(at - Vector2(163, 30), Vector2(326, 63)), SHADOW)
-	_label(detail, at + Vector2(0, 3), 18, LIGHT)
-	draw_rect(Rect2(at + Vector2(-142, 14), Vector2(284, 5)), SwUI.LINE)
-	draw_rect(Rect2(at + Vector2(-142, 14), Vector2(284.0 * progress / rules.duration(), 5)), SwUI.GOLD)
+	# Keep both hands and every row of the keypad visible. Align the prompt
+	# with the timer, leaving room for longer custom key names.
+	var text_width := SwUI.FONT.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var width := maxf(290.0, text_width + 28.0)
+	var at := Vector2(mid.x, 101)
+	draw_rect(Rect2(at - Vector2(width * 0.5, 0), Vector2(width, 51 if progress > 0 else 37)), SHADOW)
+	_label(detail, at + Vector2(-text_width * 0.5, 25), 18, LIGHT, SwUI.FONT, false)
+	if progress > 0:
+		var bar := Rect2(at + Vector2(-131, 35), Vector2(262, 5))
+		draw_rect(bar, SwUI.LINE)
+		bar.size.x *= float(progress) / rules.duration()
+		draw_rect(bar, SwUI.GOLD)
 
 
 func _spectate(mid: Vector2) -> void:

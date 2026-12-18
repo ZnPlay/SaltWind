@@ -1,0 +1,149 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Market data matches scene
+PASS No lightmap upload on a low preset start
+PASS UV2 Masonry
+PASS UV, tangent Masonry
+PASS UV2 Well
+PASS UV, tangent Well
+PASS UV2 Awnings
+PASS 1K material lime
+PASS 1K material render
+PASS 1K material lime_normal
+PASS 1K material setts
+PASS 1K material sett_normal
+PASS 1K material dust
+PASS Daylight and ground masks cover all of Whitewell
+PASS Decor is batched above play and preserves collision and navigation 0
+PASS Decor is batched above play and preserves collision and navigation 1
+PASS Decor is batched above play and preserves collision and navigation 2
+PASS Decor is batched above play and preserves collision and navigation 0
+OPTIONAL_GEOMETRY [0, 20736, 65332, 0]
+PASS Tier-specific street geometry is detached again on low
+PASS Optional vertex buffers released
+PASS Static shadows on low
+PASS Lightmap textures imported
+PASS Medium uses LightmapGI and relief
+PASS Low releases the optional normal map material
+PASS Low restores original material and releases GI
+PASS More detail, same collision
+PASS High detail preserves physics
+PASS Low avoids dynamic shadows and multisampling
+PASS One shadow pass on medium
+PASS High uses two splits, finer LOD and MSAA
+PASS Switching back down resets MSAA and shadows
+PASS Two distinct shared outfits
+PASS Increasing single-surface character geometry 0/0
+PASS Increasing single-surface character geometry 0/1
+PASS Quality switch preserves pose and sharing 0
+PASS Increasing single-surface character geometry 1/0
+PASS Increasing single-surface character geometry 1/1
+PASS Quality switch preserves pose and sharing 1
+PASS Increasing single-surface character geometry 2/0
+PASS Increasing single-surface character geometry 2/1
+PASS Quality switch preserves pose and sharing 2
+PASS Unused detailed character buffers released
+PASS One shared skin, normalized weights and valid bones side 0
+PASS Blended cloth across joints side 0
+PASS Contact-only shadow side 0
+PASS Full model shadow without marker shadows side 0
+GAIT 0 (0.0, 0.0, -1.0) 3.0 m/s flat=68 slip=0.00130262156017 flight=0 low=-0.00000007450581 knee=0.40993037819862 head=0.02771199122071
+PASS Stable contact 0 (0.0, 0.0, -1.0) 3.0 m/s
+PASS Boots and knees clear floor 0 (0.0, 0.0, -1.0) 3.0 m/s
+PASS Visible head follows hit zone 0 (0.0, 0.0, -1.0) 3.0 m/s
+PASS No hovering during walk 0 (0.0, 0.0, -1.0) 3.0 m/s
+GAIT 0 (0.0, 0.0, -1.0) 5.5 m/s flat=29 slip=0.00000190771243 flight=8 low=-0.00000013411045 knee=0.4138180911541 head=0.02826803922653
+PASS Stable contact 0 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Boots and knees clear floor 0 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Visible head follows hit zone 0 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Bounded running flight 0 (0.0, 0.0, -1.0) 5.5 m/s
+GAIT 0 (0.0, 0.0, 1.0) 5.5 m/s flat=29 slip=0.00000190771243 flight=8 low=-0.00000012665987 knee=0.4091993868351 head=0.02828729525208
+PASS Stable contact 0 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Boots and knees clear floor 0 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Visible head follows hit zone 0 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Bounded running flight 0 (0.0, 0.0, 1.0) 5.5 m/s
+GAIT 0 (1.0, 0.0, 0.0) 5.5 m/s flat=29 slip=0.00000191478466 flight=8 low=-0.00000012665987 knee=0.41354009509087 head=0.02848602458835
+PASS Stable contact 0 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Boots and knees clear floor 0 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Visible head follows hit zone 0 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Bounded running flight 0 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Lateral step 0 (1.0, 0.0, 0.0) 5.5 m/s
+GAIT 0 (0.0, 0.0, -1.0) 2.0 m/s flat=77 slip=0.00127711368259 flight=0 low=-0.00000017881393 knee=0.20604446530342 head=0.02557526156306
+PASS Stable contact 0 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Boots and knees clear floor 0 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Visible head follows hit zone 0 (0.0, 0.0, -1.0) 2.0 m/s
+PASS No hovering during walk 0 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Turn, crouch and stop without knee clipping side 0
+PASS Airborne protected pose side 0
+PASS Crouched silhouette side 0
+PASS Exit animation never blocks side 0
+PASS Exit finished side 0
+PASS Respawn resets pose side 0
+PASS One shared skin, normalized weights and valid bones side 1
+PASS Blended cloth across joints side 1
+PASS Contact-only shadow side 1
+PASS Full model shadow without marker shadows side 1
+GAIT 1 (0.0, 0.0, -1.0) 3.0 m/s flat=68 slip=0.00130262156017 flight=0 low=-0.00000007450581 knee=0.40993037819862 head=0.02771199122071
+PASS Stable contact 1 (0.0, 0.0, -1.0) 3.0 m/s
+PASS Boots and knees clear floor 1 (0.0, 0.0, -1.0) 3.0 m/s
+PASS Visible head follows hit zone 1 (0.0, 0.0, -1.0) 3.0 m/s
+PASS No hovering during walk 1 (0.0, 0.0, -1.0) 3.0 m/s
+GAIT 1 (0.0, 0.0, -1.0) 5.5 m/s flat=29 slip=0.00000190771243 flight=8 low=-0.00000013411045 knee=0.4138180911541 head=0.02826803922653
+PASS Stable contact 1 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Boots and knees clear floor 1 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Visible head follows hit zone 1 (0.0, 0.0, -1.0) 5.5 m/s
+PASS Bounded running flight 1 (0.0, 0.0, -1.0) 5.5 m/s
+GAIT 1 (0.0, 0.0, 1.0) 5.5 m/s flat=29 slip=0.00000190771243 flight=8 low=-0.00000012665987 knee=0.4091993868351 head=0.02828729525208
+PASS Stable contact 1 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Boots and knees clear floor 1 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Visible head follows hit zone 1 (0.0, 0.0, 1.0) 5.5 m/s
+PASS Bounded running flight 1 (0.0, 0.0, 1.0) 5.5 m/s
+GAIT 1 (1.0, 0.0, 0.0) 5.5 m/s flat=29 slip=0.00000191478466 flight=8 low=-0.00000012665987 knee=0.41354009509087 head=0.02848602458835
+PASS Stable contact 1 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Boots and knees clear floor 1 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Visible head follows hit zone 1 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Bounded running flight 1 (1.0, 0.0, 0.0) 5.5 m/s
+PASS Lateral step 1 (1.0, 0.0, 0.0) 5.5 m/s
+GAIT 1 (0.0, 0.0, -1.0) 2.0 m/s flat=77 slip=0.00127711368259 flight=0 low=-0.00000017881393 knee=0.20604446530342 head=0.02557526156306
+PASS Stable contact 1 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Boots and knees clear floor 1 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Visible head follows hit zone 1 (0.0, 0.0, -1.0) 2.0 m/s
+PASS No hovering during walk 1 (0.0, 0.0, -1.0) 2.0 m/s
+PASS Turn, crouch and stop without knee clipping side 1
+PASS Airborne protected pose side 1
+PASS Crouched silhouette side 1
+PASS Exit animation never blocks side 1
+PASS Exit finished side 1
+PASS Respawn resets pose side 1
+CADENCE [8, 0, 0]
+PASS Eight audible steps match eight contacts over a two-second run
+PASS No footstep cue in walk and crouch
+RAMP side=1 contact error=0.00104488991201 aligned=true
+PASS Ankles and soles follow slope 1
+RAMP_RUN side=1 depth=0.0 contact=13 flight=3
+PASS Uphill stride lands and never sinks into grade 1
+RAMP side=-1 contact error=0.001065608114 aligned=true
+PASS Ankles and soles follow slope -1
+RAMP_RUN side=-1 depth=0.0 contact=13 flight=3
+PASS Uphill stride lands and never sinks into grade -1
+PASS Cue rifle.res
+PASS Cue sniper.res
+PASS Cue pistol.res
+PASS Cue draw.res
+PASS Cue mag_out.res
+PASS Cue mag_in.res
+PASS Cue rack.res
+PASS Cue empty.res
+PASS Cue swing.res
+PASS Cue impact.res
+PASS Cue strike.res
+PASS Cue awaken.res
+PASS Cue hold.res
+PASS Cue countdown.res
+PASS Cue expire.res
+PASS Cue rest.res
+PASS Cue dial.res
+PASS Bounded impact pools
+PASS No idle impact updates
+PASS Clear impacts at round start
+SUMMARY {"cases":130,"elapsed_ms":1920,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.10.0","last":"Clear impacts at round start","map":"whitewell_v2","result":"ok","seed":42001,"suite":"presentation"}
