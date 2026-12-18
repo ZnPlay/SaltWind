@@ -36,6 +36,7 @@ func run() -> bool:
 					nearest = minf(nearest, p.distance_to(FieldHand.TIP))
 				check(nearest < 0.001, label + " actual pointer touches the index reference")
 		_operation(view, actor, tier)
+		_rack(view, actor, tier)
 	_reload(view, actor)
 	view.free()
 	actor.free()
@@ -121,3 +122,42 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 				valid = valid and total <= 1.00001 and part.sleeve.transform.is_finite()
 				valid = valid and part.sleeve.position.distance_to(part.transform * wrist) < 0.001
 		check(valid and grab != Vector3.ZERO, "Attached wrists, magazine and valid weights for " + Weapons.CODES[kind])
+
+# A shape key can be perfectly valid at rest but clip the lens as the wrist
+# passes the charging handle. Project the actual deformed support vertices
+# on a 16:9 view and keep a margin beyond the 23 mm camera near plane.
+func _rack(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var hand := view.support
+	var base: PackedVector3Array = hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
+	var half_height := tan(deg_to_rad(Tuning.FOV * 0.5))
+	var half_width := half_height * 16.0 / 9.0
+	var nearest := INF
+	var width := 0.0
+	var duration: int = Weapons.RELOAD[Weapons.Kind.RIFLE]
+	for tick in range(floori(duration * 0.64), ceili(duration * 0.93)):
+		actor.weapon.reload_left = duration - tick
+		view.update_view(actor, 0.0, DT)
+		var weights := Vector4.ZERO
+		for j in 4:
+			weights[j] = hand.get_blend_shape_value(j)
+		var rest := 1.0 - weights.dot(Vector4.ONE)
+		var screen := Vector2(INF, -INF)
+		for i in base.size():
+			var local := base[i] * rest
+			for j in 4:
+				if weights[j] > 0.0:
+					local += keys[j][Mesh.ARRAY_VERTEX][i] * weights[j]
+			var p := hand.transform * local
+			var depth := -p.z
+			if absf(p.y) > depth * half_height or absf(p.x) > depth * half_width:
+				continue
+			nearest = minf(nearest, depth * FieldView.SCALE)
+			var x := p.x / (2.0 * depth * half_width)
+			screen.x = minf(screen.x, x)
+			screen.y = maxf(screen.y, x)
+		width = maxf(width, screen.y - screen.x)
+	actor.weapon.reload_left = 0
+	print("RACK tier=", tier, " nearest_mm=", nearest * 1000.0, " width=", width)
+	check(nearest > 0.033 and nearest < 0.09 and width > 0.1 and width < 0.45,
+		"Support hand clears the near plane while racking %d" % tier)

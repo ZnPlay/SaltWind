@@ -197,6 +197,11 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 	var exchange := smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
 	lens.position += Vector3(-0.007, 0.059, -0.039) * tilt
 	lens.rotation += Vector3(0.185, 0.29, -0.73) * tilt
+	# Extend both arms as the support hand reaches the charging handle.
+	# Keeping the wrists clear of the eye avoids near-field foreshortening.
+	if not sniper:
+		var reach_back := smoothstep(0.58, 0.74, t) - smoothstep(0.84, 0.97, t)
+		lens.position.z -= (0.032 if pistol else 0.076) * reach_back
 	var out := smoothstep(0.42, 1.0, exchange)
 	# Pull straight down before sweeping the old magazine out of frame.
 	var pull := Vector3(0, -0.175, 0.044 if pistol else -0.021)
