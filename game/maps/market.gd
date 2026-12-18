@@ -1,12 +1,15 @@
 class_name MarketMap
 extends Node3D
 
+# Paths only: no optional vertex buffers or scene nodes on Low.
+const LAYERS := ["res://game/maps/baked/balconies.scn", "res://game/maps/baked/carpentry.scn"]
 const BAKED_LIGHT := "res://game/maps/whitewell.lmbake"
 const Surfaces = preload("res://game/maps/surfaces.gd")
 
 @export var source_hash: String
 var layout := MarketLayout.new()
 var valid := false
+var _extras: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -30,6 +33,19 @@ func navigation_ready() -> bool:
 
 
 func apply_quality(quality: int) -> void:
+	# Each scene contains only spatially batched render meshes. Collision,
+	# occluders, navigation and landmarks stay in the common scene.
+	while _extras.size() > quality:
+		var unused: Node3D = _extras.pop_back()
+		unused.free()
+	while _extras.size() < quality:
+		var packed := load(LAYERS[_extras.size()]) as PackedScene
+		if packed == null:
+			push_error("Missing Whitewell detail. Run tools/build_map.gd -- --balconies.")
+			break
+		var layer := packed.instantiate() as Node3D
+		add_child(layer)
+		_extras.append(layer)
 	var enabled := quality != Preferences.Quality.LOW
 	# Load the optional lightmap only on demand. Keeping a direct dependency
 	# in the packed scene would upload it even on the default low preset.

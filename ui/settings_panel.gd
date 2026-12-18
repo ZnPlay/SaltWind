@@ -65,9 +65,9 @@ func _build() -> void:
 	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。也可用滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	if page == 0:
 		var detail: String = [
-			"適合內顯或文書機，採固定光影。",
-			"增加近景陰影、石材凹凸與街景細節。",
-			"延長陰影與細節距離，啟用 2× MSAA。",
+			"簡化手套和人物，保留基本街景與固定光影。",
+			"加細人物與手套，加入陽台、石材凹凸與近景陰影。",
+			"細緻裝備、屋外木作、遠景陰影與 2× MSAA。",
 		][draft.quality]
 		hint.text = detail + ("關閉「自動」可自訂 3D 解析度。" if draft.auto_scale
 			else "目前使用手動比例，若不流暢可切回「自動」。")

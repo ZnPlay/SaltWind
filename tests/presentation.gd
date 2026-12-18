@@ -25,6 +25,7 @@ func run() -> bool:
 	var shade := load("res://assets/materials/district.res") as Texture2D
 	check(sun.get_size() == Vector2(4096, 3072) and shade.get_size() == Vector2(896, 640),
 		"Daylight and ground masks cover all of Whitewell")
+	_streets(market)
 	var geometry: int = market.get_node("Environment").get_child_count()
 	market.apply_quality(Preferences.Quality.LOW)
 	var trim: MeshInstance3D = market.get_node("Fittings").get_child(0)
@@ -143,6 +144,37 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _streets(market: MarketMap) -> void:
+	var nav: NavigationMesh = market.get_node("Navigation").navigation_mesh
+	var world := market.get_node("Environment")
+	var collisions := world.get_children()
+	var counts: Array[int] = []
+	var released: Array[WeakRef] = []
+	for quality in [0, 1, 2, 0]:
+		market.apply_quality(quality)
+		var count := 0
+		var valid: bool = market._extras.size() == quality and world.get_children() == collisions
+		valid = valid and market.get_node("Navigation").navigation_mesh == nav
+		for layer in market._extras:
+			for part in layer.get_children():
+				if not part is MeshInstance3D:
+					valid = false
+					continue
+				var mesh := part.mesh as ArrayMesh
+				count += mesh.surface_get_array_index_len(0) / 3
+				released.append(weakref(mesh))
+				valid = valid and mesh.get_aabb().position.y >= 3.0 and part.visibility_range_end > 0
+				valid = valid and part.get_child_count() == 0
+			valid = valid and layer.get_child_count() <= 20
+		check(valid, "Decor is batched above play and preserves collision and navigation %d" % quality)
+		counts.append(count)
+	print("OPTIONAL_GEOMETRY ", counts)
+	check(counts[0] == 0 and counts[1] > 0 and counts[2] > counts[1] and counts[3] == 0,
+		"Tier-specific street geometry is detached again on low")
+	check(released.all(func(ref: WeakRef) -> bool: return ref.get_ref() == null),
+		"Optional vertex buffers released")
 
 
 func _operator_quality(people: Array[SaltActor]) -> void:

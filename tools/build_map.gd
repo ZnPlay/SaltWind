@@ -45,6 +45,11 @@ func _initialize() -> void:
 		SiteArt.cover(art.props, c)
 	_walls(false)
 	_walls(true)
+	DirAccess.make_dir_recursive_absolute(BAKED)
+	var decor := art.balconies.save()
+	if decor != OK or "--balconies" in OS.get_cmdline_user_args():
+		_finish(decor)
+		return
 	var occluder := OccluderInstance3D.new()
 	var occlusion_mesh := ArrayOccluder3D.new()
 	occlusion_mesh.set_arrays(blockers.vertices, blockers.indices)
@@ -73,7 +78,6 @@ func _initialize() -> void:
 			_child(spawns, marker, "%s_%d" % [Tuning.TEAM_CODES[side], i])
 	_zones()
 	_debug_navigation(region.navigation_mesh)
-	DirAccess.make_dir_recursive_absolute(BAKED)
 	var detail := Node3D.new()
 	_child(world, detail, "Detail")
 	_store(world, "Masonry", art.shell, Surfaces.masonry(false), 0.17)

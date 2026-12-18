@@ -95,7 +95,8 @@ func show_setup() -> void:
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
 		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 11, 30, SwUI.INK if active else tint)
 	SwUI.text(page, "對手難度", 108, 319, 200, 32, 18, SwUI.MUTE)
-	SwUI.text(page, "隊友固定中等", 307, 319, 255, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	var style: String = ["反應較慢", "槍法穩定", "分路包抄", "預判與增援"][difficulty]
+	SwUI.text(page, style + "   ·   隊友固定中等", 242, 319, 320, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
 	for index in 4:
 		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 357, 106, 46,
 			_difficulty.bind(index), difficulty == index, 18)
@@ -104,7 +105,7 @@ func show_setup() -> void:
 	for i in 2:
 		SwUI.button(page, "%s    %s" % [Weapons.CODES[i], Weapons.NAMES[i]], 108 + 233 * i, 451,
 			221, 47, _equip.bind(i), primary == i, 18)
-	var handling := "全自動  ·  30 發彈匣  ·  短點射容易控制" if primary == Weapons.Kind.RIFLE else "單發  ·  5 發彈匣  ·  停步開鏡，一擊制敵"
+	var handling := "全自動  ·  30 發彈匣  ·  短點射，爆頭一擊制敵" if primary == Weapons.Kind.RIFLE else "單發  ·  5 發彈匣  ·  停步開鏡，一擊制敵"
 	SwUI.text(page, handling, 108, 505, 454, 30, 16, SwUI.PAPER)
 	SwUI.box(page, 108, 550, 454, 1, SwUI.LINE)
 	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 570, 24, SwUI.GOLD)

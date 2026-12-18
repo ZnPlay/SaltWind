@@ -3,6 +3,7 @@ extends RefCounted
 # All street widths come from the collision generator. Bay widths, glazing,
 # utilities and paint vary independently of route selection and bot seeds.
 const Batch = preload("res://tools/art_batch.gd")
+const Balconies = preload("res://tools/market_balconies.gd")
 const District = preload("res://tools/market_landmarks.gd")
 const LIME := Color("eee8d8")
 const CREAM := Color("f8e3bb")
@@ -15,6 +16,7 @@ const SHADE := Color("332f2c")
 const ZINC := Color("555655")
 const WOOD := Color("71604b")
 const SHUTTERS := [Color("48625f"), Color("3b5360"), Color("654835"), Color("76816c")]
+var balconies := Balconies.new()
 var layout: MarketLayout
 var shell := MeshBatch.new()
 var props := Batch.new()
@@ -220,6 +222,7 @@ func _entrance(p: Vector3, b: Basis, wall: Color, blue: bool) -> void:
 
 
 func _window(p: Vector3, b: Basis, w: float, h: float, trim: Color, bars: bool) -> void:
+	balconies.window(p, b, w, trim)
 	var c := p + b.z * 0.034
 	var dx := b.x * w * 0.5
 	var dy := b.y * h * 0.5
