@@ -9,11 +9,11 @@ const POSTS := [Vector2(-5.5, -2.3), Vector2(5.5, 2.7), Vector2(-5.4, 2.8),
 	Vector2(5.6, -2.8), Vector2(0.0, 5.6)]
 # Whitewell sightlines. West and east are reversed for a defender and a
 # retaker. Ground positions are deliberately outside the solid boxes.
-const PLANT := [Vector3(69.20, 0, 13.8), Vector3(64.15, 0, 64.7)]
-const DISARM := [Vector3(66.84, 0, 14.1), Vector3(61.86, 0, 65.0)]
+const PLANT := [Vector3(69.0, 0, 13.8), Vector3(64.0, 0, 64.7)]
+const DISARM := [Vector3(67.0, 0, 14.1), Vector3(62.0, 0, 65.0)]
 const GUARDS := [
-	[Vector3(73.0, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12.0), Vector3(69.6, 0, 11.1)],
-	[Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60.0), Vector3(58.1, 0, 63.2), Vector3(62.8, 0, 68.0)]
+	[Vector3(73.0, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12.0), Vector3(68.8, 0, 11.4)],
+	[Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60.0), Vector3(58.0, 0, 63.2), Vector3(62.8, 0, 68.0)]
 ]
 var reserve: BotController
 var rotations := 0

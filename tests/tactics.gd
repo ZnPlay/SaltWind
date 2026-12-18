@@ -132,6 +132,15 @@ func _objectives(main: Node, level: int) -> void:
 	game.levels = PackedInt32Array([level, level])
 	await frames(9)
 	var director := game.director
+	var nav := game.get_world_3d().navigation_map
+	for site in 2:
+		var points: Array = ObjectiveDirector.GUARDS[site].duplicate()
+		points.append_array([ObjectiveDirector.PLANT[site], ObjectiveDirector.DISARM[site]])
+		var valid := true
+		for point: Vector3 in points:
+			var snapped := NavigationServer3D.map_get_closest_point(nav, point)
+			valid = valid and snapped.distance_to(point) < 0.01
+		check(valid, "Guards and operators stand on the navmesh %d/%d" % [level, site])
 	var saved := PackedVector3Array()
 	for agent: BotController in director.squads[Tuning.CT]:
 		saved.append(agent.post)
