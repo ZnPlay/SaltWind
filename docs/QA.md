@@ -134,6 +134,12 @@
 - [另外四場重播](evidence/v10/paths.jsonl)觀察控制器，不改輸入。第 21、159、180 號共觸發五次停滯重查。查路前 120 個有導航意圖的更新步沒有離開原檢查點 0.7 m 以上。查路後分別經 8、8、8、12、8 步，原角色都移出重查位置 0.7 m 以上。這是位移量，不代表已到目的地。
 - 第 261 號爆破第三回合，B 點已啟動。第 5,365 步只剩角色 0 和 7，第 5,366 步兩人互相擊敗，依 R05 判 T 勝。上述重播的逐場資料全都與原批次相同，不重複計入統計。
 
+### 同級對戰的路徑重查
+
+[重播十場](evidence/v10/peer-paths.jsonl)，含[曾卡在箱角的死鬥](evidence/v10/corner.txt)和九場爆破。簡單死鬥種子 44004，玩家欄位在 T。修正後全場沒有路徑重查或重選目標，比分由 CT 43 比 T 50 變成 50 比 47。單次勝負改變無法衡量整體難度。
+
+九場爆破共有十次重查，九次在八個物理步後位移超過 0.7 m。另一次在簡單爆破種子 44017 的第二回合。T 方角色 7 在第 3,111 步重查，第 3,117 步 CT 全員出局，角色 7 還活著，已移動 0.55 m。第一次觀測跨到了下回合，把重生誤記為出局。修正[觀測腳本](evidence/v10/follow_paths.gd)後，一旦回合結束就停止追蹤該次位移，這筆歸為回合結束。以相同腳本再驗標準對局四場，原本的逐步結果不變。
+
 ## 匯出與版本核對
 
 | 0.10.0 檔案 | SHA-256 |
@@ -256,6 +262,7 @@ godot --headless --fixed-fps 60 --path . --script "$proof/sidearm.gd" -- "$out/s
 godot --headless --fixed-fps 60 --path . --script "$proof/groups.gd" -- "$out/groups.csv" "$out/points.csv"
 godot --headless --fixed-fps 60 --path . --script "$proof/last_tick.gd" > "$out/last-tick.txt"
 godot --headless --fixed-fps 60 --path . --script "$proof/follow_paths.gd" > "$out/follow-paths.txt"
+godot --headless --fixed-fps 60 --path . --script "$proof/follow_paths.gd" -- peers > "$out/peer-paths.txt"
 godot --headless --fixed-fps 60 --path . --script "$proof/squad_trace.gd" -- "$out/squad.jsonl"
 for mode in 0 1; do
   for level in 0 1 2 3; do
@@ -265,12 +272,15 @@ done
 for level in 2 3; do
   godot --headless --fixed-fps 60 --path . --script "$proof/squad_pairs.gd" -- "$level" 20 > "$out/pairs-$level.txt"
   godot --headless --fixed-fps 60 --path . --script "$proof/squad_pairs.gd" -- "$level" 20 controls > "$out/controls-$level.txt"
+  godot --headless --fixed-fps 60 --path . --script "$proof/retakes.gd" -- "$level" > "$out/retakes-$level.txt"
 done
 ```
 
 `groups.gd` 的第二個輸出路徑可以省略。指定後會留下步槍三種打法、每發相對靶心的水平及垂直距離，單位為公分。[彈著圖](evidence/v10/groups.svg)直接繪製這 9,216 筆，沒有新增亂數。
 
 `squad_pairs.gd` 的 `advanced` 欄位以 −1 代表雙方基本配置、0 代表僅 CT 開啟、1 代表僅 T 開啟、2 代表雙方都開啟進階配置。加上 `controls` 取得 −1 和 2，不加時取得 0 和 1。兩個版本的命令保留相同陣營、種子和等級。
+
+`retakes.gd` 重播雙方進階配置的 20 個種子，每一行 `RETAKE ` 後面是整場結算與各回合取樣。`follow_paths.gd` 每行用 `FOLLOW ` 標記重查資料。加上 `peers` 時，重播同難度對戰中曾經出現路徑重查的案例。
 
 `peers.gd` 的輸出含 `SIGNATURE` 一行、每場一行 `MATCH` 加 JSON。批次需時長，可先試一對種子。將最後一個參數 20 改為 1。若要對照 0.9.0，將舊版另行匯入，在舊專案目錄以新版腳本的絕對路徑執行 `stance.gd`、`aim_trials.gd`、`groups.gd`。
 
@@ -303,7 +313,7 @@ for take in 0 1 2 3; do
 done
 ```
 
-`terminal.gd` 的最後一個參數由 0 到 2 依序選擇低、中、高。請為每檔建立不同的輸出目錄，以免覆蓋同名圖檔。核對封存資料可執行下列指令。
+`terminal.gd` 的最後一個參數由 0 到 2 依序選擇低、中、高。請為每檔建立不同的輸出目錄，以免覆蓋同名圖檔。核對封存資料可執行下列指令。第三行的結果可與[逐項統計](evidence/v10/summary.txt)對照。
 
 ```bash
 python3 tools/matches.py --check docs/evidence/v10/matches-linux.jsonl
