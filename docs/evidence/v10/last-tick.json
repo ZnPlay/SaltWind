@@ -1,0 +1,68 @@
+{
+  "finish": {
+    "before": [
+      25,
+      49
+    ],
+    "events": [
+      {
+        "headshot": true,
+        "life": 8,
+        "source": 7,
+        "victim": 0
+      },
+      {
+        "headshot": false,
+        "life": 12,
+        "source": 8,
+        "victim": 1
+      }
+    ]
+  },
+  "match": {
+    "expanded": 0,
+    "group": "pair",
+    "head_hits": [
+      11,
+      14
+    ],
+    "headshots": [
+      11,
+      14
+    ],
+    "hits": [
+      88,
+      177
+    ],
+    "index": 57,
+    "kills": [
+      25,
+      51
+    ],
+    "levels": [
+      0,
+      1
+    ],
+    "mode": 0,
+    "ok": true,
+    "players": 10,
+    "reason": "達到 50 分上限",
+    "recovery": 0,
+    "repaths": 0,
+    "replans": 0,
+    "score": [
+      25,
+      51
+    ],
+    "seed": 42005,
+    "shots": [
+      361,
+      459
+    ],
+    "side": 0,
+    "signals": 1,
+    "signature": "c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db",
+    "tick": 8566,
+    "winner": 1
+  }
+}
