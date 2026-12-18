@@ -52,6 +52,16 @@ def verify(path):
         require(report["visits_before_sample"] == sum(v["tick"] <= start for v in visits),
                 "Route does not match timing boundaries")
 
+    values = verify_intervals(path, report)
+    count = report["intervals"]
+    size = "x".join(str(n) for n in report["internal_px"])
+    summary = " ".join(f"{k}={round(v, 3)}" for k, v in values.items())
+    print(f"OK {path.name} {report['renderer']} {report['quality']} {size} n={count} {summary}")
+    return report
+
+
+def verify_intervals(path, report):
+    """Audit just the timing data, even when the route was not completed."""
     intervals = []
     elapsed = 0
     with path.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
@@ -77,10 +87,7 @@ def verify(path):
     for field, actual in values.items():
         require(math.isclose(actual, report[field], rel_tol=0, abs_tol=1e-6),
                 f"{field} is {report[field]}, recomputed {actual}")
-    size = "x".join(str(n) for n in report["internal_px"])
-    summary = " ".join(f"{k}={round(v, 3)}" for k, v in values.items())
-    print(f"OK {path.name} {report['renderer']} {report['quality']} {size} n={count} {summary}")
-    return report
+    return values
 
 
 def check_machine(name, report):
@@ -113,6 +120,8 @@ def check_machine(name, report):
     elif name == "gtx-1650":
         require(re.search(r"\bi5-9400\b", cpu) and re.search(r"\bgtx 1650\b(?! (ti|super))", gpu),
                 "Expected i5-9400 / GTX 1650")
+    elif name == "windows-high":
+        require(report["device_type"] == 2, "Expected a discrete Windows GPU")
     elif name == "m1":
         require(report["architecture"] == "arm64" and gpu.strip() == "apple m1", "Expected Apple M1")
     elif name == "iris-plus":

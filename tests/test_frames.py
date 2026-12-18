@@ -75,6 +75,25 @@ class FrameChecks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checker["check_machine"](name, dict(record, backend="other"))
 
+    def test_additional_targets(self):
+        for name, platform, quality, api in (
+            ("windows-high", "Windows", "high", "vulkan"),
+            ("mac-medium", "macOS", "medium", "metal"),
+            ("mac-high", "macOS", "high", "opengl3"),
+        ):
+            alt = dict(platform=platform, backend=api, quality=quality, device_type=2,
+                       avg_fps=60, p95_ms=20, window_px=[1920, 1080], internal_px=[1920, 1080],
+                       lod_threshold=0.65 if quality == "high" else 1, msaa_3d=int(quality == "high"),
+                       screen_aa=int(quality == "medium"), gpu="Test GPU")
+            if platform == "macOS":
+                alt.update(os_version="13.6", architecture="arm64" if api == "metal" else "x86_64",
+                           renderer="mobile" if api == "metal" else "gl_compatibility")
+            sample = [(p, dict(r, **alt)) for p, r in self.runs]
+            with self.subTest(name=name), contextlib.redirect_stdout(io.StringIO()):
+                checker["compare_target"](name, sample)
+        with self.assertRaises(ValueError):
+            checker["check_machine"]("windows-high", self.reference)
+
     def test_raw_intervals_and_route(self):
         path = self.root / "tdm-example.json"
         record = dict(self.reference, mode="tdm", warmup_seconds=30, sample_seconds=120, tick=9000,
