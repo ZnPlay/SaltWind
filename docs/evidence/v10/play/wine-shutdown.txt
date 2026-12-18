@@ -1,0 +1,52 @@
+Saltwind 0.10.0  /  Windows x64 player, Wine 10, private Xvfb on Linux
+PCK SHA-256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+This is a Wine shutdown investigation. There was no native Windows run.
+
+Direct Linux process status. Negative values denote a signal, not a Windows application return code.
+AR-30: menu reached, then -9 after selecting Quit. Failed.
+Imported controls: menu reached, then -9 after selecting Quit. Failed.
+Imported controls with a process trace: menu reached, then -9 after selecting Quit. Failed.
+Imported high preset: menu reached, then -9 after selecting Quit. Failed.
+
+Excerpt from the third trial. The trace also triggered a Wine helper fault on startup.
+These observations establish the signal sender for this trial only.
+
+316255<wineserver> 13:37:29.411912 kill(316235<Saltwind.exe>, 0) = 0
+316255<wineserver> 13:37:29.442953 kill(316235<Saltwind.exe>, 0) = 0
+316255<wineserver> 13:37:29.542449 kill(316235<Saltwind.exe>, 0) = 0
+316255<wineserver> 13:37:29.643941 kill(316235<Saltwind.exe>, 0) = 0
+316255<wineserver> 13:37:29.897882 kill(316235<Saltwind.exe>, SIGKILL <unfinished ...>
+316235<Saltwind.exe> 13:37:29.898171 exit_group(0 <unfinished ...>
+316255<wineserver> 13:37:29.901459 <... kill resumed>) = 0
+316235<Saltwind.exe> 13:37:29.907711 <... exit_group resumed>) = ?
+316235<Saltwind.exe> 13:37:30.046774 +++ killed by SIGKILL +++
+
+Wine 10.0 server/process.c, process_sigkill() and start_sigkill_timer():
+https://github.com/wine-mirror/wine/blob/wine-10.0/server/process.c#L609-L635
+When the last thread exits: https://github.com/wine-mirror/wine/blob/wine-10.0/server/process.c#L961-L984
+Direct rerun win-rifle: exit 0, no script errors or input queue messages.
+Direct rerun saved-keys: exit 0, no script errors or input queue messages.
+Direct rerun reopen-keys: exit 0, no script errors or input queue messages.
+Direct rerun high-checked: exit 0, no script errors or input queue messages.
+
+Separate Windows-side check with cmd.exe and start "" /wait. The executable and PCK were unchanged.
+Control (exit 23): 23
+Headless player, 240 frames: 0
+
+watched-keys: Windows exit 0, 40.9 seconds between reload capture and scoreboard detection.
+Godot key event buffer messages: 902. Failed.
+
+watched-clean: Windows exit 0, 2.4 seconds between reload capture and scoreboard detection.
+Godot key event buffer messages: 0. No game errors.
+
+watched-tab: Windows exit 0, 3.7 seconds between reload capture and scoreboard detection.
+Godot key event buffer messages: 0. No game errors.
+68.2 X keyboard auto repeat:  on    key click percent:  0    LED mask:  00000000
+68.2 X keyboard auto repeat delay:  660    repeat rate:  25
+68.2 X keyboard auto repeating keys:  00ffffffdffffbbf
+113.6 Tab continuously held for 45.39 seconds. Nine scoreboard checks OK.
+117.7 07_after confirmed
+151.4 11_home confirmed
+
+Background simulations were kept off one CPU during the saved-controls reruns.
+Some input timings varied. This probe cannot establish a hardware latency limit or absence of faults on Windows.
