@@ -676,7 +676,7 @@
 
 ### 0.9.0　交付檔案與下載驗證
 
-- 主場景固定節點識別碼後，另從原始碼 ZIP 以空白設定、含空白與中文的路徑，用 PowerShell 7 執行完整建置。Windows 和 macOS 包的 247 份遊戲資料與 PCK 均逐位元相符。ZIP 內的時間戳記等封裝資訊可能不同，整包驗證請使用下載分支的 [SHA-256 清單](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/SHA256SUMS.txt)。
+- 主場景固定節點識別碼後，另從原始碼 ZIP 以空白設定、含空白與中文的路徑，用 PowerShell 7 執行完整建置。Windows 和 macOS 包的 247 份遊戲資料與 PCK 均逐位元相符。ZIP 內的時間戳記等封裝資訊可能不同，整包驗證請使用當時下載分支的 [SHA-256 清單存檔](evidence/v09/packages/SHA256SUMS.txt)。
 - 以 ZnPlay 帳號上傳兩個玩家包。由未登入連線分別從固定提交、下載分支及雙平台整包取得檔案並核對 ZIP 與 SHA-256。Windows 為 61,236,612 bytes，macOS 為 82,459,217 bytes。當時的發行包只保留 0.9.0 與 [0.8.0](https://github.com/ZnPlay/saltwind/tree/v0.8.0)，較早版本仍保留原始碼標籤。早期的驗證紀錄改以專案內的報表或對應標籤為索引。
 
 ## 0.10.0　第二輪試玩修正

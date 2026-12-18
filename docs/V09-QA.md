@@ -14,7 +14,7 @@
 - [解壓和簽章檢查](evidence/v09/packages/packages.txt)覆蓋 Windows 17 個和 macOS 21 個 ZIP 項目。兩包 PCK 的 SHA-256 都是 `ede1fcce76bea4b8d4f4dd8b58f4fed02483f7c01a8e3c3affc2aaf9252679fb`。檢查[全部 247 項](evidence/v09/packages/pck-files.txt)的檔名、邊界與 MD5，包含 27 個音訊、21 個裝備與人員資源及 6 份授權。另核對[程式相依項](evidence/v09/packages/deps.txt)。
 - Windows 主程式是 x86_64，未簽署。macOS 的 Universal 2 版本最低為 macOS 13，核對主程式與兩份 `.command` 執行權限、CodeResources 和 arm64 的 17,049 頁、x86_64 的 18,917 頁 SHA-1／SHA-256 CodeDirectory。這是 ad hoc 簽章，尚無 Developer ID 簽署與 Apple 公證。這些檢查無法預測 Gatekeeper 結果。
 - 從完整原始碼 ZIP 解壓後，以獨立的匯入設定和 PowerShell 7 在 Linux 重跑測試和雙平台匯出。第一次重建有 246／247 個 PCK 項目逐位元相同，唯一差異是 `game/main.tscn` 根節點自動產生的 4 位元組 ID。讀取 `PackedScene` 確認後，將發行包的 ID 明寫回[主場景](../game/main.tscn)。從原始碼 ZIP 在空白目錄重建 Windows 和 macOS，兩邊的 247 個項目及完整 PCK 的 SHA-256 均與交付包一致。ZIP 時間戳、簽章和不同工具環境仍可能造成整包雜湊不同。
-- [玩家包 SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v0.9.0/SHA256SUMS.txt)可用 Windows PowerShell 的 `Get-FileHash -Algorithm SHA256 .\Saltwind-*.zip` 或 Mac 終端機的 `shasum -a 256 Saltwind-*.zip` 核對。
+- 已保留 [0.9.0 玩家包 SHA-256](evidence/v09/packages/SHA256SUMS.txt)。持有舊包可用 Windows PowerShell 的 `Get-FileHash -Algorithm SHA256 .\Saltwind-*.zip` 或 Mac 終端機的 `shasum -a 256 Saltwind-*.zip` 核對。
 
 ## 兩個編輯器的回歸測試
 
