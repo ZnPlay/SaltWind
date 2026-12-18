@@ -1,43 +1,43 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+PCK ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: e822229628f8f779e6e063dad577ac4b768316c30c4b685e410a00f18a09a497
-Resume HUD: blue strip lit (94, 139, 172)
+Pause pixel files identical at >10s: 5017429cd5b2c7f5f38f5fb4598ff406a9cc108164c2ef6b3ddad3ba87fce451
+Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  61.7 Window bounds (18874371, 1280, 720, 160, 140)
-  85.7 match 0 0 1 True 0 1.0
- 214.5 Focus window 0x1200003 game 0x1200003
- 216.8 Focus window 0x200020 game 0x1200003
- 222.9 Focus window 0x1200003 game 0x1200003
- 225.2 08_pause confirmed
- 238.5 09_pause_10
- 245.0 10_resume confirmed
- 255.3 11_home confirmed
- 258.2 exit 0
+  35.2 Window bounds (18874371, 1280, 720, 160, 140)
+  49.1 match 0 0 1 True 0 1.0
+  77.9 Focus window 0x1200003 game 0x1200003
+  80.2 Focus window 0x200020 game 0x1200003
+  82.4 Focus window 0x1200003 game 0x1200003
+  83.7 08_pause confirmed
+  94.6 09_pause_10
+  98.6 10_resume confirmed
+ 100.9 11_home confirmed
+ 102.2 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
-Initial game [149, 162, 158, 177, 172, 140, 184, 146, 172, 169]
+Initial game [150, 162, 158, 177, 174, 141, 183, 153, 172, 168]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Equipment checks
-85.7 primary 0
-134.1 primary_full
-140.7 primary_shot confirmed
-140.7 primary rounds after burst 29
-147.8 reload confirmed
-161.6 reloaded confirmed
-167.6 pistol confirmed
-171.9 pistol_single confirmed
-177.5 pistol_reload confirmed
-184.5 knife confirmed
-190.4 swing
-198.8 reselect_pistol confirmed
-209.5 reselect_primary confirmed
-209.5 verified ammo, reload, interruption, wheel and slots
+49.1 primary 0
+59.5 primary_full
+60.4 primary_shot confirmed
+60.4 primary rounds after burst 29
+61.6 reload confirmed
+67.0 reloaded confirmed
+68.4 pistol confirmed
+69.2 pistol_single confirmed
+70.2 pistol_reload confirmed
+71.9 knife confirmed
+72.4 swing
+73.9 reselect_pistol confirmed
+75.1 reselect_primary confirmed
+75.1 verified ammo, reload, interruption, wheel and slots
 Sight and scoreboard checks
-123.1 03_play confirmed
-126.8 04_ads confirmed
-130.4 04_return confirmed
-214.1 07_tab confirmed
+56.5 03_play confirmed
+58.0 04_ads confirmed
+59.1 04_return confirmed
+77.4 07_tab confirmed

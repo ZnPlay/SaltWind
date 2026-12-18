@@ -1,33 +1,33 @@
 Saltwind 0.10.0, Windows x64 Release under Wine 10, Xvfb + xfwm4, software graphics, Dummy audio
-PCK 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
+PCK ddea7d7ea0b4561cf290dee479ce1c1e1aab434203e3a932b6c2e06c616c1b94
 EXE 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
 Offline test: IPv4/IPv6 TCP and UDP sockets refused (ENETUNREACH), local Unix sockets available.
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
-Pause pixel files identical at >10s: b6c4c52bedb220f7822bc0712b2f3d59f100bb34f775f427a90d1b0aa1bd88b1
+Pause pixel files identical at >10s: 7279f4acbad6bd6a1c880dee476c1c6768013d458c5d0c76eaed152352465c63
 Resume HUD: blue strip lit (138, 200, 241)
 Focus lost, no change during pause, resume, home, quit OK
-  19.8 Window bounds (20971523, 1280, 720, 160, 140)
-  37.4 match 0 1 0 False 0 0.9
-  69.2 Focus window 0x1400003 game 0x1400003
-  71.5 Focus window 0x200020 game 0x1400003
-  74.5 Focus window 0x1400003 game 0x1400003
-  76.5 08_pause confirmed
-  88.3 09_pause_10
-  93.1 10_resume confirmed
- 100.3 11_home confirmed
- 103.0 exit 0
+   7.2 Window bounds (20971523, 1280, 720, 160, 140)
+  19.6 match 0 1 0 False 0 0.9
+  38.3 Focus window 0x1400003 game 0x1400003
+  40.6 Focus window 0x200020 game 0x1400003
+  42.8 Focus window 0x1400003 game 0x1400003
+  44.2 08_pause confirmed
+  55.1 09_pause_10
+  58.7 10_resume confirmed
+  61.1 11_home confirmed
+  62.4 exit 0
 Scoreboard text coverage: player names on each side, left to right, top to bottom.
 Initial game [180, 162, 158, 177, 173, 152, 180, 147, 173, 169]
 Replans 0 expanded spawn search 0 expired assignments 0
 No script errors. Known Wine WinRT and SDR white level messages are documented in QA.
 
 Sight and scoreboard checks
-53.0 03_play confirmed
-56.2 04_ads confirmed
-58.8 04_return confirmed
-63.4 05_running
-66.1 06_charge
-68.8 07_tab confirmed
+29.9 03_play confirmed
+30.9 04_ads confirmed
+32.1 04_return confirmed
+35.2 05_running
+36.0 06_charge
+37.9 07_tab confirmed
 
 Profile comparison at X11 -dpi 120 (Wine test only).
 Source: the previous 0.10.0 run copied to a private profile
