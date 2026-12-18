@@ -17,7 +17,7 @@ class FrameChecks(unittest.TestCase):
         self.root = Path(temp.name)
         self.reference = dict(
             game="1.0.0", engine="4.8-stable (official)", map="whitewell_v2", seed=42001,
-            platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac",
+            platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
             wine_environment=False, quality="low", window_px=[1280, 720], internal_px=[1280, 720],
@@ -106,7 +106,7 @@ class FrameChecks(unittest.TestCase):
         path.with_suffix(".csv").write_text(raw, encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
             checker["verify"](path)
-        for key, value in (("quick", True), ("visits_before_sample", 0), ("simulation_hz", 61), ("p95_ms", 20)):
+        for key, value in (("quick", True), ("clock_varies", False), ("visits_before_sample", 0), ("simulation_hz", 61), ("p95_ms", 20)):
             path.write_text(json.dumps(dict(record, **{key: value})), encoding="utf-8")
             with self.subTest(key=key), self.assertRaises(ValueError):
                 checker["verify"](path)

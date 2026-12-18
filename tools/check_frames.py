@@ -46,6 +46,7 @@ def verify(path):
         previous = visit["tick"]
 
     if report["game"] == "1.0.0":
+        require(report["clock_varies"], "Constant engine step, check --fixed-fps")
         start = report["sample_start_tick"]
         require(0 <= start < report["tick"] and report["pulses"] > report["sample_start_pulses"] >= 0,
                 "No movement or shooting in sample")

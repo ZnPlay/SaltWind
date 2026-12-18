@@ -15,6 +15,8 @@ var _quick := false
 var _power := "unknown"
 var _batch := ""
 var _first_tick := 0
+var _first_delta := 0.0
+var _clock_varies := false
 var _first_pulses := 0
 var _draws := 0
 var _faces := 0
@@ -92,7 +94,7 @@ func configure(args: PackedStringArray, prefs: Preferences) -> String:
 					return "Use --power=ac, --power=battery or --power=unknown."
 			_:
 				return "Unknown benchmark option: " + option
-	if DisplayServer.get_name() == "headless" or OS.get_cmdline_args().has("--fixed-fps"):
+	if DisplayServer.get_name() == "headless":
 		return "Use a real-time window with rendering enabled."
 	if OS.is_debug_build() and not _quick:
 		return "Use an exported Release build. The editor only accepts --quick diagnostics."
@@ -161,6 +163,14 @@ func _frame() -> void:
 			_warm_us = now
 			print("BENCHMARK warmup / ", _game.bots.size(), " bots / ", _dimensions)
 		return
+	# Godot consumes --fixed-fps before exposing command-line arguments.
+	# Check the engine clock separately from measured wall-time intervals.
+	if not _clock_varies:
+		var step := get_process_delta_time()
+		if _first_delta == 0.0:
+			_first_delta = step
+		elif not is_equal_approx(_first_delta, step):
+			_clock_varies = true
 	var remaining := _sample_us + _sample_duration - now if _sample_us else _warm_us + _warmup_duration - now
 	var seconds := maxi(0, ceili(remaining * 0.000001))
 	if seconds != _countdown:
@@ -225,7 +235,9 @@ func _complete() -> void:
 	var loaded := _game.bots.size() == 9 and _game.phase == MatchController.Phase.PLAYING
 	if mode == "demolition":
 		loaded = loaded and _game.demolition != null and (_quick or _game.demolition.activations > 0)
-	var valid := loaded and (route_ok or _quick) and not report.is_empty()
+	if not _clock_varies:
+		printerr("No variation in the game clock. Repeat without --fixed-fps or movie recording.")
+	var valid := loaded and _clock_varies and (route_ok or _quick) and not report.is_empty()
 	var driver := " ".join(OS.get_video_adapter_driver_info()).strip_edges()
 	var scale_3d := get_viewport().scaling_3d_scale
 	var resolution := Vector2i(Vector2(_dimensions) * scale_3d)
@@ -237,6 +249,7 @@ func _complete() -> void:
 		"sample_start_tick": _first_tick, "sample_start_pulses": _first_pulses,
 		"simulation_hz": (_game.tick - _first_tick) / report.sample_seconds,
 		"physics_hz": Engine.physics_ticks_per_second, "recoveries": _game.recovery_count,
+		"clock_varies": _clock_varies,
 		"route_complete": route_ok, "tick": _game.tick, "pulses": _game.rules.pulses[0],
 		"startup_to_menu_ms": menu_us * 0.001, "first_arena_ms": (_entry_us - start_us) * 0.001,
 		"entry_worst_ms": _worst_entry_us * 0.001, "warmup_worst_ms": _worst_warmup_us * 0.001,
