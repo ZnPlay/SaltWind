@@ -890,3 +890,8 @@
 
 - 在低、中、高畫質和兩個渲染器的四組設定中，分別跑完 A、B 點啟動和解除，合計 16 組。每次都在第 65 步中斷後重試。啟動需 180 步，解除需 300 步。
 - [48 個進度取樣](evidence/v10/play/terminal.txt)逐一核對遊戲步數與畫面寬度，最大差距 1.99 px，低於 3 px 容許值。另留 16 張初始提示作測試對照。[低檔](evidence/v10/play/device-low-T-A-key-24.jpg)、[中檔](evidence/v10/play/device-medium-CT-B-key-68.jpg)與[高檔](evidence/v10/play/mobile-full-CT-A-key-94.jpg)都能同時看見互動進度與按鍵的手。
+
+### 0.10.0　新版角色與街景的再戰檢查
+
+- [Windows 版 Godot 讀取匯出 PCK](evidence/v10/replay/summary.txt)，OpenGL 和 Vulkan 各快轉再戰 40 次，輪替步槍與狙擊槍、低中高三檔。82 次結算和兩次回首頁都沒有孤立節點，上一場對局皆已釋放。回到首頁為 23 個節點。
+- 每檔結算的節點數固定為 584、600、617。再戰第 10–40 次的資源數分別為 498、518、535。按畫質分組，靜態記憶體配置量最大差距為 OpenGL 1,656 bytes、Vulkan 15,944 bytes。兩次 Wine 標準輸出均出現執行緒偏好設定警告，未列為實機效能數據。
