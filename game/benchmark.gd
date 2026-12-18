@@ -13,6 +13,13 @@ var menu_us := 0
 var start_us := 0
 var _quick := false
 var _power := "unknown"
+var _batch := ""
+var _first_tick := 0
+var _first_pulses := 0
+var _draws := 0
+var _faces := 0
+var _shadow_faces := 0
+var _samples := 0
 var _game: MatchController
 var _nav: SaltNavigator
 var _points := PackedVector3Array()
@@ -73,6 +80,12 @@ func configure(args: PackedStringArray, prefs: Preferences) -> String:
 				if not value.is_valid_float() or float(value) < 0.5 or float(value) > 1.0:
 					return "Use --scale=auto or a fixed 3D scale between 0.5 and 1."
 				prefs.data.scale = float(value)
+			"--batch":
+				_batch = option.trim_prefix("--batch=")
+				# Never interpret a launcher label as a path.
+				if not option.begins_with("--batch=") or _batch.is_empty() or _batch.length() > 64 \
+						or not _batch.replace("-", "_").is_valid_ascii_identifier():
+					return "Use an ASCII batch name starting with a letter or underscore."
 			"--power":
 				_power = option.trim_prefix("--power=")
 				if _power not in ["ac", "battery", "unknown"]:
@@ -152,18 +165,35 @@ func _frame() -> void:
 	var seconds := maxi(0, ceili(remaining * 0.000001))
 	if seconds != _countdown:
 		_countdown = seconds
+		if _sample_us:
+			_measure_scene()
 		_game.benchmark_status = "%s   %d 秒     /     Esc 停止" % ["採樣" if _sample_us else "暖機", seconds]
 	if not _sample_us:
 		_worst_warmup_us = maxi(_worst_warmup_us, elapsed)
 		if now - _warm_us >= _warmup_duration:
 			_sample_us = now
 			_sample_route_start = _visited.size()
+			_first_tick = _game.tick
+			_first_pulses = _game.rules.pulses[0]
 			print("BENCHMARK sampling ", _sample_duration / 1_000_000, " s")
 		return
 	_frames.append(elapsed)
 	if now - _sample_us >= _sample_duration:
 		stop()
 		_complete.call_deferred()
+
+
+# Read the last rendered view once per second. Some Release backends don't
+# expose counters. A missing value is distinct from a scene with no shadows.
+func _measure_scene() -> void:
+	var view := get_viewport()
+	var visible := view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
+	if visible <= 0:
+		return
+	_samples += 1
+	_faces += visible
+	_draws += view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+	_shadow_faces += view.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
 
 
 static func statistics(intervals: PackedInt64Array) -> Dictionary:
@@ -204,10 +234,17 @@ func _complete() -> void:
 		"engine": Engine.get_version_info().string, "release": not OS.is_debug_build(),
 		"quick": _quick, "mode": mode, "seed": seed_value, "map": _game.market.layout.source.id,
 		"bots": _game.bots.size(), "visited": _visited, "visits_before_sample": _sample_route_start,
+		"sample_start_tick": _first_tick, "sample_start_pulses": _first_pulses,
+		"simulation_hz": (_game.tick - _first_tick) / report.sample_seconds,
+		"physics_hz": Engine.physics_ticks_per_second, "recoveries": _game.recovery_count,
 		"route_complete": route_ok, "tick": _game.tick, "pulses": _game.rules.pulses[0],
 		"startup_to_menu_ms": menu_us * 0.001, "first_arena_ms": (_entry_us - start_us) * 0.001,
 		"entry_worst_ms": _worst_entry_us * 0.001, "warmup_worst_ms": _worst_warmup_us * 0.001,
 		"warmup_seconds": (_sample_us - _warm_us) * 0.000001,
+		"batch": _batch, "architecture": Engine.get_architecture_name(),
+		"wine_environment": OS.get_name() == "Windows" and (OS.has_environment("WINEPREFIX")
+			or OS.has_environment("WINELOADER")),
+		"device_type": RenderingServer.get_video_adapter_type(),
 		"platform": OS.get_name(), "os_version": OS.get_version(), "cpu": OS.get_processor_name(),
 		"ram_bytes": OS.get_memory_info().get("physical", -1), "power": _power,
 		"gpu": RenderingServer.get_video_adapter_name(), "gpu_vendor": RenderingServer.get_video_adapter_vendor(),
@@ -218,15 +255,22 @@ func _complete() -> void:
 		"vsync_mode": DisplayServer.window_get_vsync_mode(), "fps_limit": Engine.max_fps,
 		"quality": Preferences.QUALITY_NAMES[_game.prefs.data.quality], "scale": scale_3d,
 		"auto_scale": _game.prefs.data.auto_scale, "msaa_3d": get_viewport().msaa_3d,
+		"screen_aa": get_viewport().screen_space_aa, "occlusion": get_viewport().use_occlusion_culling,
 		"lod_threshold": get_viewport().mesh_lod_threshold,
 		"window_px": [_dimensions.x, _dimensions.y], "internal_px": [resolution.x, resolution.y],
 		"utc": Time.get_datetime_string_from_system(true), "completed": valid,
 	})
+	if _samples > 0:
+		report["scene_samples"] = _samples
+		report["visible_primitives"] = float(_faces) / _samples
+		report["visible_draws"] = float(_draws) / _samples
+		report["shadow_primitives"] = float(_shadow_faces) / _samples
 	if _game.demolition:
 		report["activations"] = _game.demolition.activations
 		report["objective_cycles"] = _game.demolition.history.size()
 	var prefix := ("quick-" if _quick else "") + mode
-	var base := DIRECTORY + "%s-%d-%d-%d" % [prefix, seed_value, int(Time.get_unix_time_from_system()), OS.get_process_id()]
+	var folder: String = DIRECTORY if _batch.is_empty() else DIRECTORY + _batch + "/" + report.quality + "/"
+	var base := folder + "%s-%d-%d-%d" % [prefix, seed_value, int(Time.get_unix_time_from_system()), OS.get_process_id()]
 	if not _save(base, report):
 		printerr("Unable to save benchmark report: ", ProjectSettings.globalize_path(base))
 		finished.emit(4)
@@ -237,7 +281,7 @@ func _complete() -> void:
 
 
 func _save(base: String, report: Dictionary) -> bool:
-	if DirAccess.make_dir_recursive_absolute(DIRECTORY) != OK:
+	if DirAccess.make_dir_recursive_absolute(base.get_base_dir()) != OK:
 		return false
 	var file := FileAccess.open(base + ".csv", FileAccess.WRITE)
 	if file == null:

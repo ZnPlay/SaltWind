@@ -64,6 +64,7 @@ def test_suite(suite, expected=0, cap=None):
 
 
 def test():
+    subprocess.run([sys.executable, "-B", "tests/test_frames.py"], check=True, timeout=30)
     test_suite("smoke")
     for name, code in [("self_fail", 1), ("self_empty", 3), ("invalid", 2), ("self_timeout", 124)]:
         test_suite(name, code)
@@ -97,6 +98,7 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
+    add(archive, "tools/check_frames.py", "check_frames.py")
     for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
         add(archive, f"docs/evidence/v10/mobile-high-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")

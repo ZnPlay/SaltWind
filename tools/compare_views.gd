@@ -6,6 +6,7 @@ var game: MatchController
 var mode := ""
 var label := ""
 var frames := 0
+var quality := Preferences.Quality.LOW
 var failed := false
 
 
@@ -19,8 +20,11 @@ func _initialize() -> void:
 
 func test() -> void:
 	var options := OS.get_cmdline_user_args()
+	if options.size() == 3 and options[2] in Preferences.QUALITY_NAMES:
+		quality = Preferences.QUALITY_NAMES.find(options[2]) as Preferences.Quality
+		options.resize(2)
 	if options.size() != 2 or not options[1].is_valid_int() or int(options[1]) < 0 or int(options[1]) > 10000:
-		printerr("Usage: -- <output-prefix> <frame-count> (zero for screenshots only)")
+		printerr("Usage: -- <output-prefix> <frame-count> [low|medium|high] (zero for screenshots only)")
 		quit(2)
 		return
 	label = options[0]
@@ -29,7 +33,8 @@ func test() -> void:
 	main = (load("res://game/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	main.prefs.data.mode = Tuning.DEMOLITION
-	main.prefs.data.quality = 0
+	main.prefs.data.quality = quality
+	main.prefs.data.auto_scale = false
 	main.prefs.data.scale = 1.0
 	root.scaling_3d_scale = 1.0
 	await snap("menu")
@@ -45,7 +50,7 @@ func test() -> void:
 	game.ready_left = 1
 	await physics_frame
 	game.set_physics_process(false)
-	game.apply_quality(0)
+	game.apply_quality(quality)
 	print(
 		"BUILD ",
 		ProjectSettings.get_setting("application/config/version"),
@@ -55,7 +60,7 @@ func test() -> void:
 		root.size,
 		" ",
 		root.scaling_3d_scale,
-		" actors ",
+		" ", Preferences.QUALITY_NAMES[quality], " actors ",
 		game.actors.size()
 	)
 	print("DATA build,renderer,camera,draw_calls,primitives,objects,tex_mib,mean_ms,p50_ms,p95_ms,fps")

@@ -1,0 +1,101 @@
+"""Synthetic fixtures for the numeric acceptance gate. No hardware results."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+checker = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/check_frames.py"))
+
+
+class FrameChecks(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.reference = dict(
+            game="1.0.0", engine="4.8-stable (official)", map="whitewell_v2", seed=42001,
+            platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac",
+            gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
+            driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
+            wine_environment=False, quality="low", window_px=[1280, 720], internal_px=[1280, 720],
+            scale=1, auto_scale=False, physics_hz=60, recoveries=0, simulation_hz=60,
+            occlusion=True, lod_threshold=2, msaa_3d=0, screen_aa=0, avg_fps=30, p95_ms=40,
+        )
+        self.runs = []
+        for i in range(6):
+            mode = "tdm" if i % 2 else "demolition"
+            path = self.root / f"{mode}-{i}.json"
+            # compare_target receives intervals which have already passed verify().
+            path.with_suffix(".csv").write_text(f"{i}\n", encoding="utf-8")
+            self.runs.append((path, dict(self.reference, mode=mode, utc=str(i))))
+
+    def compare(self, runs):
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker["compare_target"]("iris-xe", runs)
+
+    def test_every_run_must_pass(self):
+        self.compare(self.runs)
+        with self.assertRaises(ValueError):
+            self.compare(self.runs[:-1])
+        for key, value in (("avg_fps", 29.999), ("p95_ms", 40.001), ("simulation_hz", 58)):
+            changed = self.runs.copy()
+            path, record = changed[4]
+            changed[4] = (path, dict(record, **{key: value}))
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.compare(changed)
+
+    def test_no_relabeling(self):
+        for key, value in (
+            ("gpu", "llvmpipe"), ("gpu", "Microsoft Basic Render Driver"), ("gpu", "Iris Plus"),
+            ("cpu", "CPU"), ("ram_bytes", 8 * 2**30), ("os_version", "10.0.19043"),
+            ("wine_environment", True), ("device_type", 4), ("auto_scale", True),
+            ("game", "0.10.0"), ("power", "battery"), ("scale", 0.5), ("recoveries", 1),
+            ("screen_aa", 1), ("occlusion", False), ("seed", 123), ("backend", "opengl3"),
+        ):
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.compare([(p, dict(r, **{key: value})) for p, r in self.runs])
+        path = self.runs[0][0].with_suffix(".csv")
+        path.write_text("3\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Repeated run"):
+            self.compare(self.runs)
+
+    def test_other_reference_adapters(self):
+        for name, os_name, version, cpu, gpu, ram, arch, driver in (
+            ("iris-plus", "macOS", "13.5", "Intel", "Intel Iris Plus Graphics 655", 16, "x86_64", "opengl3"),
+            ("m1", "macOS", "14.2", "Apple M1", "Apple M1", 8, "arm64", "metal"),
+            ("gtx-1650", "Windows", "10.0.22621", "i5-9400", "NVIDIA GeForce GTX 1650", 16, "x86_64", "vulkan"),
+        ):
+            record = dict(self.reference, platform=os_name, os_version=version, cpu=cpu, gpu=gpu, backend=driver,
+                          architecture=arch, ram_bytes=ram * 2**30,
+                          renderer="gl_compatibility" if driver == "opengl3" else "mobile")
+            checker["check_machine"](name, record)
+            with self.assertRaises(ValueError):
+                checker["check_machine"](name, dict(record, backend="other"))
+
+    def test_raw_intervals_and_route(self):
+        path = self.root / "tdm-example.json"
+        record = dict(self.reference, mode="tdm", warmup_seconds=30, sample_seconds=120, tick=9000,
+                      sample_start_tick=1800, bots=9, pulses=50, sample_start_pulses=10, vsync_mode=0,
+                      fps_limit=0, completed=True, release=True, quick=False, visits_before_sample=1,
+                      route_complete=True, intervals=4800, avg_fps=40, p95_ms=25, p99_ms=25, max_ms=25,
+                      over_50_ms=0, visited=[dict(room=r, tick=1 + 1800 * i) for i, r in enumerate("WMABW")])
+        path.write_text(json.dumps(record), encoding="utf-8")
+        raw = "interval,elapsed_us,frame_us\n" + "".join(f"{i},{i*25000},25000\n" for i in range(1, 4801))
+        path.with_suffix(".csv").write_text(raw, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker["verify"](path)
+        for key, value in (("quick", True), ("visits_before_sample", 0), ("simulation_hz", 61), ("p95_ms", 20)):
+            path.write_text(json.dumps(dict(record, **{key: value})), encoding="utf-8")
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                checker["verify"](path)
+        path.write_text(json.dumps(record), encoding="utf-8")
+        path.with_suffix(".csv").write_text(raw.replace("2,50000,", "2,51000,"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Invalid interval"):
+            checker["verify"](path)
+
+
+if __name__ == "__main__":
+    unittest.main()
