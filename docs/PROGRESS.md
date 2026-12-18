@@ -825,3 +825,6 @@
 - Linux 版重新匯入。Windows 版在 Wine 下重用上一輪匯入的貼圖與字型，重新執行匯入和載入檢查。兩份來源中的程式、測試、工具、設定與資源共 389 個檔案，逐項比對相同。[兩邊各 707 項通過](evidence/v10/checks.txt)，四組預期失敗均回傳正確的非零退出碼。包含 75 項手套檢查，另有各 1,824 次出口避讓，最慢 160 個物理步。
 - [Windows x64 與 macOS Universal 2](evidence/v10/packages/packages.txt) 分別解壓至含空白及中文的測試目錄。Windows 主程式和遊戲包與輸出相同。Mac 兩個架構皆比對了 ad hoc 簽章的各頁雜湊。共用 PCK 的 SHA-256 為 `ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8`。
 - 上次重建後的 273 個 PCK 項目中，只有三份左手模型及 `game/visual/field_view.gdc` 變動，其餘 269 項相同。獨立載入新版 PCK [檢查 5,127 組雙手姿勢](evidence/v10/play/gloves.txt)，可見的手套頂點距相機最少 39.65 mm，未發現反向三角面。此計數涵蓋空匣換彈、拔槍、走跑及收納裝置，和上節的雙手表面相交檢查取樣不同。
+- 新版 PCK 由 Linux 和 Wine 下的 Windows 版 Godot 各自載入。[舉槍與停步](evidence/v10/sight-window.csv)各 59,904 發，[連射後再次點擊](evidence/v10/follow-up.csv)各 40,960 段。兩個平台的 CSV 逐位元組相同。
+- 以 Linux Vulkan Mobile 重新截取 51 張 1920 × 1080 畫面，其中 33 張用於[畫面對照](ART.md)。27 張與修正握姿前完全相同。三檔操作裝置、高檔狙擊槍換彈與手槍腰射、開鏡共六張更新為新版。
+- Wine 10 實際執行 Windows 版。重新測試 0.9.0 自訂按鍵、重新開啟、舊版高檔設定，以及中檔手動 90% 比例的全螢幕切換。兩種渲染器的[聲音輸出](evidence/v10/play/audio.txt)通過。有一次自動點擊時選單還沒完成轉換，改用畫面確認後重跑。只錄製遊戲的隔離輸出，未測實體耳機與硬體延遲。

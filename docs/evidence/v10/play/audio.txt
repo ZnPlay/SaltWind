@@ -1,5 +1,5 @@
 Saltwind.exe SHA-256 5cd11ed50bfc9b576ceb33365cfbf4378904c67da9f4dbf984366954fd63d18b
-Saltwind.pck SHA-256 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+Saltwind.pck SHA-256 ba1afc115d6f33e1a662d63e7be45e746c40ee51ec825f1beb082aa50392ebd8
 Saltwind 0.10.0, unmodified Windows x64 Release, offline in Wine 10. Private Xvfb display.
 Game audio output enabled, no override of the audio driver. PulseAudio 17.0 isolated null sink.
 Only one playback stream, application.name = Saltwind. The only source is the sink monitor.
@@ -10,34 +10,34 @@ All 27 audio resources loaded.
 
 OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
 1280x720, CT, TDM, Easy, default first launch settings.
-31.7 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-54.3 SAMPLES active68 frames 192000 rms (left,right) [435.337, 435.337] peak 4351 nonzero 375508 L-R unequal 0
-61.6 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-69.7 Volume set 0.0
-78.6 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-89.4 Volume set 1.0
-97.9 SAMPLES restored100 frames 192000 rms (left,right) [1675.054, 1675.054] peak 18120 nonzero 381504 L-R unequal 0
-108.5 Volume set 0.68
-117.4 SAMPLES default68 frames 192000 rms (left,right) [1413.846, 1413.824] peak 12546 nonzero 383304 L-R unequal 5409
-128.0 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-129.5 exit 0
+40.7 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+67.5 SAMPLES active68 frames 192000 rms (left,right) [230.654, 230.654] peak 1309 nonzero 357626 L-R unequal 0
+75.6 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+84.6 Volume set 0.0
+93.6 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+107.8 Volume set 1.0
+117.4 SAMPLES restored100 frames 192000 rms (left,right) [1698.641, 1698.641] peak 18968 nonzero 379028 L-R unequal 1
+128.7 Volume set 0.68
+137.4 SAMPLES default68 frames 192000 rms (left,right) [585.298, 585.298] peak 9178 nonzero 362018 L-R unequal 0
+151.6 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+153.4 exit 0
 Verified silence in menu, paused screen, muted active play and after returning home.
 Verified two non-silent channels during play before mute and twice after restoring volume.
 All 27 audio resources loaded.
 
 Vulkan 1.4.305 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 19.1.7, 256 bits)
 1280x720, CT, TDM, Easy, default first launch settings.
-33.0 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-60.5 SAMPLES active68 frames 192000 rms (left,right) [260.167, 260.167] peak 1303 nonzero 379536 L-R unequal 0
-68.4 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-75.4 Volume set 0.0
-84.7 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-95.8 Volume set 1.0
-104.6 SAMPLES restored100 frames 192000 rms (left,right) [1029.084, 1029.084] peak 13905 nonzero 381478 L-R unequal 0
-115.8 Volume set 0.68
-124.7 SAMPLES default68 frames 192000 rms (left,right) [1016.486, 1016.486] peak 12482 nonzero 355284 L-R unequal 0
-136.9 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
-140.4 exit 0
+41.4 SAMPLES menu frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+75.4 SAMPLES active68 frames 192000 rms (left,right) [243.29, 243.29] peak 1303 nonzero 340706 L-R unequal 0
+85.6 SAMPLES paused frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+96.0 Volume set 0.0
+105.1 SAMPLES muted0 frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+118.9 Volume set 1.0
+129.3 SAMPLES restored100 frames 192000 rms (left,right) [679.537, 679.505] peak 13842 nonzero 362323 L-R unequal 20144
+142.5 Volume set 0.68
+152.5 SAMPLES default68 frames 192000 rms (left,right) [1032.834, 1032.834] peak 12395 nonzero 383132 L-R unequal 0
+164.3 SAMPLES home frames 192000 rms (left,right) [0.0, 0.0] peak 0 nonzero 0 L-R unequal 0
+167.5 exit 0
 Verified silence in menu, paused screen, muted active play and after returning home.
 Verified two non-silent channels during play before mute and twice after restoring volume.
 All tested runs exited normally.
