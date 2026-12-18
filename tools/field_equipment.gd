@@ -13,7 +13,6 @@ const LED := Color(0.672, 0.880, 0.928, Kit.LIGHT)
 const KEY := Color(0.484, 0.434, 0.351, Kit.LEATHER)
 const HIDE := Color(0.280, 0.267, 0.236, Kit.LEATHER)
 const PALM := Color(0.219, 0.217, 0.203, Kit.LEATHER)
-const THREAD := Color("a39778")
 const PLATE := Rect2(10, 10, 1004, 184)
 const BARCODE := Rect2(6, 213, 500, 142)
 const TAG := Rect2(518, 214, 498, 140)
@@ -349,150 +348,81 @@ func _window(m: Kit) -> void:
 	_stud(m, Vector3(-0.041, -0.053, 0.055), Vector3.BACK, 0.005)
 
 
-func support(side: int) -> Kit:
+# The cuff surrounds the wrist. Its other end follows a camera-space elbow
+# while the hand can roll around the fore-end or reach for an interaction.
+func sleeve(side: int, quality: int) -> Kit:
 	var m := Kit.new()
-	var wrist := Vector3(-0.091, -0.110, -0.125)
-	var arm := Vector3(-0.336, -0.236, 0.152)
-	_sleeve(m, arm, wrist, side)
-	var palm := Vector3(-0.053, -0.104, -0.160)
-	var tilt := Basis(Vector3.BACK, -0.49) * Basis(Vector3.UP, -0.32)
-	m.oval(palm, Vector3(0.038, 0.046, 0.063), PALM, tilt, 16, 9)
-	m.oval(palm + Vector3(-0.017, 0.002, 0.0), Vector3(0.029, 0.037, 0.056), HIDE, tilt, 16, 8)
-	var pad := Basis(Vector3.BACK, -0.43) * Basis(Vector3.UP, -0.34)
-	m.casework(palm + pad * Vector3(-0.035, 0.0, -0.004), Vector3(0.014, 0.044, 0.066), 0.006, KEY, pad)
-	# Four curved fingers wrap under the handguard, with a separate thumb
-	# and stitched reinforced patches. Only the hand moves during an interaction.
-	for i in 4:
-		var z := -0.197 + 0.0207 * i
-		var y := -0.119 + i * 0.0024
-		var end := Vector3(-0.023, y - 0.014, z - 0.004)
-		var base := Vector3(-0.052, y, z)
-		var tip := Vector3(0.041 - i * 0.003, y + 0.004, z - 0.007)
-		var curve := end + Vector3(0.043, 0.002, -0.001)
-		m.link(base, end, 0.0146, 0.0115, HIDE, 10)
-		m.link(end, curve, 0.0116, 0.0103, PALM, 10)
-		m.link(curve, tip, 0.0106, 0.0098, HIDE, 10)
-		m.oval(tip, Vector3(0.0115, 0.012, 0.0099), PALM, tilt, 10)
-		m.oval(base + Vector3(-0.018, -0.004, -0.003), Vector3(0.013, 0.014, 0.0092), KEY, tilt, 9, 5)
-		var arc := palm + pad * Vector3(-0.041, 0.0, (i - 1.5) * 0.0146)
-		m.casework(arc, Vector3(0.007, 0.028, 0.0098), 0.003, GRIP, pad)
-	var a := Vector3(-0.075, -0.082, -0.125)
-	var b := Vector3(-0.065, -0.055, -0.148)
-	var c := Vector3(-0.052, -0.048, -0.182)
-	var d := Vector3(-0.041, -0.052, -0.199)
-	m.link(a, b, 0.023, 0.0187, HIDE, 16)
-	m.link(b, c, 0.0185, 0.0154, HIDE, 16)
-	m.oval(b, Vector3(0.0186, 0.0187, 0.0192), HIDE, tilt, 16, 7)
-	m.link(c, d, 0.0159, 0.0139, KEY, 16)
-	m.oval(d, Vector3(0.012, 0.0126, 0.0142), HIDE, tilt, 14, 7)
-	var along := b.direction_to(c)
-	var nb := Basis(Quaternion(Vector3.UP, along))
-	for t: float in [0.63, 0.76, 0.9]:
-		m.column(b.lerp(c, t), 0.0021, 0.0175, 0.0175, PALM, 16, nb)
-	for i in 13:
-		var t := (i + 0.5) / 14.0
-		var point := b.lerp(d, t) + Vector3(-0.011, 0.011, 0.0001)
-		m.box(point, Vector3(0.001, 0.001, 0.0028), THREAD, nb * Basis(Vector3.RIGHT, PI / 2))
-	m.link(a + Vector3(-0.012, 0.009, 0), b + Vector3(-0.009, 0.009, -0.003), 0.009, 0.009, PALM, 10)
-	m.link(b + Vector3(-0.009, 0.011, 0), c + Vector3(-0.007, 0.009, 0), 0.007, 0.005, PALM, 10)
-	for k in 3:
-		m.column(
-			a.lerp(b, 0.35 + 0.156 * k),
-			0.0023,
-			0.0229,
-			0.0232,
-			PALM,
-			12,
-			Basis(Quaternion(Vector3.UP, a.direction_to(b)))
-		)
-	return m
-
-
-func primary(side: int, knife := false) -> Kit:
-	var m := Kit.new()
-	var pivot := Vector3(0.008, -0.123, 0.029) if knife else Vector3(0.0, -0.134, 0.041)
-	var wrist := pivot + (Vector3(0.044, -0.034, 0.061) if knife else Vector3(0.069, 0.006, 0.060))
-	var elbow := Vector3(0.048, -0.479, 0.190) if knife else Vector3(0.242, -0.217, 0.386)
-	_sleeve(m, elbow, wrist, side)
-	var palm := pivot + Vector3(0.035, 0, 0.021)
-	m.link(wrist, palm, 0.042, 0.039, HIDE, 14)
-	m.oval(palm, Vector3(0.035, 0.053, 0.042), HIDE, Basis(Vector3.RIGHT, 0.17), 16, 9)
-	m.oval(palm + Vector3(0.017, 0.005, -0.014), Vector3(0.023, 0.042, 0.036), KEY, Basis.IDENTITY, 14)
-	# The fingers close around the grip. The thumb crosses the rear of the
-	# grip and terminates on its opposite side instead of inside the guard.
-	for i in 4:
-		var height := 0.033 - 0.0214 * i
-		var z := 0.0 if knife else -height * 0.26
-		var origin := pivot + Vector3(0, height, z)
-		var a := origin + Vector3(0.038, -0.002, 0.014)
-		var b := origin + Vector3(0.028, 0, -0.024)
-		var c := origin + Vector3(-0.008, 0, -0.034)
-		var tip := origin + Vector3(-0.028, -0.002, -0.004)
-		m.link(a, b, 0.013, 0.012, HIDE, 12)
-		m.link(b, c, 0.012, 0.0114, KEY, 12)
-		m.link(c, tip, 0.0114, 0.0106, HIDE, 12)
-		m.oval(tip, Vector3(0.0106, 0.0106, 0.012), PALM, Basis.IDENTITY, 10)
-		m.oval(b, Vector3(0.015, 0.010, 0.014), KEY, Basis.IDENTITY, 10)
-		m.column(c.lerp(tip, 0.56), 0.0018, 0.0119, 0.0119, PALM, 12, Basis(Quaternion(Vector3.UP, c.direction_to(tip))))
-	var a := pivot + Vector3(0.036, 0.014, 0.044)
-	var b := pivot + Vector3(0.005, 0.032, 0.038)
-	var c := pivot + Vector3(-0.023, 0.027, 0.027)
-	var d := pivot + Vector3(-0.033, 0.016, 0.003)
-	m.link(a, b, 0.024, 0.019, HIDE, 14)
-	m.link(b, c, 0.019, 0.017, HIDE, 14)
-	m.link(c, d, 0.017, 0.014, KEY, 14)
-	m.oval(d, Vector3(0.014, 0.015, 0.014), KEY, Basis.IDENTITY, 12)
-	for t: float in [0.33, 0.44, 0.55]:
-		m.column(b.lerp(c, t), 0.0017, 0.019, 0.019, PALM, 16, Basis(Quaternion(Vector3.UP, b.direction_to(c))))
-	return m
-
-
-
-func _sleeve(m: Kit, arm: Vector3, hand: Vector3, side: int) -> void:
-	var dir := arm.direction_to(hand)
-	var b := Basis(Quaternion(Vector3.UP, dir))
-	var shade := Color(Color("555e60") if side == Tuning.CT else Color("a18c67"), Kit.CANVAS)
-	var length := arm.distance_to(hand)
+	var tone := Color(Color("52616b") if side == Tuning.CT else Color("968264"), Kit.CANVAS)
+	var b := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
+	var sides: int = [12, 18, 24][quality]
+	# Supple palm heel, stitched tab and a gathered combat sleeve.
+	m.loft(Vector3.ZERO, [
+		Vector4(-0.030, 0.023, 0.028, 0), Vector4(-0.021, 0.032, 0.033, 0),
+		Vector4(-0.004, 0.037, 0.036, 0), Vector4(0.014, 0.039, 0.038, 0),
+		Vector4(0.031, 0.042, 0.041, 0), Vector4(0.053, 0.043, 0.041, 0)
+	], HIDE, sides, b, 0.00065)
+	m.loft(Vector3.ZERO, [
+		Vector4(0.003, 0.039, 0.038, 0), Vector4(0.005, 0.041, 0.039, 0),
+		Vector4(0.009, 0.042, 0.041, 0), Vector4(0.031, 0.044, 0.043, 0),
+		Vector4(0.035, 0.043, 0.042, 0)
+	], GRIP, sides, b)
 	var cloth: Array[Vector4] = [
-		Vector4(-length, 0.082, 0.081, 0),
-		Vector4(-0.29, 0.069, 0.072, 0.002),
-		Vector4(-0.27, 0.079, 0.070, 0.003),
-		Vector4(-0.22, 0.069, 0.064, 0),
-		Vector4(-0.19, 0.064, 0.063, -0.001),
-		Vector4(-0.18, 0.067, 0.068, 0.001),
-		Vector4(-0.16, 0.061, 0.060, 0.003),
-		Vector4(-0.135, 0.066, 0.067, 0.003),
-		Vector4(-0.127, 0.056, 0.060, 0.003),
-		Vector4(-0.116, 0.062, 0.064, 0.002),
-		Vector4(-0.093, 0.058, 0.056, 0),
-		Vector4(-0.085, 0.054, 0.052, 0),
-		Vector4(-0.081, 0.062, 0.058, 0),
-		Vector4(-0.068, 0.049, 0.051, 0),
-		Vector4(-0.056, 0.048, 0.045, 0)
+		Vector4(0.032, 0.042, 0.041, 0), Vector4(0.036, 0.047, 0.045, 0),
+		Vector4(0.043, 0.048, 0.045, 0), Vector4(0.056, 0.049, 0.046, -0.001),
+		Vector4(0.068, 0.050, 0.050, 0), Vector4(0.079, 0.058, 0.054, 0.001),
+		Vector4(0.087, 0.055, 0.053, 0), Vector4(0.102, 0.060, 0.058, -0.002),
+		Vector4(0.136, 0.058, 0.059, 0), Vector4(0.153, 0.063, 0.064, 0.001),
+		Vector4(0.163, 0.060, 0.061, 0), Vector4(0.187, 0.068, 0.068, 0.002),
+		Vector4(0.218, 0.065, 0.066, 0), Vector4(0.255, 0.075, 0.072, 0.002),
+		Vector4(0.288, 0.069, 0.071, 0), Vector4(0.351, 0.081, 0.079, 0),
+		Vector4(0.460, 0.085, 0.085, 0)
 	]
-	m.loft(hand, cloth, shade, 20, b, 0.005)
-	m.column(hand - dir * 0.064, 0.033, 0.060, 0.051, shade.darkened(0.27), 20, b)
-	m.column(hand - dir * 0.081, 0.0054, 0.061, 0.061, shade.darkened(0.08), 20, b)
-	m.column(hand - dir * 0.021, 0.074, 0.048, 0.038, HIDE, 20, b)
-	m.column(hand - dir * 0.036, 0.031, 0.052, 0.049, GRIP, 20, b)
-	for y in [-0.051, -0.024]:
-		m.column(hand + dir * y, 0.0031, 0.052, 0.052, KEY, 20, b)
-	for i in 36:
-		var rotation := b * Basis(Vector3.UP, i * TAU / 36)
-		m.box(hand + rotation * Vector3(0, -0.028, 0.0516), Vector3(0.0041, 0.00095, 0.001), THREAD, rotation)
-	var base := hand - dir * 0.038
-	var y := (Vector3.UP - dir * dir.dot(Vector3.UP)).normalized()
-	var x := y.cross(dir)
-	var patch := Basis(x, y, dir)
-	m.casework(base + y * 0.050, Vector3(0.049, 0.008, 0.028), 0.003, KEY, patch)
-	m.casework(base + y * 0.054, Vector3(0.033, 0.004, 0.019), 0.0013, GRIP, patch)
-	for i in 3:
-		m.box(
-			base + patch * Vector3(-0.005 + i * 0.006, 0.0565, 0),
-			Vector3(0.003, 0.001, 0.013),
-			KEY,
-			patch * Basis(Vector3.UP, -0.29)
-		)
+	m.loft(Vector3.ZERO, cloth, tone, sides, b, 0.0047)
+	m.casework(Vector3(0, 0.041, 0.020), Vector3(0.044, 0.007, 0.026), 0.003, PALM)
+	for j in 3:
+		m.box(Vector3((j-1) * 0.006, 0.0448, 0.020), Vector3(0.0033, 0.001, 0.013),
+			KEY, Basis(Vector3.UP, -0.32))
+	if quality > 0:
+		# Stitch loops have their own radius so the seam follows the strap.
+		for i in (20 if quality == 1 else 36):
+			var basis := Basis(Vector3.BACK, (i + 0.5) * TAU / (20 if quality == 1 else 36))
+			var r := 0.0424 if quality == 1 else 0.0425
+			m.box(basis * Vector3(0, r, 0.008), Vector3(0.0033, 0.00155, 0.0011),
+				Color("92846e", Kit.LEATHER), basis)
+	if quality == 2:
+		for j in 10:
+			m.box(Vector3((j - 4.5) * 0.0039, 0.0447, 0.030), Vector3(0.0025, 0.00085, 0.0008), KEY)
+	return m
+
+
+# Fictional site controller. Key centres match FieldView's tap animation.
+func terminal() -> Kit:
+	var m := Kit.new()
+	m.casework(Vector3.ZERO, Vector3(0.073, 0.148, 0.027), 0.006, GRIP)
+	m.casework(Vector3(0, 0, 0.012), Vector3(0.068, 0.139, 0.009), 0.004, IRON)
+	m.casework(Vector3(0, 0.039, 0.017), Vector3(0.059, 0.044, 0.007), 0.003, SEAL)
+	m.box(Vector3(0, 0.039, 0.0206), Vector3(0.052, 0.036, 0.001), Color("133737", Kit.GLASS))
+	for i in 7:
+		var x := (i - 3) * 0.0066
+		m.box(Vector3(x, 0.030, 0.0213), Vector3(0.0046, 0.0039, 0.0008), LED if i < 5 else PEWTER)
+	for j in 5:
+		m.box(Vector3(0.010 + j * 0.0027, 0.047 + j * 0.0008, 0.0213),
+			Vector3(0.0017, 0.003 + j * 0.0016, 0.0006), LED)
+	for i in 2:
+		for j in 3:
+			var pos := Vector3((j - 1) * 0.018, -0.012 - i * 0.020, 0.018)
+			m.casework(pos, Vector3(0.015, 0.015, 0.007), 0.0025, GOLD if j == 2 else OXIDE)
+			m.box(pos + Vector3.BACK * 0.0037, Vector3(0.005, 0.001, 0.00075), KEY if j == 2 else PEWTER)
+	m.label(Vector3(0, -0.055, 0.0166), Vector3.RIGHT * 0.021, Vector3.UP * 0.006, BARCODE)
+	for side: int in [-1, 1]:
+		for end: int in [-1, 1]:
+			_stud(m, Vector3(0.026 * side, 0.062 * end, 0.017), Vector3.BACK, 0.00195)
+		m.casework(Vector3(0.036 * side, 0.043, 0.0), Vector3(0.006, 0.018, 0.014), 0.002, OXIDE)
+	m.column(Vector3(0.022, 0.080, 0), 0.021, 0.005, 0.007, OXIDE, 10)
+	m.column(Vector3(0.022, 0.103, 0), 0.031, 0.002, 0.004, GRIP, 10)
+	return m
+
+
 # Compact shapes for the squad, expressed in the same space as the hands.
 # These share a silhouette with the view model but omit microscopic detail.
 func carried(kind: int) -> Kit:

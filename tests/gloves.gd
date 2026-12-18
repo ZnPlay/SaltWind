@@ -1,0 +1,123 @@
+extends "res://tests/suite.gd"
+
+const DT := 1.0 / Tuning.HZ
+
+
+func run() -> bool:
+	var actor := SaltActor.new()
+	actor.configure(0, Tuning.CT, "", false)
+	tree.root.add_child(actor)
+	actor.spawn(Vector3.ZERO, 0.0)
+	var view := FieldView.new()
+	tree.root.add_child(view)
+	view.build(Tuning.CT)
+	var triangles := Vector2i.ZERO
+	for tier in 3:
+		view.apply_quality(tier)
+		for i in 2:
+			var hand := view.primary if i else view.support
+			var glove := hand.mesh as ArrayMesh
+			var label := "%s/%d" % [hand.name, tier]
+			check(glove.get_surface_count() == 1 and glove.get_blend_shape_count() == 4
+				and glove.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED, label + " shared pattern")
+			var count := glove.surface_get_array_index_len(0) / 3
+			check(count > triangles[i], label + " additional geometry")
+			triangles[i] = count
+			var base := glove.surface_get_arrays(0)
+			var indices: PackedInt32Array = base[Mesh.ARRAY_INDEX]
+			check(_closed(indices, base[Mesh.ARRAY_VERTEX].size()), label + " watertight with no seams")
+			check(_oriented(base, indices), label + " rest normals")
+			var poses := glove.surface_get_blend_shape_arrays(0)
+			for k in poses.size():
+				check(_oriented(poses[k], indices), label + " " + str(glove.get_blend_shape_name(k)))
+			if i == 1:
+				var nearest := INF
+				for p: Vector3 in poses[3][Mesh.ARRAY_VERTEX]:
+					nearest = minf(nearest, p.distance_to(FieldHand.TIP))
+				check(nearest < 0.001, label + " actual pointer touches the index reference")
+		_operation(view, actor, tier)
+	_reload(view, actor)
+	view.free()
+	actor.free()
+	return true
+
+
+func _closed(indices: PackedInt32Array, count: int) -> bool:
+	# No duplicated opposite sheets or pinholes at a web. A single closed
+	# spherical surface has V - E + F = 2, with two faces per edge.
+	var edges: Dictionary[Vector2i, int] = {}
+	for k in range(0, indices.size(), 3):
+		for j in 3:
+			var a := indices[k+j]
+			var b := indices[k+(j+1)%3]
+			var edge := Vector2i(mini(a, b), maxi(a, b))
+			edges[edge] = edges.get(edge, 0) + 1
+	if count - edges.size() + indices.size() / 3 != 2:
+		return false
+	for uses in edges.values():
+		if uses != 2:
+			return false
+	return true
+
+
+func _oriented(arrays: Array, indices: PackedInt32Array) -> bool:
+	var p: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for k in range(0, indices.size(), 3):
+		var a := indices[k]
+		var b := indices[k+1]
+		var c := indices[k+2]
+		var face := (p[c] - p[a]).cross(p[b] - p[a])
+		if not face.is_finite() or face.dot(n[a] + n[b] + n[c]) <= 0.0:
+			return false
+	return true
+
+
+func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var valid := true
+	for i in FieldView.BUTTONS.size():
+		var progress := 0.08 + (i + 0.67) * 0.92 / FieldView.BUTTONS.size()
+		view.update_view(actor, 0.0, DT, progress)
+		var tip := view.primary.transform * FieldHand.TIP
+		var key := view.terminal.transform * view._key_center(FieldView.BUTTONS[i])
+		valid = valid and view.terminal.visible and not view.lens.visible and tip.distance_to(key) < 0.001
+		valid = valid and view.primary.get_blend_shape_value(3) > 0.99
+	check(valid, "Nine aligned key presses on tier %d" % tier)
+	view.kick = 1.0
+	view.update_view(actor, 0.0, DT)
+	check(not view.terminal.visible and view.lens.visible and view.flash.visible,
+		"Release does not delay a shot on tier %d" % tier)
+	view.kick = 0.0
+
+
+func _reload(view: FieldView, actor: SaltActor) -> void:
+	var gear := actor.weapon
+	for kind in 3:
+		gear.kind = kind as Weapons.Kind
+		var valid := true
+		var grab := Vector3.ZERO
+		var duration: int = Weapons.RELOAD[kind]
+		for tick in duration:
+			gear.reload_left = duration - tick
+			view.update_view(actor, 0.0, DT)
+			var hand := view.support
+			var offset := view.lens.transform.affine_inverse() * hand.position - view.magazine.position
+			# From release of the catch to seating, the hand must remain
+			# attached to the moving magazine, even below the screen.
+			var t := float(tick) / duration
+			if t >= 0.22 and t <= 0.64:
+				if grab == Vector3.ZERO:
+					grab = offset
+				valid = valid and grab.distance_to(offset) < 0.001 and hand.get_blend_shape_value(0) > 0.999
+			for part: FieldHand in [view.primary, hand]:
+				var total := 0.0
+				for i in 4:
+					var weight := part.get_blend_shape_value(i)
+					total += weight
+					valid = valid and weight >= -0.00001
+				var wrist := part.wrist
+				if part.left:
+					wrist.y -= 0.029 * (1.0 - total)
+				valid = valid and total <= 1.00001 and part.sleeve.transform.is_finite()
+				valid = valid and part.sleeve.position.distance_to(part.transform * wrist) < 0.001
+		check(valid and grab != Vector3.ZERO, "Attached wrists, magazine and valid weights for " + Weapons.CODES[kind])

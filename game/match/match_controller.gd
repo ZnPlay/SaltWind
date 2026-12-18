@@ -170,6 +170,8 @@ func apply_quality(quality: int) -> void:
 		light.apply_quality(quality)
 	if market:
 		market.apply_quality(quality)
+	if equipment:
+		equipment.apply_quality(quality)
 	for actor in actors:
 		if actor.model:
 			actor.model.set_full_shadows(quality > 0)
@@ -190,7 +192,7 @@ func _setup_view() -> void:
 	camera.current = true
 	equipment = FieldView.new()
 	camera.add_child(equipment)
-	equipment.build(team)
+	equipment.build(team, prefs.data.quality)
 	feedback = MatchFeedback.new()
 	add_child(feedback)
 
