@@ -16,12 +16,17 @@ Simulation signature a601a34ecce1d1cae825ed8c20611b4ae50466fa5e48300ae4c3934b08e
 Score CT/T [1, 5] attacks CT/T [185, 265]
 Normalized record SHA-256 045c1669e59e24ed2dfa4e5e429df489221d3b582833e96b7f18eec5036ea051
 
-Release, new shot timing with spawn synchronization
+Earlier candidate, new shot timing with spawn synchronization
 Simulation signature c20a4553a8eb76eb88932e7e17f938d5a9a07d36de3189539cb5edf1d0bb47db
 Score CT/T [0, 5] attacks CT/T [155, 206]
 Normalized record SHA-256 5bb899efb5985e926db8cf4394ad73e9e158427fbffab9b13355a1611becafc1
 
 The control matches every score, round, role and sampled position in the earlier reference.
-The release trace matches the ordinary release match in the Linux batch.
+The earlier trace matches the regular Linux batch for that candidate.
 The player slot uses a bot in all three tests. Local displayed-frame hit detection is inactive.
 This comparison identifies the change that altered this seed. Do not count it as another match.
+
+After the cover correction, replayed index 30 with the final gameplay.
+Simulation signature 3def2882a12d8db88c90aca830b2725f3ca07b948bcbb2cc791ea3f091a55fd0
+Normalized record SHA-256 5bb899efb5985e926db8cf4394ad73e9e158427fbffab9b13355a1611becafc1
+All score, position and role records match the synchronized candidate.
