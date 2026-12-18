@@ -885,3 +885,8 @@
 
 - 以相同的玩家包資料在 Linux 重拍 108 張圖。Compatibility 與 Mobile 各 51 張場景，另各有 3 張爆頭介面。[畫面核對清單](evidence/v10/play/frames.txt)記錄 PCK 及每張 JPEG 的 SHA-256。文件選用的 39 張截圖與重拍結果逐位元組相同。
 - [固定站位](evidence/v10/hudshots.gd)用 AR-30 打中一名對手頭部。在 960 × 540 和 1920 × 1080 均能看到橘色命中環與爆頭擊敗提示。計分板十列和結算都正確計入一次爆頭擊敗。
+
+### 0.10.0　裝置互動與進度條對照
+
+- 在低、中、高畫質和兩個渲染器的四組設定中，分別跑完 A、B 點啟動和解除，合計 16 組。每次都在第 65 步中斷後重試。啟動需 180 步，解除需 300 步。
+- [48 個進度取樣](evidence/v10/play/terminal.txt)逐一核對遊戲步數與畫面寬度，最大差距 1.99 px，低於 3 px 容許值。另留 16 張初始提示作測試對照。[低檔](evidence/v10/play/device-low-T-A-key-24.jpg)、[中檔](evidence/v10/play/device-medium-CT-B-key-68.jpg)與[高檔](evidence/v10/play/mobile-full-CT-A-key-94.jpg)都能同時看見互動進度與按鍵的手。

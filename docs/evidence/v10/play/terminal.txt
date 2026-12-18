@@ -1,5 +1,5 @@
 Godot 4.8 Linux, 60 fixed steps/s, Mesa llvmpipe, Xvfb, external fixture, Dummy audio.
-Windows and macOS PCK SHA256 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+Windows and macOS PCK SHA256 89b65def0d2842ca579e363e6e4fa805c78d50eabd0234babc1e85e580399165
 Gold pixels counted on the center row of the bar, tolerance 3 pixels including JPEG sampling.
 
 960x540 tier=0
