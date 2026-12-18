@@ -1,0 +1,48 @@
+Saltwind 0.10.0 / handling.gd
+Offline, fixed input. No FPS measurement.
+Godot 4.8 stable, Linux OpenGL Compatibility, high, 1280x720 at 60 physics ticks/s.
+Game PCK SHA-256 9cfa9a62b7c36eeae4f95feae9e741e81525c5e121008737be0400c4ca0cd356
+Recording script SHA-256 d1809c33be4fcf01b656eca6e570db82e0c256dd61c9a4f0c8da66b057aecf6d
+Godot Movie Maker with --write-movie, --fixed-fps 60 and --take=0/1/2/3.
+Video trimmed before the action and at the end of each take. Audio cut at the same samples with 15ms fades.
+PCK identical to both release archives. AI controllers disabled for the four staged sequences.
+
+Take 0, retain frames [7,586) starting at 0.000s.
+BEGIN take=0 frame=4
+ACTION tick=1 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(37.49167, 0.001665, 35.65)
+ACTION tick=81 weapon=AR-30 magazine=29 reserve=90 contacts=1 head=1 target_hp=0/100 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=242 weapon=AR-30 magazine=30 reserve=89 contacts=1 head=1 target_hp=0/100 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=262 weapon=P-12 magazine=12 reserve=48 contacts=1 head=1 target_hp=0/100 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=328 weapon=P-12 magazine=11 reserve=48 contacts=2 head=1 target_hp=0/66 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=351 weapon=P-12 magazine=10 reserve=48 contacts=3 head=1 target_hp=0/32 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=375 weapon=P-12 magazine=9 reserve=48 contacts=4 head=1 target_hp=0/0 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=489 weapon=P-12 magazine=12 reserve=45 contacts=4 head=1 target_hp=0/0 ally=(44.45833, -0.000517, 35.65)
+ACTION tick=495 weapon=K-1 magazine=0 reserve=0 contacts=4 head=1 target_hp=0/0 ally=(44.45833, -0.000517, 35.65)
+END take=0 frame=587 tick=583 contacts=4 head_kills=1 recoil_peak_degrees=0.62399999943514 cues={ 2: 2, 3: 2, 4: 2, 1: 2, 6: 1 } valid=true
+
+Take 1, retain frames [7,292) starting at 9.650s.
+BEGIN take=1 frame=4
+ACTION tick=1 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(46.6, 0.001653, 46.35)
+ACTION tick=61 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(46.6, 0.001571, 43.34997)
+ACTION tick=121 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(46.6, 0.001663, 39.225)
+ACTION tick=181 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(47.45, 0.00162, 35.28336)
+ACTION tick=241 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(49.30002, -0.002117, 35.28336)
+END take=1 frame=293 tick=289 contacts=0 head_kills=0 recoil_peak_degrees=0.0 cues={  } valid=true
+
+Take 2, retain frames [7,413) starting at 14.400s.
+BEGIN take=2 frame=4
+ACTION tick=1 weapon=AR-30 magazine=30 reserve=90 contacts=0 head=0 target_hp=100/100 ally=(7.0, 0.0, 37.0)
+ACTION tick=349 weapon=AR-30 magazine=29 reserve=90 contacts=1 head=0 target_hp=75/100 ally=(7.0, 0.0, 37.0)
+ACTION tick=357 weapon=AR-30 magazine=28 reserve=90 contacts=2 head=1 target_hp=0/100 ally=(7.0, 0.0, 37.0)
+ACTION tick=365 weapon=AR-30 magazine=27 reserve=90 contacts=2 head=1 target_hp=0/100 ally=(7.0, 0.0, 37.0)
+ACTION tick=373 weapon=AR-30 magazine=26 reserve=90 contacts=2 head=1 target_hp=0/100 ally=(7.0, 0.0, 37.0)
+END take=2 frame=414 tick=410 contacts=2 head_kills=1 recoil_peak_degrees=0.82415895986662 cues={  } valid=true
+
+Take 3, retain frames [7,336) starting at 21.167s.
+BEGIN take=3 frame=4
+ACTION tick=1 weapon=SR-5 magazine=5 reserve=15 contacts=0 head=0 target_hp=100/100 ally=(99.0, 0.0, 37.0)
+ACTION tick=191 weapon=SR-5 magazine=4 reserve=15 contacts=1 head=1 target_hp=0/100 ally=(99.0, 0.0, 37.0)
+END take=3 frame=337 tick=333 contacts=1 head_kills=1 recoil_peak_degrees=1.27399996771957 cues={ 4: 1 } valid=true
+
+H.264 1280x720, 1599 frames at 60 fps, 26.650s. Stereo AAC at 48 kHz.
+MP4 SHA-256 1d1a18b53ea29132a5376d3b245679d0074c1b624fc4238813d74fbcf6434be6
