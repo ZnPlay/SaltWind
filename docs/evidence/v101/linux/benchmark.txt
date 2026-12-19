@@ -1,0 +1,33 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Low waits for ADS, firing and interactions to finish
+PASS Sustained pressure steps down to 864x486
+PASS Low never drops below its 768x432 budget
+PASS Stable 30 Hz does not cycle buffers
+PASS Sustained headroom restores the full Low budget in two steps
+PASS One stutter per period does not reduce resolution
+PASS Pauses clear old pressure
+PASS Never shrink an already small window
+PASS Benchmark parses automatic profile low
+PASS Benchmark parses automatic profile medium
+PASS Benchmark parses automatic profile high
+PASS Report directory guard session-2_3
+PASS Report directory guard
+PASS Report directory guard C:/root
+PASS Report directory guard ..
+PASS Report directory guard ../outside
+PASS Report directory guard a?b
+PASS Report directory guard xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+PASS Headless timings rejected for tdm
+PASS Benchmark defaults to a fixed percentage
+ROUTE tdm [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1292},{"room":"W","tick":1832},{"room":"M","tick":2041},{"room":"A","tick":2389},{"room":"B","tick":3135}]
+PASS Full W M A B route tdm
+PASS Continuous load tdm
+PASS Deathmatch load
+PASS Headless timings rejected for demolition
+PASS Benchmark defaults to a fixed percentage
+ROUTE demolition [{"room":"W","tick":1},{"room":"M","tick":214},{"room":"A","tick":562},{"room":"B","tick":1404},{"room":"W","tick":1946},{"room":"M","tick":2165},{"room":"A","tick":2543},{"room":"B","tick":3274}]
+PASS Full W M A B route demolition
+PASS Continuous load demolition
+PASS Objective cycle without a break
+SUMMARY {"cases":28,"elapsed_ms":10803,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.1","last":"Objective cycle without a break","map":"whitewell_v2","result":"ok","seed":42001,"suite":"benchmark"}

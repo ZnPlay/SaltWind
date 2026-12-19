@@ -1,0 +1,51 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Scoped primary loadout
+PASS Single sniper shot
+PASS Sidearm is independent
+PASS Rapid swap cannot bypass the bolt
+PASS Bolt blocks early shot
+PASS Sniper does not repeat when held
+PASS Pistol trigger
+PASS Pistol requires another press
+PASS Last incomplete reload tick
+PASS Cancel without duplicating ammunition
+PASS Partial final magazine with no premature shots 0
+PASS Synchronized reload cues 0
+PASS Dry fire, no infinite reload 0
+PASS Partial final magazine with no premature shots 1
+PASS Synchronized reload cues 1
+PASS Dry fire, no infinite reload 1
+PASS Partial final magazine with no premature shots 2
+PASS Synchronized reload cues 2
+PASS Dry fire, no infinite reload 2
+SPREAD mean degrees AR-30 hip=1.49034769156376 ads=0.06772983147465
+PASS ADS is materially tighter than hip fire 0
+PASS Crouch, run, jump cones 0
+SPREAD mean degrees SR-5 hip=4.06971919542044 ads=0.01083676883787
+PASS ADS is materially tighter than hip fire 1
+PASS Crouch, run, jump cones 1
+SPREAD mean degrees P-12 hip=1.18541856256372 ads=0.15577888249445
+PASS ADS is materially tighter than hip fire 2
+PASS Crouch, run, jump cones 2
+PASS Bounded automatic kick and bloom
+PASS Release restores view and precision
+PASS Deterministic per-life attack stream
+PASS Running cone settles over six stationary ticks
+PASS Initial ADS burst stays controllable
+PASS Long burst climbs further but remains bounded
+PASS No counter-kick after trigger release
+PASS Spread also settles after a long burst
+PASS Scoped FOV and settled cone
+PASS Scoped hit, ammo and recoil
+PASS View follows the same recoil as the attack
+PASS Pause freezes reload
+PASS Wheel selects sidearm and cancels reload
+PASS Blade key and no ADS
+PASS Blade range
+PASS Blade windup
+PASS Single contact at strike tick
+PASS No duplicate strike
+PASS Blade cannot pass through cover
+PASS Spawn resets all weapon state
+SUMMARY {"cases":45,"elapsed_ms":2694,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.1","last":"Spawn resets all weapon state","map":"whitewell_v2","result":"ok","seed":42001,"suite":"weapons"}
