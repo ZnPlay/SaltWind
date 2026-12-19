@@ -2,9 +2,9 @@
 
 ## 遊戲畫面
 
-[看 15 秒新舊對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4)　左側為 0.9.0，右側為 0.10.0。先看腳落地後有沒有往後滑，再看步槍換彈時左手的去向、手槍雙手握姿，以及蹲下按鍵時食指如何接觸裝置。兩邊各自執行同一套輸入，依[物理步數對齊](evidence/v10/compare.txt)，保留新版聲音。
+[看 15 秒新舊對照](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/compare.mp4)　左側為 0.9.0，右側為 0.10.0。先看腳落地後有沒有往後滑，再看步槍換彈時左手的去向、手槍雙手握姿，以及蹲下按鍵時食指如何接觸裝置。兩邊各自執行同一套輸入，依[物理步數對齊](evidence/v10/compare.txt)，保留新版聲音。
 
-[觀看動作影片](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4)　先看步槍開鏡、爆頭、換彈、切槍和揮刀，接著從側面看走跑、橫移和蹲姿，最後是 B 區操作裝置和 A 區狙擊。這四段用[固定輸入](evidence/v10/handling.gd)安排站位與鏡頭，戰鬥、碰撞、聲音、動畫和介面由遊戲計算。參見[拍攝紀錄](evidence/v10/handling.txt)。
+[觀看動作影片](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4)　先看步槍開鏡、爆頭、換彈、切槍和揮刀，接著從側面看走跑、橫移和蹲姿，最後是 B 區操作裝置和 A 區狙擊。這四段用[固定輸入](evidence/v10/handling.gd)安排站位與鏡頭，戰鬥、碰撞、聲音、動畫和介面由遊戲計算。參見[拍攝紀錄](evidence/v10/handling.txt)。
 
 使用 Godot 4.8 在同一關卡取景。`tools/capture.gd` 固定鏡位和姿勢，對照模型和光影。一般視角、開鏡及選單保留原介面。俯視圖、外部跟拍和雙人近照用於檢查動作，遊戲中無法切換到這些鏡位。Mobile 視窗為 1920 × 1080，Compatibility 為 1280 × 720。3D 採各檔自動解析度，點圖可檢查原始尺寸。[效能驗收](PERFORMANCE.md)另行進行。
 
@@ -32,7 +32,7 @@
 |---|---|
 | ![木箱掩體、裝卸平台和斜坡](evidence/v10/mobile-high-site-A.jpg) | ![磚窯掩體、平台與雙側斜坡](evidence/v10/mobile-high-site-B.jpg) |
 
-[白井中庭](evidence/v10/mobile-high-well.jpg) · [主選單](evidence/v10/mobile-menu.jpg) · [對戰設定](evidence/v10/mobile-setup.jpg) · [畫質](evidence/v10/mobile-settings.jpg) · [按鍵](evidence/v10/mobile-keys.jpg) · [0.9.0 美術紀錄](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md)
+[白井中庭](evidence/v10/mobile-high-well.jpg) · [主選單](evidence/v10/mobile-menu.jpg) · [對戰設定](evidence/v10/mobile-setup.jpg) · [畫質](evidence/v10/mobile-settings.jpg) · [按鍵](evidence/v10/mobile-keys.jpg) · [0.9.0 美術紀錄](https://github.com/ZnPlay/saltwind/blob/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/ART.md)
 
 ## 角色、裝備和掩體
 

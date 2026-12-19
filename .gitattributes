@@ -4,3 +4,7 @@
 # Preserve the CRLF bytes already stored for Windows launchers.
 *.cmd -text !eol
 *.ps1 -text !eol
+
+# Player binaries are downloaded from each version. Keep source archives small.
+/players export-ignore
+/players/*.zip binary

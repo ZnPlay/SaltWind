@@ -6,7 +6,7 @@
 
 **0.10.0　上一版**　承接 0.9.0 試玩回饋。手指隨握把、彈匣與裝置改變姿勢。Bot 依實際位移和地面法線落腳。三檔畫質調整角色與街景幾何。頭部獨立判定，改善移動目標的射擊同步。四級對手都提升槍法，困難與專家增加隊伍戰術。正式效能驗收待驗。
 
-[0.10.0 修正紀錄](#基準與範圍) · [下載 0.10.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.10.0) · [動作對照](ART.md#遊戲畫面) · [爆頭與難度](BALANCE.md) · [重跑測試](V10-QA.md#重跑診斷)
+[0.10.0 修正紀錄](#基準與範圍) · [0.10.0 原始碼](https://github.com/ZnPlay/saltwind/tree/c2c7b94a512c999c7ba6180848e2e9c939045134) · [動作對照](ART.md#遊戲畫面) · [爆頭與難度](BALANCE.md) · [重跑測試](V10-QA.md#重跑診斷)
 
 **0.9.0　歷史版本**　以 0.8.0 為基準，依這次試玩回饋擴充首版規格。保留 Godot 4.8 Standard、單機 5 對 5、雙平台、兩模式和四級對手。原生實機仍待驗。
 
@@ -163,9 +163,9 @@
 
 ### M3　GitHub 交付驗證
 
-2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/tree/v0.3.0) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
+2026-12-16　[公開版本 v0.3.0](https://github.com/ZnPlay/saltwind/tree/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47) 標記為 Pre-release。原始碼、素材、規格、文件及測試放在 `main`，標籤指向 [52138ee](https://github.com/ZnPlay/saltwind/commit/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。後續的首頁下載說明和這份紀錄保留在 `main`。
 
-- Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單當時放在 `downloads` 分支的 `4dc97b7`。對應專案見 [v0.3.0 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.3.0)。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
+- Windows x64、macOS Universal 2、專案原始碼、M0–M2 快照和 SHA-256 清單當時放在 `downloads` 分支的 `4dc97b7`。對應專案見 [v0.3.0 原始碼](https://github.com/ZnPlay/saltwind/tree/52138ee05e70ae0b1636cd2db2a50aae8dcf5f47)。GitHub 在 Assets 下自動產生的 Source code 僅包含專案原始碼。
 - 已從 GitHub 逐一下載四份 ZIP 與清單，逐位元組比對、SHA-256 及 ZIP CRC 均通過。另下載整個 `downloads` 分支的 GitHub ZIP，解開後五份檔案均與交付版相同。
 - 以 `git clone --single-branch --branch main` 取得 `52138ee`，核對全部 291 個檔案與原始碼 ZIP 一致。在 Linux 上使用 Godot 4.8.stable.official.6b1d9928d，執行 `bash tools/verify.sh test`。乾淨匯入及 190 項檢查通過，四組負向測試分別回傳預期的 1、3、2、124。涵蓋 6 場模擬對局、20 次重開及完整 28,800 個對戰 tick。原生 Windows 與兩種 Mac 的驗收狀態維持待驗。
 
@@ -292,7 +292,7 @@
 | M5 四級 Bot 及 ADS | [0.5.0 · f7f21ab](https://github.com/ZnPlay/saltwind/archive/f7f21abcc75ccbef91c8b08832a4580b7c6a39bb.zip) | smoke 42、bots 32、ads 30 |
 | M6 畫面、音效與光照 | [0.6.0 · 57af36f](https://github.com/ZnPlay/saltwind/archive/57af36f34931ef12705bfda8686e6dab080e362e.zip) | smoke 42、presentation 31、benchmark 8 |
 
-- 0.7.0 的兩個玩家 ZIP 當時由 ZnPlay 上傳至 `downloads-v0.7.0` 的 `c623042`。對應專案見 [v0.7.0 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.0)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
+- 0.7.0 的兩個玩家 ZIP 當時由 ZnPlay 上傳至 `downloads-v0.7.0` 的 `c623042`。對應專案見 [v0.7.0 原始碼](https://github.com/ZnPlay/saltwind/tree/5066a29ec94180411405bc06869220e27779e1e6)。從公開網址無登入下載，皆為 HTTP 200、`application/zip`。Windows 62,743,232 bytes、Mac 84,006,323 bytes，與上傳前逐位元組及 SHA-256 一致，`unzip -tq` 檢查通過。GitHub API 回傳兩筆作者、提交者皆為 ZnPlay。
 - 斷網的 Windows x64 Release 由外部鍵鼠事件操作，Wine 10、Xvfb、低畫質、100% 3D。以預設 Mobile / Vulkan、1280 × 800、T、中等完成[爆破對局](evidence/m7/play/demo7.txt)。檢查[開鏡](evidence/m7/play/demo7-ads.png)、[第 4 回合 A 點倒數](evidence/m7/play/demo7-countdown.png)、[CT 5 比 0 解除獲勝](evidence/m7/play/demo7-result.png)，按再戰後[10 名角色全數到齊](evidence/m7/play/demo7-replay.png)。改用 Compatibility、1280 × 720、CT、中等打團隊死鬥，首場[45 比 50 結算](evidence/m7/play/soak7-result.png)及[再戰](evidence/m7/play/soak7-replay.png)。[CT 右鍵開鏡](evidence/m7/play/soak7-ads.png)與 T 的星盤四方向半徑中位數各相差最多 1 px。
 - [公開的 ZIP](evidence/m7/tests/public-packages.txt)和實際離線測試包的逐檔雜湊與 Unix 模式一致。用 Wine `cmd.exe` 和下載版的 `Benchmark.cmd` 做[傳參及失敗處理測試](evidence/m7/input/windows-batch.txt)。首次測試以 `OS.get_cmdline_args()` 檢查解析度與 VSync，這兩項參數已由 Godot 解析，清單為空。修正測試替身，讀取啟動後的視窗尺寸與 VSync 模式。死鬥與爆破各 3 次傳參正確，錯誤模式及中途出錯也能正常停止。效能數據另以完整玩家程式取得。
 
@@ -309,7 +309,7 @@
 
 ### M7　0.7.1 轉角通行修正
 
-- 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0](https://github.com/ZnPlay/saltwind/tree/v0.7.0) 試玩包。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
+- 已用 ZnPlay 以英文提交所有階段並發布 [0.7.0](https://github.com/ZnPlay/saltwind/tree/5066a29ec94180411405bc06869220e27779e1e6) 試玩包。透過不含登入資訊的請求重新取得[固定版本與分支下載](evidence/m71/preview-downloads.txt)，另解開合併包。M4、M5、M6 和 0.7.0 的 GitHub 封存分別有 305、319、405、520 份檔案。另做全新 clone，逐檔與 Git 物件和權限核對，`git fsck --full` 無錯誤。新目錄的 umask 0077 令 shell 腳本落地為 0700，Git 索引和 ZIP 保留 0755。
 - `game/bots/navigator.gd` 只在角色正面接觸另一個角色時，沿碰撞切線檢查兩側通行空間。優先通往後續路徑的方向，卡在牆角時沿牆側移。繞過後重新取得一次路徑。途中仍使用相同碰撞、速度與 2 秒停滯檢查，沒有取得對手的隱藏位置。保留舊路徑的對照組會折返，第一個轉角 152 組有 22 組未通過。另測純側移及貼牆情境，找出一組無法繞過的狹窄位置，再調整檢查順序。
 - 新增 `tests/obstruction.gd`，納入 `tests/run.gd`、`tools/verify.py`。以 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=obstruction` 在隔離目錄檢查[兩名角色迎面通過、兩方出生區共 12 個轉角](evidence/m71/corner-lab.txt)，每處 152 種合法站位。1,824 / 1,824 在 6 秒內通過，最慢 161 tick，停滯重查 0 次。另跑[修改角度和距離的 594 組](evidence/m71/corner-angles.txt)及[隨機偏移 1,627 組](evidence/m71/corner-jitter.txt)，皆通過。原有 `navigation` 43 項全通過，20 條路線最慢 13.583 秒。
 
@@ -358,7 +358,7 @@
 ### M7　0.7.1 更新公開玩家包
 
 - [Linux 編輯器的完整 347 項檢查](evidence/m71/linux-final)與 Windows / macOS Release 匯出均已完成。PCK 各 179 個檔案，SHA-256 同為 `a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a`。[與第一批比較](evidence/m71/hud/delta.txt)共有 177 項逐位元組相同，只有 `ui/hud.gdc` 和序列化的主場景 4 bytes 有變。
-- [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 Windows（`14a143b`）與 macOS（`016eded`），專案見 [v0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.1)。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
+- [Windows PE 與 macOS Mach-O 相依項目](evidence/m71/linux-final/deps.txt)、[兩架構的逐頁簽章檢查](evidence/m71/linux-final/packages.txt)及 ZIP 解壓驗證通過。以 ZnPlay 循序提交 Windows（`14a143b`）與 macOS（`016eded`），專案見 [v0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/39c9ebfefbf890133b96bcfc74915f3c7cf4f8c8)。兩個公開 ZIP [重新下載與核對](evidence/m71/linux-final/public-packages.txt)皆與本次乾淨匯出一致。
 
 ### M7　0.7.1 玩家設定複驗
 
@@ -444,7 +444,7 @@
 ### M7　0.7.1 延長觀察及交付狀態
 
 - 在空白程序用相同的 Windows 編輯器、PCK、Vulkan、1280 × 720 及上述腳本，只將 `REPLAYS` 從 40 改為 200。[200 次再戰](evidence/m71/replay/mobile-200.csv)每次都釋放舊場景，201 次結算各 592 個節點、413 份資源及 0 個孤立節點，最後回到首頁 24 個節點。第 40 至 200 次的 [RSS 從 1,272.74 降至 1,254.69 MiB](evidence/m71/replay/extended.txt)，相同期間 Godot 顯示記憶體、貼圖和 buffer 計數維持相同，靜態記憶體增加 38,072 bytes。這次延長測試中程序 RSS 沒有持續上升。原生系統仍應追蹤。
-- [遊戲及下載說明](../README.md)包含 3 分鐘入門、設定、按鍵與 ADS、兩平台相容模式及重建指令。Windows x64 啟動 `Saltwind.exe`，macOS 13 以上啟動 `Saltwind.app`。標準來源為 [ZnPlay/saltwind](https://github.com/ZnPlay/saltwind)，[0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/v0.7.1)當時對應 `downloads-v0.7.1` 的兩份玩家包、原始碼及 SHA-256。M4–M6 的可啟動原始碼快照連結保留在各階段紀錄。
+- [遊戲及下載說明](../README.md)包含 3 分鐘入門、設定、按鍵與 ADS、兩平台相容模式及重建指令。Windows x64 啟動 `Saltwind.exe`，macOS 13 以上啟動 `Saltwind.app`。標準來源為 [ZnPlay/saltwind](https://github.com/ZnPlay/saltwind)，[0.7.1 原始碼](https://github.com/ZnPlay/saltwind/tree/39c9ebfefbf890133b96bcfc74915f3c7cf4f8c8)當時對應 `downloads-v0.7.1` 的兩份玩家包、原始碼及 SHA-256。M4–M6 的可啟動原始碼快照連結保留在各階段紀錄。
 - M4 至 M6 功能已實作及自動測試。M7 已完成可用環境的乾淨重建、雙平台匯出、離線對戰、再戰、操作及效能記錄。[第 10 節原生實機清單](M71-QA.md#原生實機待驗表)尚未通過。下一步優先在 Windows、Apple Silicon 與 Intel Mac 各自實測兩種模式，查核四組硬體的逐輪 FPS、p95、首次載入、輸入和音效。接著以真人試玩調整相鄰難度的落差，確認 A 與 B 的使用頻率。正式發行前需處理簽署及 macOS 公證。
 
 ## 0.8.0　寫實美術改版與效能優先
@@ -480,7 +480,7 @@
 - 比較同一個拱廊鏡位，開啟建物遮蔽剔除使繪製呼叫從 122 降至 63，Compatibility 的單輪平均從 56.913 降至 50.162 ms，Mobile 從 90.220 降至 81.881 ms。開放道路差異較小。此為開發版固定鏡位，另有 Release 移動測試。
 - 建築上層深度改由地圖格子限制，移除重疊的側窗。從目標區入口能看見水塔與三座陶窯。把過細的電線合成線束，減少低畫質的遠方斷線。立面使用共用頂點的兩層 LOD，最終原始地圖網格含偵錯層為 95,132 個三角形。`Masonry`、`Well`、`Awnings` 與烘焙版本仍一致。
 - 新的 `tools/compare_views.gd` 在五個鏡位各等待物理更新後核對相機座標，修正先前切換到東側、北街和南街時可能沿用上一幀座標的問題。以新工具重測，保留完整開局後凍結的 HUD 和 9 名 Bot。這個工具只量繪製，正式 benchmark 仍在正常物理時鐘下執行。
-- 切回低畫質會釋放中畫質的法線材質，慢幀仍可看到第一次發射動作。`presentation` 47 及 `ads` 33 項已通過。實際渲染的選單、A、B、西廊與開鏡截圖收錄在[當時的美術說明](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/ART.md)。
+- 切回低畫質會釋放中畫質的法線材質，慢幀仍可看到第一次發射動作。`presentation` 47 及 `ads` 33 項已通過。實際渲染的選單、A、B、西廊與開鏡截圖收錄在[當時的美術說明](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/ART.md)。
 - 兩平台試匯出各核對 228 個 PCK 項目。使用 Wine、Xvfb 和 Dummy 音訊，限制測試程式只能使用本機 Unix socket。Compatibility 以新設定測試 CT 死鬥和右鍵切換。Mobile 以 T 爆破測試 1280 × 800、1600 × 1000 全螢幕、手動 90%、按住 F 開鏡、改鍵保存與還原。兩次失焦暫停前後相隔 10 秒的截圖均逐像素一致，可繼續、回首頁與正常結束。以上均非原生 Windows 或 Mac 實測。
 
 ### 0.8.0　乾淨重建與資源檢查
@@ -519,7 +519,7 @@
 
 ### 0.8.0　兩種渲染方式持續操作
 
-- 從 Windows ZIP 解壓並限制遊戲程序的網路，兩種 renderer 在 1280 × 720、低畫質及自動縮放下各連續再戰超過 30 分鐘。Compatibility 和 Mobile 各累計對局 1,919.5 秒、1,845.8 秒。計入三個單場測試共 22 場，每次正常結算後都能再戰並顯示十人的記分板。[詳細紀錄與原生待驗表](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/QA.md)已更新。
+- 從 Windows ZIP 解壓並限制遊戲程序的網路，兩種 renderer 在 1280 × 720、低畫質及自動縮放下各連續再戰超過 30 分鐘。Compatibility 和 Mobile 各累計對局 1,919.5 秒、1,845.8 秒。計入三個單場測試共 22 場，每次正常結算後都能再戰並顯示十人的記分板。[詳細紀錄與原生待驗表](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/QA.md)已更新。
 
 ### 0.8.0　低畫質相同鏡位比較
 
@@ -540,7 +540,7 @@
 ### 0.8.0　靜止畫面與交付狀態
 
 - 現行版及上一版各使用兩種 renderer，每種啟動兩次。首頁、暫停、返回首頁各靜置約 12 秒，24 組截圖的首尾像素完全一致。新版暫停時程序使用的 CPU 時間約等於 0.019–0.028 個邏輯核心，恢復後可移動與發射。[原始紀錄](evidence/v08/views/idle.csv)包含兩版數據及抽樣時的記憶體。
-- [效能報告](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/PERFORMANCE.md)列出逐輪結果和原生參考機的重測方式。[驗收表](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/QA.md#原生實機待驗表)保留原生 Windows 及兩種 Mac 的待驗項目。下載及啟動方式見 [README](../README.md)。Windows 未簽署，Mac 採 ad hoc 簽章，尚未公證。0.8.0 維持 M7 交付候選版。
+- [效能報告](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/PERFORMANCE.md)列出逐輪結果和原生參考機的重測方式。[驗收表](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/QA.md#原生實機待驗表)保留原生 Windows 及兩種 Mac 的待驗項目。下載及啟動方式見 [README](../README.md)。Windows 未簽署，Mac 採 ad hoc 簽章，尚未公證。0.8.0 維持 M7 交付候選版。
 
 ## 0.9.0　武器、角色、地形與畫質
 
@@ -583,7 +583,7 @@
 
 - Godot 4.8 stable Standard `6b1d9928d`。從兩份無快取的原始碼副本分別在 Linux 與 Windows x64 編輯器（Wine 10、含中文及空白的路徑）執行。兩者的[同名正向測試](evidence/v09/checks.txt)皆為 17 組 477 項，負向測試依序回傳 1、3、2、124。30、60、120 FPS 上限下，角色在 300 個物理步均移動 27.500050 m。
 - Linux 執行 `bash tools/verify.sh all` 匯出 [Windows x64 和 macOS Universal 2](evidence/v09/packages/packages.txt)。重新解壓兩包，17／21 個 ZIP 項目、247 個 PCK 資源逐項檢查，PCK 完全相同。另核對 Mac 兩架構啟動程式、每頁 CodeDirectory 雜湊與執行權限。此為靜態檢查。Windows 無發行簽章，Mac 僅有 ad hoc 簽章，原生安裝與效能待驗。
-- [畫面對照](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md)新增高畫質、狙擊鏡、手槍、小刀、換彈、人物與掩體。凍結物理拍攝手槍時，準星會暫留步槍的寬度。修正截圖工具，切換後先更新武器狀態，重新輸出手槍截圖。正式對戰每個物理步都會更新。
+- [畫面對照](https://github.com/ZnPlay/saltwind/blob/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/ART.md)新增高畫質、狙擊鏡、手槍、小刀、換彈、人物與掩體。凍結物理拍攝手槍時，準星會暫留步槍的寬度。修正截圖工具，切換後先更新武器狀態，重新輸出手槍截圖。正式對戰每個物理步都會更新。
 - 從 Windows ZIP 直接執行，在拒絕 IPv4／IPv6 TCP 及 UDP 連線下，以 XTest 操作 Wine 私有視窗。確認步槍開鏡、射擊與換彈，長按手槍射一發剩 11 發，中途切小刀、揮刀、滾輪換回仍有 11 發，按 1 取回已補充的步槍。Tab 顯示兩隊各五人。Alt+Tab 自動暫停逾 10 秒，畫面像素一致，繼續、回首頁與退出通過。
 - 另以 [Godot 測試腳本](evidence/v09/play/objective.gd)載入同一個 PCK，只預置站位和 CT 的啟動狀態。送入 C、右鍵、E 的視窗事件。T 與 CT 蹲在兩區半身掩體後，開始操作退出開鏡，放開 E 分別歸零，第二次按住後[裝設 180 步](evidence/v09/play/objective-t.txt)及[解除 300 步](evidence/v09/play/objective-ct.txt)通過。
 
@@ -631,7 +631,7 @@
 ### 0.9.0　實際引擎畫面與聲音
 
 - 用 [Godot Movie Maker 操作腳本](evidence/v09/play/handling.gd)載入最終 Windows PCK。核對三段的初始狀態、切槍和每次彈量變化、命中數、後座力、最高位置、裝設完成及退出碼。[逐步紀錄](evidence/v09/play/handling.txt)與準星修正前相同。
-- [26 秒影片](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.9.0/docs/evidence/v09/play/handling.mp4)採固定輸入與預置站位。剪接時首次編碼的最後一幀未正確標註顯示時間。改成固定 60 FPS 的時間基準，逐幀數量 1,537，影像與音訊時長差小於 1 ms。完整解碼通過，另抽看各秒畫面。
+- [26 秒影片](https://raw.githubusercontent.com/ZnPlay/saltwind/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/evidence/v09/play/handling.mp4)採固定輸入與預置站位。剪接時首次編碼的最後一幀未正確標註顯示時間。改成固定 60 FPS 的時間基準，逐幀數量 1,537，影像與音訊時長差小於 1 ms。完整解碼通過，另抽看各秒畫面。
 
 ### 0.9.0　同位置低畫質比對
 
@@ -677,7 +677,7 @@
 ### 0.9.0　交付檔案與下載驗證
 
 - 主場景固定節點識別碼後，另從原始碼 ZIP 以空白設定、含空白與中文的路徑，用 PowerShell 7 執行完整建置。Windows 和 macOS 包的 247 份遊戲資料與 PCK 均逐位元相符。ZIP 內的時間戳記等封裝資訊可能不同，整包驗證請使用當時下載分支的 [SHA-256 清單存檔](evidence/v09/packages/SHA256SUMS.txt)。
-- 以 ZnPlay 帳號上傳兩個玩家包。由未登入連線分別從固定提交、下載分支及雙平台整包取得檔案並核對 ZIP 與 SHA-256。Windows 為 61,236,612 bytes，macOS 為 82,459,217 bytes。當時的發行包只保留 0.9.0 與 [0.8.0](https://github.com/ZnPlay/saltwind/tree/v0.8.0)，較早版本仍保留原始碼標籤。早期的驗證紀錄改以專案內的報表或對應標籤為索引。
+- 以 ZnPlay 帳號上傳兩個玩家包。由未登入連線分別從固定提交、下載分支及雙平台整包取得檔案並核對 ZIP 與 SHA-256。Windows 為 61,236,612 bytes，macOS 為 82,459,217 bytes。當時的發行包只保留 0.9.0 與 [0.8.0](https://github.com/ZnPlay/saltwind/tree/ddd1a7a868912ef2f56262fc84b2c51f486d4f95)，較早版本仍保留原始碼標籤。早期的驗證紀錄改以專案內的報表或對應標籤為索引。
 
 ## 0.10.0　第二輪試玩修正
 
@@ -781,7 +781,7 @@
 
 ### 0.10.0　手部動作和裝置實測
 
-- 四段[操作影片](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4)使用實際匯出的遊戲 PCK、Linux 版 Godot 4.8 與 OpenGL，保留 HUD、槍聲、腳步與提示音。固定輸入安排步槍換彈與切槍、側面步態、B 區蹲姿啟動和 A 區上坡開鏡。所有段落通過[事件檢查](evidence/v10/handling.txt)。1,599 幀共 26.65 秒，逐幀錄製不能代表即時 FPS。
+- 四段[操作影片](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4)使用實際匯出的遊戲 PCK、Linux 版 Godot 4.8 與 OpenGL，保留 HUD、槍聲、腳步與提示音。固定輸入安排步槍換彈與切槍、側面步態、B 區蹲姿啟動和 A 區上坡開鏡。所有段落通過[事件檢查](evidence/v10/handling.txt)。1,599 幀共 26.65 秒，逐幀錄製不能代表即時 FPS。
 - [影片音軌](evidence/v10/play/feedback.txt)中有三次爆頭擊敗、一次一般擊敗、三次非致命命中，各次都能以對應音高的原音辨識。換彈與揮刀音和遊戲事件均相差不到一幀。系統和實體音訊裝置的延遲仍待驗。
 - [手形投影檢查](evidence/v10/play/gloves.txt)使用三個畫質和四種武器。從拔槍到收回裝置取 5,127 個雙手姿勢，計算形變後的三角形與投影。16:9 及 3440 × 1440 視角範圍內的頂點都在近裁切面之外，最小餘裕 15.87 mm。不能排除未取樣的手指或裝備穿插。
 - [裝置效果檢查](evidence/v10/play/terminal.txt)在 OpenGL 三檔和 Vulkan 高檔進行。A、B 各測 T、CT 兩種操作，中斷當步可開火並歸零，重新按住後啟動 180 步、解除 300 步，16 組均通過。48 個進度取樣最大誤差 1.99 像素。
@@ -909,8 +909,8 @@
 
 ### 0.10.0　同一組輸入的新舊動作比較
 
-- [14.8 秒對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4)左側為 0.9.0，右側為 0.10.0。走跑、步槍、手槍和裝置操作皆由[同一腳本](evidence/v10/handling.gd)各自驅動。每版重播 1,282 步。比較[動作時序](evidence/v10/gait-alignment.csv)，起跑、橫移、停步及蹲下的步數相同。兩個角色的位置差異小於 5 mm，沒有調整動作速度。
-- [完整操作](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4)由與玩家包相同的 PCK 輸出。兩片經完整解碼，分別為 888、1,599 幀。逐幀錄製未量測 FPS。[檢查錄音](evidence/v10/play/feedback.txt)找到 7 次命中或擊敗提示，以及步槍、手槍和揮刀的 7 處操作音。普通擊敗第二音為 1,842 Hz，爆頭擊敗為 2,468–2,469 Hz。
+- [14.8 秒對照](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/compare.mp4)左側為 0.9.0，右側為 0.10.0。走跑、步槍、手槍和裝置操作皆由[同一腳本](evidence/v10/handling.gd)各自驅動。每版重播 1,282 步。比較[動作時序](evidence/v10/gait-alignment.csv)，起跑、橫移、停步及蹲下的步數相同。兩個角色的位置差異小於 5 mm，沒有調整動作速度。
+- [完整操作](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4)由與玩家包相同的 PCK 輸出。兩片經完整解碼，分別為 888、1,599 幀。逐幀錄製未量測 FPS。[檢查錄音](evidence/v10/play/feedback.txt)找到 7 次命中或擊敗提示，以及步槍、手槍和揮刀的 7 處操作音。普通擊敗第二音為 1,842 Hz，爆頭擊敗為 2,468–2,469 Hz。
 
 ### 0.10.0　玩家包連續操作
 
@@ -968,7 +968,7 @@
 ### 0.10.0　畫面與封存連結
 
 - 以目前匯出的遊戲資料重新檢查 [108 張畫面](evidence/v10/play/frames.txt)。低、中、高三檔涉及的角色、手套、槍枝和街景取景均可重現，39 張留用的圖片與上次輸出相同。兩種渲染器下爆頭擊敗的計分板和結算均記為一次。
-- 0.8.0 的下載紀錄改為連結[原始碼標籤](https://github.com/ZnPlay/saltwind/tree/v0.8.0)。歷次的美術、測試與效能報告改指向當時的檔案，便於保留兩版下載包後查閱。
+- 0.8.0 的下載紀錄改為連結[原始碼標籤](https://github.com/ZnPlay/saltwind/tree/ddd1a7a868912ef2f56262fc84b2c51f486d4f95)。歷次的美術、測試與效能報告改指向當時的檔案，便於保留兩版下載包後查閱。
 
 ### 0.10.0　玩家包的裝置進度與再戰
 
@@ -1013,7 +1013,7 @@
 
 ### 基準版本與驗收範圍
 
-- 以公開的 [0.10.0](https://github.com/ZnPlay/saltwind/tree/v0.10.0) 玩家包為基準。比對 Windows 與 macOS 的 PCK，再跑白井市集西廊、中庭、A 點、B 點循環。兩模式皆保持九名 Bot、HUD、武器與互動。
+- 以公開的 [0.10.0](https://github.com/ZnPlay/saltwind/tree/c2c7b94a512c999c7ba6180848e2e9c939045134) 玩家包為基準。比對 Windows 與 macOS 的 PCK，再跑白井市集西廊、中庭、A 點、B 點循環。兩模式皆保持九名 Bot、HUD、武器與互動。
 - 原生驗收依[開發規格第 07 節](../Saltwind-Plan.md)逐輪判定。低檔內顯優先。中、高畫質在相同視窗下也要比較，和各檔目標解析度分列。驗收時固定 100% 比例，另測自動與降解析度，兩者不抵換。
 - 本次開發機為 Linux x86_64，無實體顯示卡。Wine 與 Linux 匯出範本的軟體渲染只用於找出瓶頸與追蹤回歸。0.10.0 的 Wine Vulkan 半解析度摸底曾遇到程序中止，後續沿用 M3 時確認的測試環境設定，僅在 Wine Vulkan 預載主機的 libm。雙平台玩家包不含這項設定。
 
@@ -1084,3 +1084,8 @@
 
 - Linux 編輯器無畫面執行 288 場，包含兩種模式共 16 種開局搭配和 120 對同種子交換陣營的難度對照。共 2,333,597 步、162,025 發、6,075 次爆頭擊敗。爆破 818 回合，啟動 565 次，解除 206 次。每場 10 人，結算訊號各 1 次，沒有出界回復。去除版本識別欄位後，全部紀錄與 0.10.0 相同。
 - Windows 編輯器（Wine）也完成 288 場。兩份 JSONL 的位元、SHA-256 及全部欄位逐場相符。對照兩版時，除了測試識別欄位，其餘欄位都與原版一致。[兩個編輯器的統計](QA.md#十人完整對局)已附原始紀錄。
+
+### 1.0.0　固定比例低檔長測
+
+- 完成 960 × 540 與 768 × 432 的 96 輪測量。加上首批 1280 × 720，共 144 輪、240,750 個採樣間隔，所有遊戲程序均完成路線。每輪實際暖機 30 秒後量測 120 秒。這裡測的是不同的固定比例，單一輪次內不會變更解析度。
+- 960 × 540 的 Wine／Vulkan 對照，三輪平均 FPS 中位數從死鬥 12.03、爆破 11.27 提升至 14.39 和 13.93，p95 從 114.3、133.9 ms 降至 93.1、97.7 ms。相同設定的 Wine／OpenGL 平均 FPS 各下降 0.70% 和 0.07%。在 768 × 432 的 Linux／OpenGL 死鬥中，p95 由 69.6 增為 86.0 ms。軟體環境的絕對數字未達文書機目標，兩平台皆尚無原生數字。

@@ -6,7 +6,7 @@
 
 ## 手部與互動
 
-[新舊版動作對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4) · [對照時間點](evidence/v10/compare.txt) · [觀看固定輸入示範](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4) · [錄製腳本](evidence/v10/handling.gd) · [逐段事件](evidence/v10/handling.txt)
+[新舊版動作對照](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/compare.mp4) · [對照時間點](evidence/v10/compare.txt) · [觀看固定輸入示範](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4) · [錄製腳本](evidence/v10/handling.gd) · [逐段事件](evidence/v10/handling.txt)
 
 | 影片起點 | 場景 |
 |---:|---|

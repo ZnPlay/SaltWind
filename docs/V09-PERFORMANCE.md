@@ -2,7 +2,7 @@
 
 **第一次遊玩建議選「低」和「自動」。** 先在交火時試轉身、開鏡和換彈，再決定是否提高畫質。預設 1280 × 720 視窗使用低檔自動比例時，3D 場景為 960 × 540，一幀要著色的像素比原生少 43.75%。HUD 和準星仍在視窗解析度繪製。這項比例只計算像素數，FPS 還受 Bot、物理、驅動與繪製成本影響。
 
-[下載與操作](../README.md) · [畫面實例](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md#遊戲畫面) · [功能驗證](V09-QA.md) · [上一版量測](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/PERFORMANCE.md)
+[下載與操作](../README.md) · [畫面實例](https://github.com/ZnPlay/saltwind/blob/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/ART.md#遊戲畫面) · [功能驗證](V09-QA.md) · [上一版量測](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/PERFORMANCE.md)
 
 **測試結論**　84 輪匯出程式的動態量測都完成了路線檢查。相同 720p 低檔下，新版的幀時間較長。把 3D 降到預設自動比例後，12 對比較中有 10 對的平均 FPS 超過舊版。使用的是虛擬機軟體繪圖，沒有任何一輪達 30 FPS。以下保留慢幀及原始資料，Windows 和 Mac 的硬體目標均待驗。
 
@@ -192,7 +192,7 @@ GL 高檔的四輪都顯示開啟 2× MSAA 比關閉耗時，這台主機使用�
 
 ### 固定鏡位
 
-使用 Linux Godot 4.8 stable 和每版的 `compare_views.gd` 載入各版 Windows ZIP 的遊戲 PCK。兩支腳本唯一差別是讀取步槍開鏡所需時間的常數名稱。[0.8.0](https://github.com/ZnPlay/saltwind/blob/v0.8.0/tools/compare_views.gd) · [0.9.0](../tools/compare_views.gd)
+使用 Linux Godot 4.8 stable 和每版的 `compare_views.gd` 載入各版 Windows ZIP 的遊戲 PCK。兩支腳本唯一差別是讀取步槍開鏡所需時間的常數名稱。[0.8.0](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/tools/compare_views.gd) · [0.9.0](../tools/compare_views.gd)
 
 固定低畫質與 1280 × 720 內部解析度。開局後凍結物理，保留十名角色、武器和介面。核對相機位置和 FOV，在同點比較 75° 腰射與 48° 開鏡。每個鏡位先等待 6 幀，取得一張畫面，再等 6 幀，接著記錄 60 個間隔。以下指令會輸出該版五個鏡位的圖和診斷資料。先把 `PACK` 設為該版 `Saltwind.pck` 的完整路徑，在對應版本的原始碼根目錄執行。
 

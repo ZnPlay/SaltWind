@@ -2,7 +2,7 @@
 
 **驗收範圍**　使用 Godot 4.8 stable Standard `6b1d9928d`、GDScript、白井市集 v2。測試主機為 Debian 13 x86_64，沒有可直通的實體 GPU。Windows 測試使用 Wine 10。Xvfb、Mesa llvmpipe 的 OpenGL 與 Vulkan 都是軟體繪圖，結果不能代表 Windows 顯示卡、Metal 或實體鍵鼠的延遲。
 
-[操作與下載](../README.md) · [畫質及裝備](https://github.com/ZnPlay/saltwind/blob/v0.9.0/docs/ART.md) · [效能](V09-PERFORMANCE.md) · [原生實機待驗表](#原生實機待驗表) · [0.8.0 測試紀錄](https://github.com/ZnPlay/saltwind/blob/v0.8.0/docs/QA.md)
+[操作與下載](../README.md) · [畫質及裝備](https://github.com/ZnPlay/saltwind/blob/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/ART.md) · [效能](V09-PERFORMANCE.md) · [原生實機待驗表](#原生實機待驗表) · [0.8.0 測試紀錄](https://github.com/ZnPlay/saltwind/blob/ddd1a7a868912ef2f56262fc84b2c51f486d4f95/docs/QA.md)
 
 **已通過**　Linux 與 Wine 上的 Windows 編輯器各 477 項，兩邊各 288 場對局紀錄完全吻合。另以同級隊伍觀察 80 場高台使用情況。Windows 匯出程式在 Wine 下透過鍵鼠測試完成 9 場連續對戰，並驗證了離線啟動、改鍵、設定升級和音訊。
 
@@ -112,7 +112,7 @@ Linux 原生編輯器和透過 Wine 執行的 Windows 編輯器各跑 **17 組�
 
 ## 操作示範與命中紀錄
 
-[操作影片 MP4，28.6 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.9.0/docs/evidence/v09/play/handling.mp4)由 Linux Godot 4.8 的 Movie Maker 載入 Windows 包中的 PCK 錄製。使用 Compatibility、高畫質、1280 × 720、固定 60 Hz。為了清楚觀察各段動作，[拍攝腳本](evidence/v09/play/handling.gd)預置角色、暫停 Bot 決策，改由輸入序列驅動。實際武器、動畫、音效、碰撞、傷害、目標和 UI 都由遊戲計算。三段測試全部通過，沒有位置重置。
+[操作影片 MP4，28.6 MB](https://raw.githubusercontent.com/ZnPlay/saltwind/58f08a0a321c31df0f6e18dfc663e1857a8e937f/docs/evidence/v09/play/handling.mp4)由 Linux Godot 4.8 的 Movie Maker 載入 Windows 包中的 PCK 錄製。使用 Compatibility、高畫質、1280 × 720、固定 60 Hz。為了清楚觀察各段動作，[拍攝腳本](evidence/v09/play/handling.gd)預置角色、暫停 Bot 決策，改由輸入序列驅動。實際武器、動畫、音效、碰撞、傷害、目標和 UI 都由遊戲計算。三段測試全部通過，沒有位置重置。
 
 | 開始秒數 | [引擎輸出](evidence/v09/play/handling.txt) |
 |---:|---|

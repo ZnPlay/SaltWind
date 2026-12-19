@@ -10,19 +10,19 @@
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
-| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v1.0.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
-| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v1.0.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
+| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
 | [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v1.0.0.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.0) · [雙平台整包下載](https://github.com/ZnPlay/saltwind/archive/refs/heads/downloads-v1.0.0.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v1.0.0/SHA256SUMS.txt) · [上一版 0.10.0](https://github.com/ZnPlay/saltwind/releases/tag/v0.10.0)
+[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.0) · [玩家包目錄](https://github.com/ZnPlay/saltwind/tree/v1.0.0/players) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/SHA256SUMS.txt) · [0.10.0 原始碼](https://github.com/ZnPlay/saltwind/tree/c2c7b94a512c999c7ba6180848e2e9c939045134)
 
-玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。個別連結無法下載時，請改用「雙平台整包下載」，再解開其中一個 ZIP。
+玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。如直接連結無法下載，可在「玩家包目錄」選擇對應的 ZIP，按 GitHub 的 Download raw file。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
 ![1.0.0 白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v100/mobile-high-hip.jpg)
 
-[0.9 與 0.10 手勢及步態對照](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/compare.mp4) · [換彈、裝置和爆頭示範](https://raw.githubusercontent.com/ZnPlay/saltwind/v0.10.0/docs/evidence/v10/handling.mp4) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/BALANCE.md)
+[0.9 與 0.10 手勢及步態對照](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/compare.mp4) · [換彈、裝置和爆頭示範](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/BALANCE.md)
 
 ## 3 分鐘上手
 
@@ -153,8 +153,9 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 [三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v1.0.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
-由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。可在新目錄只下載遊戲專案，略過存放歷代執行檔的分支。
+由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。原始專案 ZIP 不含玩家包。若使用 Git 且只需要開發檔案，可在新目錄執行以下指令，略過玩家包和舊版歷史。
 
 ```sh
-git clone --single-branch --branch main https://github.com/ZnPlay/saltwind.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/ZnPlay/saltwind.git Saltwind
+git -C Saltwind sparse-checkout set assets data docs game settings tests tools ui
 ```
