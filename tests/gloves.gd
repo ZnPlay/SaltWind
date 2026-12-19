@@ -35,11 +35,6 @@ func run() -> bool:
 			if hand.left:
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
-			if i == 1:
-				var nearest := INF
-				for p: Vector3 in poses[3][Mesh.ARRAY_VERTEX]:
-					nearest = minf(nearest, p.distance_to(FieldHand.TIP))
-				check(nearest < 0.001, label + " actual pointer touches the index reference")
 		_operation(view, actor, tier)
 		_bolt_and_knife(view, actor, tier)
 		_rack(view, actor, tier)
@@ -151,18 +146,38 @@ func _separate(faces: PackedVector3Array, edges: PackedVector3Array) -> bool:
 
 
 func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var hand := view.primary
+	var base: PackedVector3Array = hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
+	var index: PackedVector3Array = keys[3][Mesh.ARRAY_VERTEX]
+	var pad := 0
+	for i in index.size():
+		if index[i].distance_squared_to(FieldHand.TIP) < index[pad].distance_squared_to(FieldHand.TIP):
+			pad = i
+	check(index[pad].distance_to(FieldHand.TIP) < 0.001, "Actual index pad on tier %d" % tier)
 	var valid := true
+	var steady := true
 	for i in FieldView.BUTTONS.size():
 		var lift := 0.08 + (i + 0.20) * 0.92 / FieldView.BUTTONS.size()
 		view.update_view(actor, 0.0, DT, lift)
 		valid = valid and view.primary.get_blend_shape_value(3) < 0.91
 		var progress := 0.08 + (i + 0.67) * 0.92 / FieldView.BUTTONS.size()
 		view.update_view(actor, 0.0, DT, progress)
-		var tip := view.primary.transform * FieldHand.TIP
+		var tip := hand.transform * index[pad]
 		var key := view.terminal.transform * view._key_center(FieldView.BUTTONS[i])
 		valid = valid and view.terminal.visible and not view.lens.visible and tip.distance_to(key) < 0.001
-		valid = valid and view.primary.get_blend_shape_value(3) > 0.99 and _attached(view.primary)
+		valid = valid and hand.get_blend_shape_value(3) > 0.99 and _attached(hand)
+		# At the end of the press, the index lifts before moving to the
+		# next key. Track the same vertex on the blended fingertip.
+		var wrist := hand.sleeve.position
+		var release := 0.08 + (i + 0.999) * 0.92 / FieldView.BUTTONS.size()
+		view.update_view(actor, 0.0, DT, release)
+		var lifted := _posed_points(hand, base, keys)[pad]
+		var height := (lifted - key).dot(view.terminal.basis.z)
+		steady = steady and wrist.distance_to(hand.sleeve.position) < 0.006
+		steady = steady and height > 0.010 and height < 0.016
 	check(valid, "Nine aligned key presses on tier %d" % tier)
+	check(steady, "Index lifts independently of the wrist on tier %d" % tier)
 	view.kick = 1.0
 	view.update_view(actor, 0.0, DT)
 	check(not view.terminal.visible and view.lens.visible and view.flash.visible,
@@ -170,8 +185,8 @@ func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
 	view.kick = 0.0
 
 
-# A crease can fold only halfway between two valid meshes. Use the
-# rendered normals, not normals recomputed from the interpolated faces.
+# A fold can occur between two valid meshes. Test interpolated faces
+# against the stored normals mixed with the same pose weights.
 func _blend_oriented(hand: FieldHand) -> bool:
 	var base := hand.mesh.surface_get_arrays(0)
 	var keys := hand.mesh.surface_get_blend_shape_arrays(0)

@@ -297,9 +297,13 @@ func _use_device(progress: float) -> void:
 	var from := _key_center(BUTTONS[maxi(0, current - 1)])
 	var key := from.lerp(_key_center(BUTTONS[current]), smoothstep(0.0, 0.45, tap))
 	var lift := 1.0 - smoothstep(0.34, 0.64, tap) + smoothstep(0.72, 1.0, tap)
-	var finger := Basis.from_euler(Vector3(0.34 + key.y * 2.2 - 0.08 * lift,
-		0.92 - key.x * 3.2 + 0.065 * lift, 0.17 + 0.035 * lift))
-	key.z += 0.013 * lift
+	# Pivot about the middle of the keypad. Offset the wrist rotation
+	# against the key travel, leaving the index to do most of the lift.
+	var row := key.y + 0.022
+	var finger := Basis.from_euler(Vector3(
+		0.292 + 2.4 * key.x + 4.55 * row + 0.020 * lift,
+		0.92 - 4.8 * key.x + 0.5 * row + 0.042 * lift, 0.17))
+	key.z += 0.008 * lift
 	var wrist := Transform3D(finger, key - finger * FieldHand.TIP)
 	primary.pose(terminal.transform * wrist, FieldHand.POINT * (1.0 - 0.105 * lift))
 

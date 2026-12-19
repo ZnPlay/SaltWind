@@ -74,12 +74,21 @@
         "hand_hand_overlap_ticks": 0,
         "aligned_keys": 9,
         "max_tip_error_mm": 0.389,
-        "minimum_adjacent_key_clearance_mm": 3.87
+        "minimum_adjacent_key_clearance_mm": 3.4016,
+        "max_wrist_lift_travel_mm": 4.8797,
+        "lifted_pad_height_above_key_mm": [
+          12.3734,
+          12.5806
+        ]
       },
       "view_model": {
         "both_teams_samples": 1782,
         "peak_radius_mm": 393.204,
         "over_400_mm": 0
+      },
+      "self_intersection_blends": {
+        "tested": 325,
+        "failed": 0
       }
     },
     {
@@ -148,12 +157,21 @@
         "hand_hand_overlap_ticks": 0,
         "aligned_keys": 9,
         "max_tip_error_mm": 0.3117,
-        "minimum_adjacent_key_clearance_mm": 2.49
+        "minimum_adjacent_key_clearance_mm": 2.1832,
+        "max_wrist_lift_travel_mm": 4.8797,
+        "lifted_pad_height_above_key_mm": [
+          12.8511,
+          13.0748
+        ]
       },
       "view_model": {
         "both_teams_samples": 1782,
         "peak_radius_mm": 393.204,
         "over_400_mm": 0
+      },
+      "self_intersection_blends": {
+        "tested": 325,
+        "failed": 0
       }
     },
     {
@@ -222,12 +240,21 @@
         "hand_hand_overlap_ticks": 0,
         "aligned_keys": 9,
         "max_tip_error_mm": 0.3937,
-        "minimum_adjacent_key_clearance_mm": 3.02
+        "minimum_adjacent_key_clearance_mm": 2.6929,
+        "max_wrist_lift_travel_mm": 4.8797,
+        "lifted_pad_height_above_key_mm": [
+          12.8125,
+          13.0546
+        ]
       },
       "view_model": {
         "both_teams_samples": 1782,
         "peak_radius_mm": 393.204,
         "over_400_mm": 0
+      },
+      "self_intersection_blends": {
+        "tested": 325,
+        "failed": 0
       }
     }
   ]
