@@ -1,0 +1,80 @@
+Two interrupted input tests in a live match, excluded from completed sessions.
+
+Initial forward lane / no movement
+3.9 Window bounds (18874371, 1280, 720, 160, 140)
+4.5 01_menu
+5.9 02_setup confirmed
+11.1 02_team
+15.0 primary 0
+15.0 match 0 0 1 True 0 1.0
+15.1 03_loading
+15.5 03_ready
+20.6 03_play confirmed
+21.9 04_ads confirmed
+22.9 04_return confirmed
+23.1 primary_full
+24.1 primary_shot confirmed
+24.1 primary rounds after burst 27
+24.9 reload confirmed
+24.9 charging with 27
+26.7 reloaded confirmed
+AssertionError: Frame not confirmed: pistol
+
+Forward lane / additional screenshots
+3.3 Window bounds (18874371, 1280, 720, 160, 140)
+4.0 01_menu
+5.5 02_setup confirmed
+10.7 02_team
+14.6 primary 0
+14.6 match 0 0 1 True 0 1.0
+14.8 03_loading
+15.0 03_ready
+18.2 03_play confirmed
+19.4 04_ads confirmed
+20.3 04_return confirmed
+20.4 primary_full
+21.1 primary_shot confirmed
+21.1 primary rounds after burst 26
+21.4 reload confirmed
+21.4 charging with 26
+21.5 time after input reloaded 0.123 mag 26 pistol reticle False
+21.8 time after input reloaded 0.395 mag 26 pistol reticle False
+22.1 time after input reloaded 0.681 mag 26 pistol reticle False
+22.4 time after input reloaded 0.934 mag 26 pistol reticle False
+22.6 time after input reloaded 1.212 mag 26 pistol reticle False
+22.9 time after input reloaded 1.479 mag 26 pistol reticle False
+23.1 time after input reloaded 1.712 mag 26 pistol reticle False
+23.4 time after input reloaded 1.946 mag 30 pistol reticle False
+23.4 reloaded confirmed
+24.1 time after input pistol 0.092 mag 12 pistol reticle True
+24.1 pistol confirmed
+24.8 time after input pistol_single 0.073 mag 11 pistol reticle True
+24.8 pistol_single confirmed
+25.1 pistol_reload confirmed
+25.8 knife confirmed
+26.1 swing
+26.4 time after input reselect_pistol 0.076 mag 0 pistol reticle False
+26.6 time after input reselect_pistol 0.363 mag 0 pistol reticle False
+26.9 time after input reselect_pistol 0.6 mag 0 pistol reticle False
+27.1 time after input reselect_pistol 0.844 mag 0 pistol reticle False
+27.4 time after input reselect_pistol 1.078 mag 0 pistol reticle False
+27.6 time after input reselect_pistol 1.358 mag 0 pistol reticle False
+27.9 time after input reselect_pistol 1.596 mag 0 pistol reticle False
+28.1 time after input reselect_pistol 1.847 mag 0 pistol reticle False
+28.4 time after input reselect_pistol 2.091 mag 0 pistol reticle False
+28.6 time after input reselect_pistol 2.329 mag 0 pistol reticle False
+28.9 time after input reselect_pistol 2.582 mag 0 pistol reticle False
+29.1 time after input reselect_pistol 2.849 mag 30 pistol reticle False
+29.4 time after input reselect_pistol 3.102 mag 30 pistol reticle False
+29.6 time after input reselect_pistol 3.359 mag 30 pistol reticle False
+29.9 time after input reselect_pistol 3.597 mag 30 pistol reticle False
+30.1 time after input reselect_pistol 3.826 mag 30 pistol reticle False
+30.3 time after input reselect_pistol 4.073 mag 30 pistol reticle False
+30.6 time after input reselect_pistol 4.303 mag 30 pistol reticle False
+30.8 time after input reselect_pistol 4.538 mag 30 pistol reticle False
+31.1 time after input reselect_pistol 4.79 mag 30 pistol reticle False
+31.3 time after input reselect_pistol 5.029 mag 30 pistol reticle False
+31.5 time after input reselect_pistol 5.267 mag 30 pistol reticle False
+31.8 time after input reselect_pistol 5.543 mag 30 pistol reticle False
+32.1 time after input reselect_pistol 5.79 mag 30 pistol reticle False
+AssertionError: Expected input not observed

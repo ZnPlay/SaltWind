@@ -1,0 +1,11 @@
+DETAIL {"buffer_bytes":20623314.0,"depth":false,"texture_bytes":44596097.0,"tier":0}
+AUTO {"aim":0.38699701420924,"busy":false,"frames":1,"hud":"(1440.0, 810.0)","ms":465.852,"scale":0.75,"tick":2,"viewport":"(1280, 720)"}
+AUTO {"aim":0.0,"busy":false,"frames":77,"hud":"(1440.0, 810.0)","ms":6657.652,"scale":0.675000011920929,"tick":358,"viewport":"(1280, 720)"}
+AUTO {"aim":0.0,"busy":false,"frames":202,"hud":"(1440.0, 810.0)","ms":14566.717,"scale":0.600000023841858,"tick":829,"viewport":"(1280, 720)"}
+PLAY {"bots":9,"changes":2,"frames":674,"mode":0,"shots":81,"tick":2656}
+DETAIL {"buffer_bytes":24811558.0,"depth":false,"texture_bytes":59104835.0,"tier":1}
+DETAIL {"buffer_bytes":30793266.0,"depth":false,"texture_bytes":73850435.0,"tier":2}
+DETAIL {"buffer_bytes":20608666.0,"depth":false,"texture_bytes":45076695.0,"tier":0}
+RESIZE (1920, 1080) scale 0.5 HUD (1440.0, 810.0)
+RESIZE (1280, 720) scale 0.75 HUD (1440.0, 810.0)
+PROFILE OK auto medium/high/low and manual low

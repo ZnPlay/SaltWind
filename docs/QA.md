@@ -42,8 +42,15 @@
 
 - [封裝檢查](evidence/v101/packages/packages.txt) · [執行檔相依項](evidence/v101/packages/deps.txt) · [PCK 項目表](evidence/v101/packages/pck-files.txt)。Windows 檢查 x64 PE、直接匯入和獨立 PCK。macOS 檢查最低 OS 版本、雙架構 Mach-O、CodeResources 與 ad hoc CodeDirectory 的 SHA-1 及 SHA-256。arm64 包含 17,049 頁，x86_64 包含 18,917 頁。Linux 端逐頁驗證，不代表通過 Gatekeeper。
 
+### 啟動器與實時檢查
+
+- 用玩家包內原始腳本跑[18 輪整合快測](evidence/v101/launchers.csv)。PowerShell 透過 Wine 執行 Windows 程式。Bash 走 Intel 或 Apple Silicon 的參數選擇，在 Linux 範本執行 macOS 包的 PCK，分別使用 OpenGL、Vulkan。檢查三檔、兩模式、內部及視窗解析度、批次目錄和 CSV／JSON 配對，414 筆間隔均可重算，18 輪皆正確排除在正式驗收之外。未執行 macOS 二進位檔或 Metal。
+- 另用兩個 Release 執行環境和兩種渲染器各跑一次啟動快測，均正常結束。Linux 範本的[計時防誤用測試](evidence/v101/clock.csv)以實際幀時間完成，指定 `--fixed-fps 30` 時正確標為無效，退出碼為 5。
+- Wine 下的 `CreateDispatcherQueueController` 回傳 `0x80004001`，另有無法取得 SDR 白階的警告。PowerShell 在 Linux 無法取得 Windows 電源狀態，結果記為 unknown。原生環境需另驗。
+
 ## 畫面、武器和角色動作
 
+- [102 個固定畫面](evidence/v101/views.csv)使用 Linux 編輯器載入兩版的發行 PCK，Vulkan 1920 × 1080 和 OpenGL 1280 × 720 各 51 個視角。1.0.1 的 51 張 Vulkan 畫面與匯出前同條件擷取的 JPEG 逐位元一致。與 1.0.0 對照，兩種 API 各有 14 張完全一致，包含狙擊鏡全開、A／B 點全景和三檔第三人稱角色。手部畫面和版本文字等會變動。其餘視角的差異只列出雜湊，不當成自動美術評分。
 - [手部模型與姿勢](HANDS.md)分開記錄離線幾何取樣和實際載入網格後的引擎檢查。步槍及狙擊槍托持、手槍雙手握姿、槍栓捏握、揮刀及按鍵定位均納入。
 - [狙擊槍裝彈與切槍](evidence/v100/switch_path.gd)透過 InputMap，在換彈完成前兩步、前一步、剛完成、後一步、後兩步按 `2`，抽出手槍後再按 `1`。每種時序改變 8 次起始步數。兩個編輯器各自載入 1.0.1 的 PCK，固定 15／30／60／120 FPS，共 [320 組通過](evidence/v101/switch-path.jsonl)。提前切槍會中斷補彈，完成後才轉移彈藥，狙擊槍的總彈數保持 19。
 
@@ -59,6 +66,31 @@ Linux 與 Windows（Wine）兩個編輯器各自載入相同的 Release PCK，�
 | [雙手與動作](evidence/v10/glove_path.gd) | 5,127 個姿勢，5,771,040 個三角形 | 三檔、四種武器、一般與超寬視角，異常數為 0 |
 
 逐個編輯器比對，兩邊量得的手部最小深度一致。最近的樣本是低檔步槍換彈時的左手，距鏡頭約 59.68 mm，超過 23 mm 近裁切面。原生顯示、輸入延遲與真人手感另驗。
+
+## 離線玩家操作
+
+直接解壓正式玩家包，以 Windows 程式搭配 Wine 或 macOS 遊戲資料搭配 Linux Release 範本執行。每場使用獨立的使用者設定和 1280 × 720 視窗，初始畫質為低檔自動。以虛擬顯示器的鍵盤與滑鼠事件操作，封鎖遊戲對外網路連線，使用 Dummy 音訊。下列 4 場完整對戰及 1 次狙擊槍操作都正常結束。[分項檢查表](evidence/v101/input/players.csv)列出各次涵蓋範圍。
+
+| 執行環境與事件日誌 | 操作的陣營及難度 | 結算畫面，CT 比 T | 再戰計分板 |
+|---|---|---|---|
+| [Windows／Wine，OpenGL](evidence/v101/input/play-wgl-c.txt) | 死鬥 CT、中等 | [36 比 50](evidence/v101/input/play-wgl-c-result-01.png) | [十人](evidence/v101/input/play-wgl-c-ten-01.png) |
+| [Windows／Wine，Vulkan](evidence/v101/input/play-wvk.txt) | 爆破 T、困難 | [5 比 0](evidence/v101/input/play-wvk-result-01.png) | [十人](evidence/v101/input/play-wvk-ten-01.png) |
+| [Linux，OpenGL](evidence/v101/input/play-lgl.txt) | 爆破 CT、中等 | [2 比 5](evidence/v101/input/play-lgl-result-01.png) | [十人](evidence/v101/input/play-lgl-ten-01.png) |
+| [Linux，Vulkan](evidence/v101/input/play-lvk.txt) | 死鬥 T、中等 | [50 比 40](evidence/v101/input/play-lvk-result-01.png) | [十人](evidence/v101/input/play-lvk-ten-01.png) |
+
+- 均確認 ADS、退鏡、Tab 計分板、失焦自動暫停、十秒畫面不變、繼續、結算、再戰十人、返回主選單與正常離開。操作腳本沒有針對敵人瞄準，比分不能用來估計玩家勝率。
+- [另一次 Windows／Wine 操作](evidence/v101/input/snipe-wgl.txt)用 T 方狙擊槍，確認[開鏡](evidence/v101/input/snipe-wgl-04_ads.jpg)、射後 4 發、[裝彈](evidence/v101/input/snipe-wgl-reload.jpg)回到 5 發。手槍單發後換彈、切刀、滾輪切回手槍維持 11 發，最後可以切回狙擊槍。測到暫停、繼續、回首頁與退出，未計為完整對戰。
+
+### 對戰中兩次未完成的切槍檢查
+
+兩次都用 Wine 和 OpenGL，在 CT 出生處面向中路。以下[兩次輸入記錄](evidence/v101/input/early-switch.txt)均未計入完成場數。
+
+1. 第一次在[步槍換彈完成](evidence/v101/input/initial-reloaded.jpg)時剩 25 HP，彈量 30／87。按 `2` 後未在 145 秒內確認手槍。約 29 秒後已在[不同出生點](evidence/v101/input/initial-after-2.png)，100 HP、30／90，[逾時畫面](evidence/v101/input/initial-pistol-missed.png)也是步槍。當時的畫面不足以判定手槍是否短暫出現。
+2. 第二次加密取樣，[手槍](evidence/v101/input/retry-pistol.jpg)和[小刀](evidence/v101/input/retry-knife.jpg)都確認成功。滾輪切回手槍時，畫面在 0.6 秒顯示[出局](evidence/v101/input/retry-reselect_pistol-0.6.jpg)，3.1 秒時已[重生並重設裝備](evidence/v101/input/retry-reselect_pistol-3.102.jpg)。這次能確認重生打斷了測試。
+
+第三次保持原設定，開局先左移避開中路。步槍換彈、`2` 切手槍、單發、換彈途中切刀、滾輪切回手槍仍為 11 發、`1` 切回步槍均確認成功。不同場次的敵方行為會變化。
+
+另以[練習場腳本](evidence/v101/switch_rifle.gd)隔離敵方射擊，依照同樣的數字鍵與滾輪流程，在步槍換彈完成前後 5 個時間點操作。檢查手槍換彈中斷、彈藥總數及重生時取回步槍與初始彈量。Linux 和 Windows（Wine）編輯器載入相同發行 PCK，在固定 15／30／60／120 FPS 下，各跑 8 種起始步數，[320 組皆通過](evidence/v101/switch-rifle.jsonl)。這些測試不能排除未取樣時刻的問題。
 
 ## 重跑檢查
 

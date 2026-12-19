@@ -11,7 +11,18 @@
 - 實際執行[姿勢檢查](evidence/v10/glove_path.gd)，在三檔畫質、四件武器與裝置操作下重播拔槍、移動、瞄準、擊發、換彈與收起。兩批各 5,127 個可見姿勢，逐種混合狀態檢查 5,771,040 個三角形。兩次計數都沒有異常。[開發資源](evidence/v101/before-bake.txt)與[發行資源](evidence/v101/after-bake.txt)最靠近鏡頭的手部深度均為 59.68 mm，鏡頭近裁切面為 23 mm。
 - 以上檢查能排除取樣時的翻面、異常權重或手指穿過近裁切面。不同玩家的視覺感受、實體滑鼠回應和未取樣時間點的碰撞仍需實玩確認。
 
-## 動作預覽
+## 遊戲內對照
+
+在同一台 Linux 測試機以 Godot 4.8 載入各版本的發行 PCK。下方為固定視角的 1920 × 1080 高檔實際畫面，使用 Mobile renderer 和 Vulkan 軟體繪圖。點圖可放大。
+
+| 動作 | 1.0.0 效能版 | 1.0.1 手部版 |
+|---|---|---|
+| 步槍托持 | [![1.0.0 步槍托持](evidence/v100/mobile-high-hip.jpg)](evidence/v100/mobile-high-hip.jpg) | [![1.0.1 步槍托持](evidence/v101/mobile-high-hip.jpg)](evidence/v101/mobile-high-hip.jpg) |
+| 換彈 | [![1.0.0 換彈](evidence/v101/before/mobile-high-magazine.jpg)](evidence/v101/before/mobile-high-magazine.jpg) | [![1.0.1 換彈](evidence/v101/mobile-high-magazine.jpg)](evidence/v101/mobile-high-magazine.jpg) |
+| 持刀 | [![1.0.0 持刀](evidence/v101/before/mobile-high-blade.jpg)](evidence/v101/before/mobile-high-blade.jpg) | [![1.0.1 持刀](evidence/v101/mobile-high-blade.jpg)](evidence/v101/mobile-high-blade.jpg) |
+| 按鍵 | [![1.0.0 按鍵](evidence/v101/before/mobile-high-keypad.jpg)](evidence/v101/before/mobile-high-keypad.jpg) | [![1.0.1 按鍵](evidence/v101/mobile-high-keypad.jpg)](evidence/v101/mobile-high-keypad.jpg) |
+
+## 手勢分解示範
 
 以下使用專案內的中畫質 CT 裝備、手套、袖子和縫線，以獨立的 3D 軟體繪製器投影。動作依遊戲的時間和姿勢算式重建。使用簡化光照、純色背景及局部取景，省略場景、HUD、火光和音效。動畫只供檢視手勢，播放速度不代表遊戲 FPS。
 
@@ -38,7 +49,7 @@
 - 僅調整第一人稱模型和動作。武器數值、射擊方向、碰撞、判定、Bot、地圖和 60 Hz 規則沿用效能版。角色的第三人稱網格維持原檔。
 - 每手沿用一個封閉表面、四個混合通道和原本的材質。三檔都使用同一套握點與手臂邏輯。低檔不用高檔增加的指節摺線。場景沒有新增節點、貼圖或繪製通道。
 - 手臂用肩膀的參考位置和肘部彎曲方向計算，前臂長固定。槍身位置與掌根優先，肩膀是軟性目標。握姿不變時略過重算。狙擊鏡遮住雙手時跳過一般持槍手勢，退鏡依當時的槍機進度恢復。實時測試的範圍和限制詳見[效能報告](PERFORMANCE.md)。
-- 六個 `.res` 合計由 1,886,509 增加至 1,903,993 bytes，增加 17,484 bytes，頂點和三角形數量不變。文件中的 GIF 與 PNG 不打包到玩家版。
+- 六個 `.res` 合計由 1,886,509 增加至 1,903,993 bytes，增加 17,484 bytes，頂點和三角形數量不變。玩家包只附 README 所需的四張遊戲截圖，其他比較圖與影片隨原始專案提供。
 
 ## 已執行的離線檢查
 

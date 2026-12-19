@@ -1,0 +1,19 @@
+launcher,platform,quality,mode,pixels,renderer,backend,bots,quick,completed,warmup_s,sample_s,intervals,accepted_for_target
+PowerShell / Wine,Windows,low,tdm,1280x720,mobile,vulkan,9,True,True,1.029082,4.064461,42,False
+PowerShell / Wine,Windows,low,demolition,1280x720,mobile,vulkan,9,True,True,1.022816,4.036993,35,False
+PowerShell / Wine,Windows,medium,tdm,1920x1080,mobile,vulkan,9,True,True,1.320993,4.092956,11,False
+PowerShell / Wine,Windows,medium,demolition,1920x1080,mobile,vulkan,9,True,True,1.09864,4.082086,14,False
+PowerShell / Wine,Windows,high,tdm,1920x1080,mobile,vulkan,9,True,True,1.093656,4.07322,16,False
+PowerShell / Wine,Windows,high,demolition,1920x1080,mobile,vulkan,9,True,True,1.208051,4.188185,13,False
+Bash / Intel settings / Linux,Linux,low,tdm,1280x720,gl_compatibility,opengl3,9,True,True,1.031825,4.048233,52,False
+Bash / Intel settings / Linux,Linux,low,demolition,1280x720,gl_compatibility,opengl3,9,True,True,1.062718,4.06666,45,False
+Bash / Intel settings / Linux,Linux,medium,tdm,1920x1080,gl_compatibility,opengl3,9,True,True,1.023461,4.12616,22,False
+Bash / Intel settings / Linux,Linux,medium,demolition,1920x1080,gl_compatibility,opengl3,9,True,True,1.043486,4.118487,24,False
+Bash / Intel settings / Linux,Linux,high,tdm,1920x1080,gl_compatibility,opengl3,9,True,True,1.298381,4.430975,7,False
+Bash / Intel settings / Linux,Linux,high,demolition,1920x1080,gl_compatibility,opengl3,9,True,True,1.475067,4.388981,6,False
+Bash / Apple settings / Linux,Linux,low,tdm,1600x900,mobile,vulkan,9,True,True,1.085638,4.080335,36,False
+Bash / Apple settings / Linux,Linux,low,demolition,1600x900,mobile,vulkan,9,True,True,1.090145,4.092516,31,False
+Bash / Apple settings / Linux,Linux,medium,tdm,1920x1080,mobile,vulkan,9,True,True,1.055715,4.034113,13,False
+Bash / Apple settings / Linux,Linux,medium,demolition,1920x1080,mobile,vulkan,9,True,True,1.042136,4.040196,12,False
+Bash / Apple settings / Linux,Linux,high,tdm,1920x1080,mobile,vulkan,9,True,True,1.18749,4.146432,18,False
+Bash / Apple settings / Linux,Linux,high,demolition,1920x1080,mobile,vulkan,9,True,True,1.197123,4.052188,17,False
