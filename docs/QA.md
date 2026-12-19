@@ -30,12 +30,14 @@
 
 **分發狀態**　v1.0.0 的兩個 ZIP 為公開測試包，Windows 未簽署，Mac 只有 ad hoc 簽章，尚未完成 Developer ID 簽署和 Apple 公證。亦可使用[原始專案及本機建置腳本](../README.md#從原始碼啟動與重建)。
 
+更新舊標籤的連結後重新封裝，逐檔確認只有 README.md 的內容變更，兩個執行檔、簽章資料、PCK 和所有權限維持一致。下表為最終 ZIP 的校驗值。
+
 以相同 Git 來源乾淨匯入，Godot 4.8.stable.official.6b1d9928d、官方標準版 Export Templates。Windows 包含 18 個檔案，macOS 包含 22 個。驗證 ZIP 的 CRC、路徑、執行權限、每個解壓檔的雜湊及兩份 PCK 內 277 個項目的長度與摘要。兩個 PCK 完全一致，與 0.10.0 相比，264 個項目位元相同，新增低檔自動比例腳本及 remap，既有 `assets/` 沒有變化。
 
 | 檔案 | SHA-256 |
 |---|---|
-| [Windows x64](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v1.0.0/Saltwind-Windows-x64.zip) | `9a7bd95d5ad0ad79f4d68af452e83823e2d9b2159c3e1aaefdad3992c2d8f3b1` |
-| [macOS Universal 2](https://raw.githubusercontent.com/ZnPlay/saltwind/downloads-v1.0.0/Saltwind-macOS-Universal.zip) | `36f7b11b83e683cf953a1e42a348b72dbde111d93e054bdcaf9c6fc348f12b6e` |
+| [Windows x64](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-Windows-x64.zip) | `6a6d0a320469fa5653727175f9aa3626cef7eb11bdc6bb4a7ea882590ae2baff` |
+| [macOS Universal 2](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-macOS-Universal.zip) | `49f52be46aabe004fac371ba7f4970feff1779d256fc9e74fff1c900ce7b462f` |
 | 兩平台的 `Saltwind.pck` | `5a1c517d14594e29a829b3e07e56328e8f37e16fc27c2b4153a3f623c7fd925c` |
 
 - [封裝檢查](evidence/v100/packages/packages.txt) · [執行檔相依項](evidence/v100/packages/deps.txt) · [PCK 項目表](evidence/v100/packages/pck-files.txt)。Windows 檢查 x64 PE、直接匯入和獨立 PCK。macOS 檢查最低 OS 版本、雙架構 Mach-O、CodeResources 與 ad hoc CodeDirectory 的 SHA-1 及 SHA-256。arm64 包含 17,049 頁，x86_64 包含 18,917 頁。Linux 端逐頁驗證，不代表通過 Gatekeeper。
@@ -95,6 +97,22 @@ Linux 與 Windows（Wine）兩個編輯器各自載入相同的 Release PCK，�
 
 - [逐場比對](evidence/v100/match-comparison.txt)涵蓋全部欄位，這次兩份 JSONL 的 SHA-256 完全相同。各自與 0.10.0 比對時，去掉識別測試版本的 `signature` 欄位，其餘數值和事件全部一致。每邊 144 場爆破共 818 回合。A 點啟動 271 次、解除 100 次，B 點啟動 294 次、解除 106 次。
 - 在交換陣營的組別中，兩模式各三組相鄰難度，較高難度一方每組取得 40／40 分。這代表相鄰級別的 AI 隊伍在本組種子上差距明顯。玩家對戰是否過難仍需真人試玩。
+
+### 連續 30 分鐘離線遊玩
+
+用解壓後的 Windows 程式與載入 Mac 玩家包 PCK 的 Linux 範本，在獨立視窗操作。兩組皆採低檔自動、1280 × 720、CT、中等對手與步槍，封鎖遊戲程序對外連線。開局確認 ADS、移動、裝彈和計分板。Alt+Tab 後核對自動暫停和 10 秒畫面不變，恢復後計時。持續在對戰中移動、開火、換彈，每場結束都選再戰並確認十人計分板，最後回首頁、正常離開。
+
+| 路徑與模式 | 對戰時間 | 完成 | 對戰時 RSS 首次／最高／最後，MiB | 完整紀錄 |
+|---|---:|---:|---:|---|
+| Windows 程式，Wine／Vulkan 死鬥 | 1,950.4 秒 | 11 場 | 883.0／962.6／953.8 | [事件](evidence/v100/input/soak-wv.txt) · [各場](evidence/v100/input/soak-wv.json) · [結算](evidence/v100/input/soak-wv-result-last.png) · [再戰](evidence/v100/input/soak-wv-ten-last.png) |
+| Linux 範本，OpenGL 爆破 | 2,015.2 秒 | 7 場 | 443.4／465.2／445.5 | [事件](evidence/v100/input/soak-lg.txt) · [各場](evidence/v100/input/soak-lg.json) · [結算](evidence/v100/input/soak-lg-result-last.png) · [再戰](evidence/v100/input/soak-lg-ten-last.png) |
+
+這兩次都沒有崩潰或永久卡住，退出碼為 0。RSS 為遊戲程序取樣，包含軟體算圖記憶體。Wine 的末次讀值高於首次，單次長測無法排除持續增長，後續應在 Windows 原生環境追蹤。此處未執行 macOS 程式、Command+Tab 或實體 GPU。
+
+## 實時渲染與低檔自動
+
+- 兩個 Release 版本共 [252 輪](evidence/v100/FRAMES.md)，原始間隔逐筆重算通過。低、中檔皆走完路線。高檔有 16 輪 OpenGL 因模擬跟不上牆鐘時間而未完成，其中新版 8 輪。程式都輸出 JSON 和 CSV，回傳 5 的輪次保留且不計入成效比較。
+- 另在兩個編輯器跑 [24 輪低檔自動實玩](PERFORMANCE.md#低檔自動實玩)。新的 12 輪全部在安全時機分兩段縮小 3D 畫面，保留指定 HUD 大小、九名 Bot 與正常武器操作。軟體算圖平均幀率仍低於 30 FPS。Windows、macOS 實機均未驗收。
 
 ## 重跑檢查
 
