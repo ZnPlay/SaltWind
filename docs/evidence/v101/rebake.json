@@ -1,0 +1,81 @@
+{
+  "source_hand_commit": "3d5f2e9333b86b433b5a9b96415dccc8a8d89dd1",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "method": "Godot decoded positions, normals, UV and UV2 compared to the offline mesh. All index arrays, shape counts, shape names and modes must match. Each hand has one base mesh and four morphs.",
+  "old_total_bytes": 1886509,
+  "new_total_bytes": 1903993,
+  "comparison": [
+    {
+      "max_mm": 1.70714247360593e-05,
+      "max_normal_delta": 0.000103161772130989,
+      "max_uv_delta": 8.42936955791629e-08,
+      "mesh": "left_0",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 874,
+      "v100_size": 93360,
+      "v101_size": 93737,
+      "v101_blob": "6198b6d8022f17401a64028087c83b11c504328b"
+    },
+    {
+      "max_mm": 2.23517417907715e-05,
+      "max_normal_delta": 0.000105563827673905,
+      "max_uv_delta": 1.33280039449346e-07,
+      "mesh": "left_1",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 3490,
+      "v100_size": 376350,
+      "v101_size": 377319,
+      "v101_blob": "55500afb5ab003f7569004454af4c4d473a24aa6"
+    },
+    {
+      "max_mm": 2.23517417907715e-05,
+      "max_normal_delta": 0.000104575301520526,
+      "max_uv_delta": 1.33280039449346e-07,
+      "mesh": "left_2",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 4386,
+      "v100_size": 471855,
+      "v101_size": 472615,
+      "v101_blob": "ed37661fec1424b7728d3fcd7f85adfe3f8f2ee0"
+    },
+    {
+      "max_mm": 1.54722911247518e-05,
+      "max_normal_delta": 6.87727879267186e-05,
+      "max_uv_delta": 8.94069671630859e-08,
+      "mesh": "right_0",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 874,
+      "v100_size": 93934,
+      "v101_size": 95852,
+      "v101_blob": "71ce68861e65c4987296f02bc0f570528cd3ca37"
+    },
+    {
+      "max_mm": 2.24485447688494e-05,
+      "max_normal_delta": 0.000105557446659077,
+      "max_uv_delta": 1.20137002568299e-07,
+      "mesh": "right_1",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 3490,
+      "v100_size": 377694,
+      "v101_size": 384443,
+      "v101_blob": "ab0704eefe402739a94c34c90785e978316867e7"
+    },
+    {
+      "max_mm": 2.24485447688494e-05,
+      "max_normal_delta": 0.000105610495666042,
+      "max_uv_delta": 1.20137002568299e-07,
+      "mesh": "right_2",
+      "poses": 5,
+      "same_topology": true,
+      "vertices": 4386,
+      "v100_size": 473316,
+      "v101_size": 480027,
+      "v101_blob": "4527dc59ebe9a553e853f11677ff83a4cb57eabc"
+    }
+  ]
+}

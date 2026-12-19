@@ -1,5 +1,6 @@
 extends "res://tests/suite.gd"
 
+const GloveBaker = preload("res://tools/field_glove.gd")
 const DT := 1.0 / Tuning.HZ
 
 
@@ -20,6 +21,7 @@ func run() -> bool:
 			var label := "%s/%d" % [hand.name, tier]
 			check(glove.get_surface_count() == 1 and glove.get_blend_shape_count() == 4
 				and glove.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED, label + " shared pattern")
+			check(_matches_bake(hand, tier, glove), label + " baked poses and wrist ring")
 			var count := glove.surface_get_array_index_len(0) / 3
 			check(count > triangles[i], label + " additional geometry")
 			triangles[i] = count
@@ -33,15 +35,11 @@ func run() -> bool:
 			if hand.left:
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
-			if i == 1:
-				var nearest := INF
-				for p: Vector3 in poses[3][Mesh.ARRAY_VERTEX]:
-					nearest = minf(nearest, p.distance_to(FieldHand.TIP))
-				check(nearest < 0.001, label + " actual pointer touches the index reference")
 		_operation(view, actor, tier)
+		_bolt_and_knife(view, actor, tier)
 		_rack(view, actor, tier)
 		_clear_hands(view, actor, tier)
-	_reload(view, actor)
+		_reload(view, actor, tier)
 	_scope(view, actor)
 	view.free()
 	actor.free()
@@ -60,8 +58,43 @@ func _scope(view: FieldView, actor: SaltActor) -> void:
 		"Scope hides the mesh without freezing recoil")
 	view.update_view(actor, 0.84, DT)
 	check(view.lens.visible and view.primary.visible and view.support.visible and not view.flash.visible
-		and is_equal_approx(view.action.position.z, 0.054) and view.primary.get_blend_shape_value(1) > 0.9,
+		and is_equal_approx(view.action.position.z, 0.054) and view.primary.get_blend_shape_value(2) > 0.9,
 		"Exit the scope at the current bolt and hand positions")
+
+
+# Verify the shipped mesh against the editor generator. The first ten
+# vertices form the end cap. The second ring sits in the opening of the cuff.
+func _matches_bake(hand: FieldHand, tier: int, glove: ArrayMesh) -> bool:
+	var expected := GloveBaker.new().bake(not hand.left, tier, glove.surface_get_material(0))
+	var source := expected.surface_get_arrays(0)
+	var loaded := glove.surface_get_arrays(0)
+	if loaded[Mesh.ARRAY_INDEX] != source[Mesh.ARRAY_INDEX]:
+		return false
+	var poses := glove.surface_get_blend_shape_arrays(0)
+	var patterns := expected.surface_get_blend_shape_arrays(0)
+	if poses.size() != patterns.size() or poses.size() != 4:
+		return false
+	for i in range(-1, poses.size()):
+		var weight := Vector4.ZERO
+		var actual: PackedVector3Array = loaded[Mesh.ARRAY_VERTEX]
+		var reference: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+		if i >= 0:
+			if glove.get_blend_shape_name(i) != expected.get_blend_shape_name(i):
+				return false
+			weight[i] = 1.0
+			actual = poses[i][Mesh.ARRAY_VERTEX]
+			reference = patterns[i][Mesh.ARRAY_VERTEX]
+		if actual.size() != reference.size() or actual.size() < 20:
+			return false
+		var center := Vector3.ZERO
+		for j in actual.size():
+			if not actual[j].is_finite() or actual[j].distance_to(reference[j]) > 0.00005:
+				return false
+			if j >= 10 and j < 20:
+				center += actual[j]
+		if (center * 0.1).distance_to(hand._cuff(weight)) >= 0.0006:
+			return false
+	return true
 
 
 func _closed(indices: PackedInt32Array, count: int) -> bool:
@@ -130,15 +163,38 @@ func _separate(faces: PackedVector3Array, edges: PackedVector3Array) -> bool:
 
 
 func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var hand := view.primary
+	var base: PackedVector3Array = hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
+	var index: PackedVector3Array = keys[3][Mesh.ARRAY_VERTEX]
+	var pad := 0
+	for i in index.size():
+		if index[i].distance_squared_to(FieldHand.TIP) < index[pad].distance_squared_to(FieldHand.TIP):
+			pad = i
+	check(index[pad].distance_to(FieldHand.TIP) < 0.001, "Actual index pad on tier %d" % tier)
 	var valid := true
+	var steady := true
 	for i in FieldView.BUTTONS.size():
+		var lift := 0.08 + (i + 0.20) * 0.92 / FieldView.BUTTONS.size()
+		view.update_view(actor, 0.0, DT, lift)
+		valid = valid and view.primary.get_blend_shape_value(3) < 0.91
 		var progress := 0.08 + (i + 0.67) * 0.92 / FieldView.BUTTONS.size()
 		view.update_view(actor, 0.0, DT, progress)
-		var tip := view.primary.transform * FieldHand.TIP
+		var tip := hand.transform * index[pad]
 		var key := view.terminal.transform * view._key_center(FieldView.BUTTONS[i])
 		valid = valid and view.terminal.visible and not view.lens.visible and tip.distance_to(key) < 0.001
-		valid = valid and view.primary.get_blend_shape_value(3) > 0.99
+		valid = valid and hand.get_blend_shape_value(3) > 0.99 and _attached(hand)
+		# At the end of the press, the index lifts before moving to the
+		# next key. Track the same vertex on the blended fingertip.
+		var wrist := hand.sleeve.position
+		var release := 0.08 + (i + 0.999) * 0.92 / FieldView.BUTTONS.size()
+		view.update_view(actor, 0.0, DT, release)
+		var lifted := _posed_points(hand, base, keys)[pad]
+		var height := (lifted - key).dot(view.terminal.basis.z)
+		steady = steady and wrist.distance_to(hand.sleeve.position) < 0.006
+		steady = steady and height > 0.010 and height < 0.016
 	check(valid, "Nine aligned key presses on tier %d" % tier)
+	check(steady, "Index lifts independently of the wrist on tier %d" % tier)
 	view.kick = 1.0
 	view.update_view(actor, 0.0, DT)
 	check(not view.terminal.visible and view.lens.visible and view.flash.visible,
@@ -146,7 +202,77 @@ func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
 	view.kick = 0.0
 
 
-func _reload(view: FieldView, actor: SaltActor) -> void:
+# A fold can occur between two valid meshes. Test interpolated faces
+# against the stored normals mixed with the same pose weights.
+func _blend_oriented(hand: FieldHand) -> bool:
+	var base := hand.mesh.surface_get_arrays(0)
+	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
+	var weights := Vector4.ZERO
+	for i in 4:
+		weights[i] = hand.get_blend_shape_value(i)
+	for channel: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+		var values: PackedVector3Array = base[channel]
+		var rest := 1.0 - weights.dot(Vector4.ONE)
+		for i in values.size():
+			values[i] *= rest
+			for j in 4:
+				if weights[j] > 0.0:
+					values[i] += keys[j][channel][i] * weights[j]
+		base[channel] = values
+	return _oriented(base, base[Mesh.ARRAY_INDEX])
+
+
+func _attached(hand: FieldHand) -> bool:
+	var sleeve := hand.sleeve.transform
+	if not sleeve.is_finite() or not sleeve.basis.is_conformal() or not is_equal_approx(sleeve.basis.determinant(), 1.0):
+		return false
+	if sleeve.origin.distance_to(hand.transform * hand.wrist) > 0.001:
+		return false
+	var expected := sleeve.origin + sleeve.basis.z * FieldHand.FOREARM
+	return hand.elbow.distance_to(expected) < 0.0001
+
+
+func _bolt_and_knife(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var gear := actor.weapon
+	gear.kind = Weapons.Kind.SNIPER
+	view.update_view(actor, 0.0, DT)
+	var initial := view.primary.transform
+	gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - 26
+	view.update_view(actor, 1.0, DT)
+	check(not view.primary.visible and not view.support.sleeve.visible and view.primary.transform == initial,
+		"Full scope skips hidden hand poses on tier %d" % tier)
+	view.update_view(actor, 0.84, DT)
+	check(view.primary.visible and view.support.sleeve.visible and view.primary.get_blend_shape_value(2) > 0.999,
+		"Lowered scope resumes the current bolt pose on tier %d" % tier)
+	var valid := true
+	for tick: int in [8, 9, 10, 52, 53, 54]:
+		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - tick
+		view.update_view(actor, 0.0, DT)
+		valid = valid and _blend_oriented(view.primary)
+	check(valid, "Thumb opens around the bolt without folding on tier %d" % tier)
+	valid = true
+	for frame: int in [14, 26, 34, 47]:
+		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - frame
+		view.update_view(actor, 0.0, DT)
+		var knob := view.lens.transform * (view.action.transform * Vector3(0.066, -0.085, 0.064))
+		var grip := view.primary.transform * FieldHand.BOLT_CENTER
+		valid = valid and grip.distance_to(knob) < 0.0001 and _attached(view.primary)
+		valid = valid and view.primary.get_blend_shape_value(2) > 0.999
+	check(valid, "Bolt stays inside the grip on tier %d" % tier)
+	gear.delays[gear.kind] = 0
+	gear.kind = Weapons.Kind.KNIFE
+	valid = true
+	for frame in range(Weapons.INTERVAL[gear.kind] + 1):
+		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - frame
+		view.update_view(actor, 0.0, DT)
+		for hand: FieldHand in [view.primary, view.support]:
+			valid = valid and _attached(hand) and hand.elbow.y < hand.sleeve.position.y
+	check(valid, "Both elbows stay below the wrists during slash on tier %d" % tier)
+	gear.kind = Weapons.Kind.RIFLE
+	view.update_view(actor, 0.0, DT)
+
+
+func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 	var gear := actor.weapon
 	for kind in 3:
 		gear.kind = kind as Weapons.Kind
@@ -161,6 +287,8 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 			# From release of the catch to seating, the hand must remain
 			# attached to the moving magazine, even below the screen.
 			var t := float(tick) / duration
+			if tick == roundi(duration * 0.81):
+				valid = valid and _blend_oriented(hand)
 			if t >= 0.22 and t <= 0.64:
 				if grab == Vector3.ZERO:
 					grab = offset
@@ -171,12 +299,9 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 					var weight := part.get_blend_shape_value(i)
 					total += weight
 					valid = valid and weight >= -0.00001
-				var wrist := part.wrist
-				if part.left:
-					wrist.y -= 0.029 * (1.0 - total)
-				valid = valid and total <= 1.00001 and part.sleeve.transform.is_finite()
-				valid = valid and part.sleeve.position.distance_to(part.transform * wrist) < 0.001
-		check(valid and grab != Vector3.ZERO, "Attached wrists, magazine and valid weights for " + Weapons.CODES[kind])
+				valid = valid and total <= 1.00001 and _attached(part)
+		check(valid and grab != Vector3.ZERO,
+			"%s/%d attached wrists and magazine, valid weights" % [Weapons.CODES[kind], tier])
 		gear.reload_left = 0
 		view.update_view(actor, 0.0, 0.0)
 		var grip := view.support.transform
@@ -186,7 +311,9 @@ func _reload(view: FieldView, actor: SaltActor) -> void:
 		gear.reload_left = 0
 		view.update_view(actor, 0.0, 0.0)
 		check(removed and view.magazine.position == Vector3.ZERO and view.support.transform.is_equal_approx(grip),
-			"Interruption restores the same magazine and grip for " + Weapons.CODES[kind])
+			"%s/%d interruption restores the magazine and grip" % [Weapons.CODES[kind], tier])
+	gear.kind = Weapons.Kind.RIFLE
+	gear.reload_left = 0
 
 
 # The support hand changes shape and rotates in the same frame. Check the

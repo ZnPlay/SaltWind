@@ -1,28 +1,30 @@
 # 鹽風　Saltwind
 
-**1.0.0　｜　Windows 與 macOS　｜　繁體中文　｜　單機離線 5 對 5**
+**1.0.1　｜　Windows 與 macOS　｜　繁體中文　｜　單機離線 5 對 5**
 
 穿過西廊，到白井中庭找隊友。沿藍釉水塔往北是 A 點，沿紅陶窯牆往南是 B 點。在原創地圖「白井市集」選擇反恐方 CT 或恐怖方 T，和 4 位中等 Bot 一起挑戰 5 位對手。可選團隊死鬥、爆破，以及簡單、中等、困難、專家四級難度。
 
 **步槍命中頭部，一發就能擊敗滿血對手。** 蹲下能穩住步槍，狙擊槍適合停步開鏡。困難、專家會分路進攻並依隊友通報增援。文書機建議保留首次啟動的「低」和「自動」，3D 負載會隨實際幀時間調整。
 
+**1.0.1 的第一人稱手勢**　護木、握把、彈匣和槍栓各有對應握姿。操作裝置時，左手托住機身，右手食指離開按鍵再移到下一格。三檔畫質沿用相同動作，射擊與傷害規則維持 1.0.0 的設定。
+
 ## 下載與啟動
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
-| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
-| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v1.0.0.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.1/players/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
+| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.1/players/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v1.0.1.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.0) · [玩家包目錄](https://github.com/ZnPlay/saltwind/tree/v1.0.0/players) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.0/players/SHA256SUMS.txt) · [0.10.0 原始碼](https://github.com/ZnPlay/saltwind/tree/c2c7b94a512c999c7ba6180848e2e9c939045134)
+[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.1) · [玩家包目錄](https://github.com/ZnPlay/saltwind/tree/v1.0.1/players) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.1/players/SHA256SUMS.txt) · [比較 1.0.0 效能版](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.0)
 
 玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。如直接連結無法下載，可在「玩家包目錄」選擇對應的 ZIP，按 GitHub 的 Download raw file。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
-![1.0.0 白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v100/mobile-high-hip.jpg)
+![1.0.1 白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v101/mobile-high-hip.jpg)
 
-[0.9 與 0.10 手勢及步態對照](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/compare.mp4) · [換彈、裝置和爆頭示範](https://raw.githubusercontent.com/ZnPlay/saltwind/c2c7b94a512c999c7ba6180848e2e9c939045134/docs/evidence/v10/handling.mp4) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/BALANCE.md)
+[新版手勢與換彈示範](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/HANDS.md) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/ART.md#遊戲畫面) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/BALANCE.md)
 
 ## 3 分鐘上手
 
@@ -43,7 +45,7 @@
 
 **跟槍時把準星留在目標上。** 玩家開火時，遊戲會用剛顯示的角色位置檢查射線。無須為子彈飛行時間預留距離。射擊仍會受移動散布、後座力、隊友和掩體影響。
 
-![SR-5 開鏡，中央紅點與距離分劃線](docs/evidence/v100/mobile-high-sniper-ads.jpg)
+![SR-5 開鏡，中央紅點與距離分劃線](docs/evidence/v101/mobile-high-sniper-ads.jpg)
 
 ### 勝負與裝設
 
@@ -58,7 +60,7 @@
 
 | A　藍釉水塔 | B　陶窯廣場 |
 |---|---|
-| ![A 區的貨箱與雙側坡道](docs/evidence/v100/mobile-high-site-A.jpg) | ![B 區的磚窯與高台](docs/evidence/v100/mobile-high-site-B.jpg) |
+| ![A 區的貨箱與雙側坡道](docs/evidence/v101/mobile-high-site-A.jpg) | ![B 區的磚窯與高台](docs/evidence/v101/mobile-high-site-B.jpg) |
 
 ### 對手難度
 
@@ -101,7 +103,7 @@
 - 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
 - Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
 - 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。
-- 要一次量測三檔、兩模式，在玩家包目錄執行 Windows PowerShell 的 `.\benchmark.ps1 -Matrix` 或 Mac 終端機的 `./Benchmark.command matrix`。接上電源，預留至少 45 分鐘。每個檔位獨立存檔，固定 100% 3D 比例。程式跑完只代表收集完成，另用包內 `check_frames.py` 重算逐幀資料。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/PERFORMANCE.md)。
+- 要一次量測三檔、兩模式，在玩家包目錄執行 Windows PowerShell 的 `.\benchmark.ps1 -Matrix` 或 Mac 終端機的 `./Benchmark.command matrix`。接上電源，預留至少 45 分鐘。每個檔位獨立存檔，固定 100% 3D 比例。程式跑完只代表收集完成，另用包內 `check_frames.py` 重算逐幀資料。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/PERFORMANCE.md)。
 
 | 平台 | 設定、日誌與報表根目錄 `user://` |
 |---|---|
@@ -149,9 +151,9 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 ### 素材與地圖
 
-地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
+地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
 
-[三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v1.0.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v1.0.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
+[三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v1.0.1/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v1.0.1/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
 由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。原始專案 ZIP 不含玩家包。若使用 Git 且只需要開發檔案，可在新目錄執行以下指令，略過玩家包和舊版歷史。
 

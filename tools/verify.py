@@ -100,7 +100,7 @@ def add_notices(archive):
     add(archive, "README.md")
     add(archive, "tools/check_frames.py", "check_frames.py")
     for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
-        add(archive, f"docs/evidence/v100/mobile-high-{screenshot}.jpg")
+        add(archive, f"docs/evidence/v101/mobile-high-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")
     for file in sorted(Path("assets/licenses").glob("*.txt")):
         add(archive, file)
