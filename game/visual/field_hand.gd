@@ -1,28 +1,39 @@
 class_name FieldHand
 extends MeshInstance3D
 
-# Same four normalized shape channels on every preset. Hardware does the
-# deformation. A zero weight vector is the relaxed firing / fore-end grip.
+# Normalized shape channels. The first row belongs to the support hand,
+# the second to the firing hand. Zero is the hold on the rail / trigger.
 const MAGAZINE := Vector4(1, 0, 0, 0)
 const BRACE := Vector4(0, 1, 0, 0)
 const RELAX := Vector4(0, 0, 1, 0)
 const DEVICE := Vector4(0, 0, 0, 1)
 const SQUEEZE := Vector4(1, 0, 0, 0)
 const HANDLE := Vector4(0, 1, 0, 0)
+const CYCLE := Vector4(0, 0, 1, 0)
 const POINT := Vector4(0, 0, 0, 1)
-const TIP := Vector3(0.031, 0.042, -0.079)
+
+# Reference point on the pad of the index finger and grip center on the bolt.
+const TIP := Vector3(0.0381, 0.042, -0.0768)
+const BOLT_CENTER := Vector3(0.007, 0.021, -0.003)
+const FOREARM := 0.300
+const UPPER_ARM := 0.325
+const WRIST_LIMIT := PI / 6.0
+
 var sleeve := MeshInstance3D.new()
 var wrist: Vector3
 var elbow: Vector3
 var left: bool
 var _last := Vector4.INF
+var _side := 1.0
+var _shoulder: Vector3
+var _pole: Vector3
 
 
 func fit(right: bool, key: String, tier: int) -> void:
 	left = not right
-	var sign_x := 1.0 if right else -1.0
-	wrist = Vector3(sign_x * 0.054, -0.020, 0.092)
-	elbow = Vector3(sign_x * 0.239, -0.319, 0.012)
+	_side = 1.0 if right else -1.0
+	_shoulder = Vector3(_side * 0.205, -0.208, 0.065)
+	_pole = Vector3(_side * 0.55, -1.0, 0.03)
 	var path := "res://assets/kit/"
 	mesh = load(path + ("right_" if right else "left_") + str(tier) + ".res")
 	sleeve.mesh = load(path + key + "_sleeve_" + str(tier) + ".res")
@@ -30,22 +41,52 @@ func fit(right: bool, key: String, tier: int) -> void:
 
 
 func pose(at: Transform3D, weights: Vector4) -> void:
+	if weights == _last and transform == at:
+		return
 	transform = at
-	for i in 4:
-		if not is_equal_approx(_last[i], weights[i]):
-			set_blend_shape_value(i, weights[i])
-	_last = weights
-	# Keep the sleeve rooted under the cuff. Reaching or rolling the gun
-	# rotates the wrist independently of the elbow below the camera.
-	var root := wrist
-	if left:
-		# The support wrist rotates around the handguard in its rest pose.
-		root.y -= 0.029 * (1.0 - weights.dot(Vector4.ONE))
-	var base := at * root
-	var axis := elbow - base
-	var orientation := Basis.looking_at(-axis, Vector3.UP)
-	var length := clampf(axis.length() / 0.425, 0.74, 1.36)
-	sleeve.transform = Transform3D(orientation.scaled_local(Vector3(1, 1, length)), base)
+	if weights != _last:
+		for i in 4:
+			if not is_equal_approx(_last[i], weights[i]):
+				set_blend_shape_value(i, weights[i])
+		wrist = _cuff(weights)
+		_last = weights
+	_pose_sleeve(at)
+
+
+# Centers of the second ring after subdivision, rounded to half a millimeter.
+# Follow the visible mesh weights. Press and Point keep the grip heel fixed.
+func _cuff(w: Vector4) -> Vector3:
+	if not left:
+		var heel := Vector3(0.007, -0.0155, 0.088)
+		return heel + (Vector3(0.059, -0.049, 0.086) - heel) * w.y \
+			+ (Vector3(0.052, -0.0195, 0.094) - heel) * w.z
+	var rail := Vector3(-0.052, -0.0475, 0.094)
+	return rail + (Vector3(-0.062, -0.0285, 0.092) - rail) * w.x \
+		+ (Vector3(-0.0685, -0.032, 0.088) - rail) * w.y \
+		+ (Vector3(-0.052, -0.0195, 0.094) - rail) * w.z \
+		+ (Vector3(-0.0745, -0.0435, 0.084) - rail) * w.w
+
+
+func _pose_sleeve(at: Transform3D) -> void:
+	# Solve the elbow on the shoulder-to-wrist plane. The shoulder is a
+	# soft target in camera space so a tight reach can still keep the gun
+	# fixed and the forearm aligned with the palm. Never scale the cuff.
+	var base := at * wrist
+	var reach := _shoulder - base
+	var distance := clampf(reach.length(), 0.085, 0.600)
+	var direction := reach.normalized()
+	var down := (_pole - direction * _pole.dot(direction)).normalized()
+	var along := (distance * distance + FOREARM * FOREARM - UPPER_ARM * UPPER_ARM) / (2.0 * distance)
+	var depth := sqrt(maxf(0.0, FOREARM * FOREARM - along * along))
+	var axis := (direction * along + down * depth).normalized()
+	var palm := Vector3(_side * 0.040, -0.004, 0.036)
+	var tangent := at.basis * palm.direction_to(wrist)
+	var bend := tangent.angle_to(axis)
+	if bend > WRIST_LIMIT:
+		axis = tangent.slerp(axis, WRIST_LIMIT / bend).normalized()
+	elbow = base + axis * FOREARM
+	var roll := Vector3(_side * 0.08, 1.0, 0.0) + at.basis.y * 0.55
+	sleeve.transform = Transform3D(Basis.looking_at(-axis, roll.normalized()), base)
 
 
 func show_arm(enabled: bool) -> void:

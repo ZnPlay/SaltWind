@@ -11,11 +11,46 @@ const BACK := Color(0.399, 0.358, 0.295, Kit.LEATHER)
 const RUBBER := Color(0.132, 0.146, 0.147, Kit.LEATHER)
 const LINING := Color(0.194, 0.186, 0.167, Kit.LEATHER)
 const LEFT := ["Rail", "Magazine", "Brace", "Relax", "Device"]
-const RIGHT := ["Trigger", "Press", "Handle", "Relax", "Point"]
+const RIGHT := ["Trigger", "Press", "Handle", "Cycle", "Point"]
 const WIDTH := [10.7, 11.2, 10.8, 9.4]
 const OFFSET := [34.0, 11.5, -11.0, -31.8]
 const LENGTH := [0.95, 1.0, 0.956, 0.817]
+# Centers, half-widths and knuckle rows in glove space (mm). Only the
+# camera rig needs these adjustments. The world uniforms keep their fit.
+const WRIST_ROWS := {
+	"Rail": [Vector4(-54,-51,107,28), Vector4(-54,-49,94,34), Vector4(-53,-37,80,37), Vector4(-49,-22,65,40)],
+	"Neutral": [Vector4(-54,-20,107,28), Vector4(-54,-20,94,34), Vector4(-53,-16,80,37), Vector4(-49,-10,65,40)],
+	"Trigger": [Vector4(-11,-21,101,28), Vector4(-12,-16,88,34), Vector4(-14,-7,72,39), Vector4(-21,-6,55,42)],
+	"Handle": [Vector4(-64,-55,97,28), Vector4(-61,-51,86,34), Vector4(-57,-34,76,37), Vector4(-49,-18,63,40)],
+	"Brace": [Vector4(-75,-35,99,28), Vector4(-71,-33,88,34), Vector4(-62,-24,77,37), Vector4(-52,-14,64,40)],
+	"Magazine": [Vector4(-67,-32,105,28), Vector4(-64,-29,92,34), Vector4(-57,-22,80,37), Vector4(-50,-14,65,40)],
+	"Device": [Vector4(-83,-51,94,28), Vector4(-77,-44,84,34), Vector4(-66,-32,75,37), Vector4(-53,-18,62,40)]
+}
+# Six rings of ten vertices from the cuff to the knuckles. The thumb
+# saddle wraps around the backstrap. All three index poses share it.
+const GRIP_PALM := [
+	Vector3(-22.6,7,101), Vector3(-28.9,-7,101), Vector3(-31,-21,101), Vector3(-28.9,-35,101), Vector3(-22.6,-49,101),
+	Vector3(7.2,-49,101), Vector3(9.1,-35,101.1), Vector3(10.2,-21,101.2), Vector3(10.2,-7,101.2), Vector3(8.9,7,101.2),
+	Vector3(-25.8,18,88.7), Vector3(-32.7,1,89), Vector3(-35,-16,89.1), Vector3(-32.7,-33,89), Vector3(-25.8,-50,88.7),
+	Vector3(9.2,-50,87.1), Vector3(14,-33,87.4), Vector3(18.8,-16,87.9), Vector3(21.3,1,88.3), Vector3(20.4,18,88.5),
+	Vector3(-26.9,32,74.2), Vector3(-33.5,12.5,75.1), Vector3(-35.7,-7,75.5), Vector3(-33.5,-26.5,75.4), Vector3(-26.9,-46,74.8),
+	Vector3(7,-46,69.8), Vector3(13.9,-26.5,69.7), Vector3(22.2,-7,70.3), Vector3(31.3,12.5,70.4), Vector3(32,26,71),
+	Vector3(-29,38,61), Vector3(-37.4,15,59.3), Vector3(-39.3,-6,60.1), Vector3(-37.4,-27,60.4), Vector3(-31.5,-48,60.2),
+	Vector3(-0.9,-48,51), Vector3(6.9,-27,47.8), Vector3(16.4,-6,46.9), Vector3(27.5,7,47.1), Vector3(31,22,57),
+	Vector3(-42,35,38), Vector3(-53.7,19.5,41.7), Vector3(-55.7,-3,42.5), Vector3(-53.7,-25.5,43.7), Vector3(-47.8,-48,45.2),
+	Vector3(-16.9,-48,38.2), Vector3(-9.3,-25.5,34.4), Vector3(-0.4,-3,33.9), Vector3(10.7,12,35.4), Vector3(16,21,36),
+	Vector3(-44,46,25), Vector3(-49.4,23,24.4), Vector3(-51.3,0,25.1), Vector3(-49.4,-23,27.2), Vector3(-44,-46,30.5),
+	Vector3(-20.1,-46,28.9), Vector3(-18.9,-23,25.1), Vector3(-18.3,0,22.9), Vector3(-17.9,23,22.3), Vector3(-18.4,46,23.3)
+]
+# Four corners per ring blend the broad saddle into a round thumb.
+const GRIP_WEB := [
+	Vector3(34,29,61), Vector3(-13,52,62), Vector3(-20,47,34), Vector3(19,25,32),
+	Vector3(36,35,55), Vector3(-1,58,57), Vector3(-4,50,30), Vector3(26,28,30),
+	Vector3(39,41,46), Vector3(11,64,46), Vector3(9,52,25), Vector3(30,31,30)
+]
 var cage: Cage
+var first_person := false
+var power_grip := false
 var stance: String
 var tier: int
 
@@ -23,6 +58,7 @@ var tier: int
 # Third-person gloves use the same continuous pattern with fewer rings,
 # baked into the uniform and carried by its existing shoulder bones.
 func carried(right: bool, smooth: bool) -> Array:
+	first_person = false
 	tier = 0
 	stance = "Trigger" if right else "Rail"
 	cage = Cage.new()
@@ -34,6 +70,7 @@ func carried(right: bool, smooth: bool) -> Array:
 
 
 func bake(right: bool, quality: int, material: Material) -> ArrayMesh:
+	first_person = true
 	tier = quality
 	var mesh := ArrayMesh.new()
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
@@ -84,18 +121,20 @@ func _padding() -> void:
 
 
 func _pattern() -> void:
-	# Ring order runs down the back of the hand from index to little
-	# finger, then back along the palm. The wrist is shared by all grips.
-	var rail := stance == "Rail"
-	var prev := _palm(-54, -51 if rail else -20, 107, 28, 20, 0)
+	# Keep the thenar pad behind the backstrap even as the index extends.
+	power_grip = first_person and stance in ["Trigger", "Press", "Point"]
+	var label := "Trigger" if power_grip else stance
+	if not first_person and stance == "Trigger":
+		label = "Neutral"
+	var rows: Array = WRIST_ROWS.get(label, WRIST_ROWS.Neutral)
+	var heel: Vector4 = rows[0]
+	var prev := _palm(heel.x, heel.y, heel.z, heel.w, 20, 0)
 	for i in 4:
 		cage.faces.append(PackedInt32Array([prev[i], prev[9-i], prev[8-i], prev[i+1]]))
 	var broad := stance in ["Rail", "Brace", "Device"]
 	var rim := -40.0 if broad else -32.5
 	var layers := [
-		Vector4(-54, -49 if rail else -20, 94, 34),
-		Vector4(-53, -37 if rail else -16, 80, 37),
-		Vector4(-49, -22 if rail else -10, 65, 40),
+		rows[1], rows[2], rows[3],
 		Vector4(rim - 5, -3, 39, 45),
 		Vector4(rim - 3, 0, 24, 46),
 		Vector4(rim - 1, 1, 14, 46),
@@ -131,6 +170,8 @@ func _palm(x: float, y: float, z: float, width: float, depth: float, row: int) -
 			p.y -= 12.0
 		if inside and k < 2 and row in [2, 3, 4]:
 			p.x += 4.0
+		if power_grip and row < 6:
+			p = GRIP_PALM[row * 10 + i]
 		var dye := LINING if inside else back
 		if k == 0 or k == 4:
 			dye = dye.lerp(LEATHER, 0.52)
@@ -151,11 +192,23 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 		if stance == "Relax":
 			lift -= (i - 1.5) * 3.3 * smoothstep(0, 5, k)
 		var shorten := 1.0 - float(LENGTH[i])
-		if stance in ["Press", "Trigger", "Handle"]:
+		if stance in ["Press", "Trigger", "Handle", "Cycle"]:
 			shorten *= 0.47
 		if i == 0 and stance == "Point":
 			shorten = 0.0
 		p = p.lerp(path[0], shorten * smoothstep(0, 6, k))
+		var curl := smoothstep(0, 6, k)
+		if stance == "Relax":
+			p.x += (i - 1) * curl * 3.0
+			p.y += (i - 1) * curl * 8.5
+			lift += (1.5 - i) * curl * 2.1
+		elif stance == "Rail" and first_person:
+			p.y += (i - 1) * curl * 1.5
+			lift += (i - 1) * curl * 0.8
+		elif stance == "Point" and i > 0:
+			p.x -= (4 - i) * curl * 4.0
+			p.y -= (4 - i) * curl * 4.2
+			lift -= i * curl
 		knots.append(Vector3(p.x, y + lift, p.y))
 	var prev := base
 	for j in range(1, knots.size()):
@@ -192,6 +245,12 @@ func _bend(i: int) -> PackedVector2Array:
 			return PackedVector2Array([Vector2(-32,-7), Vector2(-32,-21), Vector2(-30,-32),
 				Vector2(-24,-41), Vector2(-14,-44+pull), Vector2(-5,-42+pull), Vector2(1,-38+pull)])
 	match stance:
+		"Cycle":
+			return PackedVector2Array([Vector2(-28,-7), Vector2(-23,-18), Vector2(-11,-23),
+				Vector2(1,-23), Vector2(12,-19), Vector2(17,-9), Vector2(17,0)])
+		"Handle":
+			return PackedVector2Array([Vector2(-31,-8), Vector2(-26,-20), Vector2(-15,-28),
+				Vector2(1,-32), Vector2(16,-27), Vector2(26,-16), Vector2(29,-4)])
 		"Rail":
 			return PackedVector2Array([Vector2(-43,-5), Vector2(-41,-18), Vector2(-34,-31),
 				Vector2(-23,-39), Vector2(-9,-43), Vector2(3,-44), Vector2(9,-43)])
@@ -205,8 +264,8 @@ func _bend(i: int) -> PackedVector2Array:
 			return PackedVector2Array([Vector2(-32,-9), Vector2(-31,-26), Vector2(-26,-36),
 				Vector2(-16,-43), Vector2(-3,-45), Vector2(11,-44), Vector2(17,-41)])
 		"Relax":
-			return PackedVector2Array([Vector2(-34,-7), Vector2(-33,-24), Vector2(-31,-36),
-				Vector2(-27,-49), Vector2(-21,-60), Vector2(-13,-69), Vector2(-8,-72)])
+			return PackedVector2Array([Vector2(-34,-7), Vector2(-33,-23), Vector2(-28,-36),
+				Vector2(-21,-46), Vector2(-12,-53), Vector2(-1,-57), Vector2(6,-58)])
 	return PackedVector2Array([Vector2(-32,-10), Vector2(-27,-24), Vector2(-14,-31),
 		Vector2(1,-32), Vector2(17,-30), Vector2(26,-20), Vector2(27,-10)])
 
@@ -226,12 +285,25 @@ func _thumb(base: PackedInt32Array) -> void:
 		across = along.cross(back).normalized()
 		var radius: float = [14.1, 14.3, 14.0, 13.5, 12.9, 11.3, 6.0][i]
 		var cut := Vector2(51, 49 + 10.5 * i)
+		if power_grip:
+			radius = [17.0, 16.15, 13.6, 13.0, 12.4, 11.0, 6.0][i]
+		elif stance == "Brace":
+			radius = [14.0, 14.1, 13.5, 13.2, 12.5, 11.2, 5.6][i]
 		if tier == 2 and i in [2, 4]:
 			var crease := _section(a.lerp(path[i], 0.73), -back, across, radius * 0.94, LINING, cut - Vector2(0, 2.8), true)
+			if power_grip and i == 2:
+				# Keep this extra fold between its neighbours as the hand
+				# opens from the backstrap to take the sniper bolt.
+				for j in 4:
+					var start: Vector3 = GRIP_WEB[4 + j]
+					cage.points[crease[j]] = start.lerp(GRIP_WEB[8 + j], 0.73)
 			cage.join(prev, crease)
 			prev = crease
 		var dye := LEATHER if i in [0, 1, 3] else BACK
 		var ring := _section(path[i], -back, across, radius, dye, cut, true)
+		if power_grip and i < 3:
+			for j in 4:
+				cage.points[ring[j]] = GRIP_WEB[i * 4 + j]
 		cage.join(prev, ring)
 		prev = ring
 	cage.faces.append(prev)
@@ -245,6 +317,10 @@ func _section(p: Vector3, across: Vector3, edge: Vector3, r: float, tone: Color,
 	var inside := tone.lerp(LINING, 0.60)
 	var x := Vector2(12.5, 0) if thumb else Vector2.ZERO
 	var y := Vector2.ZERO if thumb else Vector2(0, 11.25)
+	if first_person and thumb:
+		# Keep the longitudinal seams at the sides, clear of the web.
+		x = Vector2.ZERO
+		y = Vector2(9.0, 0)
 	return PackedInt32Array([cage.vertex(p - a + b, tone, cut + x + y),
 		cage.vertex(p - a - b, tone, cut + x - y),
 		cage.vertex(p + a - b, inside, cut - x - y),
@@ -252,25 +328,34 @@ func _section(p: Vector3, across: Vector3, edge: Vector3, r: float, tone: Color,
 
 
 func _thumb_curve() -> PackedVector3Array:
+	if power_grip:
+		return PackedVector3Array([Vector3(-7,40,51), Vector3(7,44.4,47), Vector3(19,45.7,39), Vector3(27,51,28),
+			Vector3(30,52.1,15.4), Vector3(31,56,-0.6), Vector3(31,55,-15)])
+	if not first_person and stance == "Rail":
+		return PackedVector3Array([Vector3(-41,37,53), Vector3(-30,44,53), Vector3(-14,51,49),
+			Vector3(-2,59,46), Vector3(10,64,43), Vector3(20,68,39), Vector3(24,70,35)])
 	match stance:
 		"Rail":
-			return PackedVector3Array([Vector3(-41,37,53), Vector3(-30,44,53), Vector3(-14,51,49),
-				Vector3(-2,59,46), Vector3(10,64,43), Vector3(20,68,39), Vector3(24,70,35)])
-		"Brace":
-			# The support thumb lies forward along the frame. Bringing it
-			# round the grip would cross the firing thumb at the back.
-			return PackedVector3Array([Vector3(-44,44,51), Vector3(-45,52,42), Vector3(-45,59,29),
-				Vector3(-43,65,15), Vector3(-38,67,0), Vector3(-31,67,-12), Vector3(-25,66,-22)])
+			return PackedVector3Array([Vector3(-39,37,51), Vector3(-27,44,45), Vector3(-13,48,43),
+				Vector3(-1,53,44), Vector3(10,63,41), Vector3(16,74,38), Vector3(17,82,35)])
 		"Magazine":
-			return PackedVector3Array([Vector3(-38,42,53), Vector3(-25,48,53), Vector3(-10,44,51),
-				Vector3(4,44,47), Vector3(17,42,42), Vector3(27,40,33), Vector3(31,39,27)])
+			return PackedVector3Array([Vector3(-38,42,53), Vector3(-27,48,51), Vector3(-15,48,48),
+				Vector3(-2,44,46), Vector3(12,40,44), Vector3(22,34,39), Vector3(27,31,33)])
+		"Brace":
+			return PackedVector3Array([Vector3(-45,43,51), Vector3(-48,50,41), Vector3(-50,55.9,27), Vector3(-49,59.7,10),
+				Vector3(-45,61,-7), Vector3(-39,58,-23), Vector3(-31,55,-37)])
 		"Device":
-			# Clear the web before curling over the top corner. The terminal
-			# stays in the same place, as do the fingertip and thumb pad.
-			return PackedVector3Array([Vector3(-44,43,51), Vector3(-43,51,42), Vector3(-39,57,33),
-				Vector3(-35,64,27), Vector3(-30,71,24), Vector3(-26,78,21), Vector3(-23,82,18)])
+			return PackedVector3Array([Vector3(-47,42,52), Vector3(-45,51,43), Vector3(-41,59,34),
+				Vector3(-36,65,29), Vector3(-32,71,27), Vector3(-27,77,26), Vector3(-24,80,23)])
 		"Relax":
-			return PackedVector3Array([Vector3(-38,40,53), Vector3(-25,49,51), Vector3(-11,57,46),
-				Vector3(1,63,37), Vector3(10,66,25), Vector3(16,67,13), Vector3(18,66,6)])
+			return PackedVector3Array([Vector3(-38,40,53), Vector3(-28,50,50), Vector3(-14,58,44),
+				Vector3(-1,62,35), Vector3(8,62,23), Vector3(14,59,11), Vector3(16,56,4)])
+		"Handle":
+			return PackedVector3Array([Vector3(-37,42,52), Vector3(-23,49,48), Vector3(-6,50,42),
+				Vector3(10,48,37), Vector3(24,46,30), Vector3(32,39,18), Vector3(33,35,10)])
+		"Cycle":
+			return PackedVector3Array([Vector3(-37,42,51), Vector3(-26,48,44), Vector3(-12,47,36),
+				Vector3(3,42,30), Vector3(14,36,21), Vector3(19,28,14), Vector3(19,23,7)])
+
 	return PackedVector3Array([Vector3(-37,42,52), Vector3(-23,47,47), Vector3(-6,43,42),
 		Vector3(10,36,37), Vector3(25,34,31), Vector3(32,33,20), Vector3(33,32,12)])

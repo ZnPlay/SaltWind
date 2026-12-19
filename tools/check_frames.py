@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 # The numeric targets describe an intended configuration. A software renderer

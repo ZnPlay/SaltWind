@@ -1,18 +1,26 @@
 # 鹽風　Saltwind
 
-**1.0.0 效能開發分支　｜　Godot 4.8 Standard　｜　繁體中文　｜　單機離線 5 對 5**
+**1.0.1 手部動作開發分支　｜　Godot 4.8 Standard　｜　繁體中文　｜　單機離線 5 對 5**
 
-[下載本分支原始專案](https://github.com/ZnPlay/SaltWind/archive/refs/heads/performance-v1.0.0.zip) · [效能資料與待驗項目](docs/PERFORMANCE.md) · [開發進度](docs/PROGRESS.md)
+[下載本分支原始專案](https://github.com/ZnPlay/SaltWind/archive/refs/heads/hands-v1.0.1.zip) · [手部對照與動作預覽](docs/HANDS.md) · [效能資料與待驗項目](docs/PERFORMANCE.md) · [開發進度](docs/PROGRESS.md)
 
 解壓後用 Godot 4.8 stable Standard 匯入 `project.godot`，等待匯入完成再按 F5。建議從「低」搭配「自動」開始。只在持續掉幀時降低 3D 解析度，保留準星與文字的解析度、角色輪廓、射擊判定、步態和九名 Bot。中、高畫質和手動比例維持固定預算。
 
-這份原始碼由 0.10.0 和先前 1.0.0 的變更紀錄復原，需重新匯入、測試並匯出。原測試包的成績不能當成本分支的通過證明。下列可執行檔、畫面與示範屬於 **0.10.0**。
+本分支從 [1.0.0 效能復原稿](https://github.com/ZnPlay/SaltWind/tree/performance-v1.0.0) 延伸。修正手腕反折和袖口拉伸，重塑雙手握姿，讓手指跟隨扳機、槍栓、彈匣與按鍵。三檔手套的三角形數都維持原有預算。
+
+**目前僅提供原始專案。** 已完成離線網格與姿勢檢查。Godot 匯入、引擎測試、雙平台匯出及原生 FPS 待驗。下方兩張圖由模型離線繪製，更多動作和數據見[手部說明](docs/HANDS.md)。
+
+[![1.0.1 步槍換彈的模型預覽](docs/evidence/v101/reload.gif)](docs/HANDS.md) [![1.0.1 裝置操作的模型預覽](docs/evidence/v101/terminal.gif)](docs/HANDS.md)
+
+[下載 1.0.0 原始專案供比較](https://github.com/ZnPlay/SaltWind/archive/refs/heads/performance-v1.0.0.zip)
 
 穿過西廊，到白井中庭找隊友。沿藍釉水塔往北是 A 點，沿紅陶窯牆往南是 B 點。在原創地圖「白井市集」選擇反恐方 CT 或恐怖方 T，和 4 位中等 Bot 一起挑戰 5 位對手。可選團隊死鬥、爆破，以及簡單、中等、困難、專家四級難度。
 
 **步槍命中頭部，一發就能擊敗滿血對手。** 困難、專家會分路進攻並依隊友通報增援。首次啟動採用低畫質和自動 3D 解析度。
 
 ## 已發布的 0.10.0 玩家包
+
+這一節中的執行檔、遊戲截圖與影片都屬於 **0.10.0**，不包含開發分支的改動。
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
@@ -161,5 +169,5 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。可在新目錄只下載遊戲專案，略過存放歷代執行檔的分支。
 
 ```sh
-git clone --single-branch --branch performance-v1.0.0 https://github.com/ZnPlay/saltwind.git
+git clone --single-branch --branch hands-v1.0.1 https://github.com/ZnPlay/saltwind.git
 ```
