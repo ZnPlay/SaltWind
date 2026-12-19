@@ -4,6 +4,18 @@
 
 這版重新調整手掌、手指、手腕和袖口的相對位置。步槍和狙擊槍有各自的托持角度，手槍採雙手握姿。換彈時可以觀察支撐手何時離開護木、接住彈匣、拉柄及回到握點。操作裝置時則由右手食指按鍵。
 
+## 發行版動作影片
+
+[**下載 21.9 秒示範影片**](https://raw.githubusercontent.com/ZnPlay/SaltWind/v1.0.1/docs/evidence/v101/handling.mp4) · [專案內 MP4](evidence/v101/handling.mp4) · [錄製與事件紀錄](evidence/v101/handling.txt)
+
+| 片段起點 | 畫面 |
+|---|---|
+| 0 秒 | AR-30 開鏡、射擊和換彈，切換 P-12 手槍後換彈、抽刀與揮刀 |
+| 9.65 秒 | SR-5 開鏡、擊發、退鏡和拉栓 |
+| 15.13 秒 | 接近目標，左手托住裝置、右手按鍵，收回裝置後恢復持槍 |
+
+以 Godot 4.8 Movie Maker 載入兩個玩家包共用的 PCK，使用[固定輸入](evidence/v10/handling.gd)與高畫質 OpenGL，在 Linux 錄製遊戲、HUD 和音效。示範期間關閉 Bot 自主決策。1,314 幀、1280 × 720、60 fps，錄製按固定時間步推進，影片的播放速度不能代表即時效能。
+
 ## Godot 4.8 實測
 
 - 先在隔離副本載入[手部開發版](https://github.com/ZnPlay/SaltWind/tree/3d5f2e9333b86b433b5a9b96415dccc8a8d89dd1)的六個網格，再用同一套 Godot 4.8 Standard 產生器重新烘焙，保留 1.0.0 的袖子、裝置和縫線貼圖。發行包使用重新烘焙的六個 Godot 資源。
