@@ -9,14 +9,32 @@ var _map_surface: ImageTexture
 var _cached_zone := ""
 var _zone_tick := -1
 var _last_view := -1
+var _optic: Control
+var _dot: ImageTexture
+var _chevron: ImageTexture
+var _marker_scale := 0
+var _rings := {}
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_optic = Control.new()
+	_optic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_optic.show_behind_parent = true
+	add_child(_optic)
+	_optic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_optic.draw.connect(_scope)
+	_optic.resized.connect(_optic.queue_redraw)
+	_optic.hide()
 
 
 func _process(_delta: float) -> void:
+	var scoped := is_instance_valid(game) and game.phase != MatchController.Phase.LOADING \
+		and is_instance_valid(game.player) and game.player.hp > 0 \
+		and game.player.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85
+	if _optic.visible != scoped:
+		_optic.visible = scoped
 	queue_redraw()
 
 
@@ -46,8 +64,12 @@ func _draw() -> void:
 		return
 	_loading_image = null
 	var actor := game.player
-	if actor.hp > 0 and actor.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85:
-		_scope(mid)
+	var density := _density()
+	if _marker_scale != density:
+		_marker_scale = density
+		_rings.clear()
+		_dot = _disc(12, 4.8, 3.4, _color(game.team), SwUI.INK)
+		_chevron = _arrow()
 	if game.rules:
 		_top(mid.x)
 		_map()
@@ -204,25 +226,26 @@ func _crosshair(mid: Vector2) -> void:
 
 # One projection for the world and the optical reticle. The opaque surround
 # masks the view model without a second viewport or an extra 3D scene pass.
-func _scope(mid: Vector2) -> void:
+func _scope() -> void:
+	var mid := size * 0.5
 	var r := minf(mid.x, mid.y) * 0.88
 	var edge := mid.length() - r + 3.0
-	draw_arc(mid, r + edge * 0.5, 0.0, TAU, 128, Color("080a0c"), edge, true)
+	_optic.draw_arc(mid, r + edge * 0.5, 0.0, TAU, 128, Color("080a0c"), edge, true)
 	for i in 6:
-		draw_arc(mid, r - i * 4.0, 0.0, TAU, 128, Color(0.01, 0.02, 0.03, 0.65 - i * 0.11), 5.0)
-	draw_arc(mid, r + 4, 0, TAU, 128, Color("404346"), 1.6, true)
-	draw_arc(mid, r + 9, 0, TAU, 128, Color("25292c"), 3.0, true)
+		_optic.draw_arc(mid, r - i * 4.0, 0.0, TAU, 128, Color(0.01, 0.02, 0.03, 0.65 - i * 0.11), 5.0)
+	_optic.draw_arc(mid, r + 4, 0, TAU, 128, Color("404346"), 1.6, true)
+	_optic.draw_arc(mid, r + 9, 0, TAU, 128, Color("25292c"), 3.0, true)
 	var ink := Color("101214")
 	for i in 4:
 		var d := Vector2.from_angle(PI * 0.5 * i)
-		draw_line(mid + d * 4, mid + d * r, ink, 1.4, true)
+		_optic.draw_line(mid + d * 4, mid + d * r, ink, 1.4, true)
 		if i != 3:
-			draw_line(mid + d * r * 0.43, mid + d * r, ink, 5.5, true)
+			_optic.draw_line(mid + d * r * 0.43, mid + d * r, ink, 5.5, true)
 		for j in range(1, 8):
 			var tick := mid + d * j * r * 0.05
 			var half := d.orthogonal() * (5.0 if j % 2 == 0 else 2.5)
-			draw_line(tick - half, tick + half, ink, 1.5, true)
-	draw_circle(mid, 2, Color("be2814"), true, -1, true)
+			_optic.draw_line(tick - half, tick + half, ink, 1.5, true)
+	_optic.draw_circle(mid, 2, Color("be2814"), true, -1, true)
 
 
 
@@ -255,6 +278,48 @@ func _top(x: float) -> void:
 	_label(caption, Vector2(x, 86), 16, tone)
 
 
+# Rebuild the few small overlays only when display density changes.
+func _density() -> int:
+	return clampi(ceili(get_global_transform_with_canvas().get_scale().x), 1, 4)
+
+
+func _disc(side: int, radius: float, inside: float, fill: Color, border: Color) -> ImageTexture:
+	var width := side * _marker_scale
+	var image := Image.create_empty(width, width, false, Image.FORMAT_RGBA8)
+	for y in width:
+		for x in width:
+			var d := (Vector2(x, y) + Vector2(0.5, 0.5) - Vector2.ONE * width * 0.5).length()
+			var pixel := border.lerp(fill, clampf(inside * _marker_scale + 0.5 - d, 0, 1))
+			pixel.a *= clampf(radius * _marker_scale + 0.5 - d, 0, 1)
+			image.set_pixel(x, y, pixel)
+	return ImageTexture.create_from_image(image)
+
+
+func _arrow() -> ImageTexture:
+	var w := 20 * _marker_scale
+	var image := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+	var start := Vector2(0, 1)
+	var end := Vector2(6, -3)
+	for y in w:
+		for x in w:
+			var p := (Vector2(x, y) + Vector2(0.5, 0.5)) / _marker_scale - Vector2(10, 10)
+			p.x = absf(p.x)
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, start, end))
+			var pixel := SHADOW.lerp(_color(game.team), clampf((1.5 - d) * _marker_scale + 0.5, 0, 1))
+			pixel.a *= clampf((3.0 - d) * _marker_scale + 0.5, 0, 1)
+			image.set_pixel(x, y, pixel)
+	return ImageTexture.create_from_image(image)
+
+
+func _site(at: Vector2, color: Color, small: bool) -> void:
+	var side := 24 if small else 34
+	var key := color.to_rgba32() * 2 + int(small)
+	if not _rings.has(key):
+		_rings[key] = _disc(side, 10.75 if small else 15.0, 9.25 if small else 13.1,
+			SwUI.INK if small else SHADOW, color)
+	draw_texture_rect(_rings[key], Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
+
+
 func _map() -> void:
 	var layout := game.market.layout
 	# Rasterize the static walkable footprint once. Only markers and the
@@ -280,8 +345,7 @@ func _map() -> void:
 			var center := layout.zone_center(i)
 			var spot := corner + Vector2(center.x, center.z) * k
 			var color := _zone_color(i)
-			draw_circle(spot, 10.0, SwUI.INK, true, -1, true)
-			draw_arc(spot, 10.0, 0, TAU, 24, color, 1.5, true)
+			_site(spot, color, true)
 			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
@@ -294,8 +358,7 @@ func _map() -> void:
 			draw_colored_polygon(PackedVector2Array([pos + ahead * 9, pos - ahead * 6 + right * 6,
 				pos - ahead * 3, pos - ahead * 6 - right * 6]), SwUI.GOLD)
 		else:
-			draw_circle(pos, 4.8, SwUI.INK, true, -1, true)
-			draw_circle(pos, 3.4, _color(unit.team), true, -1, true)
+			draw_texture_rect(_dot, Rect2(pos - Vector2(6, 6), Vector2(12, 12)), false)
 	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6 or _last_view != game.watching:
 		_last_view = game.watching
 		_cached_zone = layout.location(game.view_actor().position)
@@ -320,9 +383,7 @@ func _team_markers() -> void:
 		var p := game.camera.unproject_position(world)
 		if not Rect2(Vector2.ZERO, size).has_point(p) or p.distance_to(size * 0.5) < 28.0:
 			continue
-		var points := PackedVector2Array([p + Vector2(-6, -3), p + Vector2(0, 1), p + Vector2(6, -3)])
-		draw_polyline(points, SHADOW, 6, true)
-		draw_polyline(points, _color(unit.team), 3.0, true)
+		draw_texture_rect(_chevron, Rect2(p - Vector2(10, 10), Vector2(20, 20)), false)
 
 
 func _feed() -> void:
@@ -413,8 +474,7 @@ func _objectives(mid: Vector2) -> void:
 			if pos.distance_squared_to(mid) < 85.0 * 85.0:
 				pos.y = mid.y - 87
 			var color := _zone_color(index)
-			draw_circle(pos, 15, SHADOW, true, -1, true)
-			draw_arc(pos, 14, 0, TAU, 32, color, 1.8, true)
+			_site(pos, color, false)
 			_label(layout.source.zones[index], pos + Vector2(0, 7), 20, color, SwUI.NUM)
 			_label("%d m" % roundi(distance), pos + Vector2(0, 32), 16, LIGHT, SwUI.NUM)
 	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.weapon.busy():

@@ -64,6 +64,8 @@ def test_suite(suite, expected=0, cap=None):
 
 
 def test():
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_frames.py"],
+                   cwd=ROOT, check=True)
     test_suite("smoke")
     for name, code in [("self_fail", 1), ("self_empty", 3), ("invalid", 2), ("self_timeout", 124)]:
         test_suite(name, code)
@@ -97,6 +99,7 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
+    add(archive, "tools/check_frames.py", "check_frames.py")
     for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
         add(archive, f"docs/evidence/v10/mobile-high-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")
@@ -143,7 +146,7 @@ def check_pack(content, platform):
                 "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
-                "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
+                "game/visual/office_scale.gdc", "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
                 "game/visual/operator_rig.gdc", "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
     for folder in ("assets/audio", "assets/materials", "assets/kit", "game/maps/baked", "assets/licenses"):
         required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt", ".scn"))

@@ -71,6 +71,8 @@ func _build() -> void:
 		][draft.quality]
 		hint.text = detail + ("關閉「自動」可自訂 3D 解析度。" if draft.auto_scale
 			else "目前使用手動比例，若不流暢可切回「自動」。")
+		if draft.quality == 0 and draft.auto_scale:
+			hint.text = detail + "持續掉幀時自動降低 3D 解析度。"
 	SwUI.box(card, 48, 581, 828, 1, SwUI.LINE)
 	SwUI.button(card, "恢復預設", 48, 598, 168, 46, _defaults, false, 18)
 	SwUI.button(card, "取消", 540, 598, 152, 46, closed.emit, false, 18)

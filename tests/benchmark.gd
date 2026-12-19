@@ -2,6 +2,7 @@ extends "res://tests/suite.gd"
 
 
 func run() -> bool:
+	_scale_controller()
 	# Exercise the load, including its route, without reporting a synthetic FPS.
 	for i in Preferences.QUALITY_NAMES.size():
 		var probe := BenchmarkRun.new()
@@ -43,3 +44,40 @@ func run() -> bool:
 		bench.free()
 		await tree.process_frame
 	return true
+
+
+func _scale_controller() -> void:
+	var state := preload("res://game/visual/office_scale.gd").new()
+	var window := Vector2i(1280, 720)
+	var now := 1
+	state.sample(window, now, true)
+	check(Preferences.fit_scale(window, 0) == 0.75, "Low starts at 540p in a 720p window")
+	check(Preferences.fit_scale(Vector2i(3840, 2160), 0) == 0.25, "Low caps a 4K window")
+	var changes := []
+	for i in 240:
+		now += 50_000
+		var ratio := state.sample(window, now, i >= 120)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.size() == 1 and is_equal_approx(changes[0], 0.675), "Change deferred during actions")
+	var floor_scale := 0.0
+	for i in 60:
+		now += 50_000
+		floor_scale = maxf(floor_scale, state.sample(window, now, true))
+	check(is_equal_approx(floor_scale, 0.60), "Retain 432p minimum")
+	changes.clear()
+	for i in 600:
+		now += 33_333
+		var ratio := state.sample(window, now, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.is_empty(), "A steady 30 Hz does not oscillate")
+	now += 900_000
+	check(state.sample(window, now, true) == 0.0, "Ignore pauses")
+	for i in 1200:
+		now += 20_000
+		var ratio := state.sample(window, now, true)
+		if ratio > 0.0:
+			changes.append(ratio)
+	check(changes.size() == 2 and is_equal_approx(changes[0], 0.675)
+		and is_equal_approx(changes[1], 0.75), "Restore one level every four fast periods")

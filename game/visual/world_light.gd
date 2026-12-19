@@ -7,6 +7,13 @@ const SUN_COLOR := Color("fff0d7")
 var sun: DirectionalLight3D
 
 
+# The compatibility renderer already runs its own depth prepass. Apple
+# Silicon does hidden surface removal on the tile, so keep Metal unchanged.
+static func front_to_back() -> bool:
+	return RenderingServer.get_current_rendering_method() == "mobile" \
+		and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+
+
 func build(quality: int) -> void:
 	var env := Environment.new()
 	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"

@@ -1,10 +1,15 @@
 """Independently verify the raw intervals of completed Saltwind Release runs."""
 import argparse
 import csv
+import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import sys
+
+
+VERSION = "1.0.0"
 
 
 # The numeric targets describe an intended configuration. A software renderer
@@ -14,6 +19,10 @@ TARGETS = {
     "iris-xe": ("Windows", "low", [1280, 720], 30, 40),
     "m1": ("macOS", "low", [1600, 900], 60, 20),
     "iris-plus": ("macOS", "low", [1280, 720], 30, 40),
+    # Extra 1080p budgets. The plan specifies no reference hardware for these.
+    "windows-high": ("Windows", "high", [1920, 1080], 60, 20),
+    "mac-medium": ("macOS", "medium", [1920, 1080], 60, 20),
+    "mac-high": ("macOS", "high", [1920, 1080], 60, 20),
 }
 
 
@@ -39,6 +48,24 @@ def verify(path):
                 f"Unexpected waypoint {index + 1}")
         previous = visit["tick"]
 
+    if report["game"] == VERSION:
+        require(report["clock_varies"], "Constant engine step, check --fixed-fps")
+        start = report["sample_start_tick"]
+        require(0 <= start < report["tick"] and report["pulses"] > report["sample_start_pulses"] >= 0,
+                "No movement or shooting in sample")
+        require(report["visits_before_sample"] == sum(v["tick"] <= start for v in visits),
+                "Route does not match timing boundaries")
+
+    values = verify_intervals(path, report)
+    count = report["intervals"]
+    size = "x".join(str(n) for n in report["internal_px"])
+    summary = " ".join(f"{k}={round(v, 3)}" for k, v in values.items())
+    print(f"OK {path.name} {report['renderer']} {report['quality']} {size} n={count} {summary}")
+    return report
+
+
+def verify_intervals(path, report):
+    """Audit just the timing data, even when the route was not completed."""
     intervals = []
     elapsed = 0
     with path.with_suffix(".csv").open(encoding="utf-8", newline="") as stream:
@@ -59,39 +86,90 @@ def verify(path):
         "max_ms": intervals[-1] / 1000,
         "over_50_ms": sum(t > 50_000 for t in intervals),
     }
+    if report["game"] == VERSION:
+        values["simulation_hz"] = (report["tick"] - report["sample_start_tick"]) * 1e6 / elapsed
     for field, actual in values.items():
         require(math.isclose(actual, report[field], rel_tol=0, abs_tol=1e-6),
                 f"{field} is {report[field]}, recomputed {actual}")
-    size = "x".join(str(n) for n in report["internal_px"])
-    summary = " ".join(f"{k}={round(v, 3)}" for k, v in values.items())
-    print(f"OK {path.name} {report['renderer']} {report['quality']} {size} n={count} {summary}")
-    return report
+    return values
+
+
+def check_machine(name, report):
+    # An exported Windows build also identifies itself as Windows on Wine.
+    # Detect common mismatches. These checks cannot attest physical hardware.
+    gpu = re.sub(r"\((?:r|tm)\)", "", report["gpu"].lower())
+    cpu = report["cpu"].lower()
+    software = ("llvmpipe", "lavapipe", "swiftshader", "software", "basic render", "basic display",
+                "warp", "virgl", "vmware", "virtual", "parallels", "virtio", "vbox")
+    require(not report["wine_environment"] and report["device_type"] in (0, 1, 2)
+            and not any(tag in gpu for tag in software), "Emulation, virtual or software GPU")
+    require(cpu.strip() not in ("", "unknown") and gpu.strip() not in ("", "unknown")
+            and report["ram_bytes"] > 0, "Missing hardware details")
+    version = [int(n) for n in re.findall(r"\d+", report["os_version"])]
+    if report["platform"] == "Windows":
+        require(version >= [10, 0, 22000] and report["architecture"] == "x86_64",
+                "Expected Windows 11 x64")
+        method, driver = "mobile", "vulkan"
+    else:
+        require(version >= [13], "Expected macOS 13 or later")
+        if report["architecture"] == "x86_64":
+            method, driver = "gl_compatibility", "opengl3"
+        else:
+            require(report["architecture"] == "arm64", "Unknown Mac architecture")
+            method, driver = "mobile", "metal"
+    require((report["renderer"], report["backend"]) == (method, driver),
+            f"Expected {method} / {driver}")
+    if name == "iris-xe":
+        require("i5-1135g7" in cpu and "iris xe" in gpu, "Expected i5-1135G7 / Iris Xe")
+    elif name == "gtx-1650":
+        require(re.search(r"\bi5-9400\b", cpu) and re.search(r"\bgtx 1650\b(?! (ti|super))", gpu),
+                "Expected i5-9400 / GTX 1650")
+    elif name == "windows-high":
+        require(report["device_type"] == 2, "Expected a discrete Windows GPU")
+    elif name == "m1":
+        require(report["architecture"] == "arm64" and gpu.strip() == "apple m1", "Expected Apple M1")
+    elif name == "iris-plus":
+        require(report["architecture"] == "x86_64" and "iris plus" in gpu, "Expected Intel / Iris Plus")
+    if name in ("iris-xe", "gtx-1650", "m1", "iris-plus"):
+        gib = 8 if name == "m1" else 16
+        require(0.83 * gib <= report["ram_bytes"] / 2**30 <= gib * 1.05, f"Expected {gib} GB RAM")
 
 
 def compare_target(name, runs):
     platform, quality, size, fps, p95 = TARGETS[name]
     require(runs, "No runs available")
     reference = runs[0][1]
-    fixed = ("game", "engine", "map", "seed", "cpu", "gpu", "driver", "os_version",
-             "renderer", "backend", "window_px", "scale", "power")
+    fixed = ("game", "engine", "map", "seed", "cpu", "gpu", "driver", "os_version", "architecture",
+             "ram_bytes", "api", "renderer", "backend", "window_px", "scale", "power")
     totals = {"tdm": 0, "demolition": 0}
     seen = set()
+    traces = set()
     errors = []
     for path, report in runs:
+        require(report["game"] == VERSION and report["engine"] == "4.8-stable (official)"
+                and report["map"] == "whitewell_v2" and report["seed"] == 42001, "Unexpected build or route")
         require(all(report[key] == reference[key] for key in fixed), f"Mixed test conditions at {path}")
         require(report["platform"] == platform and report["quality"] == quality
-                and report["internal_px"] == size, f"Configuration does not match {name} at {path}")
-        require(not any(tag in report["gpu"].lower() for tag in ("llvmpipe", "software rasterizer", "swiftshader")),
-                "Software rendering cannot validate reference hardware")
-        key = (report["mode"], report["utc"])
-        require(key not in seen, f"Repeated run at {path}")
-        seen.add(key)
+                and report["internal_px"] == size and report["window_px"] == size
+                and report["scale"] == 1 and not report["auto_scale"], f"Wrong profile for {name} at {path}")
+        check_machine(name, report)
+        require(report["power"] == "ac", "Run plugged in and record AC power")
+        require(report["physics_hz"] == 60 and report["recoveries"] == 0, "Simulation settings or recovery")
+        fxaa = quality == "medium" and report["renderer"] == "mobile"
+        require(report["occlusion"] and math.isclose(report["lod_threshold"], {"low": 2, "medium": 1, "high": 0.65}[quality], abs_tol=1e-5)
+                and report["msaa_3d"] == int(quality == "high") and report["screen_aa"] == int(fxaa),
+                "Unexpected rendering settings")
+        fingerprint = hashlib.sha256(path.with_suffix(".csv").read_bytes().replace(b"\r", b"")).digest()
+        require(report["utc"] not in seen and fingerprint not in traces, f"Repeated run at {path}")
+        seen.add(report["utc"])
+        traces.add(fingerprint)
         totals[report["mode"]] += 1
-        if report["avg_fps"] < fps or report["p95_ms"] > p95:
+        if (report["avg_fps"] < fps or report["p95_ms"] > p95
+                or not 59.5 <= report["simulation_hz"] <= 60.5):
             errors.append(path.name)
     require(min(totals.values()) >= 3, f"Need at least three runs per mode, found {totals}")
-    require(not errors, f"Missed {fps} FPS or p95 <= {p95} ms in {', '.join(errors)}")
-    print(f"Numeric target {name} passed for {totals}. Confirm the hardware and power state separately.")
+    require(not errors, f"Missed {fps} FPS, p95 <= {p95} ms or 60 Hz simulation in {', '.join(errors)}")
+    print(f"Numeric target {name} passed for {totals}. Confirm native hardware, RAM channels, driver and power separately.")
 
 
 def main():
@@ -114,7 +192,7 @@ def main():
     if args.target and not errors:
         try:
             compare_target(args.target, runs)
-        except (KeyError, ValueError, TypeError) as error:
+        except (OSError, KeyError, ValueError, TypeError) as error:
             print(f"FAIL {args.target}: {error}", file=sys.stderr)
             return 1
     return 1 if errors else 0

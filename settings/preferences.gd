@@ -199,13 +199,13 @@ func apply(viewport: Viewport, display: bool = true) -> void:
 			DisplayServer.window_set_mode(mode)
 
 
-# This is a pixel budget, not a frame-time controller. The scale stays still
-# while playing, changes only on resize/settings and never scales the 2D UI.
-static func fit_scale(pixels: Vector2i, quality: int) -> float:
+# The static cap also applies on Retina displays. Live Low can request a
+# smaller budget without changing the user's manual setting or scaling 2D.
+static func fit_scale(pixels: Vector2i, quality: int, ratio := 1.0) -> float:
 	if pixels.x <= 0 or pixels.y <= 0:
 		return 1.0
 	var budget: Vector2i = BUDGETS[quality]
-	return clampf(sqrt(float(budget.x * budget.y) / (pixels.x * pixels.y)), 0.1, 1.0)
+	return clampf(ratio * sqrt(float(budget.x * budget.y) / (pixels.x * pixels.y)), 0.1, 1.0)
 
 
 func apply_scale(viewport: Viewport) -> void:

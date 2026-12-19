@@ -52,6 +52,10 @@ func build(team: int, quality := 0) -> void:
 			_slides.append(load("res://assets/kit/" + label + "_action.res"))
 	terminal.mesh = load("res://assets/kit/terminal.res")
 	terminal.hide()
+	if WorldLight.front_to_back():
+		for kit in [_bodies, _slides, _mags, [terminal.mesh]]:
+			for part: Mesh in kit:
+				_early(part)
 	_attach(terminal, self, "Terminal")
 	_attach(lens, self, "Sight")
 	_attach(support, self, "Support")
@@ -74,6 +78,13 @@ func build(team: int, quality := 0) -> void:
 	lens.position = HIP[0]
 
 
+func _early(mesh: Mesh) -> void:
+	for surface in mesh.get_surface_count():
+		var material := mesh.surface_get_material(surface)
+		if material:
+			material.render_priority = -2
+
+
 func _attach(part: MeshInstance3D, parent: Node3D, label: String) -> void:
 	part.name = label
 	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -86,6 +97,9 @@ func apply_quality(quality: int) -> void:
 		_quality = quality
 		primary.fit(true, _key, quality)
 		support.fit(false, _key, quality)
+		if WorldLight.front_to_back():
+			for part: MeshInstance3D in [primary, support, primary.sleeve, support.sleeve]:
+				_early(part.mesh)
 
 
 func _equip(kind: int) -> void:
@@ -172,8 +186,10 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 			bolt_hand = smoothstep(0.65, 0.74, t) - smoothstep(0.87, 0.95, t)
 	elif pistol and gear.ammo == 0 and t < 0.82:
 		cycle = 1.0
-	action.position = Vector3.BACK * maxf(rack, cycle) * (0.054 if sniper else 0.031)
-	action.rotation.z = 0.57 * maxf(rack, cycle) if sniper else 0.0
+	var slide := maxf(rack, cycle)
+	if slide > 0.0 or action.position != Vector3.ZERO:
+		action.position = Vector3.BACK * slide * (0.054 if sniper else 0.031)
+		action.rotation.z = 0.57 * slide if sniper else 0.0
 	_reload_pose(t, pistol, sniper)
 	_firing_hand(pistol, bolt_hand)
 	# Present the impulse once even when several physics ticks share a frame.
@@ -192,7 +208,19 @@ func _firing_hand(pistol: bool, bolt_hand: float) -> void:
 	primary.pose(lens.transform * hold, shape)
 
 
+func _rest(pistol: bool) -> Transform3D:
+	if pistol:
+		# Wrap the support palm over the curled fingers of the firing hand.
+		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
+	return Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
+
+
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
+	if t == 0.0:
+		if magazine.position != Vector3.ZERO:
+			magazine.position = Vector3.ZERO
+		support.pose(lens.transform * _rest(pistol), FieldHand.BRACE if pistol else Vector4.ZERO)
+		return
 	var tilt := smoothstep(0, 0.21, t) - smoothstep(0.81, 1, t)
 	var exchange := smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
 	lens.position += Vector3(-0.007, 0.059, -0.039) * tilt
@@ -206,10 +234,7 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 	# Pull straight down before sweeping the old magazine out of frame.
 	var pull := Vector3(0, -0.175, 0.044 if pistol else -0.021)
 	magazine.position = pull * exchange + Vector3(-0.094, -0.171, 0.148) * out
-	var rest := Transform3D(Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT), Vector3(0, -0.068, -0.210))
-	if pistol:
-		# Wrap the support palm over the curled fingers of the firing hand.
-		rest = Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
+	var rest := _rest(pistol)
 	var neutral := FieldHand.BRACE if pistol else Vector4.ZERO
 	var bottom := Vector3(0, -0.163 if sniper else -0.191, -0.078 if sniper else -0.067)
 	var grab := Transform3D(Basis(Vector3.RIGHT, -0.26 if pistol else 0.115),

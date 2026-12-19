@@ -20,6 +20,25 @@ func _ready() -> void:
 		push_error("Whitewell JSON has changed. Run tools/build_map.gd.")
 		return
 	valid = true
+	if WorldLight.front_to_back():
+		_prepare_depth()
+
+
+# The plain street mesh occludes most of the expensive facades, paving,
+# sky and balconies from ground level. Share its vertex buffers.
+func _prepare_depth() -> void:
+	var walls: MeshInstance3D = $Masonry
+	var fill := MeshInstance3D.new()
+	fill.name = "StreetDepth"
+	fill.mesh = walls.mesh
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fill.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	var unlit := StandardMaterial3D.new()
+	unlit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	unlit.render_priority = -1
+	fill.material_override = unlit
+	walls.add_child(fill)
+	walls.get_active_material(0).render_priority = 1
 
 
 func navigation_ready() -> bool:
@@ -57,6 +76,8 @@ func apply_quality(quality: int) -> void:
 	# The override is also the cache. Clearing it frees both normal maps.
 	if enabled and not $Masonry.material_override:
 		$Masonry.material_override = Surfaces.masonry(true)
+		if WorldLight.front_to_back():
+			$Masonry.material_override.render_priority = 1
 	elif not enabled:
 		$Masonry.material_override = null
 	light.visible = enabled
