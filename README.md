@@ -1,12 +1,18 @@
 # 鹽風　Saltwind
 
-**0.10.0　｜　雙平台公開測試版　｜　繁體中文　｜　單機離線 5 對 5**
+**1.0.0 效能開發分支　｜　Godot 4.8 Standard　｜　繁體中文　｜　單機離線 5 對 5**
+
+[下載本分支原始專案](https://github.com/ZnPlay/SaltWind/archive/refs/heads/performance-v1.0.0.zip) · [效能資料與待驗項目](docs/PERFORMANCE.md) · [開發進度](docs/PROGRESS.md)
+
+解壓後用 Godot 4.8 stable Standard 匯入 `project.godot`，等待匯入完成再按 F5。建議從「低」搭配「自動」開始。只在持續掉幀時降低 3D 解析度，保留準星與文字的解析度、角色輪廓、射擊判定、步態和九名 Bot。中、高畫質和手動比例維持固定預算。
+
+這份原始碼由 0.10.0 和先前 1.0.0 的變更紀錄復原，需重新匯入、測試並匯出。原測試包的成績不能當成本分支的通過證明。下列可執行檔、畫面與示範屬於 **0.10.0**。
 
 穿過西廊，到白井中庭找隊友。沿藍釉水塔往北是 A 點，沿紅陶窯牆往南是 B 點。在原創地圖「白井市集」選擇反恐方 CT 或恐怖方 T，和 4 位中等 Bot 一起挑戰 5 位對手。可選團隊死鬥、爆破，以及簡單、中等、困難、專家四級難度。
 
-**步槍命中頭部，一發就能擊敗滿血對手。** 這一版重做了握槍、換彈、按鍵和人物步態，加強四級 Bot 槍法。困難、專家會分路進攻並依隊友通報增援。首次啟動採用低畫質和自動 3D 解析度。
+**步槍命中頭部，一發就能擊敗滿血對手。** 困難、專家會分路進攻並依隊友通報增援。首次啟動採用低畫質和自動 3D 解析度。
 
-## 下載與啟動
+## 已發布的 0.10.0 玩家包
 
 | 下載 | 系統 | 解壓整包後 |
 |---|---|---|
@@ -97,10 +103,10 @@
 | 高　精細 | 顯示卡與記憶體有餘裕 | 2560 × 1440 | 更細的角色裝備、百葉窗、遮陽架、掛毯和盆栽，遠景陰影與 2× MSAA |
 
 - 「設定 → 操作與畫面」可在主選單或暫停時切換畫質，選好後按「套用設定」。三檔的遊戲規則、Bot 人數、命中判定完全相同。選擇建議尚待原生 Windows 和 Mac 顯示卡驗收。
-- 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。每次套用設定或調整視窗大小才重算。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
+- 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。低畫質自動模式在 16:9 視窗依負載採用 960 × 540、864 × 486 或 768 × 432。穩定時逐步恢復，開鏡與射擊中延後切換。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
 - 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
 - Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
-- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/PERFORMANCE.md)。
+- 使用此原始碼建置的玩家包量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。詳見[效能報告](docs/PERFORMANCE.md)。
 
 | 平台 | 設定、日誌與報表根目錄 `user://` |
 |---|---|
@@ -150,10 +156,10 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 
 地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
 
-[三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.10.0/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
+[三段畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/ART.md#遊戲畫面) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v0.10.0/Saltwind-Plan.md) · [進度](docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v0.10.0/docs/QA.md) · [效能](docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
 由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。可在新目錄只下載遊戲專案，略過存放歷代執行檔的分支。
 
 ```sh
-git clone --single-branch --branch main https://github.com/ZnPlay/saltwind.git
+git clone --single-branch --branch performance-v1.0.0 https://github.com/ZnPlay/saltwind.git
 ```
