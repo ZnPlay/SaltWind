@@ -234,7 +234,7 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 		return
 	var settle := smoothstep(0.64, 0.92, t) if sniper else smoothstep(0.81, 1.0, t)
 	var tilt := smoothstep(0.0, 0.21, t) - settle
-	var exchange := smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
+	var exchange := FieldHand.exchange(t)
 	lens.position += Vector3(-0.007, 0.054, -0.051) * tilt
 	lens.rotation += Vector3(0.125, 0.20, -0.57) * tilt
 	# Extend the rifle to reach its rear handle. Draw the shorter pistol

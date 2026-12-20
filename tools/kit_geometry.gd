@@ -7,6 +7,7 @@ const ENAMEL := 0.52
 const GLASS := 0.30
 const INK := 0.16
 const LIGHT := 0.045
+var magazine_start := -1
 var labels: Dictionary[int, Rect2] = {}
 var seams: Dictionary[int, Vector2] = {}
 
@@ -141,6 +142,12 @@ func surface_arrays() -> Array:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_TEX_UV] = uv
+	if magazine_start >= 0:
+		var mask := PackedVector2Array()
+		mask.resize(vertices.size())
+		for i in range(magazine_start, vertices.size()):
+			mask[i] = Vector2.RIGHT
+		arrays[Mesh.ARRAY_TEX_UV2] = mask
 	arrays[Mesh.ARRAY_INDEX] = indices
 	return arrays
 

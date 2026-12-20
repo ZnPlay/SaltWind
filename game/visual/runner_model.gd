@@ -24,6 +24,7 @@ var _pose_height := HIP
 var _flinch := 0.0
 var _breath := 0.0
 var _carry := 0.0
+var _magazine_shift := Vector3.ZERO
 var _spine := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _walker: CharacterBody3D
@@ -52,9 +53,11 @@ func build(team: int, quality := 0) -> void:
 	body.custom_aabb = AABB(Vector3(-0.59, -0.29, -0.96), Vector3(1.18, 2.24, 1.67))
 	body.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(body)
-	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.PISTOL, Weapons.Kind.KNIFE]:
+	for kind in Weapons.Kind.size():
 		_equipment[kind] = load("res://assets/kit/carried_%d.res" % kind)
 	carried.name = "Equipment"
+	# Cover the vertex displacement while a magazine is in the hand.
+	carried.extra_cull_margin = 0.2
 	carried.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(carried)
 	carried.add_child(hand)
@@ -157,24 +160,28 @@ func pose(
 	var sweep := gait.twist
 	var drop := gait.drop
 	_breath = fmod(_breath + 0.033, TAU)
-	_spine = Vector3(-0.128 - 0.275 * drop - 0.058 * gait.motion,
-		0.164 - 0.075 * sweep, -0.036 * sweep)
+	_spine = Vector3(-0.168 - 0.24 * drop - 0.052 * gait.motion,
+		-0.252 - 0.084 * sweep, -0.036 * sweep)
 	_spine.x += 0.106 * _flinch + 0.007 * sin(_breath)
 	_spine.z -= 0.071 * _flinch
 	_flinch = maxf(0.0, _flinch - 0.086)
 	var impulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
-	var reload_pose := sin(PI * reload_left / maxi(Weapons.RELOAD[kind], 1))
+	var reload_t := 0.0
+	if reload_left > 0 and kind != Weapons.Kind.KNIFE:
+		reload_t = 1.0 - float(reload_left) / Weapons.RELOAD[kind]
+	var reload_pose := sin(PI * reload_t) if reload_left > 0 else 0.0
 	var blade := kind == Weapons.Kind.KNIFE
 	var slash := sin(PI * clampf((32 - cooldown) / 19.0, 0.0, 1.0)) if blade else 0.0
-	var eye := Vector3(pitch * 0.67 - _spine.x - 0.193 - 0.14 * reload_pose, -_spine.y, -0.138)
-	_aim = Vector3(clampf(pitch, -0.76, 0.57) - _spine.x + 0.060 * impulse - 0.32 * reload_pose,
-		-_spine.y + 0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.041)
-	# Patrol at low ready. Lead from the shoulders, then settle the
-	# fore-end before a burst. Never modify the actual firing direction.
+	# The support shoulder leads. Keep the visual aim independent of torso
+	# twist, and lower the stock slightly between bursts.
 	var moving := gait.motion * (1.0 - drop * 0.56)
-	_carry = 0.0 if impulse > 0 else move_toward(_carry, 0.0 if focused else moving, 0.134)
-	_aim += Vector3(-0.284 + 0.05 * sweep, 0.127 + 0.076 * sweep, 0.10 * sweep) * _carry
-	_pose_upper(eye, reload_pose, kind)
+	var ready := 0.0 if focused else 0.30 + 0.70 * moving
+	_carry = 0.0 if impulse > 0 else move_toward(_carry, ready, 0.134)
+	var eye := Vector3(pitch * 0.74 - 0.137 - 0.195 * reload_pose, -0.031, -0.206 + 0.136 * _carry)
+	_aim = Vector3(clampf(pitch, -0.76, 0.57) + 0.060 * impulse - 0.34 * reload_pose,
+		0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.024)
+	_aim += Vector3(-0.302 + 0.058 * sweep, 0.089 + 0.046 * sweep, 0.122 * sweep) * _carry
+	_pose_upper(eye, reload_pose, kind, reload_t)
 	_flash.visible = impulse > 0.77 and not blade
 	_floor = normal
 	_pending_skin = true
@@ -217,37 +224,84 @@ func _apply_upper() -> void:
 	set_bone_pose(J.SUPPORT, _support_pose)
 
 
-func _pose_upper(eye: Vector3, reach: float, kind: int) -> void:
+func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0) -> void:
 	var at := gait.hips
 	at.y = _pose_height
-	var pelvis := Transform3D(gait.pelvis, at)
-	# Counter-rotation isolates the sight line from lower-body turning.
-	var height := 1.0 - 0.165 * gait.drop
+	_pelvis_pose = Transform3D(gait.pelvis, at)
+	# Compress the jacket at the waist with translation. Nonuniform scaling
+	# here would shear the child bones and pull a crouching hand off the gun.
+	var sink := 0.094 * gait.drop
 	if not _falling:
-		height += clampf((HIP - OperatorGait.LOWER * gait.drop - at.y) * 0.80, 0, 0.075)
-	var upper := Basis.from_euler(_spine).scaled_local(Vector3(1, height, 1))
-	var spine := Transform3D(pelvis.basis.transposed() * upper, Vector3.ZERO)
-	var arms := Transform3D(Basis.from_euler(_aim), OperatorRig.REST[J.ARMS])
-	_pelvis_pose = pelvis
-	_spine_pose = spine
-	var skull: Vector3 = OperatorRig.REST[J.HEAD]
-	if not _falling:
-		# Keep a little natural breath/bob within the common head capsule.
-		var center := HitZones.center(gait.drop)
-		skull = skull.lerp(upper.inverse() * (center - at), 0.73)
-	_head_pose = Transform3D(Basis.from_euler(eye), skull)
-	_arm_pose = arms
-	var fold := Vector3(-0.48, -0.54, 0.46) * reach
-	if kind == Weapons.Kind.PISTOL:
-		fold += Vector3(0.02, -0.64, 0.0)
-	elif kind == Weapons.Kind.KNIFE:
-		fold += Vector3(-1.33, 0.37, -0.056)
-	_support_pose = Transform3D(Basis.from_euler(fold), OperatorRig.ELBOW)
+		sink -= clampf((HIP - OperatorGait.LOWER * gait.drop - at.y) * 0.455, 0.0, 0.043)
+	var upper := Basis.from_euler(_spine)
+	var to_spine := upper.transposed()
+	var shift := -upper.y * sink
+	var to_hips := gait.pelvis.transposed()
+	_spine_pose = Transform3D(to_hips * upper, to_hips * shift)
+	at += shift
+	var skull: Vector3 = upper * OperatorRig.REST[J.HEAD]
+	var look := Basis.from_euler(eye)
+	var axis := Basis.from_euler(_aim)
+	var pivot: Vector3 = upper * OperatorRig.REST[J.ARMS]
+	if _falling:
+		look = Basis.from_euler(_spine) * look
+	else:
+		# Lean into the stock without moving the query-only head capsule.
+		var settle := (1.0 - _carry) * (1.0 - reach)
+		var target := HitZones.center(gait.drop) - at
+		skull = skull.lerp(target, 0.90) + Vector3(0.018, -0.014, -0.003) * settle
+		if kind == Weapons.Kind.PISTOL:
+			pivot += axis * Vector3(0, 0.013, -0.104)
+		if kind != Weapons.Kind.KNIFE and settle > 0:
+			# Project the dominant eye onto the sight plane. Keep some
+			# shoulder travel available for aiming uphill or over a ledge.
+			var sight := OperatorRig.REAR_SIGHT if kind == Weapons.Kind.PISTOL else OperatorRig.OPTIC
+			var offset := axis.transposed() * (skull + look * OperatorRig.EYE - pivot) - sight
+			# Leave room behind the magnified eyepiece when looking up.
+			offset.z = minf(0.0, offset.z - 0.154) if kind == Weapons.Kind.SNIPER else 0.0
+			pivot += axis * offset.limit_length(0.101) * settle
+	_head_pose = Transform3D(to_spine * look, to_spine * skull)
+	_arm_pose = Transform3D(to_spine * axis, to_spine * pivot)
 	if kind != _kind:
 		_kind = kind
-		carried.mesh = _equipment.get(kind, _equipment[Weapons.Kind.RIFLE])
-		hand.position = Vector3(0.067, -0.036, -0.700 if kind == Weapons.Kind.RIFLE else -0.357)
-	carried.transform = pelvis * spine * arms
+		carried.mesh = _equipment[kind]
+		hand.position = OperatorRig.MUZZLE[kind]
+	carried.transform = Transform3D(axis, at + pivot)
+	_pose_support(kind, reload_t)
+
+
+func _pose_support(kind: int, reload_t: float) -> void:
+	var grasp := 0.0
+	var shift := Vector3.ZERO
+	if reload_t > 0.0:
+		grasp = smoothstep(0.025, 0.214, reload_t) - smoothstep(0.64, 0.89, reload_t)
+		shift = OperatorRig.MAGAZINE_PULL[kind] * FieldHand.exchange(reload_t)
+	if shift != _magazine_shift:
+		_magazine_shift = shift
+		carried.set_instance_shader_parameter(&"magazine_shift", shift)
+	_support_pose = _fold_arm(kind, grasp)
+
+
+func _fold_arm(kind: int, reach: float) -> Transform3D:
+	if reach <= 0 and (kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER):
+		return Transform3D(Basis.IDENTITY, OperatorRig.ELBOW)
+	# Pivot the supporting glove around its contact on the gun. The
+	# weighted sleeve absorbs the change of reach on the way to the mag.
+	var angle := Vector3.ZERO
+	var contact := OperatorRig.FOREND
+	if kind == Weapons.Kind.PISTOL:
+		angle = Vector3(1.36, 0.066, -0.71)
+		contact = OperatorRig.GRIP + Vector3(-0.015, -0.010, -0.008)
+	elif kind == Weapons.Kind.KNIFE:
+		angle = Vector3(1.04, 0.54, -0.81)
+		contact = Vector3(-0.117, -0.057, -0.537)
+	if reach > 0:
+		var foot: Vector3 = OperatorRig.FLOORPLATE[kind]
+		angle = angle.lerp(OperatorRig.MAGAZINE_TURN[kind], reach)
+		contact = contact.lerp(foot + OperatorRig.MAGAZINE_GRIP[kind], reach) + _magazine_shift
+		contact.y -= 0.057 * sin(reach * PI)
+	var turn := Basis.from_euler(angle)
+	return Transform3D(turn, contact - turn * (OperatorRig.FOREND - OperatorRig.ELBOW))
 
 
 # Analytic two-link IK. The middle joint shares half the bend, retaining
@@ -301,7 +355,7 @@ func _physics_process(delta: float) -> void:
 	shade.scale.z = 1.0 - fold * 0.68
 	_spine.x = lerpf(_exit_angle, -1.21, fold)
 	_spine.z = -0.32 * fold
-	_aim.x = lerpf(_exit_tilt, 0.64, fold)
+	_aim.x = lerpf(_exit_tilt, -0.57, fold)
 	_pose_upper(Vector3(-0.25 * fold, 0, 0), 0.0, _kind)
 	_apply_upper()
 	for i in 2:

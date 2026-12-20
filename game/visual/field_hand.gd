@@ -18,6 +18,8 @@ const POINT := Vector4(0, 0, 0, 1)
 # Reference point on the pad of the index finger and grip center on the bolt.
 const TIP := Vector3(0.0381, 0.042, -0.0768)
 const BOLT_CENTER := Vector3(0.0035, 0.0225, -0.0045)
+const TRIGGER_WRIST := Vector3(0.007, -0.0155, 0.088)
+const RAIL_WRIST := Vector3(-0.0545, -0.055, 0.085)
 const FOREARM := 0.300
 const UPPER_ARM := 0.325
 const WRIST_LIMIT := PI / 6.0
@@ -30,6 +32,12 @@ var _last := Vector4.INF
 var _side := 1.0
 var _shoulder: Vector3
 var _pole: Vector3
+
+
+# Shared timing for the player's view and the carried magazine. Fully
+# inserted at the ejection and insertion cues, clear of the well in between.
+static func exchange(t: float) -> float:
+	return smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
 
 
 func fit(right: bool, key: String, tier: int) -> void:
@@ -60,9 +68,8 @@ func pose(at: Transform3D, weights: Vector4) -> void:
 # The trigger, press, point and knife poses share one grip heel.
 func _cuff(w: Vector4) -> Vector3:
 	if not left:
-		var heel := Vector3(0.007, -0.0155, 0.088)
-		return heel.lerp(Vector3(0.052, -0.0195, 0.094), w.z)
-	var rail := Vector3(-0.0545, -0.055, 0.085)
+		return TRIGGER_WRIST.lerp(Vector3(0.052, -0.0195, 0.094), w.z)
+	var rail := RAIL_WRIST
 	return rail + (Vector3(-0.062, -0.0285, 0.092) - rail) * w.x \
 		+ (Vector3(-0.0685, -0.032, 0.088) - rail) * w.y \
 		+ (Vector3(-0.052, -0.0195, 0.094) - rail) * w.z \

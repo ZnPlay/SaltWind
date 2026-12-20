@@ -47,7 +47,6 @@ const GRIP_WEB := [
 	Vector3(39,41,46), Vector3(11,64,46), Vector3(9,52,25), Vector3(30,31,30)
 ]
 var cage: Cage
-var first_person := false
 var power_grip := false
 var stance: String
 var tier: int
@@ -56,7 +55,6 @@ var tier: int
 # Third-person gloves use the same continuous pattern with fewer rings,
 # baked into the uniform and carried by its existing shoulder bones.
 func carried(right: bool, smooth: bool) -> Array:
-	first_person = false
 	tier = 0
 	stance = "Trigger" if right else "Rail"
 	cage = Cage.new()
@@ -68,7 +66,6 @@ func carried(right: bool, smooth: bool) -> Array:
 
 
 func bake(right: bool, quality: int, material: Material) -> ArrayMesh:
-	first_person = true
 	tier = quality
 	var mesh := ArrayMesh.new()
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
@@ -120,10 +117,8 @@ func _padding() -> void:
 
 func _pattern() -> void:
 	# Keep the thenar pad behind the backstrap even as the index extends.
-	power_grip = first_person and stance in ["Trigger", "Press", "Point", "Handle"]
+	power_grip = stance in ["Trigger", "Press", "Point", "Handle"]
 	var label := "Trigger" if power_grip else stance
-	if not first_person and stance == "Trigger":
-		label = "Neutral"
 	var rows: Array = WRIST_ROWS.get(label, WRIST_ROWS.Neutral)
 	var heel: Vector4 = rows[0]
 	var prev := _palm(heel.x, heel.y, heel.z, heel.w, 20, 0)
@@ -200,7 +195,7 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 			p.x += (i - 1) * curl * 4.1
 			p.y += (i - 1) * curl * 9.0
 			lift += (1.5 - i) * curl * 0.6
-		elif stance == "Rail" and first_person:
+		elif stance == "Rail":
 			p.y += [2.3, 1.9, 0.2, -3.4][i] * curl
 			lift += (i - 1) * curl * 0.65
 		elif stance == "Brace" and i > 0:
@@ -322,16 +317,12 @@ func _section(p: Vector3, across: Vector3, edge: Vector3, r: float, tone: Color,
 	var a := across * r
 	var b := edge * r
 	var inside := tone.lerp(LINING, 0.60)
-	var x := Vector2(12.5, 0) if thumb else Vector2.ZERO
-	var y := Vector2.ZERO if thumb else Vector2(0, 11.25)
-	if first_person and thumb:
-		# Keep the longitudinal seams at the sides, clear of the web.
-		x = Vector2.ZERO
-		y = Vector2(9.0, 0)
-	return PackedInt32Array([cage.vertex(p - a + b, tone, cut + x + y),
-		cage.vertex(p - a - b, tone, cut + x - y),
-		cage.vertex(p + a - b, inside, cut - x - y),
-		cage.vertex(p + a + b, inside, cut - x + y)])
+	# Keep the longitudinal seams at the sides, clear of the thumb web.
+	var uv := Vector2(9.0, 0) if thumb else Vector2(0, 11.25)
+	return PackedInt32Array([cage.vertex(p - a + b, tone, cut + uv),
+		cage.vertex(p - a - b, tone, cut - uv),
+		cage.vertex(p + a - b, inside, cut - uv),
+		cage.vertex(p + a + b, inside, cut + uv)])
 
 
 func _thumb_curve() -> PackedVector3Array:
@@ -342,9 +333,6 @@ func _thumb_curve() -> PackedVector3Array:
 	if power_grip:
 		return PackedVector3Array([Vector3(-7,40,51), Vector3(7,44.4,47), Vector3(19,45.7,39), Vector3(27,51,28),
 			Vector3(30,52.1,15.4), Vector3(31,56,-0.6), Vector3(31,55,-15)])
-	if not first_person and stance == "Rail":
-		return PackedVector3Array([Vector3(-41,37,53), Vector3(-30,44,53), Vector3(-14,51,49),
-			Vector3(-2,59,46), Vector3(10,64,43), Vector3(20,68,39), Vector3(24,70,35)])
 	match stance:
 		"Rail":
 			return PackedVector3Array([Vector3(-43,37,51), Vector3(-35,43,47), Vector3(-26,48,43),

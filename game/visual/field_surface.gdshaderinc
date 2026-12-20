@@ -7,11 +7,18 @@ uniform sampler2D stamps : repeat_disable, filter_linear_mipmap;
 #ifdef FITTED_GLOVE
 uniform sampler2D tailoring : repeat_disable, filter_linear_mipmap;
 #endif
+#ifdef MOVING_MAGAZINE
+instance uniform vec3 magazine_shift = vec3(0.0);
+#endif
 varying vec3 world;
 varying vec3 orientation;
 varying vec4 dye;
 
 void vertex() {
+#ifdef MOVING_MAGAZINE
+	// Only the magazine and its baseplate carry a nonzero UV2 mask.
+	VERTEX += UV2.x * magazine_shift;
+#endif
 	world = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
 	orientation = MODEL_NORMAL_MATRIX * NORMAL;
 	dye = COLOR;

@@ -16,7 +16,10 @@ func bake(team: int, material: Material, quality: int) -> ArrayMesh:
 	var suit := Uniform.new(team, quality)
 	_add(suit.torso(), J.SPINE)
 	_add(suit.belt(), J.PELVIS)
-	_add(suit.upper(), J.ARMS)
+	for left: bool in [false, true]:
+		var sleeve := suit.arm(left)
+		assert(suit.arm_weights.size() == sleeve.vertices.size())
+		_add(sleeve, J.ARMS, suit.arm_weights)
 	_add(suit.head(), J.HEAD)
 	for i in 2:
 		_add(suit.leg(-1.0 if i == 0 else 1.0), J.THIGH_L + i)
@@ -36,14 +39,14 @@ func bake(team: int, material: Material, quality: int) -> ArrayMesh:
 	return importer.get_mesh()
 
 
-func _add(part: Kit, bone: int) -> void:
+func _add(part: Kit, bone: int, arm_weights := PackedFloat32Array()) -> void:
 	Occlusion.new().shade(part)
 	var start := joined.vertices.size()
 	var bind := Rig.origin(bone)
 	for i in part.vertices.size():
 		var p := part.vertices[i]
 		joined.vertices.append(p + bind)
-		_skin(bone, p, part.seams.has(i))
+		_skin(bone, p, part.seams.has(i), arm_weights[i] if bone == J.ARMS else 0.0)
 	joined.normals.append_array(part.normals)
 	joined.colors.append_array(part.colors)
 	for i in part.indices:
@@ -54,22 +57,21 @@ func _add(part: Kit, bone: int) -> void:
 		joined.labels[start + i] = part.labels[i]
 
 
-func _skin(bone: int, p: Vector3, cloth: bool) -> void:
+func _skin(bone: int, p: Vector3, cloth: bool, sleeve: float) -> void:
 	var second := bone
 	var blend := 0.0
 	match bone:
 		J.SPINE:
 			second = J.PELVIS
 			blend = 1.0 - smoothstep(0.025, 0.20, p.y)
+		J.HEAD:
+			# Only the neck extends this far below the skull. Keep its base
+			# tucked into the collar even when turning over a planted foot.
+			second = J.SPINE
+			blend = 1.0 - smoothstep(-0.205, -0.105, p.y)
 		J.ARMS:
-			# Follow the shoulder close to its pivot. Below the left elbow
-			# the supporting hand can reach the magazine independently.
-			if p.z < -0.29 or (p.x < -0.015 and p.z < -0.115):
-				second = J.SUPPORT
-				blend = smoothstep(0.126, 0.255, -p.z)
-			else:
-				second = J.SPINE
-				blend = 0.59 * smoothstep(-0.11, 0.034, p.z) * smoothstep(-0.21, 0.0, p.y)
+			second = J.SUPPORT if sleeve > 0.0 else J.SPINE
+			blend = absf(sleeve)
 		J.THIGH_L, J.THIGH_R:
 			var knee := p.y + Rig.SEGMENT
 			var side := bone - J.THIGH_L

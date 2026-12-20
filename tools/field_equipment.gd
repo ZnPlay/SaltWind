@@ -519,33 +519,91 @@ func terminal() -> Kit:
 # These share a silhouette with the view model but omit microscopic detail.
 func carried(kind: int) -> Kit:
 	var m := Kit.new()
-	var x := 0.067
+	var grip := OperatorRig.GRIP
+	var x := grip.x
+	var muzzle: Vector3 = OperatorRig.MUZZLE[kind]
 	if kind == Weapons.Kind.KNIFE:
-		m.column(Vector3(x, -0.089, -0.197), 0.13, 0.019, 0.018, GRIP, 8)
-		m.box(Vector3(x, -0.030, -0.197), Vector3(0.078, 0.011, 0.028), OXIDE)
-		m.casework(Vector3(x, 0.054, -0.197), Vector3(0.030, 0.16, 0.006), 0.002, STEEL)
+		m.column(grip, 0.126, 0.020, 0.018, GRIP, 10)
+		m.casework(grip + Vector3.UP * 0.058, Vector3(0.072, 0.010, 0.027), 0.003, OXIDE)
+		for s: float in [-1, 1]:
+			var tip := muzzle + Vector3.RIGHT * 0.016
+			var ridge := grip + Vector3(0.002, 0.200, s * 0.003)
+			var edge := grip + Vector3(-0.018 * s, 0.062, 0)
+			var back := grip + Vector3(0.018 * s, 0.062, 0)
+			var middle := grip + Vector3(0, 0.062, s * 0.004)
+			var front := edge + Vector3.UP * (0.114 if s > 0 else 0.141)
+			var spine := back + Vector3.UP * (0.141 if s > 0 else 0.114)
+			m.quad(edge, middle, ridge, front, STEEL)
+			m.quad(middle, back, spine, ridge, IRON)
+			m.triangle(front, ridge, tip, STEEL)
+			m.triangle(ridge, spine, tip, IRON)
 		return m
-	m.casework(Vector3(x, -0.085, -0.183), Vector3(0.036, 0.129, 0.043), 0.007, GRIP, Basis(Vector3.RIGHT, -0.21))
+	m.casework(grip, Vector3(0.038, 0.120, 0.043), 0.007, GRIP, Basis(Vector3.RIGHT, -0.26))
 	if kind == Weapons.Kind.PISTOL:
-		m.casework(Vector3(x, -0.036, -0.253), Vector3(0.040, 0.057, 0.203), 0.005, GRAPHITE)
-		m.box(Vector3(x, -0.007, -0.174), Vector3(0.030, 0.010, 0.015), GRIP)
+		m.casework(grip + Vector3(0, 0.053, -0.057), Vector3(0.036, 0.034, 0.187), 0.005, GRIP)
+		m.casework(Vector3(x, 0.077, -0.389), Vector3(0.039, 0.036, 0.203), 0.005, GRAPHITE)
+		m.box(OperatorRig.REAR_SIGHT, Vector3(0.030, 0.014, 0.015), OXIDE)
+		m.box(grip + Vector3(0, 0.029, -0.040), Vector3(0.014, 0.009, 0.054), OXIDE)
+		_axial(m, muzzle.y, muzzle.z + 0.008, 0.016, 0.011, OXIDE, 10, x)
+		_carried_magazine(m, kind)
 		return m
-	m.casework(Vector3(x, -0.039, -0.098), Vector3(0.044, 0.088, 0.164), 0.010, GRIP)
-	m.casework(Vector3(x, -0.025, -0.252), Vector3(0.061, 0.076, 0.225), 0.008, GRAPHITE)
-	m.casework(Vector3(x, -0.097, -0.302), Vector3(0.041, 0.146, 0.066), 0.006, OXIDE, Basis(Vector3.RIGHT, 0.142))
-	_axial(m, -0.036, -0.442, 0.252, 0.032, IRON, 10, x)
-	_axial(m, -0.036, -0.619, 0.125, 0.014, OXIDE, 10, x)
-	_axial(m, -0.036, -0.671, 0.053, 0.018, GRAPHITE, 10, x)
-	_axial(m, -0.036, -0.697, 0.003, 0.011, SEAL, 10, x)
-	m.box(Vector3(x, -0.001, -0.393), Vector3(0.024, 0.008, 0.321), OXIDE)
-	for i in 12:
-		m.box(Vector3(x, 0.005, -0.309 - i * 0.020), Vector3(0.029, 0.005, 0.010), GRAPHITE)
+
+	var sniper := kind == Weapons.Kind.SNIPER
+	var coat := DESERT if sniper else GRAPHITE
+	# The comb runs back to the shoulder. The grip and the sling end
+	# overlap it, so there is no daylight between stock and receiver.
+	m.link(Vector3(x, 0.052, -0.262), Vector3(x + 0.019, 0.042, -0.111), 0.021, 0.030, GRIP, 10)
+	m.casework(Vector3(x + 0.016, 0.044, -0.167), Vector3(0.056, 0.060, 0.131), 0.011, coat)
+	m.casework(Vector3(x + 0.022, 0.010, -0.115), Vector3(0.056, 0.124, 0.037), 0.012, GRIP)
+	m.casework(Vector3(x, 0.051, -0.377), Vector3(0.056, 0.068, 0.207), 0.009, coat)
+	m.casework(Vector3(x, 0.016, -0.422), Vector3(0.055, 0.059, 0.093), 0.008, GRAPHITE)
+	m.box(grip + Vector3(0, 0.008, -0.042), Vector3(0.016, 0.009, 0.068), GRIP)
+	var end := -0.746 if sniper else -0.687
+	var mid := (end - 0.463) * 0.5
+	var length := -end - 0.463
+	_axial(m, muzzle.y, mid, length, 0.032, coat, 12, x)
+	_axial(m, muzzle.y, (end + muzzle.z) * 0.5, end - muzzle.z, 0.013, OXIDE, 10, x)
+	_axial(m, muzzle.y, muzzle.z + 0.027, 0.054, 0.018, GRAPHITE, 10, x)
+	_axial(m, muzzle.y, muzzle.z, 0.002, 0.011, SEAL, 10, x)
+	m.box(Vector3(x, 0.080, mid), Vector3(0.024, 0.010, length), OXIDE)
+	for i in 10:
+		m.box(Vector3(x, 0.086, -0.470 - i * 0.021), Vector3(0.029, 0.005, 0.011), GRAPHITE)
 	for s: float in [-1, 1]:
-		m.box(Vector3(x + s * 0.031, -0.033, -0.452), Vector3(0.007, 0.021, 0.191), GRAPHITE)
+		m.box(Vector3(x + s * 0.030, 0.045, mid), Vector3(0.005, 0.026, length - 0.020), GRAPHITE)
 		for i in 6:
-			m.box(Vector3(x + s * 0.035, -0.032, -0.361 - i * 0.029), Vector3(0.003, 0.012, 0.020), SEAL)
-		m.box(Vector3(x + s * 0.031, 0.058, -0.226), Vector3(0.008, 0.054, 0.033), OXIDE)
-		m.box(Vector3(x + s * 0.013, 0.014, -0.518), Vector3(0.005, 0.022, 0.012), GRIP)
-	m.box(Vector3(x, 0.085, -0.226), Vector3(0.065, 0.008, 0.034), GRAPHITE)
-	m.casework(Vector3(x, 0.026, -0.226), Vector3(0.073, 0.031, 0.048), 0.004, OXIDE)
+			m.face(Vector3(x + s * 0.0328, 0.045, -0.493 - i * 0.031),
+				Vector3.FORWARD * s * 0.010, Vector3.UP * 0.006, SEAL)
+		m.box(Vector3(x + s * 0.028, 0.052, -0.385), Vector3(0.003, 0.016, 0.085), SEAL)
+	var optic := OperatorRig.OPTIC
+	if sniper:
+		optic.z -= 0.096
+		_axial(m, optic.y, optic.z, 0.272, 0.021, OXIDE, 16, x)
+		for s: float in [-1, 1]:
+			var at := optic + Vector3.BACK * s * 0.065
+			m.box(at + Vector3.DOWN * 0.026, Vector3(0.032, 0.052, 0.021), GRIP)
+			_axial(m, optic.y, at.z, 0.019, 0.026, GRAPHITE, 12, x)
+			_axial(m, optic.y, optic.z + s * 0.137, 0.060, 0.032, GRAPHITE, 16, x)
+			_axial(m, optic.y, optic.z + s * 0.167, 0.002, 0.026, SEAL, 16, x)
+		m.column(optic + Vector3.UP * 0.025, 0.027, 0.016, 0.016, GRIP, 12)
+	else:
+		for s: float in [-1, 1]:
+			m.box(optic + Vector3.RIGHT * s * 0.030, Vector3(0.008, 0.055, 0.033), OXIDE,
+				Basis(Vector3.BACK, 0.082 * s))
+			m.box(Vector3(x + s * 0.011, 0.094, -0.652), Vector3(0.004, 0.020, 0.010), GRIP)
+		m.casework(optic + Vector3.UP * 0.026, Vector3(0.061, 0.009, 0.036), 0.003, GRAPHITE)
+		m.casework(optic + Vector3.DOWN * 0.031, Vector3(0.072, 0.025, 0.045), 0.004, OXIDE)
+	_carried_magazine(m, kind)
 	return m
+
+
+# Keep the magazine vertices together at the end of the same LOD mesh.
+func _carried_magazine(m: Kit, kind: int) -> void:
+	m.magazine_start = m.vertices.size()
+	var pistol := kind == Weapons.Kind.PISTOL
+	var foot: Vector3 = OperatorRig.FLOORPLATE[kind]
+	var axis := Basis(Vector3.RIGHT, -0.26 if pistol else 0.125)
+	var length: float = [0.147, 0.088, 0.103][kind]
+	var width := 0.023 if pistol else 0.037
+	var depth := 0.032 if pistol else 0.063
+	m.casework(foot + axis.y * length * 0.5, Vector3(width, length, depth), 0.003, OXIDE, axis)
+	m.box(foot, Vector3(0.037 if pistol else 0.041, 0.011, depth + 0.006), GRAPHITE, axis)

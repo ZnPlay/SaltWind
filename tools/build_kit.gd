@@ -35,7 +35,7 @@ func _initialize() -> void:
 		var prefix: String = ["unit", "sniper", "pistol"][kind]
 		_store(prefix + "_mag", gear.magazine(kind), false)
 		_store(prefix + "_action", gear.moving_parts(kind), false)
-	for kind in [Weapons.Kind.RIFLE, Weapons.Kind.PISTOL, Weapons.Kind.KNIFE]:
+	for kind in Weapons.Kind.size():
 		_store("carried_" + str(kind), gear.carried(kind))
 	_operators()
 	quit(1 if failed else 0)
@@ -79,7 +79,11 @@ func _hands(gear: Equipment) -> void:
 
 func _store(label: String, source: Kit, lods := true) -> void:
 	Occlusion.new().shade(source)
-	var mesh := source.bake(material, lods)
+	var surface := material
+	if source.magazine_start >= 0:
+		surface = material.duplicate() as ShaderMaterial
+		surface.shader = preload("res://game/visual/carried.gdshader")
+	var mesh := source.bake(surface, lods)
 	var path := OUT + label + ".res"
 	var status := ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
 	print(

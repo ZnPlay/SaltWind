@@ -105,6 +105,7 @@ func run() -> bool:
 		check(model.body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			and model.shield_marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"Full model shadow without marker shadows side %d" % side)
+		_equipment_pose(model, side)
 		_stride(model, side, Vector3.FORWARD, Tuning.WALK_SPEED, false)
 		_stride(model, side, Vector3.FORWARD, Tuning.SPEED, false)
 		_stride(model, side, Vector3.BACK, Tuning.SPEED, false)
@@ -145,6 +146,91 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+# Inspect the final Skeleton3D poses. Comparing the input transforms alone
+# misses shearing lost during Godot's decomposition of scaled parent bones.
+func _equipment_pose(model: RunnerModel, side: int) -> void:
+	var distinct := {}
+	for kind in Weapons.Kind.size():
+		var label := "%s/%d" % [Weapons.CODES[kind], side]
+		var miss := 0.0
+		var aligned := true
+		for low: bool in [false, true]:
+			for pitch: float in [-0.26, 0.0, 0.26]:
+				model.respawn(0.0)
+				for tick in 24:
+					model.pose(0.0, low, 0.0, 0, false, pitch, 0, false, Vector3.FORWARD, kind, 0.0, true)
+				var arms := model.get_bone_global_pose(OperatorRig.Joint.ARMS)
+				var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
+				aligned = aligned and arms.is_equal_approx(model.carried.transform)
+				aligned = aligned and head.basis.get_scale().is_equal_approx(Vector3.ONE)
+				if kind != Weapons.Kind.KNIFE:
+					var sight := OperatorRig.REAR_SIGHT if kind == Weapons.Kind.PISTOL else OperatorRig.OPTIC
+					var offset := arms.inverse() * (head * OperatorRig.EYE) - sight
+					miss = maxf(miss, Vector2(offset.x, offset.y).length())
+		# The minimum radius under a 50/50 blend of two rigid rotations
+		# is cos(turn/2). Guard against pinching the elbow on a short grip.
+		var relative := model.get_bone_pose_rotation(OperatorRig.Joint.SUPPORT)
+		check(absf(relative.w) > 0.69, "Keep at least 69% of the sleeve radius " + label)
+		check(aligned, "Unscaled skull and grip locked to the weapon " + label)
+		if kind != Weapons.Kind.KNIFE:
+			check(miss < 0.005, "Aimed eye within 5 mm of the sight axis " + label)
+			var tip := model.carried.mesh.get_aabb().position.z
+			check(absf(model.hand.position.z - tip) < 0.003, "Flash at the muzzle of the rendered mesh " + label)
+			_carried_reload(model, kind, label)
+		distinct[model.carried.mesh] = true
+	check(distinct.size() == Weapons.Kind.size(), "A distinct carried mesh for each weapon side %d" % side)
+	model.respawn(0.0)
+
+
+func _carried_reload(model: RunnerModel, kind: int, label: String) -> void:
+	var arrays := model.carried.mesh.surface_get_arrays(0)
+	var mask: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var foot: Vector3 = OperatorRig.FLOORPLATE[kind]
+	var marked := 0
+	var nearest := INF
+	var valid := mask.size() == vertices.size()
+	for i in mask.size():
+		if mask[i].x > 0.5:
+			marked += 1
+			var gap := vertices[i].distance_to(foot)
+			nearest = minf(nearest, gap)
+			valid = valid and gap < 0.16
+	check(valid and nearest < 0.045 and marked < mask.size() / 2, "Only the magazine moves " + label)
+
+	var total: int = Weapons.RELOAD[kind]
+	var grip := Vector3.INF
+	var travel := 0.0
+	var locked := true
+	var thickness := 1.0
+	for elapsed in total + 1:
+		model.pose(0, false, 0, 0, false, 0, total - elapsed, false, Vector3.ZERO, kind)
+		var forearm := model.get_bone_pose(OperatorRig.Joint.SUPPORT)
+		thickness = minf(thickness, absf(forearm.basis.get_rotation_quaternion().w))
+		var t := float(elapsed) / total
+		if t <= 0.22 or t >= 0.64:
+			locked = locked and model._magazine_shift == Vector3.ZERO
+			continue
+		var shift: Vector3 = model.carried.get_instance_shader_parameter(&"magazine_shift")
+		travel = maxf(travel, -shift.y)
+		var anchor := forearm * (OperatorRig.FOREND - OperatorRig.ELBOW) - foot - shift
+		if grip == Vector3.INF:
+			grip = anchor
+		locked = locked and anchor.distance_to(grip) < 0.0001
+	check(locked and travel > 0.1 and grip.length() < 0.044, "Hand stays on the moving floorplate " + label)
+	check(thickness > 0.69, "Preserve sleeve radius through the reload " + label)
+	model.pose(0, false, 0, 0, false, 0, total / 2, false, Vector3.ZERO, kind)
+	model.pose(0, false, 0, 0, false, 0, 0, false, Vector3.ZERO, Weapons.Kind.KNIFE)
+	model.pose(0, false, 0, 0, false, 0, 0, false, Vector3.ZERO, kind)
+	check(model.carried.get_instance_shader_parameter(&"magazine_shift") == Vector3.ZERO,
+		"Reseat the magazine after switching weapons " + label)
+	model.pose(0, false, 0, 0, false, 0, total / 2, false, Vector3.ZERO, kind)
+	model.respawn(0)
+	check(model.carried.get_instance_shader_parameter(&"magazine_shift") == Vector3.ZERO,
+		"Reseat the magazine on respawn " + label)
+	model.pose(0, false, 0, 0, false, 0, 0, false, Vector3.ZERO, kind)
 
 
 func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
