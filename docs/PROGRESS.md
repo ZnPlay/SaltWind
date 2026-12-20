@@ -38,6 +38,9 @@
 - 同步錄製兩版旁觀鏡頭，確認射擊、換匣和彈量事件一致，再和第一人稱回放組為 [31.7 秒、9 段對照影片](evidence/v102/compare.mp4)。檢查 1,902 幀和音軌，另取 42 個時間點逐側比對亮度。[擷取時間和校驗碼](evidence/v102/compare.txt)
 - 用 Linux 與 Windows（Wine）編輯器各完成 288 場十人對戰，兩份 JSONL 完全相同。[比對 1.0.1](evidence/v102/match-comparison.txt)時只略去版本和來源識別碼，其他欄位全部一致。每個環境含 818 個爆破回合、565 次啟動和 206 次解除，兩組出界回復均為 0。
 - 兩版合計量測 [2,375,424 次第一人稱動作](evidence/v102/view-cost.csv)和 [72 輪九人骨架更新](evidence/v102/rig-cost.csv)。低檔步槍換彈每次多用約 0.96 微秒。九人骨架每步多用約 0.023 至 0.050 ms，時間不含繪圖和 AI。
+- 玩家包內兩支啟動器共完成 [18 輪快測](evidence/v102/launchers.csv)，核對 404 個幀間隔。另測四種 Release 執行組合，均正常退出。啟動器快測和[固定時間步](evidence/v102/clock.csv)均排除在正式效能數據之外。
+- 重拍玩家包的 [102 張固定畫面](evidence/v102/views.csv)，Vulkan 和 OpenGL 各 51 張。每張 Vulkan 圖片均和匯出前相同。加入[三檔畫質與舊版圖像對照](VISUALS.md#三檔畫質)及[新標誌](VISUALS.md#鹽晶與風)。
+- 在 [Vulkan](evidence/v102/office-mobile.txt) 與 [OpenGL](evidence/v102/office-gl_compatibility.txt) 各跑 45 秒低檔自動調整。兩次都從 75% 經過 67.5% 降至 60%，HUD 尺寸不變。畫質切換、放大與縮小視窗、改為手動 85% 皆通過。
 
 ## 版本 1.0.1
 
