@@ -98,6 +98,7 @@ def add(archive, source, name=None):
 
 def add_notices(archive):
     add(archive, "README.md")
+    add(archive, "assets/ui/icon.svg")
     add(archive, "tools/check_frames.py", "check_frames.py")
     for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
         add(archive, f"docs/evidence/v101/mobile-high-{screenshot}.jpg")

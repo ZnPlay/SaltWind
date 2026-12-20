@@ -1,13 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Saltwind · 鹽風</title>
   <defs>
-    <linearGradient id="slate" x2=".2" y2="1">
-      <stop stop-color="#253039"/>
-      <stop offset="1" stop-color="#101419"/>
+    <linearGradient id="sky" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#213d47"/>
+      <stop offset="1" stop-color="#0e1824"/>
+    </linearGradient>
+    <linearGradient id="gust" x1="0" y1="1" x2=".75" y2="0">
+      <stop stop-color="#f38a28"/>
+      <stop offset="1" stop-color="#ffd16b"/>
     </linearGradient>
   </defs>
-  <rect x="22" y="22" width="468" height="468" rx="103" fill="url(#slate)"/>
-  <g transform="translate(85 122) scale(4)">
-    <path fill="#f2f3ed" d="M8 17L41 0h47L55 17z"/>
-    <path fill="#f0b14b" d="M4 42L37 25h47L51 42zM0 67l33-17h29L29 67z"/>
+  <rect x="15" y="15" width="482" height="482" rx="108" fill="url(#sky)"/>
+  <g transform="translate(6 9)">
+    <!-- Cubic halite and the two grains carried off the corner. -->
+    <path fill="#afdad0" d="M123 177l116-67 10 127-10 21c-42 6-85 15-116 32z"/>
+    <path fill="#508195" d="M239 244l116-67v60c-29 11-71 15-116 21z"/>
+    <path fill="#fff9ea" d="M123 177l116-67 116 67-116 67z"/>
+    <path fill="#afdad0" d="M340 109l28-16 28 16v32l-28 16-28-16zM404 73l14-8 14 8v16l-14 8-14-8z"/>
+    <path fill="#508195" d="M368 125l28-16v32l-28 16zM418 81l14-8v16l-14 8z"/>
+    <path fill="#fff9ea" d="M340 109l28-16 28 16-28 16zM404 73l14-8 14 8-14 8z"/>
+    <!-- The long leading edge and a shorter trailing eddy. -->
+    <path fill="url(#gust)" d="M52 404C122 249 307 295 384 231c25-21 12-50-16-58 91-1 108 81 26 113C296 324 140 301 52 404z"/>
+    <path fill="#f5a834" d="M83 419C181 313 334 372 430 289 361 398 208 344 83 419z"/>
+    <path fill="#afdad0" d="M186 392q23-6 53-9v40z"/>
+    <path fill="#508195" d="M239 383q44-5 92-13l-92 53z"/>
   </g>
 </svg>

@@ -1,7 +1,7 @@
 class_name MenuGlyph
 extends Control
 
-enum Kind { START, OPTIONS, EXIT, LOCATION, WIND, CT, T }
+enum Kind { START, OPTIONS, EXIT, LOCATION, CT, T }
 var glyph: Kind
 var tint: Color
 
@@ -37,13 +37,6 @@ func _draw() -> void:
 			draw_arc(Vector2(16, 12), 10, deg_to_rad(143), deg_to_rad(397), 30, tint, 2.2, true)
 			draw_polyline(PackedVector2Array([Vector2(8, 18), Vector2(16, 30), Vector2(24, 18)]), tint, 2.2, true)
 			draw_circle(Vector2(16, 12), 3.5, tint)
-		Kind.WIND:
-			draw_set_transform(Vector2(0, size.y * 0.12), 0, size / 88.0)
-			for i in 3:
-				var start := Vector2(8 - i * 4, 17 + 25 * i)
-				var end := start + Vector2(29 if i == 2 else 47, 0)
-				var skew := Vector2(33, -17)
-				draw_colored_polygon(PackedVector2Array([start, start + skew, end + skew, end]), tint)
 		Kind.CT:
 			draw_colored_polygon(PackedVector2Array([Vector2(16, 1), Vector2(29, 6), Vector2(26, 22),
 				Vector2(16, 31), Vector2(6, 22), Vector2(3, 6)]), tint)

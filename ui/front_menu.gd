@@ -54,8 +54,13 @@ func _fade(direction: Vector2, first: Color, last: Color, extent: float) -> void
 func show_home() -> void:
 	SwUI.clear(page)
 	setting_up = false
-	MenuGlyph.add(page, MenuGlyph.Kind.WIND, 80, 139, 66, SwUI.GOLD)
-	SwUI.text(page, "鹽風", 159, 118, 210, 98, 67, SwUI.PAPER, SwUI.TITLE)
+	var logo := TextureRect.new()
+	logo.texture = preload("res://assets/ui/icon.svg")
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SwUI.place(page, logo, 76, 128, 80, 80)
+	SwUI.text(page, "鹽風", 166, 118, 210, 98, 67, SwUI.PAPER, SwUI.TITLE)
 	SwUI.text(page, "SALTWIND", 74, 192, 500, 148, 116, SwUI.PAPER, SwUI.NUM)
 	SwUI.box(page, 80, 349, 61, 4, SwUI.GOLD)
 	var begin := SwUI.button(page, "開始對戰", 79, 410, 298, 66, show_setup, true, 24)

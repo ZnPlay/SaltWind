@@ -1,4 +1,8 @@
+<img src="assets/ui/icon.svg" width="94" height="94" align="right" alt="兩道金色風線捲起白色鹽晶">
+
 # 鹽風　Saltwind
+
+《鹽風》是一款與 AI 共同開發的單機第一人稱射擊遊戲。
 
 **1.0.1　｜　Windows 與 macOS　｜　繁體中文　｜　單機離線 5 對 5**
 
