@@ -101,7 +101,7 @@ def add_notices(archive):
     add(archive, "assets/ui/icon.svg")
     add(archive, "tools/check_frames.py", "check_frames.py")
     for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
-        add(archive, f"docs/evidence/v101/mobile-high-{screenshot}.jpg")
+        add(archive, f"docs/evidence/v102/mobile-high-{screenshot}.jpg")
     add(archive, "assets/SOURCES.csv")
     for file in sorted(Path("assets/licenses").glob("*.txt")):
         add(archive, file)
@@ -151,6 +151,7 @@ def check_pack(content, platform):
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
                 "game/visual/operator_rig.gdc", "game/visual/office_scale.gdc",
+                "game/visual/carried.gdshader", "game/visual/runner_model.gdc",
                 "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
     for folder in ("assets/audio", "assets/materials", "assets/kit", "game/maps/baked", "assets/licenses"):
         required.update(f.as_posix() for f in Path(folder).glob("*") if f.suffix in (".res", ".txt", ".scn"))

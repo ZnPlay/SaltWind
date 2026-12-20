@@ -212,7 +212,7 @@ Bot 每個物理步仍更新步態、身體位置和槍口。當一個畫面涵�
 4. 到 [user://](../README.md#畫質與啟動問題) 的 `reports/sw-日期-時間-程序編號/`，依 `low`、`medium` 和 `high` 分開檢查。每輪各有一對 CSV 和 JSON。請保留所有輪次。若視窗受到作業系統限制，報表中的像素與規格不符，應另列為診斷。
 5. 在正式量測之外，試玩多人交火、從背後快速轉身、換彈、狙擊開鏡、坡道、爆破裝置、暫停與切換全螢幕。記錄滑鼠回應、瞬間停頓、長時間發熱降頻、音效及畫面穩定性。
 
-與 [v1.0.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.0.0) 比較時，請使用相同硬體、電源設定、API 與解析度。兩個版本分別使用各自 ZIP 內的檢查器。
+與 [v1.0.0](https://github.com/ZnPlay/SaltWind/tree/dcb571968edc333b2b5790210320114b5f6bc4cd) 比較時，請使用相同硬體、電源設定、API 與解析度。兩個版本分別使用各自 ZIP 內的檢查器。
 
 ### Windows PowerShell
 

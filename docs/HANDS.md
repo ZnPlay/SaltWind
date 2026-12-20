@@ -1,6 +1,6 @@
 # 1.0.1　第一人稱手部
 
-[下載與操作](../README.md) · [1.0.0 效能版](https://github.com/ZnPlay/SaltWind/releases/tag/v1.0.0) · [實測紀錄](QA.md) · [進度](PROGRESS.md)
+[下載與操作](../README.md) · [1.0.0 效能版](https://github.com/ZnPlay/SaltWind/tree/dcb571968edc333b2b5790210320114b5f6bc4cd) · [實測紀錄](V101-QA.md) · [進度](PROGRESS.md)
 
 這版重新調整手掌、手指、手腕和袖口的相對位置。步槍和狙擊槍有各自的托持角度，手槍採雙手握姿。換彈時可以觀察支撐手何時離開護木、接住彈匣、拉柄及回到握點。操作裝置時則由右手食指按鍵。
 
@@ -99,4 +99,4 @@ python3 tools/verify.py test
 
 `gloves` 會在記憶體裡用專案產生器重建手套，比對專案內網格的控制姿勢、索引、手腕環、指腹、槍栓握點和混合摺線。若要另存重建結果，使用獨立副本執行 `godot --headless --path . --script res://tools/build_kit.gd -- --hands`，會同時重寫裝置、縫線貼圖和袖子等資源。
 
-完整回歸與打包請見[重跑檢查](QA.md#重跑檢查)。兩版各有自己的 `check_frames.py`，同機比較時請分開儲存結果並使用對應版本的檢查器。
+完整回歸與打包請見[重跑檢查](V101-QA.md#重跑檢查)。兩版各有自己的 `check_frames.py`，同機比較時請分開儲存結果並使用對應版本的檢查器。

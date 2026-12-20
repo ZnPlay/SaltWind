@@ -16,7 +16,7 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.0.1", engine="4.8-stable (official)", map="whitewell_v2", seed=42001,
+            game="1.0.2", engine="4.8-stable (official)", map="whitewell_v2", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
@@ -52,7 +52,8 @@ class FrameChecks(unittest.TestCase):
             ("gpu", "llvmpipe"), ("gpu", "Microsoft Basic Render Driver"), ("gpu", "Iris Plus"),
             ("cpu", "CPU"), ("ram_bytes", 8 * 2**30), ("os_version", "10.0.19043"),
             ("wine_environment", True), ("device_type", 4), ("auto_scale", True),
-            ("game", "0.10.0"), ("game", "1.0.0"), ("power", "battery"), ("scale", 0.5), ("recoveries", 1),
+            ("game", "0.10.0"), ("game", "1.0.0"), ("game", "1.0.1"),
+            ("power", "battery"), ("scale", 0.5), ("recoveries", 1),
             ("screen_aa", 1), ("occlusion", False), ("seed", 123), ("backend", "opengl3"),
         ):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):

@@ -9,7 +9,8 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
+TIMED_RELEASES = ("1.0.0", "1.0.1", VERSION)
 
 
 # The numeric targets describe an intended configuration. A software renderer
@@ -48,7 +49,7 @@ def verify(path):
                 f"Unexpected waypoint {index + 1}")
         previous = visit["tick"]
 
-    if report["game"] in ("1.0.0", VERSION):
+    if report["game"] in TIMED_RELEASES:
         require(report["clock_varies"], "Constant engine step, check --fixed-fps")
         start = report["sample_start_tick"]
         require(0 <= start < report["tick"] and report["pulses"] > report["sample_start_pulses"] >= 0,
@@ -86,7 +87,7 @@ def verify_intervals(path, report):
         "max_ms": intervals[-1] / 1000,
         "over_50_ms": sum(t > 50_000 for t in intervals),
     }
-    if report["game"] in ("1.0.0", VERSION):
+    if report["game"] in TIMED_RELEASES:
         values["simulation_hz"] = (report["tick"] - report["sample_start_tick"]) * 1e6 / elapsed
     for field, actual in values.items():
         require(math.isclose(actual, report[field], rel_tol=0, abs_tol=1e-6),
