@@ -1,0 +1,31 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS R08 Ready frozen for 600 steps
+PASS Focus loss clears held actions
+PASS Resume without catching up
+PASS Unscaled mouse delta
+PASS Pitch clamp
+PASS Ready to Playing
+PASS Pause stops play clock
+PASS No stale fire or movement
+PASS Diagonal normalized
+PASS Jump and land
+PASS Walk speed
+PASS Crouch 2 m/s under canopy
+PASS Cannot stand under low ceiling
+PASS Stands on reaching clearance
+PASS Wall collision
+PASS World occludes target
+PASS Ally blocks without damage
+PASS Hit 1 HP 75
+PASS Hit 2 HP 50
+PASS Hit 3 HP 25
+PASS Hit 4 HP 0
+PASS Rifle interval of eight ticks
+PASS Immediate elimination
+PASS Reload incomplete at 113 ticks
+PASS Transfer at 114 ticks
+PASS Trigger with empty magazine reloads
+PASS Reset with T
+PASS Exit to home
+SUMMARY {"cases":28,"elapsed_ms":1078,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.2","last":"Exit to home","map":"whitewell_v2","result":"ok","seed":42001,"suite":"controller"}

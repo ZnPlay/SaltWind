@@ -1,0 +1,173 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Support/0 shared pattern
+PASS Support/0 baked poses and wrist ring
+PASS Support/0 additional geometry
+PASS Support/0 watertight with no seams
+PASS Support/0 rest normals
+PASS Support/0 Magazine
+PASS Support/0 Brace
+PASS Support/0 Relax
+PASS Support/0 Device
+PASS Support/0 device thumb clears the palm
+PASS Primary/0 shared pattern
+PASS Primary/0 baked poses and wrist ring
+PASS Primary/0 additional geometry
+PASS Primary/0 watertight with no seams
+PASS Primary/0 rest normals
+PASS Primary/0 Press
+PASS Primary/0 Handle
+PASS Primary/0 Cycle
+PASS Primary/0 Point
+PASS AR-30/0 firing hand on grip
+PASS AR-30/0 five pads on fore-end
+PASS AR-30/0 index and thumb on moving magazine
+PASS AR-30/0 grip retained while changing magazine
+PASS AR-30/0 two fingers pull the charging tab
+PASS SR-5/0 firing hand on grip
+PASS SR-5/0 five pads on fore-end
+PASS SR-5/0 index and thumb on moving magazine
+PASS SR-5/0 grip retained while changing magazine
+PASS SR-5/0 three pads around the bolt knob
+PASS P-12/0 firing hand on grip
+PASS P-12/0 index and thumb on moving magazine
+PASS P-12/0 grip retained while changing magazine
+PASS P-12/0 overhand pinch on slide
+PASS P-12/0 fingertips outside the slide core
+PASS K-1/0 firing hand on grip
+PASS Terminal pinch on tier 0
+PASS Actual index pad on tier 0
+PASS Nine aligned key presses on tier 0
+PASS Index lifts independently of the wrist on tier 0
+PASS Release does not delay a shot on tier 0
+PASS Full scope skips hidden hand poses on tier 0
+PASS Lowered scope resumes the current bolt pose on tier 0
+PASS Thumb opens around the bolt without folding on tier 0
+PASS Bolt stays inside the grip on tier 0
+PASS Both elbows stay below the wrists during slash on tier 0
+RACK tier=0 nearest_mm=66.3886303901672 width=0.2232662816532
+PASS Support hand clears the near plane while racking 0
+PASS AR-30/0 separate hands during grip and reload
+PASS SR-5/0 separate hands during grip and reload
+PASS P-12/0 separate hands during grip and reload
+PASS AR-30/0 attached wrists and magazine, valid weights
+PASS AR-30/0 interruption restores the magazine and grip
+PASS SR-5/0 attached wrists and magazine, valid weights
+PASS SR-5/0 interruption restores the magazine and grip
+PASS P-12/0 attached wrists and magazine, valid weights
+PASS P-12/0 interruption restores the magazine and grip
+PASS Support/1 shared pattern
+PASS Support/1 baked poses and wrist ring
+PASS Support/1 additional geometry
+PASS Support/1 watertight with no seams
+PASS Support/1 rest normals
+PASS Support/1 Magazine
+PASS Support/1 Brace
+PASS Support/1 Relax
+PASS Support/1 Device
+PASS Support/1 device thumb clears the palm
+PASS Primary/1 shared pattern
+PASS Primary/1 baked poses and wrist ring
+PASS Primary/1 additional geometry
+PASS Primary/1 watertight with no seams
+PASS Primary/1 rest normals
+PASS Primary/1 Press
+PASS Primary/1 Handle
+PASS Primary/1 Cycle
+PASS Primary/1 Point
+PASS AR-30/1 firing hand on grip
+PASS AR-30/1 five pads on fore-end
+PASS AR-30/1 index and thumb on moving magazine
+PASS AR-30/1 grip retained while changing magazine
+PASS AR-30/1 two fingers pull the charging tab
+PASS SR-5/1 firing hand on grip
+PASS SR-5/1 five pads on fore-end
+PASS SR-5/1 index and thumb on moving magazine
+PASS SR-5/1 grip retained while changing magazine
+PASS SR-5/1 three pads around the bolt knob
+PASS P-12/1 firing hand on grip
+PASS P-12/1 index and thumb on moving magazine
+PASS P-12/1 grip retained while changing magazine
+PASS P-12/1 overhand pinch on slide
+PASS P-12/1 fingertips outside the slide core
+PASS K-1/1 firing hand on grip
+PASS Terminal pinch on tier 1
+PASS Actual index pad on tier 1
+PASS Nine aligned key presses on tier 1
+PASS Index lifts independently of the wrist on tier 1
+PASS Release does not delay a shot on tier 1
+PASS Full scope skips hidden hand poses on tier 1
+PASS Lowered scope resumes the current bolt pose on tier 1
+PASS Thumb opens around the bolt without folding on tier 1
+PASS Bolt stays inside the grip on tier 1
+PASS Both elbows stay below the wrists during slash on tier 1
+RACK tier=1 nearest_mm=65.2611713409424 width=0.22038129065186
+PASS Support hand clears the near plane while racking 1
+PASS AR-30/1 separate hands during grip and reload
+PASS SR-5/1 separate hands during grip and reload
+PASS P-12/1 separate hands during grip and reload
+PASS AR-30/1 attached wrists and magazine, valid weights
+PASS AR-30/1 interruption restores the magazine and grip
+PASS SR-5/1 attached wrists and magazine, valid weights
+PASS SR-5/1 interruption restores the magazine and grip
+PASS P-12/1 attached wrists and magazine, valid weights
+PASS P-12/1 interruption restores the magazine and grip
+PASS Support/2 shared pattern
+PASS Support/2 baked poses and wrist ring
+PASS Support/2 additional geometry
+PASS Support/2 watertight with no seams
+PASS Support/2 rest normals
+PASS Support/2 Magazine
+PASS Support/2 Brace
+PASS Support/2 Relax
+PASS Support/2 Device
+PASS Support/2 device thumb clears the palm
+PASS Primary/2 shared pattern
+PASS Primary/2 baked poses and wrist ring
+PASS Primary/2 additional geometry
+PASS Primary/2 watertight with no seams
+PASS Primary/2 rest normals
+PASS Primary/2 Press
+PASS Primary/2 Handle
+PASS Primary/2 Cycle
+PASS Primary/2 Point
+PASS AR-30/2 firing hand on grip
+PASS AR-30/2 five pads on fore-end
+PASS AR-30/2 index and thumb on moving magazine
+PASS AR-30/2 grip retained while changing magazine
+PASS AR-30/2 two fingers pull the charging tab
+PASS SR-5/2 firing hand on grip
+PASS SR-5/2 five pads on fore-end
+PASS SR-5/2 index and thumb on moving magazine
+PASS SR-5/2 grip retained while changing magazine
+PASS SR-5/2 three pads around the bolt knob
+PASS P-12/2 firing hand on grip
+PASS P-12/2 index and thumb on moving magazine
+PASS P-12/2 grip retained while changing magazine
+PASS P-12/2 overhand pinch on slide
+PASS P-12/2 fingertips outside the slide core
+PASS K-1/2 firing hand on grip
+PASS Terminal pinch on tier 2
+PASS Actual index pad on tier 2
+PASS Nine aligned key presses on tier 2
+PASS Index lifts independently of the wrist on tier 2
+PASS Release does not delay a shot on tier 2
+PASS Full scope skips hidden hand poses on tier 2
+PASS Lowered scope resumes the current bolt pose on tier 2
+PASS Thumb opens around the bolt without folding on tier 2
+PASS Bolt stays inside the grip on tier 2
+PASS Both elbows stay below the wrists during slash on tier 2
+RACK tier=2 nearest_mm=65.2611713409424 width=0.22029392514378
+PASS Support hand clears the near plane while racking 2
+PASS AR-30/2 separate hands during grip and reload
+PASS SR-5/2 separate hands during grip and reload
+PASS P-12/2 separate hands during grip and reload
+PASS AR-30/2 attached wrists and magazine, valid weights
+PASS AR-30/2 interruption restores the magazine and grip
+PASS SR-5/2 attached wrists and magazine, valid weights
+PASS SR-5/2 interruption restores the magazine and grip
+PASS P-12/2 attached wrists and magazine, valid weights
+PASS P-12/2 interruption restores the magazine and grip
+PASS Scope hides the mesh without freezing recoil
+PASS Exit the scope at the current bolt and hand positions
+SUMMARY {"cases":167,"elapsed_ms":4905,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.2","last":"Exit the scope at the current bolt and hand positions","map":"whitewell_v2","result":"ok","seed":42001,"suite":"gloves"}

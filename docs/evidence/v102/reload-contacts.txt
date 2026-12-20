@@ -1,0 +1,15 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+tier=0 weapon=AR-30 empty=false overlap=[]
+tier=0 weapon=SR-5 empty=false overlap=[]
+tier=0 weapon=P-12 empty=false overlap=[]
+tier=0 weapon=P-12 empty=true overlap=[]
+tier=1 weapon=AR-30 empty=false overlap=[]
+tier=1 weapon=SR-5 empty=false overlap=[]
+tier=1 weapon=P-12 empty=false overlap=[]
+tier=1 weapon=P-12 empty=true overlap=[]
+tier=2 weapon=AR-30 empty=false overlap=[]
+tier=2 weapon=SR-5 empty=false overlap=[]
+tier=2 weapon=P-12 empty=false overlap=[]
+tier=2 weapon=P-12 empty=true overlap=[]
+RELOAD SAMPLES 1314 OVERLAPS 0
