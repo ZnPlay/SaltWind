@@ -41,6 +41,7 @@
 - 玩家包內兩支啟動器共完成 [18 輪快測](evidence/v102/launchers.csv)，核對 404 個幀間隔。另測四種 Release 執行組合，均正常退出。啟動器快測和[固定時間步](evidence/v102/clock.csv)均排除在正式效能數據之外。
 - 重拍玩家包的 [102 張固定畫面](evidence/v102/views.csv)，Vulkan 和 OpenGL 各 51 張。每張 Vulkan 圖片均和匯出前相同。加入[三檔畫質與舊版圖像對照](VISUALS.md#三檔畫質)及[新標誌](VISUALS.md#鹽晶與風)。
 - 在 [Vulkan](evidence/v102/office-mobile.txt) 與 [OpenGL](evidence/v102/office-gl_compatibility.txt) 各跑 45 秒低檔自動調整。兩次都從 75% 經過 67.5% 降至 60%，HUD 尺寸不變。畫質切換、放大與縮小視窗、改為手動 85% 皆通過。
+- 封鎖對外連線，從桌面把鍵鼠事件送入正式遊戲。Windows／Wine 與載入 Mac PCK 的 Linux Release 範本各完成死鬥及爆破，四場均結算、再戰十人、回首頁與正常退出。另測狙擊槍射擊、裝填和切槍。五次皆確認失焦暫停與繼續。[離線操作記錄](evidence/v102/input/players.csv)
 
 ## 版本 1.0.1
 

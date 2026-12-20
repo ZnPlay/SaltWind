@@ -1,0 +1,43 @@
+4.1 01_menu
+5.4 02_setup confirmed
+10.6 02_team
+14.5 primary 0
+14.5 match 0 0 1 True 0 1.0
+14.6 03_loading
+14.8 03_ready
+20.0 03_play confirmed
+21.5 03_cover confirmed
+22.7 04_ads confirmed
+23.6 04_return confirmed
+23.7 primary_full
+24.5 primary_shot confirmed
+24.5 primary rounds after burst 26
+24.8 reload confirmed
+24.8 charging with 26
+26.9 reloaded confirmed
+27.5 pistol confirmed
+28.2 pistol_single confirmed
+28.5 pistol_reload confirmed
+29.2 knife confirmed
+29.6 swing
+30.5 reselect_pistol confirmed
+31.2 reselect_primary confirmed
+31.2 verified ammo, reload, interruption, wheel and slots
+32.7 07_tab confirmed
+35.6 focusout confirmed
+38.3 08_pause confirmed
+38.3 pause loss of focus
+48.7 09_pause_10
+51.1 10_resume confirmed
+51.1 round 1 start
+110.5 playing 1 59 s 548896 KiB
+169.7 playing 1 118 s 549180 KiB
+209.8 result-01
+209.8 finished {'match': 1, 'elapsed_s': 158.8, 'in_match_s': 158.8, 'rss_kib': 557280}
+211.4 replay-01
+212.4 ten-01 confirmed
+212.5 sustained complete 1 matches 158.8 seconds
+213.2 pause_exit confirmed
+214.6 14_home confirmed
+215.9 exit 0
+215.9 Checked offline socket denials and software renderer. No game errors.

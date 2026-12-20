@@ -1,0 +1,35 @@
+5.9 01_menu
+7.3 02_setup confirmed
+12.6 02_team
+16.5 primary 1
+16.5 match 0 1 1 True 0 1.0
+16.6 03_loading
+16.9 03_ready
+22.1 03_play confirmed
+23.6 03_cover confirmed
+24.8 04_ads confirmed
+25.6 04_return confirmed
+25.8 primary_full
+26.2 primary_shot confirmed
+26.2 primary rounds after burst 4
+26.6 reload confirmed
+26.6 charging with 4
+28.9 reloaded confirmed
+29.5 pistol confirmed
+30.3 pistol_single confirmed
+30.6 pistol_reload confirmed
+31.3 knife confirmed
+31.6 swing
+32.2 reselect_pistol confirmed
+33.2 reselect_primary confirmed
+33.2 verified ammo, reload, interruption, wheel and slots
+34.7 07_tab confirmed
+37.6 focusout confirmed
+40.3 08_pause confirmed
+40.3 pause loss of focus
+50.7 09_pause_10
+52.9 10_resume confirmed
+53.7 pause_exit confirmed
+55.1 11_home confirmed
+56.3 exit 0
+56.3 Checked offline socket denials and software renderer. No game errors.
