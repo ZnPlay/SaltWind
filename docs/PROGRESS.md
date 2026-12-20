@@ -42,6 +42,9 @@
 - 重拍玩家包的 [102 張固定畫面](evidence/v102/views.csv)，Vulkan 和 OpenGL 各 51 張。每張 Vulkan 圖片均和匯出前相同。加入[三檔畫質與舊版圖像對照](VISUALS.md#三檔畫質)及[新標誌](VISUALS.md#鹽晶與風)。
 - 在 [Vulkan](evidence/v102/office-mobile.txt) 與 [OpenGL](evidence/v102/office-gl_compatibility.txt) 各跑 45 秒低檔自動調整。兩次都從 75% 經過 67.5% 降至 60%，HUD 尺寸不變。畫質切換、放大與縮小視窗、改為手動 85% 皆通過。
 - 封鎖對外連線，從桌面把鍵鼠事件送入正式遊戲。Windows／Wine 與載入 Mac PCK 的 Linux Release 範本各完成死鬥及爆破，四場均結算、再戰十人、回首頁與正常退出。另測狙擊槍射擊、裝填和切槍。五次皆確認失焦暫停與繼續。[離線操作記錄](evidence/v102/input/players.csv)
+- Windows／Wine 在低檔自動、Vulkan、死鬥的連續離線測試中累計場內 1,969.1 秒。11 場都看到結算和下一場十人計分板，最後正常退出。
+- Linux Release 範本載入 Mac 包的 PCK，低檔自動、OpenGL、爆破累計場內 1,969.9 秒。6 場均結算並完成再戰檢查。兩組連續測試皆無崩潰或停滯，保留[Windows／Wine 的 11 場](evidence/v102/input/soak-wv.json)及 [Linux 的 6 場](evidence/v102/input/soak-lg.json)時間與 RSS。
+- 兩個編輯器、兩種 renderer 和兩版 PCK，交替執行 [24 輪低檔自動死鬥](evidence/v102/live-auto.csv)。[20,973 個幀間隔](evidence/v102/live-auto.jsonl)和 48 次解析度切換都已核對。三輪中位數在兩組 Vulkan 路徑下降，OpenGL 則略有上升。為釐清波動，保留全數原始紀錄，另以固定比例比較。
 
 ## 版本 1.0.1
 

@@ -1,0 +1,105 @@
+7.4 01_menu
+8.9 02_setup confirmed
+14.1 02_team
+18.0 primary 0
+18.0 match 0 0 1 True 0 1.0
+18.2 03_loading
+18.5 03_ready
+23.7 03_play confirmed
+24.9 04_ads confirmed
+25.8 04_return confirmed
+28.1 05_running
+28.9 06_charge
+30.5 07_tab confirmed
+33.4 focusout confirmed
+36.3 08_pause confirmed
+36.3 pause loss of focus
+46.9 09_pause_10
+49.3 10_resume confirmed
+49.3 round 1 start
+107.5 playing 1 58 s 919180 KiB
+167.1 playing 1 117 s 918512 KiB
+212.4 result-01
+212.4 finished {'match': 1, 'elapsed_s': 163.1, 'in_match_s': 163.1, 'rss_kib': 924892}
+213.9 replay-01
+214.9 ten-01 confirmed
+220.3 round 2 start
+279.1 playing 2 58 s 977784 KiB
+337.2 playing 2 116 s 976448 KiB
+395.3 playing 2 175 s 976440 KiB
+410.3 result-02
+410.3 finished {'match': 2, 'elapsed_s': 361.0, 'in_match_s': 353.1, 'rss_kib': 974332}
+413.5 replay-02
+414.3 ten-02 confirmed
+419.6 round 3 start
+479.4 playing 3 59 s 990424 KiB
+538.5 playing 3 118 s 986840 KiB
+596.1 result-03
+596.1 finished {'match': 3, 'elapsed_s': 546.8, 'in_match_s': 529.6, 'rss_kib': 986392}
+598.0 replay-03
+598.9 ten-03 confirmed
+604.2 round 4 start
+662.4 playing 4 58 s 990224 KiB
+721.0 playing 4 116 s 987572 KiB
+779.2 playing 4 174 s 985636 KiB
+792.3 result-04
+792.3 finished {'match': 4, 'elapsed_s': 743.0, 'in_match_s': 717.7, 'rss_kib': 986168}
+794.1 replay-04
+795.1 ten-04 confirmed
+800.4 round 5 start
+858.6 playing 5 58 s 990320 KiB
+917.9 playing 5 117 s 987384 KiB
+974.2 result-05
+974.2 finished {'match': 5, 'elapsed_s': 924.9, 'in_match_s': 891.5, 'rss_kib': 986400}
+976.1 replay-05
+977.2 ten-05 confirmed
+982.5 round 6 start
+1040.8 playing 6 58 s 984192 KiB
+1098.9 playing 6 116 s 982124 KiB
+1154.2 result-06
+1154.2 finished {'match': 6, 'elapsed_s': 1104.9, 'in_match_s': 1063.2, 'rss_kib': 979540}
+1156.1 replay-06
+1157.1 ten-06 confirmed
+1162.4 round 7 start
+1221.8 playing 7 59 s 980960 KiB
+1281.4 playing 7 119 s 978968 KiB
+1340.9 result-07
+1340.9 finished {'match': 7, 'elapsed_s': 1291.6, 'in_match_s': 1241.8, 'rss_kib': 969464}
+1342.7 replay-07
+1343.8 ten-07 confirmed
+1349.1 round 8 start
+1407.1 playing 8 58 s 976624 KiB
+1465.5 playing 8 116 s 974644 KiB
+1516.8 result-08
+1516.8 finished {'match': 8, 'elapsed_s': 1467.5, 'in_match_s': 1409.5, 'rss_kib': 972536}
+1518.6 replay-08
+1519.5 ten-08 confirmed
+1524.9 round 9 start
+1584.5 playing 9 59 s 978116 KiB
+1643.9 playing 9 119 s 977312 KiB
+1703.0 playing 9 178 s 974660 KiB
+1706.9 result-09
+1706.9 finished {'match': 9, 'elapsed_s': 1657.6, 'in_match_s': 1591.5, 'rss_kib': 974660}
+1708.7 replay-09
+1709.6 ten-09 confirmed
+1714.9 round 10 start
+1773.0 playing 10 58 s 975928 KiB
+1831.5 playing 10 116 s 975008 KiB
+1889.6 playing 10 174 s 972008 KiB
+1891.9 result-10
+1891.9 finished {'match': 10, 'elapsed_s': 1842.6, 'in_match_s': 1768.4, 'rss_kib': 973984}
+1893.7 replay-10
+1894.6 ten-10 confirmed
+1899.9 round 11 start
+1959.3 playing 11 59 s 975224 KiB
+2018.7 playing 11 118 s 977576 KiB
+2077.0 playing 11 177 s 975652 KiB
+2100.6 result-11
+2100.6 finished {'match': 11, 'elapsed_s': 2051.3, 'in_match_s': 1969.1, 'rss_kib': 973724}
+2102.4 replay-11
+2103.3 ten-11 confirmed
+2103.4 sustained complete 11 matches 2051.3 seconds
+2104.1 pause_exit confirmed
+2105.5 14_home confirmed
+2106.9 exit 0
+2106.9 Checked offline socket denials and software renderer. No game errors.

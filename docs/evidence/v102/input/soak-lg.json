@@ -1,0 +1,38 @@
+[
+  {
+    "match": 1,
+    "elapsed_s": 310.5,
+    "in_match_s": 310.5,
+    "rss_kib": 465620
+  },
+  {
+    "match": 2,
+    "elapsed_s": 721.4,
+    "in_match_s": 713.6,
+    "rss_kib": 466444
+  },
+  {
+    "match": 3,
+    "elapsed_s": 1061.9,
+    "in_match_s": 1045.5,
+    "rss_kib": 462872
+  },
+  {
+    "match": 4,
+    "elapsed_s": 1358.8,
+    "in_match_s": 1334.6,
+    "rss_kib": 463808
+  },
+  {
+    "match": 5,
+    "elapsed_s": 1640.4,
+    "in_match_s": 1608.3,
+    "rss_kib": 461372
+  },
+  {
+    "match": 6,
+    "elapsed_s": 2010.3,
+    "in_match_s": 1969.9,
+    "rss_kib": 452752
+  }
+]
