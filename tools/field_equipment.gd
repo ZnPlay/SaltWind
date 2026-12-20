@@ -11,7 +11,7 @@ const SEAL := Color(0.078, 0.083, 0.094, Kit.LEATHER)
 const GOLD := Color(0.808, 0.539, 0.169, Kit.ENAMEL)
 const LED := Color(0.672, 0.880, 0.928, Kit.LIGHT)
 const KEY := Color(0.484, 0.434, 0.351, Kit.LEATHER)
-const HIDE := Color(0.280, 0.267, 0.236, Kit.LEATHER)
+const HIDE := Color(0.248, 0.224, 0.184, Kit.LEATHER)
 const PALM := Color(0.219, 0.217, 0.203, Kit.LEATHER)
 const PLATE := Rect2(10, 10, 1004, 184)
 const BARCODE := Rect2(6, 213, 500, 142)
@@ -32,15 +32,64 @@ func _axial(m: Kit, height: float, z: float, length: float, radius: float, finis
 	m.column(Vector3(x, height, z), length, radius, radius, finish, edges, Basis(Vector3.RIGHT, PI * 0.5))
 
 
+# A common swell under the three curled fingers, with a narrow waist
+# behind the trigger guard. The base of the sidearm leaves room for its mag.
+func _backstrap(m: Kit, at: Vector3, pistol: bool) -> void:
+	var tilt := Basis(Vector3.RIGHT, -0.26)
+	var base := -0.061 if pistol else -0.055
+	m.loft(at, [
+		Vector4(base, 0.019, 0.022, 0.001),
+		Vector4(base + 0.004, 0.021, 0.024, 0.001),
+		Vector4(-0.034, 0.019, 0.021, 0.001),
+		Vector4(-0.012, 0.020, 0.022, 0.000),
+		Vector4(0.011, 0.020, 0.022, 0.000),
+		Vector4(0.030, 0.017, 0.020, 0.002),
+		Vector4(0.045, 0.017, 0.022, 0.003),
+		Vector4(0.054, 0.020, 0.027, 0.006)
+	], GRIP, 16, tilt, 0.0, 0.69)
+	m.casework(at + tilt.y * (base + 0.001), Vector3(0.042, 0.006, 0.049), 0.002, OXIDE, tilt)
+
+
+# A short bevel catches light along the lower lip of each milled opening.
+# Use just the visible skin instead of stacking boxes and hidden back faces.
+func _vent(m: Kit, center: Vector3, normal: Vector3, width: float, height: float) -> void:
+	var along := Vector3.FORWARD * signf(normal.x)
+	var up := normal.cross(along)
+	var edge := PackedVector3Array()
+	var recess := PackedVector3Array()
+	for sign_x: float in [1, -1]:
+		var end := center + (width - height) * along * sign_x
+		for k in 5:
+			var angle := (k - 2) * PI / 4.0
+			var dir := (along * cos(angle) + up * sin(angle)) * sign_x
+			edge.append(end + dir * height + normal * 0.0011)
+			recess.append(end + dir * (height - 0.0012))
+	for i in edge.size():
+		var j := (i + 1) % edge.size()
+		m.quad(edge[i], edge[j], recess[j], recess[i], GRAPHITE if i in [3, 4, 5, 6] else COAT)
+	for i in range(1, recess.size() - 1):
+		m.triangle(recess[0], recess[i], recess[i + 1], SEAL)
+
+
 func long_arm(sniper: bool) -> Kit:
 	var m := Kit.new()
 	var coat := DESERT if sniper else IRON
 	var tint := PEWTER if sniper else GRAPHITE
 	# Cheek rest, wrist, trigger guard and the raised spine of the upper.
 	_axial(m, -0.075, 0.131, 0.148, 0.018, OXIDE)
-	m.casework(Vector3(0, -0.091, 0.165), Vector3(0.049, 0.070, 0.107), 0.010, GRIP)
-	m.casework(Vector3(0, -0.069, 0.167), Vector3(0.053, 0.034, 0.101), 0.011, coat)
-	m.casework(Vector3(0, -0.145, 0.048), Vector3(0.036, 0.102, 0.044), 0.008, GRIP, Basis(Vector3.RIGHT, -0.31))
+	var stock := Basis(Vector3.RIGHT, PI * 0.5)
+	m.loft(Vector3(0, -0.090, 0), [
+		Vector4(0.111, 0.014, 0.017, -0.004), Vector4(0.123, 0.021, 0.024, -0.002),
+		Vector4(0.193, 0.024, 0.040, 0.010), Vector4(0.204, 0.024, 0.041, 0.010)
+	], GRAPHITE, 12, stock, 0, 0.62)
+	m.loft(Vector3(0, -0.069, 0), [
+		Vector4(0.116, 0.018, 0.011, 0), Vector4(0.134, 0.026, 0.016, 0),
+		Vector4(0.201, 0.026, 0.016, 0), Vector4(0.207, 0.022, 0.014, 0)
+	], coat, 12, stock, 0, 0.67)
+	m.casework(Vector3(0, -0.100, 0.211), Vector3(0.051, 0.090, 0.014), 0.006, GRIP)
+	for s: float in [-1, 1]:
+		m.face(Vector3(s * 0.0242, -0.102, 0.191), Vector3.FORWARD * s * 0.008, Vector3.UP * 0.004, SEAL)
+	_backstrap(m, Vector3(0, -0.145, 0.048), false)
 	m.casework(Vector3(0, -0.118, 0.002), Vector3(0.014, 0.008, 0.065), 0.003, OXIDE)
 	m.casework(Vector3(0, -0.106, 0.009), Vector3(0.007, 0.023, 0.007), 0.002, STEEL, Basis(Vector3.RIGHT, -0.17))
 	m.casework(Vector3(0, -0.085, -0.004), Vector3(0.051, 0.041, 0.182), 0.006, tint)
@@ -71,12 +120,13 @@ func long_arm(sniper: bool) -> Kit:
 	_axial(m, -0.068, -0.111, 0.022, 0.033, OXIDE, 16)
 	_axial(m, -0.068, -0.118, 0.008, 0.034, STEEL if sniper else GRAPHITE, 16)
 	for s: float in [-1, 1]:
-		m.casework(Vector3(s * 0.027, -0.069, fore), Vector3(0.010, 0.035, guard - 0.016), 0.003, tint)
+		var flank := Vector3.RIGHT * s
+		var upper := (flank + Vector3.UP).normalized()
+		m.casework(Vector3(s * 0.027, -0.069, fore), Vector3(0.010, 0.034, guard - 0.016), 0.004, tint)
 		for j in 6:
 			var z := -0.142 - j * (guard - 0.059) / 5
-			m.casework(Vector3(s * 0.0321, -0.065, z), Vector3(0.0022, 0.013, 0.022), 0.001, OXIDE)
-			m.box(Vector3(s * 0.0333, -0.065, z), Vector3(0.0008, 0.010, 0.019), SEAL)
-			m.box(Vector3(s * 0.020, -0.046, z), Vector3(0.011, 0.004, 0.019), SEAL, Basis(Vector3.BACK, s * -0.78))
+			_vent(m, Vector3(s * 0.0322, -0.064, z), flank, 0.012, 0.0062)
+			_vent(m, Vector3(0, -0.068, z) + upper * 0.0312, upper, 0.0108, 0.0046)
 		for z: float in [-0.124, -0.213, -0.288]:
 			_stud(m, Vector3(0.0321 * s, -0.078, z), Vector3.RIGHT * s, 0.0031)
 	m.casework(Vector3(0, -0.039, fore), Vector3(0.021, 0.009, guard), 0.002, OXIDE)
@@ -119,13 +169,15 @@ func moving_parts(kind: int) -> Kit:
 		m.casework(Vector3(0.0305 * side, -0.061, -0.042), Vector3(0.001, 0.010, 0.042), 0.0004, OXIDE)
 	if kind == Weapons.Kind.SNIPER:
 		m.link(Vector3(0.012, -0.062, 0.043), Vector3(0.066, -0.085, 0.064), 0.007, 0.005, GRAPHITE, 12)
-		m.oval(Vector3(0.066, -0.085, 0.064), Vector3(0.012, 0.013, 0.014), GRIP)
+		m.oval(Vector3(0.066, -0.085, 0.064), Vector3(0.013, 0.014, 0.015), GRIP)
 	else:
 		m.casework(Vector3(0, -0.052, 0.085), Vector3(0.067, 0.016, 0.020), 0.003, OXIDE)
 		for side: float in [-1, 1]:
-			m.casework(Vector3(side * 0.035, -0.052, 0.082), Vector3(0.014, 0.018, 0.023), 0.003, GRAPHITE)
+			var lug := Vector3(-0.0465, -0.052, 0.084) if side < 0 else Vector3(0.035, -0.052, 0.084)
+			var span := 0.031 if side < 0 else 0.014
+			m.casework(lug, Vector3(span, 0.023, 0.024), 0.003, GRAPHITE)
 			for i in 4:
-				m.box(Vector3(side * 0.035, -0.057 + i * 0.003, 0.094), Vector3(0.011, 0.001, 0.001), STEEL)
+				m.box(lug + Vector3(0, (i - 1.5) * 0.0038, 0.012), Vector3(span - 0.006, 0.0013, 0.0012), STEEL)
 		for s: float in [-1, 1]:
 			_stud(m, Vector3(0.028 * s, -0.052, 0.096), Vector3.BACK, 0.0033)
 	return m
@@ -141,7 +193,13 @@ func magazine(kind: int) -> Kit:
 	var b := Basis(Vector3.RIGHT, -0.26 if pistol else 0.115)
 	var p := at - b.y * (length * 0.5)
 	m.casework(p, Vector3(width, length, depth), 0.004, OXIDE, b)
-	m.casework(at - b.y * length, Vector3(width + 0.005, 0.011, depth + 0.007), 0.002, GRAPHITE, b)
+	if pistol:
+		# Only the rubber floorplate projects from the grip at insertion.
+		var foot := at - b.y * 0.100
+		m.casework(foot, Vector3(0.037, 0.020, 0.048), 0.003, GRIP, b)
+		m.casework(foot - b.y * 0.006, Vector3(0.038, 0.004, 0.049), 0.001, IRON, b)
+	else:
+		m.casework(at - b.y * length, Vector3(width + 0.005, 0.011, depth + 0.007), 0.002, GRAPHITE, b)
 	for i in 2:
 		_axial(m, at.y, at.z, depth * 0.78, 0.0055, BRASS, 12, (i - 0.5) * 0.012)
 	for s: float in [-1, 1]:
@@ -172,8 +230,7 @@ func _scope(m: Kit) -> void:
 		[0.095, 0.061, 0.030, IRON], [0.078, 0.016, 0.031, GRIP],
 		[0.114, 0.014, 0.032, OXIDE], [0.124, 0.006, 0.033, GRIP],
 		[0.127, 0.003, 0.032, GRAPHITE], [0.1284, 0.002, 0.029, SEAL],
-		[0.1293, 0.001, 0.0267, Color(0.201, 0.289, 0.297, Kit.GLASS)],
-		[0.130, 0.001, 0.0262, Color(0.054, 0.114, 0.149, Kit.GLASS)]]:
+		[0.1293, 0.001, 0.0267, Color(0.150, 0.228, 0.239, Kit.GLASS)]]:
 		_axial(m, 0, ring[0], ring[1], ring[2], ring[3], 36)
 	for i in 52:
 		var b := Basis(Vector3.BACK, i * TAU / 52)
@@ -181,8 +238,13 @@ func _scope(m: Kit) -> void:
 		m.box(b * Vector3(0, 0.032, 0.114), Vector3(0.002, 0.002, 0.011), IRON, b)
 		if i % 2 == 0:
 			m.box(b * Vector3(0, 0.0307, 0.095), Vector3(0.0008, 0.001, 0.003 if i % 4 else 0.008), PEWTER, b)
-	m.oval(Vector3(-0.007, 0.008, 0.131), Vector3(0.013, 0.012, 0.001), Color(0.067, 0.145, 0.177, Kit.GLASS), Basis.IDENTITY, 20, 8)
-	m.oval(Vector3(-0.011, 0.014, 0.132), Vector3(0.008, 0.002, 0.0007), Color(0.244, 0.350, 0.362, Kit.GLASS), Basis(Vector3.BACK, 0.58))
+	# Shallow convex glass. The coating picks up the light as the rifle
+	# turns, without a painted glare spot or a second scene render.
+	m.loft(Vector3.ZERO, [
+		Vector4(0.1294, 0.0262, 0.0262, 0), Vector4(0.1311, 0.021, 0.021, 0),
+		Vector4(0.1327, 0.014, 0.014, 0), Vector4(0.1337, 0.007, 0.007, 0),
+		Vector4(0.134, 0.001, 0.001, 0)
+	], Color(0.028, 0.072, 0.094, Kit.GLASS), 32, Basis(Vector3.RIGHT, PI * 0.5))
 	for v: Vector3 in [Vector3.UP, Vector3.LEFT, Vector3.RIGHT]:
 		var b := Basis(Quaternion(Vector3.UP, v))
 		var at := Vector3(0, 0, -0.029)
@@ -206,36 +268,45 @@ func pistol() -> Kit:
 	_axial(m, -0.030, -0.140, 0.016, 0.011, STEEL)
 	var tilt := Basis(Vector3.RIGHT, -0.26)
 	var hand := Vector3(0, -0.117, 0.043)
-	m.casework(hand, Vector3(0.038, 0.128, 0.055), 0.008, GRIP, tilt)
-	m.casework(hand - tilt.y * 0.061, Vector3(0.043, 0.011, 0.059), 0.004, GRAPHITE, tilt)
+	_backstrap(m, hand, true)
 	m.casework(Vector3(0, -0.088, -0.012), Vector3(0.015, 0.008, 0.064), 0.003, OXIDE)
 	m.casework(Vector3(0, -0.074, -0.042), Vector3(0.015, 0.035, 0.008), 0.003, OXIDE)
 	m.casework(Vector3(0, -0.069, -0.013), Vector3(0.009, 0.026, 0.009), 0.002, GRIP, tilt)
 	for s: float in [-1, 1]:
 		var x := Vector3.RIGHT * s
-		m.casework(x * 0.0187 + hand, Vector3(0.005, 0.094, 0.042), 0.002, OXIDE, tilt)
-		for j in 14:
-			m.box(hand + x * 0.021 + tilt.y * (j - 7) * 0.0065, Vector3(0.001, 0.003, 0.035), GRAPHITE, tilt)
-		_stud(m, hand + x * 0.021 + tilt.y * 0.034, x, 0.005)
+		m.casework(x * 0.0175 + hand - tilt.y * 0.010, Vector3(0.005, 0.072, 0.032), 0.002, OXIDE, tilt)
+		for j in 10:
+			m.box(hand + x * 0.020 + tilt.y * (j - 6) * 0.0065, Vector3(0.001, 0.002, 0.026), GRAPHITE, tilt)
+		_stud(m, hand + x * 0.018 + tilt.y * 0.034, x, 0.004)
 		m.casework(Vector3(0.020 * s, -0.048, 0.019), Vector3(0.007, 0.008, 0.027), 0.002, STEEL)
 	return m
 
 
 func _slide(m: Kit) -> void:
 	m.casework(Vector3(0, -0.027, -0.034), Vector3(0.039, 0.036, 0.202), 0.005, IRON)
-	m.casework(Vector3(0, -0.025, 0.067), Vector3(0.024, 0.028, 0.004), 0.0015, SEAL)
-	m.casework(Vector3(0, -0.024, 0.069), Vector3(0.020, 0.024, 0.002), 0.0009, GRAPHITE)
-	_stud(m, Vector3(0, -0.021, 0.070), Vector3.BACK, 0.0041)
+	# Radiused rear plate, anti-glare ribs and a recessed striker indicator.
+	m.casework(Vector3(0, -0.027, 0.067), Vector3(0.026, 0.030, 0.003), 0.0013, SEAL)
+	m.loft(Vector3(0, 0, 0.0675), [
+		Vector4(-0.042, 0.010, 0.002, 0), Vector4(-0.038, 0.012, 0.0025, 0),
+		Vector4(-0.022, 0.011, 0.0025, 0), Vector4(-0.016, 0.009, 0.002, 0),
+		Vector4(-0.014, 0.006, 0.002, 0)
+	], GRAPHITE, 12, Basis.IDENTITY, 0, 0.48)
+	for i in 4:
+		m.box(Vector3(0, -0.038 + 0.0024 * i, 0.070), Vector3(0.016, 0.0011, 0.001), GRIP)
+	_axial(m, -0.022, 0.070, 0.0018, 0.004, SEAL, 16)
+	_axial(m, -0.022, 0.071, 0.0014, 0.0024, STEEL, 12)
+	_axial(m, -0.022, 0.0718, 0.0006, 0.0013, GOLD, 10)
 	m.casework(Vector3(0, -0.010, -0.034), Vector3(0.029, 0.005, 0.054), 0.0018, OXIDE)
 	m.casework(Vector3(0, -0.009, -0.036), Vector3(0.025, 0.004, 0.046), 0.0015, STEEL)
 	for i in 7:
-		m.box(Vector3((i - 3) * 0.0035, -0.0089, -0.095), Vector3(0.001, 0.001, 0.058), OXIDE)
+		m.face(Vector3((i - 3) * 0.0035, -0.0088, -0.095), Vector3.RIGHT * 0.0005, Vector3.FORWARD * 0.029, OXIDE)
 	for s: float in [-1, 1]:
 		for j in 15:
 			var z := (0.058 - j * 0.005) if j < 8 else (-0.084 - (j - 8) * 0.005)
 			m.box(Vector3(0.020 * s, -0.027, z), Vector3(0.0022, 0.026, 0.0026), OXIDE, Basis(Vector3.RIGHT, 0.21))
 		m.label(Vector3(0.0197 * s, -0.027, -0.030), Vector3.FORWARD * s * 0.030, Vector3.UP * 0.009, TAG)
 		m.casework(Vector3(s * 0.011, -0.005, 0.051), Vector3(0.013, 0.011, 0.019), 0.002, OXIDE)
+		_axial(m, -0.0045, 0.0606, 0.001, 0.0035, SEAL, 12, s * 0.010)
 		_axial(m, -0.0045, 0.061, 0.002, 0.0024, LED, 12, s * 0.010)
 	m.casework(Vector3(0, -0.005, -0.125), Vector3(0.005, 0.009, 0.012), 0.001, OXIDE)
 	_axial(m, -0.003, -0.118, 0.002, 0.0017, GOLD, 12)
@@ -245,12 +316,24 @@ func blade() -> Kit:
 	var m := Kit.new()
 	var x := 0.008
 	var z := 0.029
-	m.column(Vector3(x, -0.129, z), 0.136, 0.021, 0.018, GRIP, 12)
-	for i in 11:
-		m.column(Vector3(x, -0.188 + i * 0.010, z), 0.0065, 0.022, 0.022, GRAPHITE, 10)
-	m.casework(Vector3(x, -0.202, z), Vector3(0.048, 0.017, 0.044), 0.006, STEEL)
-	m.casework(Vector3(x - 0.003, -0.064, z), Vector3(0.085, 0.014, 0.033), 0.004, OXIDE)
-	m.column(Vector3(x, -0.055, z), 0.007, 0.020, 0.018, DESERT, 12)
+	# Tapered wrap, recessed pommel and flared guard. The fingers cover
+	# the centre shank, so only the two end bands need separate geometry.
+	var handle := Vector3(x, 0, z)
+	m.loft(handle, [
+		Vector4(-0.189, 0.019, 0.020, 0), Vector4(-0.185, 0.023, 0.023, 0),
+		Vector4(-0.176, 0.022, 0.022, 0), Vector4(-0.166, 0.021, 0.022, 0),
+		Vector4(-0.140, 0.022, 0.023, 0), Vector4(-0.118, 0.022, 0.023, 0),
+		Vector4(-0.096, 0.021, 0.021, 0), Vector4(-0.087, 0.022, 0.023, 0),
+		Vector4(-0.076, 0.021, 0.022, 0)
+	], GRIP, 16, Basis.IDENTITY, 0.0, 0.79)
+	for y: float in [-0.177, -0.087]:
+		m.column(handle + Vector3.UP * y, 0.005, 0.023, 0.023, OXIDE, 16)
+		m.column(handle + Vector3.UP * (y - 0.002), 0.001, 0.0234, 0.0234, HIDE, 16)
+	m.column(handle + Vector3.DOWN * 0.190, 0.011, 0.020, 0.023, OXIDE, 16)
+	m.column(handle + Vector3.DOWN * 0.196, 0.003, 0.015, 0.016, IRON, 16)
+	m.casework(Vector3(x - 0.003, -0.074, z), Vector3(0.077, 0.011, 0.035), 0.004, GRAPHITE)
+	m.casework(Vector3(x, -0.063, z), Vector3(0.047, 0.014, 0.021), 0.003, IRON)
+	m.casework(Vector3(x, -0.059, z), Vector3(0.046, 0.003, 0.019), 0.001, DESERT)
 	# Tapered drop point with separate spine, fuller, bevel and edge planes.
 	for side: float in [-1, 1]:
 		var last := PackedVector3Array()
@@ -289,7 +372,11 @@ func _ring(half: Vector2, radius: float, z: float) -> PackedVector3Array:
 		var y := (half.y - radius) * signf(sin(mid))
 		for i in 6:
 			var angle := (corner + i * 0.2) * PI * 0.5
-			points.append(Vector3(x + radius * cos(angle), y + radius * sin(angle), z))
+			# Taper the hood toward the crown and pitch it forward, leaving
+			# the optical centre and the sight plane at the original origin.
+			var h := y + radius * sin(angle)
+			var taper := 1.0 - 0.132 * smoothstep(-0.014, 0.025, h)
+			points.append(Vector3((x + radius * cos(angle)) * taper, h, z - 0.18 * h))
 	return points
 
 
@@ -352,46 +439,51 @@ func _window(m: Kit) -> void:
 # while the hand can roll around the fore-end or reach for an interaction.
 func sleeve(side: int, quality: int) -> Kit:
 	var m := Kit.new()
-	var tone := Color(Color("52616b") if side == Tuning.CT else Color("968264"), Kit.CANVAS)
+	var tone := Color(Color("394852") if side == Tuning.CT else Color("756953"), Kit.CANVAS)
 	var b := Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN)
 	var sides: int = [12, 18, 24][quality]
 	# Supple palm heel, stitched tab and a gathered combat sleeve.
 	m.loft(Vector3.ZERO, [
-		Vector4(-0.030, 0.023, 0.028, 0), Vector4(-0.021, 0.032, 0.033, 0),
-		Vector4(-0.004, 0.037, 0.036, 0), Vector4(0.014, 0.039, 0.038, 0),
-		Vector4(0.031, 0.042, 0.041, 0), Vector4(0.053, 0.043, 0.041, 0)
-	], HIDE, sides, b, 0.00065)
+		Vector4(-0.019, 0.019, 0.018, 0), Vector4(-0.011, 0.028, 0.022, 0),
+		Vector4(-0.005, 0.032, 0.027, 0), Vector4(0.005, 0.034, 0.030, 0),
+		Vector4(0.020, 0.033, 0.029, 0), Vector4(0.049, 0.038, 0.035, 0)
+	], HIDE, sides, b, 0.0011)
 	m.loft(Vector3.ZERO, [
-		Vector4(0.003, 0.039, 0.038, 0), Vector4(0.005, 0.041, 0.039, 0),
-		Vector4(0.009, 0.042, 0.041, 0), Vector4(0.031, 0.044, 0.043, 0),
-		Vector4(0.035, 0.043, 0.042, 0)
-	], GRIP, sides, b)
+		Vector4(-0.001, 0.034, 0.030, 0), Vector4(0.002, 0.037, 0.033, 0),
+		Vector4(0.006, 0.037, 0.034, 0), Vector4(0.014, 0.036, 0.033, 0),
+		Vector4(0.026, 0.038, 0.034, 0), Vector4(0.030, 0.037, 0.033, 0)
+	], GRIP, sides, b, 0.0004)
 	var cloth: Array[Vector4] = [
-		Vector4(0.032, 0.042, 0.041, 0), Vector4(0.036, 0.047, 0.045, 0),
-		Vector4(0.043, 0.048, 0.045, 0), Vector4(0.056, 0.049, 0.046, -0.001),
-		Vector4(0.068, 0.050, 0.050, 0), Vector4(0.079, 0.058, 0.054, 0.001),
-		Vector4(0.087, 0.055, 0.053, 0), Vector4(0.102, 0.060, 0.058, -0.002),
+		Vector4(0.028, 0.036, 0.034, 0), Vector4(0.032, 0.041, 0.038, 0),
+		Vector4(0.036, 0.044, 0.040, 0), Vector4(0.043, 0.043, 0.039, 0),
+		Vector4(0.052, 0.042, 0.038, 0), Vector4(0.056, 0.044, 0.039, -0.001),
+		Vector4(0.061, 0.042, 0.038, 0), Vector4(0.073, 0.052, 0.048, -0.002),
+		Vector4(0.079, 0.050, 0.046, 0), Vector4(0.092, 0.056, 0.052, 0.001),
+		Vector4(0.101, 0.053, 0.051, 0), Vector4(0.117, 0.060, 0.057, -0.002),
 		Vector4(0.136, 0.058, 0.059, 0), Vector4(0.153, 0.063, 0.064, 0.001),
 		Vector4(0.163, 0.060, 0.061, 0), Vector4(0.187, 0.068, 0.068, 0.002),
 		Vector4(0.218, 0.065, 0.066, 0), Vector4(0.255, 0.075, 0.072, 0.002),
 		Vector4(0.288, 0.069, 0.071, 0), Vector4(0.351, 0.081, 0.079, 0),
 		Vector4(0.460, 0.085, 0.085, 0)
 	]
-	m.loft(Vector3.ZERO, cloth, tone, sides, b, 0.0047)
-	m.casework(Vector3(0, 0.041, 0.020), Vector3(0.044, 0.007, 0.026), 0.003, PALM)
-	for j in 3:
-		m.box(Vector3((j-1) * 0.006, 0.0448, 0.020), Vector3(0.0033, 0.001, 0.013),
-			KEY, Basis(Vector3.UP, -0.32))
+	m.loft(Vector3.ZERO, cloth, tone, sides, b, 0.0032)
+	# The flexible closure overlaps the band, with a small inset pull.
+	m.casework(Vector3(0, 0.032, 0.017), Vector3(0.040, 0.007, 0.022), 0.003, PALM)
+	m.casework(Vector3(0, 0.035, 0.017), Vector3(0.033, 0.003, 0.016), 0.001, GRIP)
+	for j in 4:
+		m.box(Vector3((j-1.5) * 0.005, 0.0365, 0.017), Vector3(0.0014, 0.001, 0.011),
+			PALM, Basis(Vector3.UP, -0.32))
 	if quality > 0:
 		# Stitch loops have their own radius so the seam follows the strap.
-		for i in (20 if quality == 1 else 36):
-			var basis := Basis(Vector3.BACK, (i + 0.5) * TAU / (20 if quality == 1 else 36))
-			var r := 0.0424 if quality == 1 else 0.0425
-			m.box(basis * Vector3(0, r, 0.008), Vector3(0.0033, 0.00155, 0.0011),
-				Color("92846e", Kit.LEATHER), basis)
+		var count := 20 if quality == 1 else 36
+		for i in count:
+			var angle := (i + 0.5) * TAU / count
+			var at := Vector3(-0.037 * sin(angle), 0.034 * cos(angle), 0.005)
+			m.box(at, Vector3(0.0031, 0.001, 0.00086), Color("6e6454", Kit.LEATHER),
+				Basis(Vector3.BACK, angle))
 	if quality == 2:
 		for j in 10:
-			m.box(Vector3((j - 4.5) * 0.0039, 0.0447, 0.030), Vector3(0.0025, 0.00085, 0.0008), KEY)
+			m.box(Vector3((j - 4.5) * 0.0035, 0.0353, 0.026), Vector3(0.0025, 0.00085, 0.0008), KEY)
 	return m
 
 

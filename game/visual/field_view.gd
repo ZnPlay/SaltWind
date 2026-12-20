@@ -5,12 +5,12 @@ extends Node3D
 # collision radius. One set of nodes is shared by the entire loadout.
 const FILES := ["unit", "sniper", "pistol", "blade"]
 const HIP := [
-	Vector3(0.116, -0.081, -0.232), Vector3(0.120, -0.088, -0.310),
-	Vector3(0.115, -0.102, -0.339), Vector3(0.103, -0.072, -0.386)
+	Vector3(0.107, -0.088, -0.235), Vector3(0.119, -0.094, -0.317),
+	Vector3(0.101, -0.075, -0.364), Vector3(0.116, -0.073, -0.382)
 ]
 const ANGLE := [
-	Vector3(0.142, 0.255, -0.051), Vector3(0.148, 0.266, -0.042),
-	Vector3(0.156, 0.242, -0.045), Vector3(-0.28, 0.08, 0.48)
+	Vector3(0.139, 0.218, -0.035), Vector3(0.136, 0.221, -0.029),
+	Vector3(0.112, 0.204, -0.036), Vector3(-0.40, 0.065, 0.475)
 ]
 const RAISED := [Vector3(0, 0, -0.221), Vector3(0, 0, -0.248), Vector3(0, 0, -0.348), Vector3.ZERO]
 const MUZZLE := [
@@ -150,12 +150,14 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	if blade:
 		var cut := _swing(gear)
 		flash.hide()
-		var grip := Transform3D(Basis(Vector3.UP, 0.68), Vector3(0.008, -0.129, 0.029))
+		var grip := Transform3D(Basis(Vector3.UP, 1.23), Vector3(0.008, -0.129, 0.029))
 		primary.pose(lens.transform * grip, FieldHand.HANDLE)
-		var guard := Vector3(-0.151, -0.158 - 0.19 * lower, -0.343) + step
+		var guard := Vector3(-0.121, -0.187 - 0.19 * lower, -0.355) + step
 		guard += Vector3(-0.043, 0, 0.015) * cut
 		guard.y -= 0.072 * sin(PI * gear.cooldown / Weapons.INTERVAL[_kind])
-		support.pose(Transform3D(Basis.from_euler(Vector3(0.12, -0.56, -0.59)), guard), FieldHand.RELAX)
+		# Turn the off hand out of the path of the blade, curling it on the cut.
+		var cover := Basis.from_euler(Vector3(0.43 - 0.12 * cut, -0.58, -0.17 - 0.26 * cut))
+		support.pose(Transform3D(cover, guard), FieldHand.RELAX * (0.87 - 0.18 * cut))
 		return
 	var power := kick * (1.34 if sniper else 1.0)
 	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
@@ -189,20 +191,20 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 		action.position = Vector3.BACK * slide * (0.054 if sniper else 0.031)
 		action.rotation.z = 0.57 * slide if sniper else 0.0
 	_reload_pose(t, pistol, sniper)
-	_firing_hand(pistol, sniper, bolt_hand, t)
+	_firing_hand(pistol, bolt_hand, t)
 	# Present the impulse once even when several physics ticks share a frame.
 	kick = move_toward(kick, 0.0, dt * 11.0)
 
 
-func _firing_hand(pistol: bool, sniper: bool, bolt_hand: float, t: float) -> void:
+func _firing_hand(pistol: bool, bolt_hand: float, t: float) -> void:
 	var grip := Vector3(0, -0.117, 0.043) if pistol else Vector3(0, -0.145, 0.048)
 	var hold := Transform3D(Basis(Vector3.RIGHT, -0.26), grip)
 	var shape := FieldHand.SQUEEZE * kick
-	# Straighten the index along the frame while changing magazines. The
-	# sniper's shorter well leaves less clearance for the support thumb.
+	# Keep the index on the frame while changing magazines. This leaves
+	# clearance for the support thumb even on the sniper's short well.
 	if t > 0.0:
 		var lift := smoothstep(0.02, 0.17, t) - smoothstep(0.82, 0.985, t)
-		shape = shape.lerp(FieldHand.POINT, lift * (0.25 if sniper else 1.0))
+		shape = shape.lerp(FieldHand.POINT, lift)
 	if bolt_hand > 0:
 		var knob := action.transform * Vector3(0.066, -0.085, 0.064)
 		var turn := Basis.from_euler(Vector3(0.24, 0.18, -0.42 + action.basis.x.y * 0.54))
@@ -219,8 +221,8 @@ func _rest(pistol: bool, sniper: bool) -> Transform3D:
 		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
 	# Rotate around the barrel, keeping the thumb alongside the handguard.
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
-	var roll := Basis(Vector3.BACK, -0.31 if sniper else -0.47)
-	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.231 if sniper else -0.202))
+	var roll := Basis(Vector3.BACK, 0.16 if sniper else 0.205)
+	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.216 if sniper else -0.197))
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
@@ -235,45 +237,66 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 	var exchange := smoothstep(0.22, 0.43, t) - smoothstep(0.46, 0.64, t)
 	lens.position += Vector3(-0.007, 0.054, -0.051) * tilt
 	lens.rotation += Vector3(0.125, 0.20, -0.57) * tilt
-	# Extend both arms as the support hand reaches the charging handle.
-	# Keeping the wrists clear of the eye avoids near-field foreshortening.
+	# Extend the rifle to reach its rear handle. Draw the shorter pistol
+	# in and roll its slide into the support palm, keeping both elbows down.
 	if not sniper:
 		var reach_back := smoothstep(0.58, 0.74, t) - smoothstep(0.84, 0.97, t)
-		lens.position.z -= (0.048 if pistol else 0.117) * reach_back
+		lens.position.z += (0.022 if pistol else -0.117) * reach_back
+		if pistol:
+			lens.rotation.z += 1.32 * reach_back
 	var out := smoothstep(0.42, 1.0, exchange)
 	# Pull straight down before sweeping the old magazine out of frame.
 	var pull := Vector3(0, -0.175, 0.044 if pistol else -0.021)
 	magazine.position = pull * exchange + Vector3(-0.094, -0.171, 0.148) * out
 	var rest := _rest(pistol, sniper)
 	var neutral := FieldHand.BRACE if pistol else Vector4.ZERO
-	var bottom := Vector3(0, -0.173 if sniper else -0.191, -0.078 if sniper else -0.067)
-	var grab := Transform3D(Basis(Vector3.RIGHT, -0.26 if pistol else 0.115),
-		(Vector3(0, -0.217, 0.069) if pistol else bottom) + magazine.position)
+	# Grasp the exposed section of each magazine. The short pistol base
+	# sits between thumb and forefinger, not in a full-width rifle grip.
+	var grip := FieldHand.MAGAZINE
+	var grab := Transform3D(Basis(Vector3.RIGHT, 0.115), Vector3(0, -0.191, -0.067))
+	if pistol:
+		grip = FieldHand.FLOORPLATE
+		grab = Transform3D(Basis(Vector3.RIGHT, 0.095), Vector3(0.001, -0.234, 0.0575))
+	elif sniper:
+		grab.origin = Vector3(0, -0.168, -0.0655)
+	grab.origin += magazine.position
 	var reach := smoothstep(0.025, 0.214, t)
 	var pose := rest.interpolate_with(grab, reach)
-	var shape := neutral.lerp(FieldHand.MAGAZINE, reach)
+	var shape := neutral.lerp(grip, reach)
 	var arc := sin(PI * reach)
 	if t > 0.64:
 		if sniper:
 			var back := smoothstep(0.64, 0.72, t)
 			pose = grab.interpolate_with(rest, back)
-			shape = FieldHand.MAGAZINE.lerp(neutral, back)
+			shape = grip.lerp(neutral, back)
 			arc = sin(PI * back)
 		else:
 			var take := smoothstep(0.64, 0.749, t)
 			var back := smoothstep(0.85, 0.988, t)
-			var hook := Vector3(-0.036, -0.036, 0.047) if pistol else Vector3(-0.047, -0.068, 0.102)
-			var turn := Vector3(0.52, -0.10, -0.09) if pistol else Vector3(0.54, -0.18, -0.18)
-			var lever := Transform3D(Basis.from_euler(turn), hook + action.position)
+			# The AR tab is pulled by the index and middle fingers. The
+			# pistol is held across the slide, thumb on the near side.
+			var lever := Transform3D(Basis.from_euler(Vector3(0.32, 0.52, -0.16)),
+				Vector3(-0.0583, -0.0805, 0.0974))
+			var hook := FieldHand.LATCH
+			if pistol:
+				var turn := Basis.from_euler(Vector3(0.494, 0.019, 0.036))
+				var over := turn * Basis(Vector3.DOWN, Vector3.BACK, Vector3.LEFT)
+				var wrist := Vector3(0.0024, -0.0163, -0.0014)
+				lever = Transform3D(over, wrist)
+				hook = FieldHand.DEVICE
+			lever.origin += action.position
 			pose = grab.interpolate_with(lever, take).interpolate_with(rest, back)
-			var curl := (0.15 if pistol else 0.18) * take
-			shape = FieldHand.MAGAZINE.lerp(FieldHand.BRACE, curl).lerp(neutral, back)
+			shape = grip.lerp(hook, take).lerp(neutral, back)
 			var lift := sin(PI * take)
-			arc = lift + sin(PI * back)
-			if not pistol:
+			var release := sin(PI * back)
+			arc = lift + release
+			if pistol:
+				# Sweep over the frame, then rejoin below the trigger.
+				pose.origin.y += (0.13 * take - 0.024) * lift + (0.068 - 0.123 * back) * release
+			else:
 				# Clear the trigger hand before reaching back for the handle.
 				pose.origin.z -= lift * 0.068
-	pose.origin += Vector3(-0.089 if pistol else -0.073, -0.028, 0.015) * arc
+	pose.origin += Vector3(-0.120 if pistol else -0.073, -0.028, 0.015) * arc
 	shape = shape.lerp(FieldHand.RELAX, 0.84 * arc)
 	support.pose(lens.transform * pose, shape)
 

@@ -35,6 +35,7 @@ func run() -> bool:
 			if hand.left:
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
+		_grip_contacts(view, actor, tier)
 		_operation(view, actor, tier)
 		_bolt_and_knife(view, actor, tier)
 		_rack(view, actor, tier)
@@ -160,6 +161,89 @@ func _separate(faces: PackedVector3Array, edges: PackedVector3Array) -> bool:
 			if not contact.is_empty():
 				return false
 	return true
+
+
+# Use the actual deformed pads and the shipped prop triangles. A fixed
+# transform alone can leave a hand suspended over a shorter magazine.
+# Each bit of the mask selects a finger, from index to little, then thumb.
+func _touches(hand: FieldHand, prop: MeshInstance3D, required: int) -> bool:
+	var glove := hand.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = glove[Mesh.ARRAY_TEX_UV2]
+	var pts := _posed_points(hand, glove[Mesh.ARRAY_VERTEX], hand.mesh.surface_get_blend_shape_arrays(0))
+	var local := prop.global_transform.affine_inverse() * (hand.get_parent() as Node3D).global_transform
+	var surface := TriangleMesh.new()
+	var triangles := prop.mesh.get_faces()
+	for i in triangles.size():
+		triangles[i] *= 1000.0
+	if not surface.create_from_faces(triangles):
+		return false
+	var found := 0
+	for i in pts.size():
+		var pattern := uv[i] * 224.0 - Vector2(96, 72)
+		var bit := 16
+		if pattern.y < 87.0:
+			if pattern.x > -52.0 or absf(pattern.y) >= 45.0:
+				continue
+			bit = 1 << floori((45.0 - pattern.y) / 22.5)
+		if (required & bit) == 0 or (found & bit) != 0:
+			continue
+		var p := (local * pts[i]) * 1000.0
+		# Probe at most 2 mm to either side to allow for the low tier's
+		# coarser subdivision and the thickness of the glove material.
+		for delta: Vector3 in [Vector3.RIGHT * 2, Vector3.UP * 2, Vector3.BACK * 2]:
+			if not surface.intersect_segment(p - delta, p + delta).is_empty():
+				found |= bit
+				break
+		if found == required:
+			return true
+	print("CONTACT ", hand.name, " ", prop.name, " found=", found, " required=", required)
+	return false
+
+
+# Surface contact alone also succeeds if a finger goes straight through
+# the slide. Exclude the inner box, leaving 4 mm for bevels and padding.
+func _outside_slide(hand: FieldHand, slide: MeshInstance3D) -> bool:
+	var mesh := hand.mesh
+	var points := _posed_points(hand, mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX],
+		mesh.surface_get_blend_shape_arrays(0))
+	var local := slide.global_transform.affine_inverse() * (hand.get_parent() as Node3D).global_transform
+	var core := AABB(Vector3(-0.0155, -0.041, -0.131), Vector3(0.031, 0.028, 0.194))
+	for point in points:
+		if core.has_point(local * point):
+			return false
+	return true
+
+
+func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
+	for kind in Weapons.Kind.size():
+		actor.weapon.kind = kind as Weapons.Kind
+		view.update_view(actor, 0.0, 0.0)
+		var label := "%s/%d" % [Weapons.CODES[kind], tier]
+		# The index leaves the trigger during handling. The three lower
+		# fingers must stay against the grip even in the point pose.
+		check(_touches(view.primary, view.lens, 14), label + " firing hand on grip")
+		if kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER:
+			check(_touches(view.support, view.lens, 31), label + " five pads on fore-end")
+		if kind != Weapons.Kind.KNIFE:
+			actor.weapon.reload_left = roundi(Weapons.RELOAD[kind] * 0.72)
+			view.update_view(actor, 0.0, 0.0)
+			check(_touches(view.support, view.magazine, 17), label + " index and thumb on moving magazine")
+			check(_touches(view.primary, view.lens, 14), label + " grip retained while changing magazine")
+			actor.weapon.reload_left = roundi(Weapons.RELOAD[kind] * 0.19)
+			view.update_view(actor, 0.0, 0.0)
+			match kind:
+				Weapons.Kind.RIFLE:
+					check(_touches(view.support, view.action, 3), label + " two fingers pull the charging tab")
+				Weapons.Kind.SNIPER:
+					check(_touches(view.primary, view.action, 19), label + " three pads around the bolt knob")
+				Weapons.Kind.PISTOL:
+					check(_touches(view.support, view.action, 19), label + " overhand pinch on slide")
+					check(_outside_slide(view.support, view.action), label + " fingertips outside the slide core")
+			actor.weapon.reload_left = 0
+	actor.weapon.kind = Weapons.Kind.RIFLE
+	view.update_view(actor, 0.0, 0.0, 0.16)
+	check(_touches(view.support, view.terminal, 17), "Terminal pinch on tier %d" % tier)
+	view.update_view(actor, 0.0, 0.0)
 
 
 func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
@@ -292,7 +376,10 @@ func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 			if t >= 0.22 and t <= 0.64:
 				if grab == Vector3.ZERO:
 					grab = offset
-				valid = valid and grab.distance_to(offset) < 0.001 and hand.get_blend_shape_value(0) > 0.999
+				var grip := FieldHand.FLOORPLATE if kind == Weapons.Kind.PISTOL else FieldHand.MAGAZINE
+				valid = valid and grab.distance_to(offset) < 0.001
+				for channel in 4:
+					valid = valid and is_equal_approx(hand.get_blend_shape_value(channel), grip[channel])
 			for part: FieldHand in [view.primary, hand]:
 				var total := 0.0
 				for i in 4:
@@ -319,7 +406,8 @@ func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 # The support hand changes shape and rotates in the same frame. Check the
 # deformed surfaces at the closest passes, including the two-handed grip.
 func _clear_hands(view: FieldView, actor: SaltActor, tier: int) -> void:
-	var frames := [[76, 87, 95], [31, 96], [0, 7, 82]]
+	# Check both transitions around the tab and the return to the P-12 grip.
+	var frames := [[76, 84, 87, 95, 98], [31, 96], [0, 7, 58, 71, 82, 85]]
 	for kind in frames.size():
 		actor.weapon.kind = kind as Weapons.Kind
 		var valid := true

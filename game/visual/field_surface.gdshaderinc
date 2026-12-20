@@ -23,7 +23,7 @@ void fragment() {
 	vec3 pigment = dye.rgb;
 	vec3 fiber = texture(weave,UV,-0.42).rgb;
 	float spec = 0.024;
-	float coarse = (fiber.r-0.91)*2.6 + (fiber.g-0.51)*0.83;
+	float coarse = (fiber.r-0.91)*1.84 + (fiber.g-0.51)*0.63;
 	float grazing = 1.0 - clamp(dot(NORMAL,VIEW),0.,1.);
 	float edge = grazing*grazing;
 	if (a < 0.23) {
@@ -36,22 +36,25 @@ void fragment() {
 		coarse = (fiber.b-0.45)*0.28;
 		pigment += vec3(0.13,0.18,0.20) * max(n.y+0.29,0.);
 	} else if (a < 0.64) {
-		coarse = (fiber.g-0.51)*1.63;
-		spec = clamp(0.19 + coarse*0.71,0.085,0.48);
-		pigment += vec3(0.27,0.25,0.21)*smoothstep(0.625,0.82,fiber.g);
+		// Chips catch light on grazing edges. Keep broad receiver panels
+		// quiet and use the same sample for roughness and finish.
+		coarse = (fiber.g-0.51)*1.02;
+		float wear = smoothstep(0.65,0.84,fiber.g);
+		spec = clamp(0.16 + coarse*0.46 + wear*0.12,0.08,0.42);
+		pigment += vec3(0.23,0.21,0.18) * (0.31 + 0.69*edge) * wear;
 	} else if (a < 0.88) {
 		spec = 0.076;
 #ifdef FITTED_GLOVE
 		float leather = texture(tailoring,UV2).r;
-		pigment *= 1.59 * leather;
-		spec *= 1.40 - leather;
+		pigment *= 1.56 * leather;
+		spec *= 1.58 - leather;
 #endif
-		coarse = (fiber.b-0.45)*1.58;
+		coarse = (fiber.b-0.45)*1.36;
 	} else if (a < 0.96) {
 		float dye_strip = smoothstep(0.535,0.562,fiber.g);
 		float dark = 1. - smoothstep(0.405,0.43,fiber.b);
-		coarse = 0.62 * coarse + 0.14*dye_strip - dark*0.15;
-		pigment += vec3(0.026,0.023,0.019) * dye_strip;
+		coarse = 0.60 * coarse + 0.085*dye_strip - dark*0.12;
+		pigment += vec3(0.014,0.013,0.011) * dye_strip;
 	}
 	float clear = sunlight(world);
 	vec3 v = normalize(CAMERA_POSITION_WORLD-world);

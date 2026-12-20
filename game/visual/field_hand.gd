@@ -7,6 +7,9 @@ const MAGAZINE := Vector4(1, 0, 0, 0)
 const BRACE := Vector4(0, 1, 0, 0)
 const RELAX := Vector4(0, 0, 1, 0)
 const DEVICE := Vector4(0, 0, 0, 1)
+# Combine the wrap and the narrower terminal pinch for the P-12 floorplate.
+const FLOORPLATE := Vector4(0.37, 0, 0, 0.63)
+const LATCH := Vector4(0.57, 0, 0, 0.43)
 const SQUEEZE := Vector4(1, 0, 0, 0)
 const HANDLE := Vector4(0, 1, 0, 0)
 const CYCLE := Vector4(0, 0, 1, 0)
@@ -14,7 +17,7 @@ const POINT := Vector4(0, 0, 0, 1)
 
 # Reference point on the pad of the index finger and grip center on the bolt.
 const TIP := Vector3(0.0381, 0.042, -0.0768)
-const BOLT_CENTER := Vector3(0.007, 0.021, -0.003)
+const BOLT_CENTER := Vector3(0.0035, 0.0225, -0.0045)
 const FOREARM := 0.300
 const UPPER_ARM := 0.325
 const WRIST_LIMIT := PI / 6.0
@@ -32,8 +35,8 @@ var _pole: Vector3
 func fit(right: bool, key: String, tier: int) -> void:
 	left = not right
 	_side = 1.0 if right else -1.0
-	_shoulder = Vector3(_side * 0.205, -0.208, 0.065)
-	_pole = Vector3(_side * 0.55, -1.0, 0.03)
+	_shoulder = Vector3(_side * 0.205, -0.184, 0.095)
+	_pole = Vector3(_side * 0.29, -1.0, 0.08)
 	var path := "res://assets/kit/"
 	mesh = load(path + ("right_" if right else "left_") + str(tier) + ".res")
 	sleeve.mesh = load(path + key + "_sleeve_" + str(tier) + ".res")
@@ -54,13 +57,12 @@ func pose(at: Transform3D, weights: Vector4) -> void:
 
 
 # Centers of the second ring after subdivision, rounded to half a millimeter.
-# Follow the visible mesh weights. Press and Point keep the grip heel fixed.
+# The trigger, press, point and knife poses share one grip heel.
 func _cuff(w: Vector4) -> Vector3:
 	if not left:
 		var heel := Vector3(0.007, -0.0155, 0.088)
-		return heel + (Vector3(0.059, -0.049, 0.086) - heel) * w.y \
-			+ (Vector3(0.052, -0.0195, 0.094) - heel) * w.z
-	var rail := Vector3(-0.052, -0.0475, 0.094)
+		return heel.lerp(Vector3(0.052, -0.0195, 0.094), w.z)
+	var rail := Vector3(-0.0545, -0.055, 0.085)
 	return rail + (Vector3(-0.062, -0.0285, 0.092) - rail) * w.x \
 		+ (Vector3(-0.0685, -0.032, 0.088) - rail) * w.y \
 		+ (Vector3(-0.052, -0.0195, 0.094) - rail) * w.z \
@@ -79,7 +81,9 @@ func _pose_sleeve(at: Transform3D) -> void:
 	var along := (distance * distance + FOREARM * FOREARM - UPPER_ARM * UPPER_ARM) / (2.0 * distance)
 	var depth := sqrt(maxf(0.0, FOREARM * FOREARM - along * along))
 	var axis := (direction * along + down * depth).normalized()
-	var palm := Vector3(_side * 0.040, -0.004, 0.036)
+	var palm := Vector3(-0.040, -0.004, 0.036) if left else Vector3(0.008, 0.029, 0.034)
+	if not left and _last == HANDLE:
+		palm = Vector3(0.040, 0.028, 0.020)
 	var tangent := at.basis * palm.direction_to(wrist)
 	var bend := tangent.angle_to(axis)
 	if bend > WRIST_LIMIT:

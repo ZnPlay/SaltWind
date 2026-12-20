@@ -35,21 +35,24 @@ func emboss() -> ImageTexture:
 		for j in 5:
 			var p := Vector2(33 + i * 3.7, -34 + j * 2)
 			_line(p, p, 0.48, 0.16)
-	_panel(Vector2(51, 62), Vector2(51, 76), 9.0)
-	_line(Vector2(51, 97), Vector2(51, 113), 11.7, 0.44)
+	# The thumb bends through a broad gusset. Keep the seam along the
+	# edge and place two light creases across the hinge, clear of the pad.
+	for joint in [73, 77]:
+		_line(Vector2(43, joint - 1), Vector2(58, joint + 1), 0.8, 0.49)
+	_line(Vector2(51, 98), Vector2(51, 113), 11.4, 0.47)
 	for v in [-1, 1]:
 		_sew(Vector2(51 + v * 11, 49), Vector2(51 + v * 10, 96))
-	_sew(Vector2(41, 88), Vector2(61, 88))
+	_sew(Vector2(41, 89), Vector2(61, 85))
 	_sew(Vector2(74, -36), Vector2(74, 35))
 	cloth.generate_mipmaps()
 	return ImageTexture.create_from_image(cloth)
 
 
 func _panel(a: Vector2, b: Vector2, r: float) -> void:
-	_line(a, b, r+0.55, 0.24)
-	_line(a, b, r-0.26, 0.78)
-	_line(a, b, r-1.27, 0.26)
-	_line(a + Vector2(0, 0.4), b + Vector2(0, 0.4), r-2.5, 0.36)
+	_line(a, b, r+0.55, 0.33)
+	_line(a, b, r-0.26, 0.69)
+	_line(a, b, r-1.27, 0.39)
+	_line(a + Vector2(0, 0.4), b + Vector2(0, 0.4), r-2.5, 0.45)
 
 
 func _sew(a: Vector2, b: Vector2) -> void:

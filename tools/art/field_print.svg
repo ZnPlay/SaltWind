@@ -4,12 +4,18 @@
  <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0l64 64M64 0L0 64M32 0l32 32-32 32L0 32z" stroke="#65513f" stroke-width="6" fill="none"/><rect x="21" y="21" width="22" height="22" fill="#584239" transform="rotate(45,32,32)"/></pattern>
  <pattern id="bars" width="37" height="40" patternUnits="userSpaceOnUse"><path d="M0 0v40m8 0V0m3 0v40m12 0V0m10 0v40" stroke="#191e1d" stroke-width="4"/><path d="M16 0v40m4 0V0m8 0v40" stroke="#191e1d" stroke-width="1"/></pattern>
  <pattern id="stripe" width="58" height="40" patternUnits="userSpaceOnUse"><path d="M-20 40L20 0m18 40L78 0" stroke="#e0a84b" stroke-width="19"/></pattern>
- <path id="wave" d="M4 17L37 0h47L51 17zM0 42L33 25h47L47 42zM-4 67l33-17h29L25 67z"/>
+ <!-- Two-tone stamping die. Keep the cut clear at the tiny sight scale. -->
+ <g id="saltwind">
+  <path fill="#f0e6d0" d="M15 20l24-14 24 14-24 14zM60 4l6-3 6 3v6l-6 4-6-4zM75 0l3-2 3 2v4l-3 2-3-2z"/>
+  <path fill="#9bc6bd" d="M15 22l23 14v2q-11 2-23 7zM30 66l8-1v6z"/>
+  <path fill="#708f99" d="M40 36l23-14v10q-7 3-23 6zM40 65l17-3-17 9z"/>
+  <path fill="#ecb552" d="M0 69C17 31 90 48 67 18c27 4 15 25-7 29C37 52 15 51 0 69zM8 70c20-18 52-10 69-24C64 67 35 56 8 70z"/>
+ </g>
 </defs>
 <rect width="1024" height="1024" fill="#2a2e2c"/>
 <g fill="#dad6bf" font-family="DejaVu Sans" font-weight="bold">
  <rect x="9" y="9" width="1006" height="186" rx="15" stroke="#7e8075" stroke-width="4" fill="#292e2e"/>
- <use href="#wave" x="52" y="42" fill="#dcaa60"/>
+ <use href="#saltwind" x="46" y="39"/>
  <text x="149" y="109" font-size="96" letter-spacing="-3">AR–30</text>
  <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">REFLEX 01</text>
  <path d="M548 32v139" stroke="#85877c" stroke-width="3"/>
@@ -41,7 +47,7 @@
   <circle r="217" fill="#252b2a" stroke="#7b7c6f" stroke-width="5"/>
   <circle r="194" stroke="#cbc0a2" stroke-width="24" stroke-dasharray="5 33" fill="none"/>
   <circle r="151" stroke="#111718" stroke-width="8" fill="none"/>
-  <use href="#wave" transform="translate(-88,-70) scale(2.2)" fill="#a9a79e"/>
+  <use href="#saltwind" transform="translate(-90,-76) scale(2.2)"/>
   <path d="M-18 -218L0 -169l18-49z" fill="#eab153"/>
  </g>
 </g>

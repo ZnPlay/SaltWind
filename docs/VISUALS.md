@@ -19,3 +19,25 @@
 [r6]: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/b7b0b9c3c391234d1e5a0d63059ea65713d45265/ss_b7b0b9c3c391234d1e5a0d63059ea65713d45265.1920x1080.jpg?t=1797341176
 [r7]: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/ed7031c3a2f3f58a8db6f3c79bead8de3f1cad2f/ss_ed7031c3a2f3f58a8db6f3c79bead8de3f1cad2f.1920x1080.jpg?t=1797341176
 [r9]: https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/bd6b6c1ae7a684774979a0a3ef972f89ef3279b6/ss_bd6b6c1ae7a684774979a0a3ef972f89ef3279b6.1920x1080.jpg?t=1797341176
+
+## 第一人稱
+
+右臂的肘點由肩膀、手腕與手掌方向求出，左臂跟著各武器的支撐點轉向。手腕到手肘長度維持 30 公分。上臂以 32.5 公分作軟限制，讓手掌先貼近道具，腕關節彎曲限制在 30 度以內。每隻手仍只有四個變形通道。換彈時，手槍底板和步槍拉柄分別混合出不同的指形。
+
+手槍換彈先由拇指與食指夾住底板，插入新彈匣後將套筒轉向左手。右手食指在換彈期間離開扳機。步槍以兩指拉柄，狙擊槍則以拇指、食指、中指持住槍機。刀柄與手套外層使用不同材質，揮刀時另一隻手向外轉。
+
+護木孔用外緣、斜面與凹槽表面組成，省去每個開孔內看不見的盒面。瞄具外框向上收窄，狙擊鏡有弧形鏡片。金屬磨耗集中在邊緣，沿用單一不透明材質與既有取樣。沒有新增第二台相機或即時反射。
+
+### 如何檢查
+
+在已由 Godot 4.8 匯入的專案根目錄執行下列命令。前兩項會檢查表面接觸與動作，第三項會逐格比對兩手的三角形，耗時較久。
+
+```shell
+godot --headless --fixed-fps 60 --script res://tests/run.gd -- --suite=gloves --seed=42001
+godot --headless --script res://docs/evidence/v10/glove_path.gd
+godot --headless --script res://docs/evidence/v102/reload_contacts.gd
+```
+
+- `gloves` 按手套裁片找出各指末節，用每軸正負 2 mm 的短線段檢查是否觸及指定表面。套筒另設內縮 4 mm 的排除區，避免手指穿入套筒內部也被當成接觸。
+- `glove_path` 比對各姿勢的三角形方向、法線與鏡頭距離，涵蓋 16∶9 與 3440 × 1440 視野。
+- `reload_contacts` 涵蓋步槍、狙擊槍與手槍，手槍另測空匣時停在後方的套筒。按每秒 60 次的物理更新檢查兩手邊線是否與另一隻手的三角形相交。這項檢查無法排除所有布料、武器與動畫插值間的局部穿插。

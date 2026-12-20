@@ -34,6 +34,6 @@ high_sun,Greg Zaal、Jarod Guest,https://polyhaven.com/a/kloofendal_48d_partly_c
 assets/materials/signs.png,Saltwind,tools/art/storefronts.svg,專案自製,法文和阿拉伯文店面,使用 Inkscape 轉成點陣圖
 assets/materials/sun.res 和 district.res,Saltwind,tools/sun_bake.gd 和 ground_wear.gd,專案自製,日照及地面遮罩,從地圖離線烘焙
 assets/kit/*.res,Saltwind,tools/build_kit.gd,專案自製,原創 CT 和 T、武器、手套與任務控制器,13 骨架關節、共用頂點手型、四組變形、原創縫線圖、烘焙遮蔽及網格 LOD
-assets/materials/field_print.png,Saltwind,tools/art/field_print.svg,專案自製,設備印字及布章,以 Inkscape 轉為點陣圖
+assets/materials/field_print.png,Saltwind,tools/art/field_print.svg,專案自製,設備印字及布章,鹽晶風線標記與設備文字。以 Inkscape 轉為點陣圖
 assets/materials/palm.png 和 shops.jpg 局部,Saltwind,tools/trim_details.gd,專案自製,葉片及立面細節,離線繪製葉片和窗框及格柵
 game/maps/baked/balconies.scn 和 carpentry.scn,Saltwind,tools/market_balconies.gd,專案自製,白井市集二樓結構,沿窗框離線建立陽台、遮陽架、百葉窗、掛毯及盆栽並分區合併
