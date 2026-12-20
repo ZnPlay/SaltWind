@@ -93,6 +93,37 @@ Linux 與 Windows（Wine）兩個編輯器各自載入相同的 Release PCK，�
 
 另以[練習場腳本](evidence/v101/switch_rifle.gd)隔離敵方射擊，依照同樣的數字鍵與滾輪流程，在步槍換彈完成前後 5 個時間點操作。檢查手槍換彈中斷、彈藥總數及重生時取回步槍與初始彈量。Linux 和 Windows（Wine）編輯器載入相同發行 PCK，在固定 15／30／60／120 FPS 下，各跑 8 種起始步數，[320 組皆通過](evidence/v101/switch-rifle.jsonl)。這些測試不能排除未取樣時刻的問題。
 
+## 十人完整對局
+
+Godot 4.8 兩個編輯器各自用 headless 固定 60 Hz 完成 288 場。每邊包含兩模式、兩陣營和四級對手的 16 種組合各 3 場，以及使用同一種子、交換陣營的 120 對難度測試。每場檢查十名角色、唯一結算訊號、回合數、比分、命中和爆頭計數。
+
+| 環境 | 完成場數 | 物理步 | 射擊 | 命中 | 爆頭擊敗 | 出界回復 |
+|---|---:|---:|---:|---:|---:|---:|
+| [Linux](evidence/v101/matches-linux.jsonl) | [288](evidence/v101/matches-linux.txt) | 2,333,597 | 162,025 | 60,392 | 6,075 | 0 |
+| [Windows／Wine](evidence/v101/matches-windows-wine.jsonl) | [288](evidence/v101/matches-windows-wine.txt) | 2,333,597 | 162,025 | 60,392 | 6,075 | 0 |
+
+- [逐場比對](evidence/v101/match-comparison.txt)的兩份 JSONL 雜湊一致。排除由版本與檔案內容決定的 `signature` 後，每一場的所有欄位和 1.0.0 相同。
+- 每邊 818 個爆破回合，共 565 次安裝、206 次解除。A 點為 271／100，B 點為 294／106。
+- 相鄰難度對打時，每種模式的三組比較中，較高難度都取得 40／40 分。這些種子顯示難度差距明顯，是否適合真人玩家仍待實玩。此測試不含實時畫面。
+
+### 連續 30 分鐘離線遊玩
+
+兩組均用低檔自動、1280 × 720、反恐方 CT、中等對手與步槍。阻止連外，於獨立視窗測試開鏡、移動、開火與裝彈。失焦後比對暫停畫面，恢復後開始累積場內時間。每場都等到結算再按再戰，確認新場十人到齊。下表的場內秒數扣除再戰操作，RSS 為遊戲程序在場內取樣的常駐記憶體，包含軟體繪圖。
+
+| 測試組合 | 場內時間 | 結算場數 | RSS 首次／最高／最後，MiB | 紀錄 |
+|---|---:|---:|---:|---|
+| Windows 玩家包，Wine／Vulkan 死鬥 | 1,943.8 秒 | 11 | 881.3／948.4／938.6 | [操作](evidence/v101/input/soak-wv.txt) · [各場](evidence/v101/input/soak-wv.json) · [末場](evidence/v101/input/soak-wv-result-last.png) · [再戰](evidence/v101/input/soak-wv-ten-last.png) |
+| Linux 範本載入 Mac 的 PCK，OpenGL 爆破 | 1,945.8 秒 | 6 | 445.4／451.6／444.4 | [操作](evidence/v101/input/soak-lg.txt) · [各場](evidence/v101/input/soak-lg.json) · [末場](evidence/v101/input/soak-lg-result-last.png) · [再戰](evidence/v101/input/soak-lg-ten-last.png) |
+
+兩組都能回主選單並正常退出，退出碼 0，沒有崩潰或永久卡住。Wine 的結算 RSS 在前 3 場從 883.3 增至 937.5 MiB，第 4 到 11 場在 937.7 至 946.8 MiB 間波動。這兩次測試無法排除數小時後的記憶體成長。請在原生環境另測長時間遊玩、驅動快取與顯示記憶體。
+
+## 發行包實時效能
+
+- [324 輪對照表](evidence/v101/FRAMES.md)共 54 組，重算 [392,815 個幀間隔](evidence/v101/frames.zip)。1.0.0 完成 154／162 輪，1.0.1 完成 152／162 輪。[各檔數字](PERFORMANCE.md#101-與-100-實際開窗比較)包含低檔手動 50% 及高檔 OpenGL 720p 補測。
+- 18 輪回傳 5，皆為高檔 1080p OpenGL，包含 6 輪死鬥與 12 輪爆破。採樣期只經過 2 至 3 個檢查點，門檻為 4 個。九名 Bot、遊戲時鐘與爆破啟動紀錄均符合測試條件。這些輪次有完整幀間隔，保留數據並標為未完成。
+- 另有一次低檔 50% 的爆破在主機中斷前未輸出報表。恢復後重跑該次，計入的 324 份報表都能獨立核對版本、PCK、時間與設定。啟動器快測、動作影片與低檔自動實玩另計。
+- 在原始專案根目錄執行 `python3 docs/evidence/v101/summarize.py` 可重算兩份 CSV，並比對每輪 JSON 與原始幀間隔。這項檢查能驗證報表一致性。原生實機測試仍須使用玩家包內的啟動器。
+
 ## 重跑檢查
 
 建置需 Godot 4.8-stable Standard、同一版官方 Export Templates 和 Python 3.9 以上。使用乾淨的專案資料夾。在 Windows 亦可使用 `tools/verify.ps1`。原生效能測試請使用玩家包內的啟動器，[量測指引](PERFORMANCE.md#在實機執行)列有完整命令及解析度。
