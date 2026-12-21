@@ -185,11 +185,14 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		flash.hide()
 		var grip := Transform3D(Basis(Vector3.UP, 1.23), Vector3(0.008, -0.129, 0.029))
 		primary.pose(lens.transform * grip, FieldHand.HANDLE)
-		var guard := Vector3(-0.145, -0.187 - 0.19 * lower, -0.355) + step
+		var guard := Vector3(-0.145, -0.187, -0.355) + step
 		# Opposite arm advances as the knife hand comes back.
 		guard += Vector3(-0.025, -0.023 + 0.036 * cos(_stride), -0.065 * cos(_stride)) * carry
 		guard += Vector3(-0.043, 0, 0.015) * cut
 		guard.y -= 0.072 * sin(PI * gear.cooldown / Weapons.INTERVAL[_kind])
+		# Draw the arm in toward the chest as it lowers. Adding a full
+		# drop on top of a slash or stride pushes the elbow through walls.
+		guard = guard.lerp(Vector3(-0.162, -0.387, -0.264), lower)
 		# Turn the off hand out of the path of the blade, curling it on the cut.
 		var cover := Basis.from_euler(Vector3(0.44 - 0.12 * cut, -0.66, 0.36 - 0.22 * cut))
 		var loose := FieldHand.DEVICE.lerp(FieldHand.RELAX, 0.32 - 0.16 * cut)

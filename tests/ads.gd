@@ -173,7 +173,8 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 						failed_pose = "%s %d" % [part.name, frame]
 		print("VIEW_RADIUS ", kind, " ", peak, " ", failed_pose)
 		check(peak < Tuning.RADIUS, "Collision clearance for %s" % Weapons.CODES[kind])
-	check(parts.size() == 9, "Fixed node count for two hands, two sleeves, terminal and weapon")
+	check(parts.size() == 10 and view.glass in parts and parts == view.find_children("*", "MeshInstance3D", true, false),
+		"Weapon swaps reuse the same meshes, including the reflex pane")
 	# A knife contact cannot leave a muzzle impulse queued for the next gun.
 	view.kick = 1.0
 	view.update_view(pawn, 0.0, DT)
