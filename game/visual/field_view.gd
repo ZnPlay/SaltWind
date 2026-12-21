@@ -5,11 +5,11 @@ extends Node3D
 # collision radius. One set of nodes is shared by the entire loadout.
 const FILES := ["unit", "sniper", "pistol", "blade"]
 const HIP := [
-	Vector3(0.107, -0.088, -0.235), Vector3(0.119, -0.094, -0.317),
+	Vector3(0.124, -0.101, -0.222), Vector3(0.137, -0.108, -0.280),
 	Vector3(0.101, -0.075, -0.364), Vector3(0.116, -0.073, -0.382)
 ]
 const ANGLE := [
-	Vector3(0.139, 0.218, -0.035), Vector3(0.136, 0.221, -0.029),
+	Vector3(0.127, 0.224, -0.022), Vector3(0.137, 0.232, -0.020),
 	Vector3(0.112, 0.204, -0.036), Vector3(-0.40, 0.065, 0.475)
 ]
 const RAISED := [Vector3(0, 0, -0.221), Vector3(0, 0, -0.248), Vector3(0, 0, -0.348), Vector3.ZERO]
@@ -20,6 +20,7 @@ const MUZZLE := [
 const SCALE := 0.416
 const BUTTONS := [3, 2, 0, 4, 1, 5, 0, 3, 1]
 var lens := MeshInstance3D.new()
+var glass := MeshInstance3D.new()
 var emitter := Marker3D.new()
 var support := FieldHand.new()
 var magazine := MeshInstance3D.new()
@@ -56,6 +57,14 @@ func build(team: int, quality := 0) -> void:
 	terminal.hide()
 	_attach(terminal, self, "Terminal")
 	_attach(lens, self, "Sight")
+	var pane := QuadMesh.new()
+	var coating := ShaderMaterial.new()
+	coating.shader = preload("res://game/visual/reflex.gdshader")
+	pane.size = Vector2(0.061, 0.047)
+	pane.material = coating
+	glass.mesh = pane
+	glass.position.z = -0.009
+	_attach(glass, lens, "ReflexGlass")
 	_attach(support, self, "Support")
 	_attach(primary, self, "Primary")
 	_attach(support.sleeve, self, "LeftSleeve")
@@ -86,6 +95,7 @@ func _attach(part: MeshInstance3D, parent: Node3D, label: String) -> void:
 func apply_quality(quality: int) -> void:
 	if quality != _quality:
 		_quality = quality
+		glass.visible = quality > 0 and _kind == Weapons.Kind.RIFLE
 		primary.fit(true, _key, quality)
 		support.fit(false, _key, quality)
 		if WorldLight.front_to_back():
@@ -97,6 +107,7 @@ func apply_quality(quality: int) -> void:
 
 func _equip(kind: int) -> void:
 	_kind = kind
+	glass.visible = _quality > 0 and kind == Weapons.Kind.RIFLE
 	kick = 0.0
 	lens.mesh = _bodies[kind]
 	emitter.position = MUZZLE[kind]
@@ -174,14 +185,15 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		flash.hide()
 		var grip := Transform3D(Basis(Vector3.UP, 1.23), Vector3(0.008, -0.129, 0.029))
 		primary.pose(lens.transform * grip, FieldHand.HANDLE)
-		var guard := Vector3(-0.121, -0.187 - 0.19 * lower, -0.355) + step
+		var guard := Vector3(-0.145, -0.187 - 0.19 * lower, -0.355) + step
 		# Opposite arm advances as the knife hand comes back.
 		guard += Vector3(-0.025, -0.023 + 0.036 * cos(_stride), -0.065 * cos(_stride)) * carry
 		guard += Vector3(-0.043, 0, 0.015) * cut
 		guard.y -= 0.072 * sin(PI * gear.cooldown / Weapons.INTERVAL[_kind])
 		# Turn the off hand out of the path of the blade, curling it on the cut.
-		var cover := Basis.from_euler(Vector3(0.43 - 0.12 * cut, -0.58, -0.17 - 0.26 * cut))
-		support.pose(Transform3D(cover, guard), FieldHand.RELAX * (0.87 - 0.18 * cut))
+		var cover := Basis.from_euler(Vector3(0.44 - 0.12 * cut, -0.66, 0.36 - 0.22 * cut))
+		var loose := FieldHand.DEVICE.lerp(FieldHand.RELAX, 0.32 - 0.16 * cut)
+		support.pose(Transform3D(cover, guard), loose)
 		return
 	var power := kick * (1.34 if sniper else 1.0)
 	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
@@ -240,7 +252,7 @@ func _carry(weight: float, blade: bool, pistol: bool) -> void:
 
 
 func _firing_hand(pistol: bool, bolt_hand: float, t: float, carry: float) -> void:
-	var grip := Vector3(0, -0.117, 0.043) if pistol else Vector3(0, -0.145, 0.048)
+	var grip := FieldHand.SIDEARM_GRIP if pistol else FieldHand.LONG_GRIP
 	var hold := Transform3D(Basis(Vector3.RIGHT, -0.26), grip)
 	var shape := FieldHand.SQUEEZE * kick + FieldHand.POINT * carry
 	# Keep the index on the frame while changing magazines. This leaves
@@ -261,11 +273,11 @@ func _firing_hand(pistol: bool, bolt_hand: float, t: float, carry: float) -> voi
 func _rest(pistol: bool, sniper: bool) -> Transform3D:
 	if pistol:
 		# Wrap the support palm over the curled fingers of the firing hand.
-		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
+		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(-0.0015, -0.139, 0.0359))
 	# Rotate around the barrel, keeping the thumb alongside the handguard.
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
 	var roll := Basis(Vector3.BACK, FieldHand.RAIL_ROLL)
-	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.226 if sniper else -0.207))
+	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.207 if sniper else -0.189))
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
@@ -301,18 +313,20 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 		grip = FieldHand.FLOORPLATE
 		grab = Transform3D(Basis(Vector3.RIGHT, 0.095), Vector3(0.001, -0.234, 0.0575))
 	elif sniper:
-		grab.origin = Vector3(0, -0.168, -0.0655)
+		grab.origin = Vector3(0, -0.180, -0.0669)
 	grab.origin += magazine.position
 	var reach := smoothstep(0.025, 0.214, t)
 	var pose := rest.interpolate_with(grab, reach)
 	var shape := neutral.lerp(grip, reach)
 	var arc := sin(PI * reach)
+	var rail_release := reach
 	if t > 0.64:
 		if sniper:
 			var back := smoothstep(0.64, 0.72, t)
 			pose = grab.interpolate_with(rest, back)
 			shape = grip.lerp(neutral, back)
 			arc = sin(PI * back)
+			rail_release = 1.0 - back
 		else:
 			var take := smoothstep(0.64, 0.749, t)
 			var back := smoothstep(0.85, 0.988, t)
@@ -333,13 +347,28 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 			var lift := sin(PI * take)
 			var release := sin(PI * back)
 			arc = lift + release
+			rail_release = 1.0 - back
 			if pistol:
 				# Sweep over the frame, then rejoin below the trigger.
+				var above := take * take * lift + (1.0 - back) * (1.0 - back) * release
 				pose.origin.y += (0.13 * take - 0.024) * lift + (0.068 - 0.123 * back) * release
+				pose.origin += Vector3(0.113, 0.131, 0.0) * above
+				# Lead with the support thumb outside the firing thumb.
+				pose.origin += Vector3(-0.062, 0, -0.108) * back * back * release
 			else:
 				# Clear the trigger hand before reaching back for the handle.
-				pose.origin.z -= lift * 0.068
+				pose.origin.z -= lift * 0.068 + release * 0.017
 	pose.origin += Vector3(-0.120 if pistol else -0.073, -0.028, 0.015) * arc
+	if not pistol:
+		# Unhook the fingertips vertically before moving sideways. Reverse
+		# this curve on the way back to avoid sweeping through the fore-end.
+		var clear := sin(PI * rail_release) * (1.0 - rail_release)
+		pose.origin += Vector3(0.065, -0.095, -0.025) * clear
+		if sniper or t <= 0.64:
+			# Roll the opening onto the back edge before closing the thumb.
+			var seat := rail_release * rail_release * arc
+			pose.origin.z += 0.026 * seat
+			pose.basis = pose.basis.rotated(Vector3.RIGHT, 0.48 * seat)
 	shape = shape.lerp(FieldHand.RELAX, 0.84 * arc)
 	support.pose(lens.transform * pose, shape)
 

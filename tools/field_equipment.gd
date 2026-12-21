@@ -50,6 +50,14 @@ func _backstrap(m: Kit, at: Vector3, pistol: bool) -> void:
 	m.casework(at + tilt.y * (base + 0.001), Vector3(0.042, 0.006, 0.049), 0.002, OXIDE, tilt)
 
 
+func _trigger(m: Kit, stem: Vector3) -> void:
+	m.loft(stem, [
+		Vector4(-0.028, 0.003, 0.002, -0.003), Vector4(-0.025, 0.004, 0.002, 0.000),
+		Vector4(-0.016, 0.004, 0.002, 0.003), Vector4(-0.008, 0.004, 0.003, 0.003),
+		Vector4(0.010, 0.005, 0.004, -0.002)
+	], IRON, 8, Basis.IDENTITY, 0.0, 0.6)
+
+
 # A short bevel catches light along the lower lip of each milled opening.
 # Use just the visible skin instead of stacking boxes and hidden back faces.
 func _vent(m: Kit, center: Vector3, normal: Vector3, width: float, height: float) -> void:
@@ -71,48 +79,109 @@ func _vent(m: Kit, center: Vector3, normal: Vector3, width: float, height: float
 		m.triangle(recess[0], recess[i], recess[i + 1], SEAL)
 
 
+# The rail is one continuous bed with a narrow, relieved profile. Extrude
+# each visible tooth across it instead of stacking fully bevelled boxes.
+func _rail(m: Kit, sniper: bool, end: float) -> void:
+	var length := 0.084 - end
+	m.casework(Vector3(0, -0.0375, end + length * 0.5),
+		Vector3(0.017, 0.0075, length), 0.001, OXIDE)
+	var section := PackedVector2Array([
+		Vector2(-8,-35), Vector2(8,-35), Vector2(10.7,-33.1), Vector2(10.7,-32.1),
+		Vector2(9.1,-30.5), Vector2(-9.1,-30.5), Vector2(-10.7,-32.1), Vector2(-10.7,-33.1)
+	])
+	var finishes := [GRIP, GRAPHITE, OXIDE, COAT, IRON, COAT, OXIDE, GRAPHITE]
+	var depth := Vector3.FORWARD * 0.0056
+	for j in floori(length / 0.0104):
+		var z := 0.082 - j * 0.0104
+		if not sniper and (absf(z) < 0.037 or z < -0.267):
+			continue
+		var points := PackedVector3Array()
+		for v in section:
+			points.append(Vector3(v.x * 0.001, v.y * 0.001, z))
+		for i in points.size():
+			var a := points[i]
+			var b := points[(i + 1) % points.size()]
+			m.quad(a, a + depth, b + depth, b, finishes[i])
+		for i in range(1, points.size() - 1):
+			m.triangle(points[0], points[i], points[i+1], GRAPHITE)
+			m.triangle(points[0]+depth, points[i+1]+depth, points[i]+depth, OXIDE)
+		if j % 6 == 2:
+			m.face(Vector3(0, -0.03042, z - 0.0028), Vector3.RIGHT * 0.0038,
+				Vector3.FORWARD * 0.00032, PEWTER)
+
+
+# A low protected post remains below the optical axis in the raised pose.
+func _front_sight(m: Kit) -> void:
+	var at := Vector3(0, 0, -0.285)
+	m.casework(at + Vector3.DOWN * 0.032, Vector3(0.030, 0.010, 0.029), 0.003, OXIDE)
+	m.casework(at + Vector3.DOWN * 0.026, Vector3(0.024, 0.008, 0.018), 0.002, IRON)
+	for side: float in [-1, 1]:
+		var offset := side * 0.010
+		m.loft(at, [
+			Vector4(-0.027, 0.0085, 0.0036, offset * 0.88),
+			Vector4(-0.021, 0.0060, 0.0023, offset),
+			Vector4(-0.017, 0.0053, 0.0016, offset * 1.04),
+			Vector4(-0.012, 0.0040, 0.0011, offset * 1.23),
+			Vector4(-0.011, 0.0037, 0.0009, offset * 1.25)
+		], GRAPHITE, 8, Basis(Vector3.UP, PI * 0.5), 0.0, 0.46)
+		_stud(m, at + Vector3(0.014 * side, -0.029, 0.003), Vector3.RIGHT * side, 0.0038)
+	m.column(at + Vector3.DOWN * 0.0208, 0.0038, 0.0052, 0.0045, COAT, 12)
+	m.column(at + Vector3.DOWN * 0.0144, 0.010, 0.0016, 0.0011, SEAL, 8)
+	m.face(at + Vector3(0, -0.0113, 0.00135), Vector3.RIGHT * 0.00067, Vector3.UP * 0.0012, GOLD)
+
+
 func long_arm(sniper: bool) -> Kit:
 	var m := Kit.new()
 	var coat := DESERT if sniper else IRON
 	var tint := PEWTER if sniper else GRAPHITE
 	# Cheek rest, wrist, trigger guard and the raised spine of the upper.
-	_axial(m, -0.075, 0.131, 0.148, 0.018, OXIDE)
+	_axial(m, -0.067, 0.143, 0.121, 0.0145, OXIDE)
 	var stock := Basis(Vector3.RIGHT, PI * 0.5)
-	m.loft(Vector3(0, -0.090, 0), [
-		Vector4(0.111, 0.014, 0.017, -0.004), Vector4(0.123, 0.021, 0.024, -0.002),
-		Vector4(0.193, 0.024, 0.040, 0.010), Vector4(0.204, 0.024, 0.041, 0.010)
+	m.loft(Vector3(0, -0.084, 0), [
+		Vector4(0.111, 0.014, 0.014, -0.005), Vector4(0.123, 0.018, 0.018, -0.004),
+		Vector4(0.169, 0.018, 0.023, -0.004), Vector4(0.182, 0.019, 0.025, 0.001),
+		Vector4(0.196, 0.022, 0.033, 0.007), Vector4(0.204, 0.024, 0.037, 0.012)
 	], GRAPHITE, 12, stock, 0, 0.62)
 	m.loft(Vector3(0, -0.069, 0), [
 		Vector4(0.116, 0.018, 0.011, 0), Vector4(0.134, 0.026, 0.016, 0),
 		Vector4(0.201, 0.026, 0.016, 0), Vector4(0.207, 0.022, 0.014, 0)
 	], coat, 12, stock, 0, 0.67)
-	m.casework(Vector3(0, -0.100, 0.211), Vector3(0.051, 0.090, 0.014), 0.006, GRIP)
+	m.casework(Vector3(0, -0.097, 0.211), Vector3(0.050, 0.081, 0.014), 0.006, GRIP)
 	for s: float in [-1, 1]:
 		m.face(Vector3(s * 0.0242, -0.102, 0.191), Vector3.FORWARD * s * 0.008, Vector3.UP * 0.004, SEAL)
-	_backstrap(m, Vector3(0, -0.145, 0.048), false)
-	m.casework(Vector3(0, -0.118, 0.002), Vector3(0.014, 0.008, 0.065), 0.003, OXIDE)
-	m.casework(Vector3(0, -0.106, 0.009), Vector3(0.007, 0.023, 0.007), 0.002, STEEL, Basis(Vector3.RIGHT, -0.17))
-	m.casework(Vector3(0, -0.085, -0.004), Vector3(0.051, 0.041, 0.182), 0.006, tint)
+	_backstrap(m, FieldHand.LONG_GRIP, false)
+	# Cut back the lower receiver for the web of the firing hand. The
+	# trigger sits inside a closed guard with space for the gloved index.
+	m.casework(Vector3(0, -0.136, 0.002), Vector3(0.014, 0.006, 0.063), 0.002, OXIDE)
+	m.casework(Vector3(0, -0.121, -0.024), Vector3(0.014, 0.034, 0.007), 0.002, OXIDE,
+		Basis(Vector3.RIGHT, 0.12))
+	_trigger(m, Vector3(0, -0.102, 0.010))
+	m.casework(Vector3(0, -0.085, -0.039), Vector3(0.051, 0.041, 0.112), 0.006, tint)
+	m.loft(Vector3(0, -0.084, 0), [
+		Vector4(0.012, 0.022, 0.021, 0.0), Vector4(0.025, 0.017, 0.021, 0.0),
+		Vector4(0.044, 0.015, 0.019, 0.0), Vector4(0.057, 0.014, 0.012, -0.007),
+		Vector4(0.065, 0.012, 0.008, -0.012)
+	], tint, 12, stock, 0.0, 0.49)
 	m.casework(Vector3(0, -0.104, -0.058), Vector3(0.049, 0.035, 0.082), 0.004, coat, Basis(Vector3.RIGHT, 0.095))
 	m.casework(Vector3(0, -0.119, -0.058), Vector3(0.053, 0.008, 0.085), 0.002, OXIDE)
 	m.casework(Vector3(0, -0.062, -0.014), Vector3(0.049, 0.040, 0.207), 0.007, coat)
 	_axial(m, -0.058, -0.018, 0.226, 0.018, GRAPHITE)
 	m.casework(Vector3(0, -0.044, -0.010), Vector3(0.033, 0.011, 0.209), 0.003, GRIP)
-	m.casework(Vector3(0, -0.066, 0.089), Vector3(0.051, 0.046, 0.023), 0.005, OXIDE)
+	m.casework(Vector3(0, -0.060, 0.089), Vector3(0.047, 0.036, 0.023), 0.005, OXIDE)
 	for s: float in [-1, 1]:
 		var x := Vector3.RIGHT * s
 		m.casework(Vector3(s * 0.024, -0.065, -0.045), Vector3(0.008, 0.025, 0.106), 0.003, tint)
 		m.casework(Vector3(s * 0.028, -0.061, -0.035), Vector3(0.003, 0.017, 0.073), 0.001, SEAL)
-		m.casework(Vector3(s * 0.026, -0.081, 0.049), Vector3(0.005, 0.034, 0.061), 0.002, coat)
-		m.label(Vector3(s * 0.0286, -0.077, 0.044), Vector3.FORWARD * s * 0.022, Vector3.UP * 0.006, TAG)
+		m.casework(Vector3(s * 0.024, -0.062, 0.049), Vector3(0.005, 0.022, 0.061), 0.002, coat)
+		m.label(Vector3(s * 0.0266, -0.062, 0.050), Vector3.FORWARD * s * 0.022, Vector3.UP * 0.006, TAG)
 		m.label(Vector3(s * 0.0251, -0.100, -0.057), Vector3.FORWARD * s * 0.026, Vector3.UP * 0.006, BARCODE)
-		for z: float in [-0.087, 0.002, 0.072]:
-			_stud(m, Vector3(s * 0.028, -0.081, z), x, 0.0038)
-		m.casework(Vector3(s * 0.030, -0.090, 0.037), Vector3(0.005, 0.007, 0.027), 0.002, GRIP, Basis(Vector3.RIGHT, 0.32))
-		_stud(m, Vector3(s * 0.029, -0.087, 0.049), x, 0.006)
-		m.box(Vector3(s * 0.032, -0.083, 0.024), Vector3(0.001, 0.002, 0.002), GOLD)
+		for z: float in [-0.087, -0.011]:
+			_stud(m, Vector3(s * 0.025, -0.081, z), x, 0.0038)
+		m.casework(Vector3(s * 0.027, -0.091, -0.004), Vector3(0.005, 0.007, 0.022), 0.002, GRIP, Basis(Vector3.RIGHT, 0.32))
+		_stud(m, Vector3(s * 0.027, -0.088, 0.005), x, 0.005)
+		m.box(Vector3(s * 0.0256, -0.086, -0.016), Vector3(0.001, 0.002, 0.002), GOLD)
 		for j in 4:
-			m.casework(Vector3(0.023 * s, -0.059, 0.016 + j * 0.0056), Vector3(0.006, 0.020, 0.003), 0.001, GRAPHITE, Basis(Vector3.RIGHT, -0.30))
+			m.casework(Vector3(0.023 * s, -0.059, -0.003 + j * 0.0056), Vector3(0.006, 0.020, 0.003), 0.001, GRAPHITE, Basis(Vector3.RIGHT, -0.30))
 	# Recessed vents, facets and interrupted rail silhouettes.
 	var guard := 0.237 if sniper else 0.201
 	var fore := -0.109 - guard * 0.5
@@ -123,20 +192,19 @@ func long_arm(sniper: bool) -> Kit:
 		var flank := Vector3.RIGHT * s
 		var upper := (flank + Vector3.UP).normalized()
 		m.casework(Vector3(s * 0.027, -0.069, fore), Vector3(0.010, 0.034, guard - 0.016), 0.004, tint)
-		for j in 6:
-			var z := -0.142 - j * (guard - 0.059) / 5
-			_vent(m, Vector3(s * 0.0322, -0.064, z), flank, 0.012, 0.0062)
-			_vent(m, Vector3(0, -0.068, z) + upper * 0.0312, upper, 0.0108, 0.0046)
-		for z: float in [-0.124, -0.213, -0.288]:
-			_stud(m, Vector3(0.0321 * s, -0.078, z), Vector3.RIGHT * s, 0.0031)
-	m.casework(Vector3(0, -0.039, fore), Vector3(0.021, 0.009, guard), 0.002, OXIDE)
-	for j in (34 if sniper else 30):
-		var z := 0.080 - j * 0.0129
-		if not sniper and absf(z) < 0.045:
-			continue
-		m.casework(Vector3(0, -0.037, z), Vector3(0.029, 0.006, 0.0078), 0.0019, IRON)
-		if j % 5 == 1:
-			m.face(Vector3(0, -0.03392, z), Vector3.RIGHT * 0.008, Vector3.FORWARD * 0.0004, PEWTER)
+		# Leave a solid bearing surface below the slots. The longer, sand
+		# coloured fore-end has a closed rear section under the scope.
+		var slots := 5 if sniper else 4
+		for j in slots:
+			var z := -0.151 - j * (guard - 0.080) / (slots - 1)
+			_vent(m, Vector3(s * 0.0322, -0.062, z), flank, 0.0166, 0.0048)
+			if not sniper or j > 1:
+				_vent(m, Vector3(0, -0.068, z - 0.004) + upper * 0.0312, upper, 0.0112, 0.0035)
+		for z: float in [-0.130, fore, -0.094 - guard]:
+			_stud(m, Vector3(0.0321 * s, -0.079, z), Vector3.RIGHT * s, 0.0027)
+		m.face(Vector3(0.03216 * s, -0.072, fore), Vector3.FORWARD * s * (guard * 0.5 - 0.020),
+			Vector3.UP * 0.00056, GRAPHITE)
+	_rail(m, sniper, -0.103 - guard)
 	var start := -0.109 - guard
 	var end := -0.536 if sniper else -0.441
 	_axial(m, -0.068, start, 0.019, 0.0328, GRAPHITE, 12)
@@ -152,10 +220,7 @@ func long_arm(sniper: bool) -> Kit:
 		_scope(m)
 	else:
 		_window(m)
-		m.casework(Vector3(0, -0.032, -0.279), Vector3(0.031, 0.010, 0.025), 0.003, OXIDE)
-		for s: float in [-1, 1]:
-			m.casework(Vector3(s * 0.010, -0.019, -0.278), Vector3(0.005, 0.024, 0.011), 0.002, OXIDE, Basis(Vector3.FORWARD, s * 0.19))
-		m.casework(Vector3(0, -0.020, -0.278), Vector3(0.003, 0.022, 0.005), 0.001, IRON)
+		_front_sight(m)
 	return m
 
 
@@ -267,11 +332,11 @@ func pistol() -> Kit:
 	_axial(m, -0.030, -0.053, 0.188, 0.010, OXIDE)
 	_axial(m, -0.030, -0.140, 0.016, 0.011, STEEL)
 	var tilt := Basis(Vector3.RIGHT, -0.26)
-	var hand := Vector3(0, -0.117, 0.043)
+	var hand := FieldHand.SIDEARM_GRIP
 	_backstrap(m, hand, true)
-	m.casework(Vector3(0, -0.088, -0.012), Vector3(0.015, 0.008, 0.064), 0.003, OXIDE)
-	m.casework(Vector3(0, -0.074, -0.042), Vector3(0.015, 0.035, 0.008), 0.003, OXIDE)
-	m.casework(Vector3(0, -0.069, -0.013), Vector3(0.009, 0.026, 0.009), 0.002, GRIP, tilt)
+	m.casework(Vector3(0, -0.103, -0.010), Vector3(0.014, 0.006, 0.064), 0.002, OXIDE)
+	m.casework(Vector3(0, -0.082, -0.039), Vector3(0.014, 0.044, 0.008), 0.003, OXIDE)
+	_trigger(m, Vector3(0, -0.068, 0.005))
 	for s: float in [-1, 1]:
 		var x := Vector3.RIGHT * s
 		m.casework(x * 0.0175 + hand - tilt.y * 0.010, Vector3(0.005, 0.072, 0.032), 0.002, OXIDE, tilt)
@@ -444,10 +509,10 @@ func sleeve(side: int, quality: int) -> Kit:
 	var sides: int = [12, 18, 24][quality]
 	# Supple palm heel, stitched tab and a gathered combat sleeve.
 	m.loft(Vector3.ZERO, [
-		Vector4(-0.019, 0.019, 0.018, 0), Vector4(-0.011, 0.028, 0.022, 0),
-		Vector4(-0.005, 0.032, 0.027, 0), Vector4(0.005, 0.034, 0.030, 0),
+		Vector4(-0.012, 0.011, 0.011, 0), Vector4(-0.007, 0.018, 0.016, 0),
+		Vector4(-0.003, 0.024, 0.020, 0), Vector4(0.005, 0.032, 0.029, 0),
 		Vector4(0.020, 0.033, 0.029, 0), Vector4(0.049, 0.038, 0.035, 0)
-	], HIDE, sides, b, 0.0011)
+	], PALM, sides, b, 0.0006)
 	m.loft(Vector3.ZERO, [
 		Vector4(-0.001, 0.034, 0.030, 0), Vector4(0.002, 0.037, 0.033, 0),
 		Vector4(0.006, 0.037, 0.034, 0), Vector4(0.014, 0.036, 0.033, 0),

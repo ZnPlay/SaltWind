@@ -18,9 +18,11 @@ const POINT := Vector4(0, 0, 0, 1)
 # Reference point on the pad of the index finger and grip center on the bolt.
 const TIP := Vector3(0.0381, 0.042, -0.0768)
 const BOLT_CENTER := Vector3(0.0035, 0.0225, -0.0045)
+const LONG_GRIP := Vector3(0, -0.151, 0.048)
+const SIDEARM_GRIP := Vector3(0, -0.117, 0.043)
 const TRIGGER_WRIST := Vector3(0.007, -0.0155, 0.088)
-const RAIL_ROLL := -0.50
-const RAIL_WRIST := Vector3(-0.0678, -0.0657, 0.0723)
+const RAIL_ROLL := -0.18
+const RAIL_WRIST := Vector3(-0.0815, -0.0668, 0.0313)
 const FOREARM := 0.300
 const UPPER_ARM := 0.325
 const WRIST_LIMIT := PI / 6.0

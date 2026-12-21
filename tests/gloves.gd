@@ -52,6 +52,14 @@ func run() -> bool:
 
 func _scope(view: FieldView, actor: SaltActor) -> void:
 	var rifle := actor.weapon
+	rifle.primary = Weapons.Kind.RIFLE
+	rifle.reset(42)
+	view.update_view(actor, 1.0, 0.0)
+	var housing := TriangleMesh.new()
+	var sight := view.lens.transform.affine_inverse()
+	check(housing.create_from_faces(view.lens.mesh.get_faces())
+		and housing.intersect_segment(sight * Vector3.ZERO, sight * Vector3.FORWARD).is_empty(),
+		"Raised rifle clears the center of the reflex sight")
 	rifle.primary = Weapons.Kind.SNIPER
 	rifle.reset(42)
 	view.update_view(actor, 1.0, DT)
@@ -228,6 +236,11 @@ func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
 		if kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER:
 			check(_touches(view.support, view.lens, 31), label + " five pads on fore-end")
 			check(_rail_fit(view), label + " relaxed thumb bears along the near side")
+			check(_receiver_clear(view), label + " firing thumb stays below the receiver")
+			check(view.glass.is_visible_in_tree() == (tier > 0 and kind == Weapons.Kind.RIFLE),
+				label + " coating only on medium and high rifle sights")
+		elif kind == Weapons.Kind.PISTOL:
+			check(_touches(view.support, view.lens, 17), label + " support thumb on frame and index below guard")
 		if kind != Weapons.Kind.KNIFE:
 			actor.weapon.reload_left = roundi(Weapons.RELOAD[kind] * 0.72)
 			view.update_view(actor, 0.0, 0.0)
@@ -257,18 +270,39 @@ func _rail_fit(view: FieldView) -> bool:
 	var tex: PackedVector2Array = glove[Mesh.ARRAY_TEX_UV2]
 	var vertices: PackedVector3Array = glove[Mesh.ARRAY_VERTEX]
 	var local := view.lens.transform.affine_inverse() * view.support.transform
+	# The heel belongs below the tube, not in line with the thumb.
+	var wrist := local * view.support.wrist
+	if wrist.y > -0.12 or wrist.x < -0.070 or wrist.x > -0.025:
+		return false
 	var front := INF
 	var back := -INF
+	var inner := -INF
+	var outer := INF
 	for i in vertices.size():
 		var p := (local * vertices[i]) * 1000.0 + Vector3.UP * 68.0
 		if Vector2(p.x, p.y).length() < 29.5:
 			return false
-		if tex[i].y * 224.0 - 72.0 < 50.0:
+		var length := tex[i].y * 224.0 - 72.0
+		if length >= 65.0 and length <= 74.0:
+			inner = maxf(inner, p.x)
+			outer = minf(outer, p.x)
+		if length < 50.0:
 			continue
 		if p.x >= -34.0 and p.x < -27.0 and p.y >= 0.0 and p.y < 20.0:
 			front = minf(front, p.z)
 			back = maxf(back, p.z)
-	return back - front >= 14.0
+	# A pinched web can still pass the pad-contact check.
+	return back - front >= 14.0 and inner - outer >= 22.0
+
+
+func _receiver_clear(view: FieldView) -> bool:
+	var hand := view.primary
+	var local := view.lens.transform.affine_inverse() * hand.transform
+	var core := AABB(Vector3(-0.022, -0.079, 0.020), Vector3(0.044, 0.034, 0.066))
+	for p: Vector3 in hand.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if core.has_point(local * p):
+			return false
+	return true
 
 
 func _sprint(view: FieldView, actor: SaltActor, tier: int) -> void:
@@ -283,12 +317,15 @@ func _sprint(view: FieldView, actor: SaltActor, tier: int) -> void:
 		actor.sprinting = true
 		var valid := true
 		var right := Transform3D.IDENTITY
+		var separate := true
 		for i in 30:
 			actor.step_cycle = fposmod(i * Tuning.SPRINT_SPEED * DT / Stride.SPRINT, 2.0)
 			view.update_view(actor, 0.0, DT)
 			valid = valid and _attached(view.support) and _attached(view.primary)
 			if kind != Weapons.Kind.KNIFE:
 				valid = valid and (view.lens.transform * grip).is_equal_approx(view.support.transform)
+			if kind == Weapons.Kind.PISTOL and i in [1, 2, 10]:
+				separate = separate and _hands_apart(view)
 			if i == 22:
 				right = view.lens.transform
 		check(valid, label + "both wrists follow the stride")
@@ -298,6 +335,10 @@ func _sprint(view: FieldView, actor: SaltActor, tier: int) -> void:
 		actor.velocity = Vector3.ZERO
 		for i in 11:
 			view.update_view(actor, 0.0, DT)
+			if kind == Weapons.Kind.PISTOL and i == 4:
+				separate = separate and _hands_apart(view)
+		if kind == Weapons.Kind.PISTOL:
+			check(separate, label + " support fingers clear the moving trigger finger")
 		check(rest.is_equal_approx(view.lens.transform), label + "smooth return to the original grip")
 	actor.step_cycle = Stride.START
 	actor.weapon.reset(42)
@@ -413,6 +454,26 @@ func _bolt_and_knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	view.update_view(actor, 0.0, DT)
 
 
+# Check every tick of the transfer, not just the extreme poses. Reserve
+# solid interiors so the glove may touch a bevel but never cross a prop.
+func _outside_action(view: FieldView, kind: int, base: PackedVector3Array, shapes: Array) -> bool:
+	if kind == Weapons.Kind.PISTOL:
+		return _outside_slide(view.support, view.action)
+	var local := view.lens.transform.affine_inverse()
+	var axis := Basis(Vector3.RIGHT, -0.115)
+	var mag := view.magazine.position + Vector3(0, -0.098, -0.057)
+	var length := 0.147 if kind == Weapons.Kind.RIFLE else 0.088
+	var front := -0.310 if kind == Weapons.Kind.RIFLE else -0.346
+	var core := AABB(Vector3(-0.0135, 0.004 - length, -0.0285), Vector3(0.027, length - 0.008, 0.057))
+	for point in _posed_points(view.support, base, shapes):
+		var p := local * point
+		if core.has_point(axis * (p - mag)):
+			return false
+		if p.z < -0.120 and p.z > front and Vector2(p.x, p.y + 0.068).length() < 0.0295:
+			return false
+	return true
+
+
 func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 	var gear := actor.weapon
 	for kind in 3:
@@ -420,10 +481,15 @@ func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 		var valid := true
 		var grab := Vector3.ZERO
 		var duration: int = Weapons.RELOAD[kind]
+		var base: PackedVector3Array = view.support.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var shapes := view.support.mesh.surface_get_blend_shape_arrays(0)
+		var clipped := -1
 		for tick in duration:
 			gear.reload_left = duration - tick
 			view.update_view(actor, 0.0, DT)
 			var hand := view.support
+			if clipped == -1 and not _outside_action(view, kind, base, shapes):
+				clipped = tick
 			var offset := view.lens.transform.affine_inverse() * hand.position - view.magazine.position
 			# From release of the catch to seating, the hand must remain
 			# attached to the moving magazine, even below the screen.
@@ -444,6 +510,9 @@ func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 					total += weight
 					valid = valid and weight >= -0.00001
 				valid = valid and total <= 1.00001 and _attached(part)
+		if clipped != -1:
+			print("Support hand enters a solid at reload tick ", clipped)
+		check(clipped == -1, "%s/%d support hand clears moving parts" % [Weapons.CODES[kind], tier])
 		check(valid and grab != Vector3.ZERO,
 			"%s/%d attached wrists and magazine, valid weights" % [Weapons.CODES[kind], tier])
 		gear.reload_left = 0
@@ -464,22 +533,26 @@ func _reload(view: FieldView, actor: SaltActor, tier: int) -> void:
 # deformed surfaces at the closest passes, including the two-handed grip.
 func _clear_hands(view: FieldView, actor: SaltActor, tier: int) -> void:
 	# Check both transitions around the tab and the return to the P-12 grip.
-	var frames := [[76, 84, 87, 95, 98], [31, 96], [0, 7, 58, 71, 82, 85]]
+	var frames := [[76, 84, 87, 95, 98], [31, 96], [0, 4, 7, 58, 71, 82, 84, 85]]
 	for kind in frames.size():
 		actor.weapon.kind = kind as Weapons.Kind
 		var valid := true
 		for tick: int in frames[kind]:
 			actor.weapon.reload_left = Weapons.RELOAD[kind] - tick
 			view.update_view(actor, 0.0, DT)
-			var primary := _posed_faces(view.primary)
-			var support := _posed_faces(view.support)
-			if not _separate(primary, support) or not _separate(support, primary):
+			if not _hands_apart(view):
 				print("Gloves intersect at reload tick ", tick)
 				valid = false
 				break
 		check(valid, "%s/%d separate hands during grip and reload" % [Weapons.CODES[kind], tier])
 	actor.weapon.kind = Weapons.Kind.RIFLE
 	actor.weapon.reload_left = 0
+
+
+func _hands_apart(view: FieldView) -> bool:
+	var primary := _posed_faces(view.primary)
+	var support := _posed_faces(view.support)
+	return _separate(primary, support) and _separate(support, primary)
 
 
 func _posed_faces(hand: FieldHand) -> PackedVector3Array:

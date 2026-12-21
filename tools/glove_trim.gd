@@ -25,27 +25,50 @@ func emboss() -> ImageTexture:
 		for k in [-58, -36, -32, -4]:
 			_line(Vector2(k, y - 8), Vector2(k, y + 8), 0.59, 0.28)
 		_line(Vector2(-81, y), Vector2(-70, y), 10.7, 0.36)
-	var border := PackedVector2Array([Vector2(77, -32), Vector2(34, -39), Vector2(28, -30),
-		Vector2(27, 19), Vector2(35, 34), Vector2(46, 38), Vector2(74, 28)])
+	# The radial edge runs around the base of the thumb. A bias-cut
+	# insert and short folds follow the pull of the web across the palm.
+	_line(Vector2(46, 9), Vector2(55, 21), 17.8, 0.55)
+	_line(Vector2(45, 8), Vector2(55, 21), 16.5, 0.72)
+	_line(Vector2(43, 8), Vector2(54, 20), 15.1, 0.62)
+	var border := PackedVector2Array([Vector2(76, -31), Vector2(40, -37), Vector2(30, -31),
+		Vector2(28, -21), Vector2(34, 6), Vector2(32, 17), Vector2(38, 30),
+		Vector2(50, 38), Vector2(64, 40), Vector2(72, 35)])
 	for i in border.size() - 1:
 		_sew(border[i], border[i+1])
-	for j in 3:
-		_line(Vector2(36, -20 + j*14), Vector2(66, -14 + j*8), 1.7, 0.42)
-	for i in 9:
-		for j in 5:
-			var p := Vector2(33 + i * 3.7, -34 + j * 2)
-			_line(p, p, 0.48, 0.16)
-	# The thumb bends through a broad gusset. Keep the seam along the
-	# edge and place two light creases across the hinge, clear of the pad.
-	for joint in [73, 77]:
-		_line(Vector2(43, joint - 1), Vector2(58, joint + 1), 0.8, 0.49)
-	_line(Vector2(51, 98), Vector2(51, 113), 11.4, 0.47)
-	for v in [-1, 1]:
-		_sew(Vector2(51 + v * 11, 49), Vector2(51 + v * 10, 96))
-	_sew(Vector2(41, 89), Vector2(61, 85))
-	_sew(Vector2(74, -36), Vector2(74, 35))
+	for i in 8:
+		for j in 4:
+			var p := Vector2(39 + i * 3.7, -31 + j * 3.5 + i * 0.44)
+			_line(p, p, 0.67, 0.30)
+	_fold(Vector2(41,-19), Vector2(57,16), 0.99, -3.4)
+	_fold(Vector2(40,4), Vector2(50,20), 0.91, -2.8)
+	_fold(Vector2(61,6), Vector2(67,36), 1.1, 2.1)
+	_fold(Vector2(65,-4), Vector2(70,15), 1.05, 1.6)
+	# On the thumb, stroke the outer seam inside the turn of the leather.
+	# Leave the centre of the pad and its silhouette uninterrupted.
+	_sew(Vector2(48,38), Vector2(57,57))
+	_sew(Vector2(57,57), Vector2(56,93))
+	_fold(Vector2(43,62), Vector2(56,59), 1.5, -2.2)
+	_fold(Vector2(46,65), Vector2(56,62), 1.0, -1.5)
+	_fold(Vector2(43,85), Vector2(59,83), 1.5, -3.5)
+	_fold(Vector2(47,90), Vector2(60,87), 1.1, -2.2)
+	_line(Vector2(51, 106), Vector2(51, 113), 10.2, 0.54)
+	_sew(Vector2(43,99), Vector2(57,95))
+	_sew(Vector2(72, -38), Vector2(72, 35))
 	cloth.generate_mipmaps()
 	return ImageTexture.create_from_image(cloth)
+
+
+# Taper the crease and its lit lip at both ends. Baking the relief
+# into the existing single channel costs no samples during a match.
+func _fold(a: Vector2, b: Vector2, width: float, bow: float) -> void:
+	var normal := a.direction_to(b).orthogonal()
+	for i in 64:
+		var t := float(i) / 63.0
+		var k := sin(t * PI)
+		var p := a.lerp(b, t) + normal * k * bow
+		var lip := p + normal * k * width * 1.6
+		_line(lip, lip, k * width, 0.63 + 0.14 * k)
+		_line(p, p, k * width * 0.88, 0.63 - 0.17 * k)
 
 
 func _panel(a: Vector2, b: Vector2, r: float) -> void:

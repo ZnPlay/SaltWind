@@ -54,9 +54,11 @@ void fragment() {
 #ifdef FITTED_GLOVE
 		float leather = texture(tailoring,UV2).r;
 		pigment *= 1.56 * leather;
-		spec *= 1.58 - leather;
-#endif
+		spec = 0.038 + 0.115 * leather;
+		coarse = (fiber.b-0.45)*1.24 + (fiber.r-0.91)*0.32;
+#else
 		coarse = (fiber.b-0.45)*1.36;
+#endif
 	} else if (a < 0.96) {
 		float dye_strip = smoothstep(0.535,0.562,fiber.g);
 		float dark = 1. - smoothstep(0.405,0.43,fiber.b);
