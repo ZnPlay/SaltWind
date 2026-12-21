@@ -1,8 +1,0 @@
-OK compatibility-1.json gl_compatibility low 1280x720 n=2092 sample_seconds=120.02 avg_fps=17.43 p95_ms=76.618 p99_ms=116.016 max_ms=199.036 over_50_ms=1661
-OK compatibility-2.json gl_compatibility low 1280x720 n=2094 sample_seconds=120.042 avg_fps=17.444 p95_ms=75.856 p99_ms=117.979 max_ms=231.584 over_50_ms=1586
-OK compatibility-3.json gl_compatibility low 1280x720 n=2018 sample_seconds=120.058 avg_fps=16.809 p95_ms=82.105 p99_ms=150.441 max_ms=305.35 over_50_ms=1587
-OK compatibility-half.json gl_compatibility low 640x360 n=2567 sample_seconds=120.012 avg_fps=21.39 p95_ms=70.118 p99_ms=106.03 max_ms=231.715 over_50_ms=640
-OK mobile-1.json mobile low 1280x720 n=1394 sample_seconds=120.038 avg_fps=11.613 p95_ms=127.544 p99_ms=188.984 max_ms=283.411 over_50_ms=1394
-OK mobile-2.json mobile low 1280x720 n=1348 sample_seconds=120.022 avg_fps=11.231 p95_ms=136.279 p99_ms=194.619 max_ms=280.47 over_50_ms=1348
-OK mobile-3.json mobile low 1280x720 n=1217 sample_seconds=120.051 avg_fps=10.137 p95_ms=186.063 p99_ms=258.643 max_ms=453.201 over_50_ms=1217
-OK mobile-half.json mobile low 640x360 n=2236 sample_seconds=120.037 avg_fps=18.628 p95_ms=87.558 p99_ms=129.062 max_ms=189.649 over_50_ms=1006

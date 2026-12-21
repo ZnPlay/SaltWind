@@ -1,5 +1,0 @@
-final71 179 28a89593e9ce69627867212f63ebdaa101dd34b199306fcb2d28386d20d22672
-launch71 179 a729371d1d63b3cf5dfe6dbdf4996723586950a2c6d0112e1e13034923af967a
-177 of 179 files match byte for byte.
-Only changed gameplay script: ui/hud.gdc, 14296 to 14532 bytes
-Main scene: four bytes of node data differ at offset 500. No other differences.

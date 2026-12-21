@@ -1,9 +1,0 @@
-renderer,view,variant,width,height,draws,primitives,mean_ms,p95_ms
-mobile,west,normal,1280,720,135,134800,135.667,150.209
-mobile,west,no_lightmap,1280,720,135,134800,135.943,149.603
-mobile,west,plain_masonry,1280,720,135,134800,118.439,129.231
-mobile,west,no_shadows,1280,720,113,74938,115.979,143.757
-mobile,west,no_palms,1280,720,133,127660,135.686,181.480
-mobile,west,no_gear,1280,720,132,120292,131.066,141.774
-mobile,west,half,1280,720,135,134800,75.921,89.529
-mobile,west,repeat,1280,720,135,134800,138.710,169.297

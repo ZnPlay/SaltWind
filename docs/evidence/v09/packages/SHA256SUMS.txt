@@ -1,2 +1,0 @@
-222adc8ce534e586f2eda2cf85bf64f0f58cbdecf112bbc487bed635bed6efd4  Saltwind-Windows-x64.zip
-b58423e86405e1dd2cad2da5642a3faca3290c7bc39df9c4b6d5ec0811a4648c  Saltwind-macOS-Universal.zip

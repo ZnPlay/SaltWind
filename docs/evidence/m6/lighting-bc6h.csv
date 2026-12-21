@@ -1,7 +1,0 @@
-renderer,view,variant,width,height,draws,primitives,mean_ms,p95_ms
-gl_compatibility,west,normal,1280,720,127,212015,541.607,648.492
-gl_compatibility,west,no_lightmap,1280,720,127,212015,107.032,132.511
-gl_compatibility,west,trilinear,1280,720,127,212015,539.762,642.474
-gl_compatibility,west,no_shadows,1280,720,122,143817,488.315,632.721
-gl_compatibility,west,half,1280,720,127,212015,186.452,230.849
-gl_compatibility,west,normal2,1280,720,127,212015,500.107,600.239

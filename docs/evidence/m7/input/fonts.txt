@@ -1,3 +1,0 @@
-NotoSansTC-SemiBold.ttf 308 required, 0 missing []
-Saltwind-Title.ttf 2 required, 0 missing []
-BarlowCondensed-Bold.ttf 40 required, 0 missing []

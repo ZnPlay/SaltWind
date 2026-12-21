@@ -1,7 +1,0 @@
-FAIL iris-xe: Software rendering cannot validate reference hardware
-OK tdm-gl-1.json gl_compatibility low 1280x720 n=903 sample_seconds=120.027 avg_fps=7.523 p95_ms=239.347 p99_ms=310.09 max_ms=376.312 over_50_ms=903
-OK tdm-gl-2.json gl_compatibility low 1280x720 n=739 sample_seconds=120.031 avg_fps=6.157 p95_ms=269.848 p99_ms=360.508 max_ms=664.839 over_50_ms=739
-OK tdm-gl-3.json gl_compatibility low 1280x720 n=1186 sample_seconds=120.051 avg_fps=9.879 p95_ms=141.395 p99_ms=184.147 max_ms=257.2 over_50_ms=1186
-OK demolition-gl-1.json gl_compatibility low 1280x720 n=908 sample_seconds=120.023 avg_fps=7.565 p95_ms=229.772 p99_ms=329.113 max_ms=545.321 over_50_ms=908
-OK demolition-gl-2.json gl_compatibility low 1280x720 n=1163 sample_seconds=120.072 avg_fps=9.686 p95_ms=146.094 p99_ms=208.028 max_ms=275.459 over_50_ms=1163
-OK demolition-gl-3.json gl_compatibility low 1280x720 n=1109 sample_seconds=120.079 avg_fps=9.236 p95_ms=168.477 p99_ms=279.522 max_ms=371.546 over_50_ms=1109

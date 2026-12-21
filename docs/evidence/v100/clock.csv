@@ -1,5 +1,0 @@
-version,clock,quick,release,intervals,seconds,completed,clock_varies
-0.10.0,wall,True,True,42,4.094618,True,
-0.10.0,fixed,True,True,47,4.058151,True,
-1.0.0,wall,True,True,48,4.064769,True,True
-1.0.0,fixed,True,True,52,4.048244,False,False

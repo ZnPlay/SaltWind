@@ -1,5 +1,0 @@
-run,process_seconds,guest_cpu_ticks,steal_ticks,guest_steal_pct,cgroup_cpu_usec,cgroup_cores_used,periods,periods_throttled,cgroup_throttled_usec
-scene-gl_compatibility,60.644,30393,2516,8.278,204509096,3.372,607,18,296349
-material-gl_compatibility,17.438,8725,415,4.756,50560200,2.899,174,17,74286
-scene-mobile,80.392,40285,2397,5.95,297729693,3.703,804,303,3385134
-material-mobile,35.876,17990,761,4.23,97388785,2.715,359,88,2721146

@@ -1,9 +1,0 @@
-Numeric target gtx-1650 passed for {'tdm': 3, 'demolition': 3}. Confirm the hardware and power state separately.
-Numeric target iris-xe passed for {'tdm': 3, 'demolition': 3}. Confirm the hardware and power state separately.
-Numeric target m1 passed for {'tdm': 3, 'demolition': 3}. Confirm the hardware and power state separately.
-Numeric target iris-plus passed for {'tdm': 3, 'demolition': 3}. Confirm the hardware and power state separately.
-Synthetic numeric checks: 4 pass, 32 invalid or below-target groups rejected.
-Stub OK bash tdm 3 low 1 False
-Stub OK bash demolition 1 low 1 True
-Stub OK pwsh demolition 3 medium 0.75 False
-Stub OK pwsh tdm 1 low 1 True

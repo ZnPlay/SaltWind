@@ -1,6 +1,0 @@
-id,mode,test,side,difficulty,primary,tier,auto,socket_denial,focus_pause,ads,result,replay,exit
-play-wgl,tdm,full,0,1,0,0,True,True,True,True,True,True,0
-play-wvk,demolition,full,1,2,0,0,True,True,True,True,True,True,0
-snipe-wgl-b,tdm,switch,1,1,1,0,True,True,True,True,False,False,0
-play-lgl,demolition,full,0,1,0,0,True,True,True,True,True,True,0
-play-lvk,tdm,full,1,1,0,0,True,True,True,True,True,True,0

@@ -96,27 +96,33 @@ def add(archive, source, name=None):
     archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
 
 
+def notice_paths():
+    licenses = sorted(Path("assets/licenses").glob("*.txt"))
+    return ["assets/SOURCES.csv"] + [file.as_posix() for file in licenses]
+
+
 def add_notices(archive):
-    add(archive, "README.md")
-    add(archive, "assets/ui/icon.svg")
-    add(archive, "tools/check_frames.py", "check_frames.py")
-    for screenshot in ("hip", "sniper-ads", "site-A", "site-B"):
-        add(archive, f"docs/evidence/v102/mobile-high-{screenshot}.jpg")
-    add(archive, "assets/SOURCES.csv")
-    for file in sorted(Path("assets/licenses").glob("*.txt")):
-        add(archive, file)
+    for name in notice_paths():
+        add(archive, name)
 
 
 def check_zip(path):
     with zipfile.ZipFile(path) as archive:
         require(archive.testzip() is None, f"Bad ZIP checksum in {path.name}")
-        files = archive.namelist()
-        require(len(files) == len(set(files)), "Duplicate archive entries")
-        require("assets/licenses/Godot.txt" in files and "assets/SOURCES.csv" in files,
-                "Missing licenses or sources")
+        files = set(archive.namelist())
+        require(len(files) == len(archive.infolist()), "Duplicate archive entries")
+        notices = set(notice_paths())
+        require("assets/licenses/Godot.txt" in files and notices <= files, "Missing licenses or sources")
+        for name in notices:
+            require(archive.read(name) == (ROOT / name).read_bytes(), f"Stale notice: {name}")
         if path in (WIN_ZIP, MAC_ZIP):
-            require(archive.read("check_frames.py") == (ROOT / "tools/check_frames.py").read_bytes(),
-                    f"Missing or stale frame checker in {path.name}")
+            if path == WIN_ZIP:
+                expected = notices | {"Saltwind.exe", "Saltwind.pck", "Compatibility.cmd"}
+            else:
+                with zipfile.ZipFile(MAC_RAW) as original:
+                    bundle = {name for name in original.namelist() if name.startswith("Saltwind.app/")}
+                expected = notices | bundle | {"Compatibility.command"}
+            require(files == expected, f"Unexpected or missing entries in {path.name}: {sorted(files ^ expected)}")
     print(f"{path.name}  SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
 
 
@@ -181,9 +187,7 @@ def pack_windows():
     with zipfile.ZipFile(WIN_ZIP, "w") as archive:
         add(archive, exe, exe.name)
         add(archive, pck, pck.name)
-        for name in ("Benchmark.cmd", "Compatibility.cmd"):
-            add(archive, "tools/launch/" + name, name)
-        add(archive, "tools/benchmark.ps1", "benchmark.ps1")
+        add(archive, "tools/launch/Compatibility.cmd", "Compatibility.cmd")
         add_notices(archive)
     check_zip(WIN_ZIP)
 
@@ -198,10 +202,9 @@ def pack_mac():
     shutil.copyfile(MAC_RAW, MAC_ZIP)
     with zipfile.ZipFile(MAC_ZIP, "a") as archive:
         add(archive, "tools/launch/Compatibility.command", "Compatibility.command")
-        add(archive, "tools/benchmark.sh", "Benchmark.command")
         add_notices(archive)
     with zipfile.ZipFile(MAC_ZIP) as archive:
-        for name in (MAC_MAIN, "Compatibility.command", "Benchmark.command"):
+        for name in (MAC_MAIN, "Compatibility.command"):
             require((archive.getinfo(name).external_attr >> 16) & 0o111, f"Not executable: {name}")
         with archive.open(MAC_MAIN) as stream:
             magic, count = struct.unpack(">II", stream.read(8))

@@ -1,6 +1,0 @@
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-MOVE cap=60 frames=290 wall=4.802s ticks=300 distance=27.500050m
-PASS Five-second flat displacement
-PASS Straight movement
-SUMMARY {"cases":2,"elapsed_ms":5047,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"1.0.0","last":"Straight movement","map":"whitewell_v2","result":"ok","seed":42001,"suite":"movement"}

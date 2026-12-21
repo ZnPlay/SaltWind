@@ -1,8 +1,0 @@
-OK demolition-mobile-low-1.json mobile low 1280x720 n=806 sample_seconds=120.12 avg_fps=6.71 p95_ms=203.112 p99_ms=274.013 max_ms=454.949 over_50_ms=806
-OK demolition-mobile-low-2.json mobile low 1280x720 n=778 sample_seconds=120.065 avg_fps=6.48 p95_ms=215.094 p99_ms=295.903 max_ms=373.132 over_50_ms=778
-OK demolition-mobile-medium-1.json mobile medium 1280x720 n=735 sample_seconds=120.153 avg_fps=6.117 p95_ms=200.6 p99_ms=230.93 max_ms=298.238 over_50_ms=735
-OK demolition-mobile-medium-2.json mobile medium 1280x720 n=741 sample_seconds=120.037 avg_fps=6.173 p95_ms=200.337 p99_ms=259.628 max_ms=362.271 over_50_ms=741
-OK tdm-mobile-low-1.json mobile low 1280x720 n=882 sample_seconds=120.054 avg_fps=7.347 p95_ms=179.092 p99_ms=218.985 max_ms=272.639 over_50_ms=882
-OK tdm-mobile-low-2.json mobile low 1280x720 n=810 sample_seconds=120.145 avg_fps=6.742 p95_ms=191.626 p99_ms=229.48 max_ms=292.513 over_50_ms=810
-OK tdm-mobile-medium-1.json mobile medium 1280x720 n=770 sample_seconds=120.162 avg_fps=6.408 p95_ms=195.452 p99_ms=228.928 max_ms=358.952 over_50_ms=770
-OK tdm-mobile-medium-2.json mobile medium 1280x720 n=708 sample_seconds=120.001 avg_fps=5.9 p95_ms=225.256 p99_ms=282.222 max_ms=365.86 over_50_ms=708

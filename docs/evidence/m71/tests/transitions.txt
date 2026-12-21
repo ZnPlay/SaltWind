@@ -1,7 +1,0 @@
-Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
-
-CYCLES nodes=[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24] bytes=[139199301, 141097585, 141096857, 141098257, 141097453, 141098749, 141097909, 141099061, 141098309, 141099557, 141098645, 141099797, 141099125, 141100421, 141099509, 141100661, 141099749, 141101669, 141101117, 141102485]
-PASS R10 twenty returns, one live session and connection
-PASS R10 no node or timer growth
-PASS R10 static memory delta <2 MiB after warm-up
-SUMMARY {"cases":3,"elapsed_ms":10866,"engine":"4.8-stable (official)","exit":0,"failures":[],"game":"0.7.1","last":"R10 static memory delta <2 MiB after warm-up","map":"whitewell_v1","result":"ok","seed":42001,"suite":"transitions"}

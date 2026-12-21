@@ -14,21 +14,19 @@
 
 ## 下載與啟動
 
-| 下載 | 系統 | 解壓整包後 |
+| 下載 | 系統 | 解壓後 |
 |---|---|---|
-| [**Windows x64**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.2/players/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。請保留同一目錄的 `Saltwind.pck` |
-| [**macOS Universal 2**](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.2/players/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**原始專案、文件與測試紀錄**](https://github.com/ZnPlay/saltwind/archive/refs/tags/v1.0.2.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**Windows x64 · 63.4 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/70951efebc8b9f583f5a129af9acb415cd49a04c/players/v1.0.2/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
+| [**macOS Universal 2 · 84.8 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/70951efebc8b9f583f5a129af9acb415cd49a04c/players/v1.0.2/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**開發用原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[下載頁](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.2) · [玩家包目錄](https://github.com/ZnPlay/saltwind/tree/v1.0.2/players) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/saltwind/v1.0.2/players/SHA256SUMS.txt) · [比較 1.0.1](https://github.com/ZnPlay/saltwind/releases/tag/v1.0.1)
+[1.0.2 發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.0.2) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/70951efebc8b9f583f5a129af9acb415cd49a04c/players/v1.0.2/SHA256SUMS.txt) · [1.0.1 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.0.1)
 
-玩家包已包含引擎、繁中字型、地圖及音效。下載後無需安裝 Godot 或登入帳號。完整開發文件與驗證資料另隨原始專案附上。建議解壓至新資料夾，避免舊版 PCK 混用。如直接連結無法下載，可在「玩家包目錄」選擇對應的 ZIP，按 GitHub 的 Download raw file。
+玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。完整解壓至新資料夾即可離線遊玩，無需安裝 Godot。若直接連結無法下載，可到[玩家包目錄](https://github.com/ZnPlay/SaltWind/tree/70951efebc8b9f583f5a129af9acb415cd49a04c/players/v1.0.2)點選 ZIP，再按 Download raw file。
+
+開發者可選上表的原始碼 ZIP，取得精簡後的 `main`。兩個發行 Tag 保留初次發布時的檔案，GitHub 自動產生的 Tag 原始碼壓縮檔也會包含當時的測試資料。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
-
-![1.0.2 白井市集，西廊看中庭。左側是 CT，右側是 T。高畫質遊戲截圖](docs/evidence/v102/mobile-high-hip.jpg)
-
-[新版動作與前後對照](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/VISUALS.md) · [比較三檔畫質](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/VISUALS.md#三檔畫質) · [查看射擊與難度測試](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/BALANCE.md)
 
 ## 3 分鐘上手
 
@@ -49,8 +47,6 @@
 
 **跟槍時把準星留在目標上。** 玩家開火時，遊戲會用剛顯示的角色位置檢查射線。無須為子彈飛行時間預留距離。射擊仍會受移動散布、後座力、隊友和掩體影響。
 
-![SR-5 開鏡，中央紅點與距離分劃線](docs/evidence/v102/mobile-high-sniper-ads.jpg)
-
 ### 勝負與裝設
 
 | 模式 | 如何取勝 |
@@ -61,10 +57,6 @@
 爆破的互動進度屬於個人。放開、離圈、移動、改做其他動作或出局都會中止。啟動前 T 全員出局或逾時由 CT 勝，只有 CT 全員出局則由 T 勝。啟動後就算 T 全員出局，倒數仍會繼續。CT 成功解除才獲勝，倒數結束或 CT 全員出局由 T 勝。每回合結束後有 4 秒查看勝因。
 
 藍釉水塔下的 **A 區** 有木箱，陶窯旁的 **B 區** 有磚牆。兩區都有可完全遮身的掩體和能蹲下躲避、起身反擊的矮牆。裝置互動仍以腳下位置落在半徑 4 m 的圈內為準。站穩後可以蹲著操作。後方裝卸平台有兩側坡道，可以從另一邊繞上去。
-
-| A　藍釉水塔 | B　陶窯廣場 |
-|---|---|
-| ![A 區的貨箱與雙側坡道](docs/evidence/v102/mobile-high-site-A.jpg) | ![B 區的磚窯與高台](docs/evidence/v102/mobile-high-site-B.jpg) |
 
 ### 對手難度
 
@@ -106,8 +98,7 @@
 - 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。低檔自動在持續掉幀時可降至約 864 × 486、768 × 432。幀時間穩定且有餘裕後逐級恢復。中、高檔自動只在設定或視窗變動時調整。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
 - 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
 - Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
-- 量測死鬥時，Windows 執行 `Benchmark.cmd`，macOS 執行 `Benchmark.command`。量測爆破可從包內目錄執行 `.\Benchmark.cmd demolition` 或 `./Benchmark.command demolition`。保持視窗在前景且不改大小，每次暖機 30 秒後採樣 120 秒，共 3 次。Esc 中止。
-- 要一次量測三檔、兩模式，在玩家包目錄執行 Windows PowerShell 的 `.\benchmark.ps1 -Matrix` 或 Mac 終端機的 `./Benchmark.command matrix`。接上電源，預留至少 45 分鐘。每個檔位獨立存檔，固定 100% 3D 比例。程式跑完只代表收集完成，另用包內 `check_frames.py` 重算逐幀資料。詳見[效能報告](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/PERFORMANCE.md)。
+- 效能量測工具放在原始碼的 `tools/`。請依[實機量測指引](docs/PERFORMANCE.md)執行。一般遊玩不需要安裝這些工具。
 
 | 平台 | 設定、日誌與報表根目錄 `user://` |
 |---|---|
@@ -148,20 +139,19 @@ $env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
 | `test` | 匯入、正負退出碼、操作、武器、爆頭、移動、地圖、Bot 戰術、規則、觀戰、時鐘、重開、ADS、手套、步態、材質與採樣路徑 |
 | `build` | 匯入、雙平台 Release 匯出、檢查及打包 |
 | `all` | 預設值，依序測試與建置 |
-| `package` | 沿用原始匯出包，重新加入說明、授權與啟動腳本 |
+| `package` | 沿用原始匯出包，加入相容模式啟動器、素材來源及授權聲明 |
 | `source` | 封裝專案、工具、測試、文件和素材 |
 
 長時間的 288 場對局另跑 `python3 tools/matches.py --workers 4 --resume`。測試紀錄在 `build/reports/`，原始匯出在 `build/windows/` 和 `build/macos/Saltwind.zip`。Windows 建置時保留這份 Mac 原始 ZIP。請在 macOS 或 Linux 使用 `package` 封裝最後的 Universal 2 玩家包，以保留 Unix 權限。在 macOS 還會執行 `lipo` 和 `codesign` 檢查。
 
 ### 素材與地圖
 
-地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
+地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。修改模型或地圖時，請依[素材重建說明](docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
 
-[三檔畫質與裝備畫面](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/VISUALS.md#三檔畫質) · [開發計畫](https://github.com/ZnPlay/saltwind/blob/v1.0.2/Saltwind-Plan.md) · [進度](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/PROGRESS.md) · [測試報告](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/QA.md) · [效能](https://github.com/ZnPlay/saltwind/blob/v1.0.2/docs/PERFORMANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
+[開發計畫](Saltwind-Plan.md) · [兩版開發報告](docs/PROGRESS.md) · [動作與畫面檢查](docs/VISUALS.md) · [武器與 Bot 平衡](docs/BALANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
 
-由 [ZnPlay](https://github.com/ZnPlay) 維護。若持有署名更新前的舊 clone，請先保留本機修改。原始專案 ZIP 不含玩家包。若使用 Git 且只需要開發檔案，可在新目錄執行以下指令，略過玩家包和舊版歷史。
+由 [ZnPlay](https://github.com/ZnPlay) 維護。只需要最新版本時，可使用淺層複製，避免下載過去的測試附件及玩家包。
 
 ```sh
-git clone --depth 1 --filter=blob:none --sparse https://github.com/ZnPlay/saltwind.git Saltwind
-git -C Saltwind sparse-checkout set assets data docs game settings tests tools ui
+git clone --depth 1 https://github.com/ZnPlay/SaltWind.git
 ```

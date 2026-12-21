@@ -1,6 +1,0 @@
-final71 PCK verified 179 files, SHA-256 28a89593e9ce69627867212f63ebdaa101dd34b199306fcb2d28386d20d22672
-Rejected damaged pack final71 0 Unexpected final71 PCK format
-Rejected damaged pack final71 112 Corrupt final71 entry: assets/audio/awaken.res
-Windows 驗證 71 PCK verified 179 files, SHA-256 fb2f8e617fa7ffe17c0498c429df045bd906bdbb6ac3143bdba943ccbc464b0b
-Rejected damaged pack Windows 驗證 71 0 Unexpected Windows 驗證 71 PCK format
-Rejected damaged pack Windows 驗證 71 112 Corrupt Windows 驗證 71 entry: assets/audio/awaken.res
