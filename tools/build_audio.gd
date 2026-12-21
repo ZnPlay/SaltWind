@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Rebuild the original mono PCM cues once. Nothing is synthesized at game time.
+# Offline only. Import the processed field recordings and synthesize the UI cues.
 const RATE := 22050
 const OUT := "res://assets/audio/"
 var rng := RandomNumberGenerator.new()
@@ -11,21 +11,13 @@ func _initialize() -> void:
 	rng.seed = 42001
 	DirAccess.make_dir_recursive_absolute(OUT)
 	_wind()
-	_step()
-	_report("rifle", 94, 0.54, 0.55, 0.81)
-	_report("pistol", 148, 0.36, 0.68, 0.59)
-	_report("sniper", 65, 0.98, 0.44, 1.02)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--recordings="):
+			_recordings(arg.trim_prefix("--recordings="))
 	_impacts("hit", 197, 0.78, 0.48, 0.18)
 	_impacts("credit", 157, 0.85, 0.57, 0.35)
 	_impacts("hurt", 81, 0.42, 1.13, 0.25)
-	_impacts("impact", 244, 0.89, 0.31, 0.23)
-	_impacts("strike", 119, 0.35, 0.92, 0.22)
-	_handling("mag_out", 0.26, [Vector3(0.005, 721, 0.75), Vector3(0.053, 421, 0.53)], 0.60)
-	_handling("mag_in", 0.21, [Vector3(0.005, 304, 0.94), Vector3(0.023, 908, 0.78)], 0.28)
-	_handling("rack", 0.26, [Vector3(0.002, 414, 0.72), Vector3(0.086, 723, 0.98), Vector3(0.098, 965, 0.47)], 0.65)
-	_handling("empty", 0.13, [Vector3(0.001, 1129, 0.65)], 0.03)
-	_handling("draw", 0.21, [Vector3(0.041, 970, 0.32), Vector3(0.082, 444, 0.42)], 0.74)
-	_handling("swing", 0.24, [], 1.68)
+	_swing()
 	_chord("out", [392.0, 293.66, 220.0], 0.11, 0.41)
 	_chord("ready", [523.25, 784.0, 1046.5], 0.09, 0.42)
 	_chord("spawn", [587.33, 880.0], 0.07, 0.26)
@@ -60,65 +52,38 @@ func _wind() -> void:
 	_save("wind", samples, true)
 
 
-func _step() -> void:
-	var samples := PackedFloat32Array()
-	var grit := 0.0
-	for i in int(RATE * 0.21):
-		var t := float(i) / RATE
-		grit += (rng.randf_range(-1.0, 1.0) - grit) * 0.39
-		var sound := grit * (0.68 * exp(-t * 26) + 0.19 * exp(-absf(t - 0.071) * 44))
-		sound += 0.35 * sin(TAU * (117.0 - 183.0 * t) * t) * exp(-t * 39)
-		samples.append(sound * smoothstep(0, 0.003, t))
-	_save("step", samples)
+func _recordings(folder: String) -> void:
+	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "impact", "land"]
+	for family: String in ["rifle", "sniper", "pistol", "step", "grit"]:
+		for variant: String in ["", "_b", "_c"]:
+			names.append(family + variant)
+	for label: String in names:
+		var stream := AudioStreamWAV.load_from_file(folder.path_join(label + ".wav"))
+		if not stream or stream.mix_rate != 44100 or stream.stereo or stream.get_length() < 0.08:
+			push_error("Invalid field recording: " + label)
+			failed = true
+			return
+		var result := ResourceSaver.save(stream, OUT + label + ".res", ResourceSaver.FLAG_COMPRESS)
+		if result != OK:
+			push_error(label + " " + error_string(result))
+			failed = true
+			return
+	print("Imported ", names.size(), " field recordings")
 
 
-func _report(label: String, bass: float, duration: float, texture: float, echo: float) -> void:
-	# Pre-render the transient, low body, mechanical tail and scattered
-	# reflections off the market walls into a single mono voice.
-	var samples := PackedFloat32Array()
-	var mid := 0.0
-	var low := 0.0
-	var wall := 0.0
-	var tail := PackedFloat32Array()
-	for i in int(RATE * duration):
-		var t := float(i) / RATE
-		var time := t / duration
-		var noise := rng.randf_range(-1.0, 1.0)
-		mid += (noise - mid) * texture
-		low += (mid - low) * (bass * 0.0011)
-		var crack := (noise - mid) * exp(-t * 390) + mid * 1.77 * exp(-time * 28)
-		var body := 0.78 * sin(TAU * (bass * t + 2.1 * (1.0 - exp(-82.0 * t))))
-		var dry := crack + (2.4 * low + body) * exp(-time * 16)
-		dry += 0.32 * _latch(t - 0.017, 710, mid)
-		dry += 0.38 * _latch(t - 0.067, 501, mid)
-		dry *= smoothstep(0.0, 0.00042, t)
-		wall += (dry - wall) * 0.48
-		tail.append(wall)
-		var room := 0.0
-		for pair: Vector2 in [Vector2(428, 0.37), Vector2(781, -0.31), Vector2(1256, 0.28),
-				Vector2(1794, 0.20), Vector2(2342, -0.16), Vector2(3161, 0.13), Vector2(4161, 0.07)]:
-			if i >= pair.x:
-				room += tail[i - int(pair.x)] * pair.y
-		room += (mid * 0.55 + low * 2.03) * exp(-time * 6.7) * smoothstep(0.01, 0.055, t)
-		var fade := 1.0 - smoothstep(0.79, 1.0, time)
-		samples.append(tanh(1.85 * (dry + echo * room)) * 0.925 * fade)
-	_save(label, samples)
-
-
-func _handling(label: String, duration: float, clicks: Array[Vector3], rustle: float) -> void:
+func _swing() -> void:
+	const DURATION := 0.24
 	var samples := PackedFloat32Array()
 	var grit := 0.0
 	var cloth := 0.0
-	for i in int(RATE * duration):
+	for i in int(RATE * DURATION):
 		var t := float(i) / RATE
 		grit += (rng.randf_range(-1, 1) - grit) * 0.61
 		cloth += (grit - cloth) * 0.19
-		var slide := pow(sin(PI * t / duration), 2.3)
-		var sound := rustle * (cloth + 0.085 * grit) * slide
-		for click in clicks:
-			sound += click.z * _latch(t - click.x, click.y, grit)
+		var slide := pow(sin(PI * t / DURATION), 2.3)
+		var sound := 1.68 * (cloth + 0.085 * grit) * slide
 		samples.append(tanh(sound * 1.7) * 0.86)
-	_save(label, samples)
+	_save("swing", samples)
 
 
 func _impacts(label: String, bass: float, bite: float, body: float, tail: float) -> void:
@@ -139,8 +104,6 @@ func _impacts(label: String, bass: float, bite: float, body: float, tail: float)
 			ring = 0.23 * sin(TAU * 1278 * t) * exp(-t * 45)
 			if label == "credit" and t > 0.051:
 				ring += 0.35 * sin(TAU * 1842 * (t - 0.051)) * exp(-(t - 0.051) * 21)
-		if label == "impact":
-			snap += 0.22 * _latch(t - 0.068, 1431, mid) + 0.14 * _latch(t - 0.103, 1138, mid)
 		var fade := smoothstep(0, 0.00065, t) * (1.0 - smoothstep(0.8 * tail, tail, t))
 		samples.append(tanh((punch + snap + ring) * 1.53) * 0.88 * fade)
 	_save(label, samples)

@@ -17,7 +17,7 @@ const OFFSET := [34.0, 11.5, -11.0, -31.8]
 const LENGTH := [0.95, 1.0, 0.956, 0.817]
 # Wrist centres, half-widths and knuckle rows in glove space (mm).
 const WRIST_ROWS := {
-	"Rail": [Vector4(-58,-65,94,27), Vector4(-56,-56,85,32), Vector4(-54,-40,76,36), Vector4(-51,-24,62,40)],
+	"Rail": [Vector4(-76,-79,79,29), Vector4(-70,-66,72,34), Vector4(-58,-51,64,41), Vector4(-46,-33,53,44)],
 	"Neutral": [Vector4(-54,-20,107,28), Vector4(-54,-20,94,34), Vector4(-53,-16,80,37), Vector4(-49,-10,65,40)],
 	"Trigger": [Vector4(-11,-21,101,28), Vector4(-12,-16,88,34), Vector4(-14,-7,72,39), Vector4(-21,-6,55,42)],
 	"Brace": [Vector4(-75,-35,99,28), Vector4(-71,-33,88,34), Vector4(-62,-24,77,37), Vector4(-52,-14,64,40)],
@@ -134,6 +134,11 @@ func _pattern() -> void:
 		Vector4(rim, 1, 5, 44)
 	]
 	var depths := [23.0, 22.0, 19.0, 18.5, 15.8, 16.7, 12.2]
+	if stance == "Rail":
+		# Carry the thenar pad around the near edge of the handguard.
+		layers[3] = Vector4(-44, -19, 40, 45)
+		layers[4] = Vector4(-43, -3, 26, 46)
+		depths = [26.0, 28.0, 24.0, 21.0, 17.0, 16.7, 12.2]
 	var saddle := PackedInt32Array()
 	for i in layers.size():
 		var row: Vector4 = layers[i]
@@ -163,6 +168,17 @@ func _palm(x: float, y: float, z: float, width: float, depth: float, row: int) -
 			p.y -= 12.0
 		if inside and k < 2 and row in [2, 3, 4]:
 			p.x += 4.0
+		if stance == "Rail":
+			# Seat the thumb web at the base of the palm, away from the index knuckle.
+			if k == 0 and row == 3:
+				p = Vector3(-21, -14, 61) if inside else Vector3(-61, -14, 69)
+			elif k == 0 and row == 4:
+				p = Vector3(-23, 13, 34) if inside else Vector3(-52, 13, 33)
+			if row in [2, 3, 4] and k >= 2:
+				p.z += (k - 1) * 2.3
+				p.x -= 4.5
+			if inside and row in [5, 6, 7]:
+				p.x -= 3.5
 		if power_grip and row < 6:
 			p = GRIP_PALM[row * 10 + i]
 		var dye := LINING if inside else back
@@ -196,7 +212,7 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 			p.y += (i - 1) * curl * 9.0
 			lift += (1.5 - i) * curl * 0.6
 		elif stance == "Rail":
-			p.y += [2.3, 1.9, 0.2, -3.4][i] * curl
+			p.y += [2.3, 1.9, 0.2, -2.2][i] * curl
 			lift += (i - 1) * curl * 0.65
 		elif stance == "Brace" and i > 0:
 			# The lower three fingers wrap the outside of the firing hand.
@@ -289,6 +305,8 @@ func _thumb(base: PackedInt32Array) -> void:
 		var cut := Vector2(51, 49 + 10.5 * i)
 		if power_grip:
 			radius = [17.0, 16.15, 13.6, 13.0, 12.4, 11.0, 6.0][i]
+		elif stance == "Rail":
+			radius = [17.2, 16.5, 15.1, 14.1, 13.1, 11.8, 6.0][i]
 		elif stance == "Brace":
 			radius = [14.0, 14.1, 13.5, 13.2, 12.5, 11.2, 5.6][i]
 		if tier == 2 and i in [2, 4]:
@@ -335,8 +353,8 @@ func _thumb_curve() -> PackedVector3Array:
 			Vector3(30,52.1,15.4), Vector3(31,56,-0.6), Vector3(31,55,-15)])
 	match stance:
 		"Rail":
-			return PackedVector3Array([Vector3(-43,37,51), Vector3(-35,43,47), Vector3(-26,48,43),
-				Vector3(-17,54,41), Vector3(-11,64,41), Vector3(-9,74,41), Vector3(-10,81,39)])
+			return PackedVector3Array([Vector3(-27,17,53), Vector3(-18,23,48), Vector3(-10,30,45),
+				Vector3(-5,39,44), Vector3(-2,48,44), Vector3(-2,57,42), Vector3(-3,64,40)])
 		"Magazine":
 			return PackedVector3Array([Vector3(-38,42,53), Vector3(-27,48,51), Vector3(-15,48,48),
 				Vector3(-2,44,46), Vector3(12,40,44), Vector3(22,34,39), Vector3(27,31,33)])

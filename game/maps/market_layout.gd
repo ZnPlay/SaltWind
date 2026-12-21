@@ -6,6 +6,7 @@ const LABELS := {
 	"T": "西側起點", "W": "西廊", "M": "白井中庭", "E": "東廊", "CT": "東側起點",
 	"NW": "香料街", "A": "藍釉水塔", "NE": "北拱廊", "SW": "鹽車巷",
 	"B": "陶窯廣場", "SE": "曬鹽場",
+	"L": "織坊露臺", "D": "染坊貨場", "N": "北秤房", "S": "南窯廊",
 }
 # New features are measured from their north-west corner. The two slopes
 # of each terrace share one rise and run. A low wall can sit on its flat top.
@@ -61,7 +62,7 @@ func parse(document: Dictionary) -> bool:
 	if not document.has_all(["id", "rooms", "paths", "size_xz", "corridor_width", "solid",
 			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors", "terraces", "cover"]):
 		return _fail("Incomplete map")
-	if not source.id is String or source.id != "whitewell_v2" or not source.rooms is Dictionary:
+	if not source.id is String or source.id != "whitewell_v3" or not source.rooms is Dictionary:
 		return _fail("Unknown map ID or missing rooms")
 	if not _coordinates(source.size_xz, 2):
 		return _fail("Invalid size")
@@ -75,7 +76,7 @@ func parse(document: Dictionary) -> bool:
 			return _fail("Invalid list " + key)
 	rooms = source.rooms
 	if (not rooms.has_all(LABELS.keys()) or rooms.size() != LABELS.size()
-			or source.paths.size() != 18 or source.solid.size() != 1):
+			or source.paths.size() != 28 or source.solid.size() != 1):
 		return _fail("Invalid room ID or topology")
 	ground.resize(size.x * size.y)
 	ground.fill(0)
@@ -226,8 +227,8 @@ func _valid_feature(raw: Variant, length: int) -> bool:
 
 
 func _features() -> bool:
-	if source.terraces.size() != 2 or source.cover.size() != 8:
-		return _fail("Expected two terraces and eight cover pieces")
+	if source.terraces.size() != 4 or source.cover.size() != 20:
+		return _fail("Expected four terraces and twenty cover pieces")
 	for raw: Variant in source.terraces:
 		if not _valid_feature(raw, 6) or not _whole(raw[5]) or raw[5] < 1:
 			return _fail("Invalid terrace")
@@ -261,6 +262,20 @@ func _features() -> bool:
 				c.base = t.height
 		_exclude(c.rect.grow(1))
 		cover.append(c)
+	if not source.get("arcades") is Dictionary or not source.arcades.has_all(["N", "S"]) or source.arcades.size() != 2:
+		return _fail("Missing covered lanes")
+	for id: String in source.arcades:
+		var pair: Variant = source.arcades[id]
+		if not _coordinates(pair, 2):
+			return _fail("Invalid arcade support list")
+		var room: Array = rooms[id]
+		var extent := Vector2i(room[2], room[3])
+		var roof := Rect2i(_point(room) - extent / 2, extent)
+		for index in 2:
+			var n := int(pair[index])
+			if n < 0 or n >= cover.size() or not roof.encloses(cover[n].rect) \
+					or (cover[n].height > Tuning.STAND) != (index == 1):
+				return _fail("Invalid arcade window or pier")
 	return true
 
 

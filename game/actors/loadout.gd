@@ -52,6 +52,24 @@ func reset(random_seed: int) -> void:
 	spread = Weapons.HIP_CONE[kind]
 
 
+# Hand the old primary back to the same pile without touching sidearm
+# ammo, other cooldowns or the shot RNG. The incoming counts are exact.
+func equip_drop(new_primary: Weapons.Kind, loaded: int, spare: int) -> void:
+	assert(new_primary in [Weapons.Kind.RIFLE, Weapons.Kind.SNIPER] and new_primary != primary)
+	magazines[primary] = 0
+	reserves[primary] = 0
+	primary = new_primary
+	kind = primary
+	slot = Weapons.Slot.PRIMARY
+	magazines[kind] = loaded
+	reserves[kind] = spare
+	draw_left = Weapons.DRAW[kind]
+	cancel_aim()
+	_bloom = 0.0
+	recoil = Vector2.ZERO
+	cue = Cue.DRAW
+
+
 func can_aim() -> bool:
 	return kind != Weapons.Kind.KNIFE and reload_left == 0 and draw_left == 0
 

@@ -54,12 +54,12 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 	_kilns(town, data.center("B") + Vector3(0, 0, 12.05))
 	_arch(town, Vector3(20.74, 0, 40))
 	_arch(town, Vector3(90.44, 0, 40))
-	_water_house(town, Vector3(70.53, 0, 33.46), 10.46)
-	_water_house(town, Vector3(39.44, 0, 47.0), 9.57)
+	_water_house(town, Vector3(82.40, 0, 23.0), 10.46)
+	_water_house(town, Vector3(39.10, 0, 45.5), 9.57)
 	for point: Vector3 in [
 		Vector3(48, 4.16, 29.66),
 		Vector3(59, 4.05, 50.64),
-		Vector3(68.8, 4.15, 34.7),
+		Vector3(71.7, 4.15, 36.5),
 		Vector3(41.5, 4.1, 47),
 		Vector3(18.1, 4.11, 35.64),
 		Vector3(92.6, 4.45, 44.46),
@@ -74,8 +74,8 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 	]:
 		_palm(town, point, foliage, shadow)
 	for pair in [
-		[Vector3(45.37, 6.48, 30.76), Vector3(46.43, 6.84, 49.13)],
-		[Vector3(62.19, 6.33, 30.82), Vector3(64.22, 6.87, 49.24)],
+		[Vector3(40.37, 6.48, 30.76), Vector3(41.43, 6.84, 47.13)],
+		[Vector3(62.19, 6.33, 30.82), Vector3(63.22, 6.87, 49.24)],
 		[Vector3(35.14, 5.52, 32.8), Vector3(39.97, 6.71, 43.33)],
 		[Vector3(82.55, 5.72, 32.86), Vector3(83.28, 5.70, 47.15)]
 	]:

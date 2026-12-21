@@ -8,6 +8,8 @@ var pitch := 0.0
 var jump := false
 var crouch := false
 var walk := false
+var sprint := false
+var loot := false
 var fire := false
 var trigger := false
 var reload_weapon := false
@@ -21,6 +23,8 @@ func clear() -> void:
 	jump = false
 	crouch = false
 	walk = false
+	sprint = false
+	loot = false
 	fire = false
 	trigger = false
 	reload_weapon = false

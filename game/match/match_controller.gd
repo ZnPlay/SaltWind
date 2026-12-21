@@ -44,6 +44,8 @@ var tick := 0
 var ready_left := Tuning.READY_TICKS
 var team: int
 var actors: Array[SaltActor] = []
+var drops := FieldDrops.new()
+var selected_primary := Weapons.Kind.RIFLE
 var player: SaltActor
 var controls: PlayerController
 var prefs: Preferences
@@ -73,6 +75,8 @@ func setup(settings: Preferences, side: int, serial: int) -> void:
 	team = side
 	levels[1 - side] = prefs.data.difficulty
 	controls = PlayerController.new(prefs)
+	if not benchmarking:
+		selected_primary = prefs.data.primary as Weapons.Kind
 	simulation_only = DisplayServer.get_name() == "headless"
 
 
@@ -100,6 +104,8 @@ func _load_arena() -> void:
 	market = MARKET.instantiate()
 	add_child(market)
 	market.apply_quality(prefs.data.quality)
+	if feedback:
+		feedback.layout = market.layout
 	if not market.valid:
 		load_failed.emit.call_deferred("地圖資料無法載入，請重新建置地圖。")
 
@@ -120,7 +126,7 @@ func _begin() -> void:
 			if side == team and i == 0:
 				continue
 			var at := layout.starts[side][i]
-			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing)
+			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing, i == 4)
 			teams.append(side)
 			_spawn_points.append(at)
 			var bot := BotController.new(actor, layout.goals, seed_value + actor.actor_id * 7919, levels[side])
@@ -154,11 +160,13 @@ func _begin() -> void:
 	phase = Phase.READY
 
 
-func _add_actor(side: int, title: String, at: Vector3, facing: float) -> SaltActor:
+func _add_actor(side: int, title: String, at: Vector3, facing: float, sniper := false) -> SaltActor:
 	var actor := SaltActor.new()
 	actor.shot_seed = seed_value
-	if actors.is_empty() and not benchmarking:
-		actor.weapon.primary = prefs.data.primary as Weapons.Kind
+	if actors.is_empty():
+		actor.weapon.primary = selected_primary
+	elif sniper:
+		actor.weapon.primary = Weapons.Kind.SNIPER
 	actor.configure(actors.size(), side, title, not actors.is_empty() and not simulation_only, prefs.data.quality)
 	add_child(actor)
 	actor.spawn(at, facing)
@@ -211,6 +219,7 @@ func _setup_view() -> void:
 
 
 func clear_input() -> void:
+	drops.cancel()
 	controls.reset(controls.command.yaw, controls.command.pitch)
 	show_scores = false
 	if player:
@@ -221,7 +230,23 @@ func clear_input() -> void:
 	Preferences.release_inputs()
 
 
+func choosing_primary() -> bool:
+	return not (automated_player or benchmarking or practice) and (phase == Phase.READY \
+		or (phase == Phase.PLAYING and tdm != null and tdm.pending.has(0)))
+
+
 func handle(event: InputEvent) -> void:
+	if choosing_primary() and event.is_pressed() and not event.is_echo():
+		for option in [Weapons.Kind.RIFLE, Weapons.Kind.SNIPER]:
+			if event.is_action_pressed("sw_" + Weapons.SLOT_KEYS[option]):
+				selected_primary = option
+				if phase == Phase.READY and player.weapon.primary != option:
+					player.weapon.primary = selected_primary
+					player.weapon.reset(player.shot_seed + player.life * 7919)
+					controls.weapon = selected_primary
+				if feedback:
+					feedback.cue(MatchFeedback.DIAL, -9.0)
+				return
 	if demolition and player.hp == 0 and phase == Phase.PLAYING and event is InputEventKey:
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_LEFT:
@@ -259,7 +284,7 @@ func _process(delta: float) -> void:
 	_present_runners()
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
-	equipment.update_view(player, controls.aim, delta, progress)
+	equipment.update_view(player, controls.aim, delta, progress, drops.progress > 0)
 	if _office_scale and phase == Phase.PLAYING:
 		var can_resize := controls.aim == 0.0 and not controls.command.focus and not controls.command.fire \
 			and not controls.command.interact and not player.weapon.busy() and player.weapon.cooldown == 0 and progress == 0.0
@@ -314,8 +339,9 @@ func _physics_process(delta: float) -> void:
 		sounds.pop_front()
 	if demolition:
 		_site_intents.fill(DemolitionRules.NONE)
+	var input_cmd: ActorCommand
 	if player.hp > 0 and not automated_player:
-		var input_cmd: ActorCommand = pilot.call(self) if pilot.is_valid() else controls.sample()
+		input_cmd = pilot.call(self) if pilot.is_valid() else controls.sample()
 		_move(player, input_cmd, delta)
 	for bot in _controllers:
 		if bot.actor.hp <= 0:
@@ -337,6 +363,11 @@ func _physics_process(delta: float) -> void:
 	elif tdm and not benchmarking and tdm.finish_tick(tick):
 		_finish()
 		return
+	if input_cmd and phase == Phase.PLAYING and drops.advance(player, input_cmd, tick):
+		controls.weapon = player.weapon.kind
+		controls.selected_slot = player.weapon.slot
+		if feedback:
+			feedback.cue(MatchFeedback.HANDLING[Loadout.Cue.DRAW if drops.duration == FieldDrops.SWAP_TICKS else Loadout.Cue.INSERT])
 	for actor in actors:
 		actor.protection = maxi(actor.protection - 1, 0)
 
@@ -348,7 +379,7 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		controls.selected_slot = actor.weapon.slot
 		if not actor.weapon.can_aim():
 			controls.command.focus = false
-	if demolition and cmd.interact and not actor.weapon.busy() and not (fired or cmd.fire or cmd.reload_weapon or cmd.jump) \
+	if demolition and cmd.interact and not cmd.loot and not actor.weapon.busy() and not (fired or cmd.fire or cmd.reload_weapon or cmd.jump) \
 			and cmd.move.is_zero_approx() and actor.is_on_floor():
 		var zone := market.layout.zone_index(actor.position)
 		_site_intents[actor.actor_id] = zone
@@ -363,8 +394,8 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		rules.pulses[actor.actor_id] += 1
 	if fired or actor.stepped:
 		sounds.append({"tick": tick, "point": actor.position, "team": actor.team,
-			"radius": Tuning.HEARING if fired and actor.weapon.kind != Weapons.Kind.KNIFE else Tuning.HEARING * 0.52})
-	if feedback and (fired or actor.stepped or actor.weapon.cue != Loadout.Cue.NONE):
+			"radius": Tuning.HEARING if fired and actor.weapon.kind != Weapons.Kind.KNIFE else Tuning.HEARING * (0.8 if actor.sprinting else 0.52)})
+	if feedback and (fired or actor.stepped or actor.landed or actor.weapon.cue != Loadout.Cue.NONE):
 		feedback.movement(actor, view_actor(), fired, tick)
 	if fired:
 		# A local shot samples the displayed positions before the bots move.
@@ -435,6 +466,8 @@ func _record_exit(target: SaltActor, source: SaltActor, headshot := false) -> vo
 	if not rules.record_exit(match_id, rules.round_id, tick, id, target.life, credit, headshot):
 		return
 	if id > 0:
+		if source and not automated_player:
+			drops.leave(target, tick, not simulation_only, tdm != null)
 		bots[id - 1].eliminated()
 	else:
 		if automated_player:
@@ -461,6 +494,8 @@ func _respawn() -> void:
 			continue
 		reserved.append(where)
 		tdm.pending.erase(id)
+		if actor == player:
+			actor.weapon.primary = selected_primary
 		actor.spawn(where, spawns.facing_at(where), true)
 		if actor == player:
 			controls.reset(actor.yaw)
@@ -527,6 +562,8 @@ func _next_round() -> void:
 	if not demolition.next_round():
 		return
 	_set_watch(-1)
+	drops.clear()
+	player.weapon.primary = selected_primary
 	if feedback:
 		feedback.impacts.clear()
 	for actor in actors:
@@ -554,6 +591,7 @@ func _next_round() -> void:
 
 
 func _finish() -> void:
+	drops.clear()
 	phase = Phase.RESULTS
 	clear_input()
 	if feedback:

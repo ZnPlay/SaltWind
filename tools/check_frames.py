@@ -9,8 +9,8 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.0.2"
-TIMED_RELEASES = ("1.0.0", "1.0.1", VERSION)
+VERSION = "1.1.0"
+TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", VERSION)
 
 
 # The numeric targets describe an intended configuration. A software renderer
@@ -148,7 +148,7 @@ def compare_target(name, runs):
     errors = []
     for path, report in runs:
         require(report["game"] == VERSION and report["engine"] == "4.8-stable (official)"
-                and report["map"] == "whitewell_v2" and report["seed"] == 42001, "Unexpected build or route")
+                and report["map"] == "whitewell_v3" and report["seed"] == 42001, "Unexpected build or route")
         require(all(report[key] == reference[key] for key in fixed), f"Mixed test conditions at {path}")
         require(report["platform"] == platform and report["quality"] == quality
                 and report["internal_px"] == size and report["window_px"] == size

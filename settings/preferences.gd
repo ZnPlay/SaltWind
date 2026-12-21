@@ -5,19 +5,19 @@ const PATH := "user://settings.json"
 enum Quality { LOW, MEDIUM, HIGH }
 const QUALITY_NAMES := ["low", "medium", "high"]
 const BUDGETS := [Vector2i(960, 540), Vector2i(1600, 900), Vector2i(2560, 1440)]
-const FORMAT := 3
+const FORMAT := 4
 const DEFAULT_KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
-	"jump": KEY_SPACE, "walk": KEY_SHIFT, "crouch": KEY_C,
+	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "walk": KEY_CTRL, "crouch": KEY_C,
 	"fire": -MOUSE_BUTTON_LEFT, "focus": -MOUSE_BUTTON_RIGHT,
-	"charge": KEY_R, "use": KEY_E, "scores": KEY_TAB,
+	"charge": KEY_R, "use": KEY_E, "loot": KEY_F, "scores": KEY_TAB,
 	"primary": KEY_1, "sidearm": KEY_2, "blade": KEY_3,
 }
 const ACTIONS := {
 	"forward": "前進", "back": "後退", "left": "向左", "right": "向右",
-	"jump": "跳躍", "walk": "慢走", "crouch": "蹲下",
+	"jump": "跳躍", "sprint": "衝刺", "walk": "慢走", "crouch": "蹲下",
 	"fire": "射擊／揮刀", "focus": "開鏡瞄準", "charge": "換彈",
-	"use": "互動", "scores": "記分板",
+	"use": "操作目標", "loot": "撿拾裝備", "scores": "記分板",
 	"primary": "主武器", "sidearm": "手槍", "blade": "小刀",
 }
 const DEFAULTS := {
@@ -52,9 +52,13 @@ func load_file(path: String = PATH) -> void:
 			parsed.data[field] = DEFAULTS[field]
 	if result == OK and parsed.data is Dictionary and typeof(parsed.data.get("version")) in [TYPE_FLOAT, TYPE_INT] \
 			and parsed.data.version == 2 and parsed.data.get("keys") is Dictionary:
-		parsed.data.version = FORMAT
+		parsed.data.version = 3
 		parsed.data.primary = Weapons.Kind.RIFLE
-		_add_weapon_keys(parsed.data.keys)
+		_add_keys(parsed.data.keys, Weapons.SLOT_KEYS)
+	if result == OK and parsed.data is Dictionary and typeof(parsed.data.get("version")) in [TYPE_FLOAT, TYPE_INT] \
+			and parsed.data.version == 3 and parsed.data.get("keys") is Dictionary:
+		parsed.data.version = FORMAT
+		_add_keys(parsed.data.keys, ["sprint", "loot"])
 	# Older saves contain an explicit fixed percentage. Keep it until the
 	# player chooses automatic sizing or restores defaults.
 	if result == OK and parsed.data is Dictionary and not parsed.data.has("auto_scale"):
@@ -80,18 +84,24 @@ func load_file(path: String = PATH) -> void:
 
 # Do not steal number keys from an older custom layout. Prefer the remaining
 # defaults, then the first unused key in a deterministic list.
-func _add_weapon_keys(keys: Dictionary) -> void:
+func _add_keys(keys: Dictionary, actions: Array) -> void:
 	var used := {}
 	for value: Variant in keys.values():
 		if typeof(value) in [TYPE_INT, TYPE_FLOAT] and is_finite(value):
 			used[int(value)] = true
-	for action: String in Weapons.SLOT_KEYS:
+	# Upgrade the old default only if Ctrl is free. Custom mappings win.
+	if "sprint" in actions and not keys.has("sprint") and not used.has(KEY_CTRL) \
+			and typeof(keys.get("walk")) in [TYPE_INT, TYPE_FLOAT] and keys.walk == KEY_SHIFT:
+		keys.walk = KEY_CTRL
+		used.erase(KEY_SHIFT)
+		used[KEY_CTRL] = true
+	for action: String in actions:
 		if keys.has(action):
 			continue
 		var code: int = DEFAULT_KEYS[action]
 		if used.has(code):
 			for alternate in [KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_Q, KEY_F,
-					KEY_X, KEY_Z, KEY_V, KEY_B, KEY_N, KEY_M, KEY_L]:
+					KEY_X, KEY_Z, KEY_V, KEY_B, KEY_N, KEY_M, KEY_L, KEY_H, KEY_Y, KEY_G, KEY_U]:
 				if not used.has(alternate):
 					code = alternate
 					break

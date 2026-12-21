@@ -56,7 +56,7 @@ static func terrace(mesh: Batch, t: MarketLayout.Feature) -> void:
 					ramp * (side * 0.030), Vector3.FORWARD * 0.105, SALT if j % 2 else dye)
 
 
-static func cover(mesh: Batch, c: MarketLayout.Feature) -> void:
+static func cover(mesh: Batch, c: MarketLayout.Feature, district: String) -> void:
 	var top := c.center()
 	var size := Vector3(c.rect.size.x, c.height, c.rect.size.y)
 	var mid := top - Vector3.UP * c.height * 0.5
@@ -64,25 +64,72 @@ static func cover(mesh: Batch, c: MarketLayout.Feature) -> void:
 	var dye := BLUE if north else CLAY
 	var tall := c.height > Tuning.STAND
 	var stone := c.base > 0.0 or not north
+	var cloth := district in [MarketLayout.LABELS.L, MarketLayout.LABELS.D]
+	var salt := district == MarketLayout.LABELS.M
 	# Solid backs, inset face panels and a cap flush with collision.
 	mesh.box(mid, size - Vector3(0.026, 0.008, 0.026), IRON if not stone else RUST)
 	mesh.panel(top, Vector3.RIGHT * size.x * 0.5, Vector3.FORWARD * size.z * 0.5,
-		Batch.QUARRY if stone else Batch.TIMBER, Color("ead6bd"))
+		Batch.QUARRY if stone and not cloth else Batch.TIMBER, Color("ead6bd"))
 	for i in 4:
 		var b := Basis(Vector3.UP, i * PI * 0.5)
 		var half := 0.5 * (size.x if i % 2 == 0 else size.z)
 		var depth := 0.5 * (size.z if i % 2 == 0 else size.x)
 		var face := mid + b.z * (depth - 0.011)
-		if stone:
+		if cloth:
+			_fabric(mesh, face, b, half, c.height, north)
+		elif salt:
+			_salt_load(mesh, face, b, half, c.height)
+		elif stone:
 			_masonry(mesh, face, b, half, c.height, dye, tall)
 		else:
 			_transit(mesh, face, b, half, c.height, tall)
-		if tall and i % 2 == 1:
+		if tall and not cloth and i % 2 == 1:
 			var sign_at := face + b * Vector3(0, 0.23, 0.031)
 			mesh.box(sign_at, Vector3(0.70, 0.623, 0.025), IRON, b)
 			mesh.signboard(sign_at + b.z * 0.016, b.x * 0.328, b.y * 0.289, 10 if north else 11)
 		mesh.face(face + b * Vector3(0, -c.height * 0.5 + 0.039, 0.014),
 			b.x * half, b.y * 0.039, IRON)
+
+
+# Different silhouettes in the same collision box would be misleading.
+# Instead use contrasting cargo, straps and shop marks on the solid faces.
+static func _fabric(mesh: Batch, p: Vector3, b: Basis, half: float, h: float, north: bool) -> void:
+	var dyes := [Color("2e6274"), Color("638d94"), Color("d8ba7e")] if north else [
+		Color("964333"), Color("c27836"), Color("e4b778")]
+	mesh.panel(p, b.x * half, b.y * h * 0.5, Batch.TIMBER)
+	var bolts := maxi(2, roundi(half * 3.0))
+	var width := (half - 0.08) / bolts
+	for j in bolts:
+		var x := (2 * j + 1 - bolts) * width
+		var length := h * (0.84 - (j * 3 % 5) * 0.043)
+		var edge := p + b * Vector3(x, h * 0.5 - length, 0.006)
+		var dye: Color = dyes[j % 3]
+		mesh.panel(edge + b.y * length * 0.5, b.x * (width - 0.012), b.y * length * 0.5,
+			Batch.GRIT, dye.lightened(0.12))
+		for offset: float in [0.073, 0.135]:
+			mesh.face(edge + b * Vector3(0, offset, 0.003), b.x * (width - 0.012), b.y * 0.014, SALT)
+	for side in [-1, 1]:
+		mesh.box(p + b * Vector3((half - 0.045) * side, 0, 0.004),
+			Vector3(0.09, h, 0.02), IRON, b)
+		mesh.panel(p + b * Vector3(0, side * (h * 0.5 - 0.055), 0.013),
+			b.x * (half - 0.088), b.y * 0.055, Batch.TIMBER)
+	if h > Tuning.STAND:
+		mesh.signboard(p + b * Vector3(0, 0.34, 0.018), b.x * 0.72, b.y * 0.225, 9)
+
+
+static func _salt_load(mesh: Batch, p: Vector3, b: Basis, half: float, h: float) -> void:
+	var span := half * 2.0 / 3.0
+	var rise := (h - 0.16) / 3.0
+	for row in 3:
+		for col in 3:
+			var center := p + b * Vector3((col - 1) * span, 0.08 + (row - 1) * rise, 0.003)
+			var crop := Rect2(col / 3.0, row / 3.0, 0.33, 0.33)
+			mesh.panel(center, b.x * (span * 0.5 - 0.008), b.y * (rise * 0.5 - 0.01),
+				Batch.CHALK, Color.WHITE, crop)
+	mesh.panel(p + b * Vector3(0, -h * 0.5 + 0.08, 0.005), b.x * half, b.y * 0.08, Batch.TIMBER)
+	for side in [-1, 1]:
+		mesh.face(p + b * Vector3(side * half * 0.77, 0, 0.009), b.x * 0.036, b.y * h * 0.5, IRON)
+	mesh.signboard(p + b * Vector3(0, 0.08, 0.011), b.x * 0.53, b.y * 0.166, 7)
 
 
 static func _transit(mesh: Batch, p: Vector3, b: Basis, half: float, h: float, tall: bool) -> void:
@@ -123,3 +170,57 @@ static func _masonry(mesh: Batch, p: Vector3, b: Basis, half: float, h: float, d
 			mesh.panel(at + b.z * 0.003, b.x * 0.236, b.y * 0.201, Batch.SLATS)
 		for y: float in [-0.23, 0.61]:
 			mesh.face(p + b * Vector3(0, y, 0.015), b.x * half, b.y * 0.044, IRON)
+
+
+# A shoulder-high service opening faces the courtyard. Its lintel and
+# the far pier sit entirely above cover, so they add no nav obstacles.
+static func arcade(mesh: Batch, layout: MarketLayout, id: String, solid: Callable) -> void:
+	var pair: Array = layout.source.arcades[id]
+	var counter := layout.cover[int(pair[0])]
+	var pier := layout.cover[int(pair[1])]
+	var north := id == "N"
+	var dye := BLUE if north else CLAY
+	var half_x: float = layout.rooms[id][2] * 0.5
+	var half_z: float = layout.rooms[id][3] * 0.5
+	var roof := layout.center(id) + Vector3.UP * 4.34
+	# Two tiled planes with a real opening between them admit daylight.
+	var run := half_x - 0.76
+	for side: int in [-1, 1]:
+		var mid := roof + Vector3.RIGHT * (half_x - run * 0.5) * side
+		var extent := Vector3(run, 0.17, half_z * 2.0)
+		solid.call(mid, extent)
+		mesh.box(mid, extent, SALT.darkened(0.26))
+		for i in 8:
+			var rafter := mid + Vector3.BACK * half_z * ((i + 0.5) * 0.25 - 1.0)
+			mesh.panel(rafter - Vector3.UP * 0.086, Vector3.RIGHT * run * 0.5,
+				Vector3.BACK * half_z * 0.125, Batch.SLATS if north else Batch.TIMBER)
+			mesh.box(rafter - Vector3.UP * 0.136, Vector3(run, 0.105, 0.085), IRON)
+		for end: int in [-1, 1]:
+			var trim := mid + Vector3.BACK * (half_z - 0.06) * end
+			mesh.box(trim - Vector3.UP * 0.065, Vector3(run, 0.284, 0.13), dye)
+		mesh.box(roof + Vector3(0.83 * side, -0.06, 0), Vector3(0.17, 0.31, half_z * 2.0), IRON)
+	# Keep the same window silhouettes and shot blockers in all presets.
+	var gap_top := 1.98 if north else 2.17
+	var height := roof.y - gap_top
+	var center := counter.center()
+	center.y = gap_top + height * 0.5
+	var size := Vector3(counter.rect.size.x, height, counter.rect.size.y)
+	solid.call(center, size)
+	mesh.box(center, size, SALT)
+	for side: int in [-1, 1]:
+		var normal := Vector3.RIGHT * side
+		var across := Vector3.FORWARD * side
+		var wall := center + normal * (size.x * 0.5 + 0.003)
+		mesh.panel(wall, across * size.z * 0.5, Vector3.UP * height * 0.5, Batch.SHUTTER, dye.lightened(0.42))
+		mesh.signboard(wall + normal * 0.012, across * 0.49, Vector3.UP * 0.43, 10 if north else 11)
+		for end: int in [-1, 1]:
+			mesh.box(wall + Vector3.BACK * end * (size.z * 0.5 - 0.068), Vector3(0.035, height, 0.136), IRON)
+	mesh.box(center - Vector3.UP * (height * 0.5 - 0.07), Vector3(size.x + 0.04, 0.14, size.z + 0.04), dye)
+	var post := pier.center()
+	var rise := roof.y - post.y
+	var pole := Vector3(0.42, rise, 0.42)
+	post.y += rise * 0.5
+	solid.call(post, pole)
+	mesh.box(post, pole, IRON)
+	for end: int in [-1, 1]:
+		mesh.box(post + Vector3.UP * end * (rise * 0.5 - 0.17), Vector3(0.54, 0.25, 0.54), dye)

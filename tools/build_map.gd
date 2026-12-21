@@ -42,7 +42,9 @@ func _initialize() -> void:
 	for c in data.cover:
 		var extent := Vector3(c.rect.size.x, c.height, c.rect.size.y)
 		_box(c.center() - Vector3.UP * c.height * 0.5, extent)
-		SiteArt.cover(art.props, c)
+		SiteArt.cover(art.props, c, data.location(c.center()))
+	for id: String in data.source.arcades:
+		SiteArt.arcade(art.props, data, id, _box)
 	_walls(false)
 	_walls(true)
 	DirAccess.make_dir_recursive_absolute(BAKED)
@@ -111,7 +113,7 @@ func _initialize() -> void:
 	var status := packed.pack(world)
 	if status == OK:
 		status = ResourceSaver.save(packed, SCENE)
-	print("Whitewell v2 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
+	print("Whitewell v3 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
 		" floor_rects=", data.rectangles().size(), " collision_shapes=", body.get_child_count(),
 		" nav_polygons=", region.navigation_mesh.get_polygon_count(), " triangles(with debug)=", faces,
 		" source=", world.source_hash)

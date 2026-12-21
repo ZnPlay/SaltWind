@@ -15,8 +15,8 @@ func run() -> bool:
 		market.queue_free()
 		await tree.process_frame
 		return false
-	check(layout.ground.count(1) == 4576 and layout.safe.count(1) == 3256, "Grid baseline and scene hash")
-	check(layout.rooms.size() == 11 and layout.source.paths.size() == 18, "11 rooms and 18 paths")
+	check(layout.ground.count(1) == 5153 and layout.safe.count(1) == 3546, "Grid baseline and scene hash")
+	check(layout.rooms.size() == 15 and layout.source.paths.size() == 28, "15 rooms and 28 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
 	check(layout.in_zone(layout.center("B") + Vector3(4, 2, 0), "B")
@@ -33,6 +33,7 @@ func run() -> bool:
 		return false
 	_geometry()
 	await _terrain()
+	await _flanks()
 	await _replanning()
 	var longest := 0
 	for side in 2:
@@ -87,7 +88,7 @@ func _geometry() -> void:
 			var floor_hit := space.intersect_ray(floor_ray)
 			if not floor_hit.is_empty() and absf(floor_hit.position.y - expected) < 0.005 and layout.walkable(x, z):
 				hits += 1
-	check(hits == 4576, "3D floor coverage %d/4576" % hits)
+	check(hits == 5153, "3D floor coverage %d/5153" % hits)
 
 
 func _bad_maps() -> void:
@@ -120,8 +121,35 @@ func _bad_maps() -> void:
 	broken.terraces[0][5] = 2
 	check(not check_layout.parse(broken), "Reject unwalkable grades")
 	broken = layout.source.duplicate(true)
+	broken.arcades.N[0] = -1
+	check(not check_layout.parse(broken), "Reject invalid window location")
+	broken = layout.source.duplicate(true)
 	broken.terraces[0][4] = NAN
 	check(not check_layout.parse(broken), "Reject nonfinite rise")
+
+
+func _flanks() -> void:
+	var space := market.get_world_3d().direct_space_state
+	# Use collision rays at human eye height, below the sill and above
+	# the opening. A painted window over a solid wall would fail.
+	for id: String in ["N", "S"]:
+		var counter := layout.cover[int(layout.source.arcades[id][0])]
+		var passage := []
+		for height in [Tuning.LOW_EYE, Tuning.EYE, 2.48]:
+			var origin := counter.center()
+			origin.y = height
+			var span := Vector3.RIGHT * 1.62
+			var cross := PhysicsRayQueryParameters3D.create(origin - span, origin + span, Tuning.WORLD)
+			passage.append(space.intersect_ray(cross).is_empty())
+		check(passage == [false, true, false], "Real service window and overhead cover " + id)
+	for wing: String in ["L", "D", "N", "S"]:
+		var side := Tuning.T if wing in ["L", "D"] else Tuning.CT
+		var approach := layout.center("W" if side == Tuning.T else "E")
+		var site := layout.center("A" if wing in ["L", "N"] else "B")
+		var mid := layout.center(wing)
+		check(await _route(approach, mid, side) > 0, "Reach flank " + wing)
+		check(await _route(mid, site, side) > 0, "Exit flank toward site " + wing)
+		check(layout.location(mid) == MarketLayout.LABELS[wing], "Radar label " + wing)
 
 
 func _terrain() -> void:
@@ -136,6 +164,7 @@ func _terrain() -> void:
 		check(flags == [true, c.height > Tuning.EYE], "Cover blocks low and tall rays as modelled at %s" % c.center())
 	for i in 2:
 		await _screened_site(i)
+	for i in layout.terraces.size():
 		var deck := layout.terraces[i]
 		var top := deck.center()
 		for team in 2:

@@ -48,5 +48,20 @@ static func build(layout: MarketLayout, sun: SunBake) -> Error:
 			image.set_pixel(
 				x, y, Color(clampf(cover, 0, 1), ambient, 0.5 + 0.42 * island - 0.20 * drift, lit)
 			)
+	var result := save_footing(image)
+	if result != OK:
+		return result
 	image.generate_mipmaps()
 	return ResourceSaver.save(ImageTexture.create_from_image(image), PATH, ResourceSaver.FLAG_COMPRESS)
+
+
+# Use the same sand drift as the shader. One bit per metre avoids a GPU
+# texture readback and per-step noise lookups on low-end machines.
+static func save_footing(image: Image) -> Error:
+	var footing := BitMap.new()
+	footing.create(image.get_size() / STEP)
+	for y in footing.get_size().y:
+		for x in footing.get_size().x:
+			var wear := image.get_pixel(x * STEP + STEP / 2, y * STEP + STEP / 2)
+			footing.set_bit(x, y, wear.r >= 0.5)
+	return ResourceSaver.save(footing, "res://game/maps/baked/footing.res")

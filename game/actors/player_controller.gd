@@ -67,6 +67,8 @@ func sample() -> ActorCommand:
 	var axes := Input.get_vector("sw_left", "sw_right", "sw_forward", "sw_back")
 	command.move = Vector3(axes.x, 0, axes.y).rotated(Vector3.UP, command.yaw)
 	command.walk = Input.is_action_pressed("sw_walk")
+	command.sprint = Input.is_action_pressed("sw_sprint")
+	command.loot = Input.is_action_pressed("sw_loot")
 	command.crouch = Input.is_action_pressed("sw_crouch")
 	command.reload_weapon = queued_reload
 	command.slot = queued_slot

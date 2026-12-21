@@ -69,6 +69,7 @@ def test():
     for name, code in [("self_fail", 1), ("self_empty", 3), ("invalid", 2), ("self_timeout", 124)]:
         test_suite(name, code)
     test_suite("controller")
+    test_suite("field")
     test_suite("weapons")
     test_suite("headshots")
     distances = []
@@ -151,8 +152,10 @@ def check_pack(content, platform):
         if name == "data/maps/whitewell.json" or name == "assets/SOURCES.csv" or name.startswith("assets/licenses/"):
             require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
         names.add(name)
+    require("default_bus_layout.tres" in names or "default_bus_layout.tres.remap" in names,
+            f"{platform} is missing the master limiter")
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
-                "game/match/demolition_rules.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
+                "game/match/demolition_rules.gdc", "game/match/field_drops.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
@@ -228,7 +231,7 @@ def pack_mac():
 
 def pack_source():
     with zipfile.ZipFile(SOURCE_ZIP, "w") as archive:
-        for name in (".gitattributes", ".gitignore", "docs/.gdignore", "tools/art/.gdignore", "project.godot", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
+        for name in (".gitattributes", ".gitignore", "docs/.gdignore", "tools/art/.gdignore", "project.godot", "default_bus_layout.tres", "export_presets.cfg", "README.md", "Saltwind-Plan.md"):
             add(archive, name)
         for folder in ("assets", "data", "docs", "game", "settings", "tests", "tools", "ui"):
             for file in sorted(Path(folder).rglob("*")):

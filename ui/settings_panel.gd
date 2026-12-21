@@ -57,11 +57,11 @@ func _build() -> void:
 	else:
 		var i := 0
 		for action: String in Preferences.ACTIONS:
-			var x := 48 + 436 * (i / 8)
-			var y := 172 + 45 * (i % 8)
-			SwUI.text(card, Preferences.ACTIONS[action], x, y, 160, 37, 18)
+			var x := 48 + 436 * (i / 9)
+			var y := 171 + 40 * (i % 9)
+			SwUI.text(card, Preferences.ACTIONS[action], x, y, 160, 35, 18)
 			key_buttons[action] = SwUI.button(card, Preferences.key_name(draft.keys[action]),
-				x + 169, y, 223, 37, _capture.bind(action), false, 17)
+				x + 169, y, 223, 35, _capture.bind(action), false, 17)
 			i += 1
 	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。也可用滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	if page == 0:

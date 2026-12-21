@@ -33,9 +33,12 @@ func run() -> bool:
 			for k in poses.size():
 				check(_oriented(poses[k], indices), label + " " + str(glove.get_blend_shape_name(k)))
 			if hand.left:
+				check(_web_clear(base[Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+					label + " support thumb clears the palm")
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
 		_grip_contacts(view, actor, tier)
+		_sprint(view, actor, tier)
 		_operation(view, actor, tier)
 		_bolt_and_knife(view, actor, tier)
 		_rack(view, actor, tier)
@@ -224,6 +227,7 @@ func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
 		check(_touches(view.primary, view.lens, 14), label + " firing hand on grip")
 		if kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER:
 			check(_touches(view.support, view.lens, 31), label + " five pads on fore-end")
+			check(_rail_fit(view), label + " relaxed thumb bears along the near side")
 		if kind != Weapons.Kind.KNIFE:
 			actor.weapon.reload_left = roundi(Weapons.RELOAD[kind] * 0.72)
 			view.update_view(actor, 0.0, 0.0)
@@ -244,6 +248,59 @@ func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
 	view.update_view(actor, 0.0, 0.0, 0.16)
 	check(_touches(view.support, view.terminal, 17), "Terminal pinch on tier %d" % tier)
 	view.update_view(actor, 0.0, 0.0)
+
+
+# A single tip touching the underside leaves a gap through the web. Require
+# a longitudinal patch on the near side, with limited glove compression.
+func _rail_fit(view: FieldView) -> bool:
+	var glove := view.support.mesh.surface_get_arrays(0)
+	var tex: PackedVector2Array = glove[Mesh.ARRAY_TEX_UV2]
+	var vertices: PackedVector3Array = glove[Mesh.ARRAY_VERTEX]
+	var local := view.lens.transform.affine_inverse() * view.support.transform
+	var front := INF
+	var back := -INF
+	for i in vertices.size():
+		var p := (local * vertices[i]) * 1000.0 + Vector3.UP * 68.0
+		if Vector2(p.x, p.y).length() < 29.5:
+			return false
+		if tex[i].y * 224.0 - 72.0 < 50.0:
+			continue
+		if p.x >= -34.0 and p.x < -27.0 and p.y >= 0.0 and p.y < 20.0:
+			front = minf(front, p.z)
+			back = maxf(back, p.z)
+	return back - front >= 14.0
+
+
+func _sprint(view: FieldView, actor: SaltActor, tier: int) -> void:
+	for kind in Weapons.Kind.size():
+		var label := "%s/%d " % [Weapons.CODES[kind], tier]
+		actor.weapon.reset(43)
+		actor.weapon.kind = kind as Weapons.Kind
+		view.update_view(actor, 0.0, 0.0)
+		var rest := view.lens.transform
+		var grip := rest.affine_inverse() * view.support.transform
+		actor.velocity = Vector3.FORWARD * Tuning.SPRINT_SPEED
+		actor.sprinting = true
+		var valid := true
+		var right := Transform3D.IDENTITY
+		for i in 30:
+			actor.step_cycle = fposmod(i * Tuning.SPRINT_SPEED * DT / Stride.SPRINT, 2.0)
+			view.update_view(actor, 0.0, DT)
+			valid = valid and _attached(view.support) and _attached(view.primary)
+			if kind != Weapons.Kind.KNIFE:
+				valid = valid and (view.lens.transform * grip).is_equal_approx(view.support.transform)
+			if i == 22:
+				right = view.lens.transform
+		check(valid, label + "both wrists follow the stride")
+		check(right.origin.distance_to(view.lens.position) > 0.01 and
+			right.basis.z.angle_to(rest.basis.z) > 0.12, label + "opposite strides and distinct carry")
+		actor.sprinting = false
+		actor.velocity = Vector3.ZERO
+		for i in 11:
+			view.update_view(actor, 0.0, DT)
+		check(rest.is_equal_approx(view.lens.transform), label + "smooth return to the original grip")
+	actor.step_cycle = Stride.START
+	actor.weapon.reset(42)
 
 
 func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:

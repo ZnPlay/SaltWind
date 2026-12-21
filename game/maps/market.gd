@@ -24,7 +24,7 @@ func _ready() -> void:
 		_prime_depth($Masonry)
 
 
-# Fill depth from the same 458 triangles before shading the covered shops,
+# Fill depth from the same wall mesh before shading the covered shops,
 # alleys and paving. Reuse the vertex buffers and the exact wall transform.
 func _prime_depth(block: MeshInstance3D) -> void:
 	var flat := StandardMaterial3D.new()

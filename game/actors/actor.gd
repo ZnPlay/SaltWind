@@ -21,6 +21,9 @@ var model: RunnerModel
 var last_safe := Vector3.ZERO
 var step_cycle := Stride.START
 var stepped := false
+var sprinting := false
+var landed := false
+var _stride_speed := Tuning.SPEED
 var _headroom: PhysicsShapeQueryParameters3D
 var _clearance: PhysicsShapeQueryParameters3D
 
@@ -63,6 +66,9 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	hp = Tuning.HP
 	weapon.reset(shot_seed + actor_id * 7907 + life * 7919)
 	protection = Tuning.PROTECTION if protected_spawn else 0
+	sprinting = false
+	landed = false
+	_stride_speed = Tuning.SPEED
 	step_cycle = Stride.START
 	stepped = false
 	velocity = Vector3.ZERO
@@ -119,7 +125,15 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	eye_height = move_toward(eye_height, desired_eye, 6.5 * dt)
 	if crouched:
 		eye_height = minf(eye_height, Tuning.CROUCH - 0.06)
-	var speed := Tuning.LOW_SPEED if crouched else (Tuning.WALK_SPEED if cmd.walk else Tuning.SPEED)
+	# Accelerate only into a forward sprint. Aiming or taking an action
+	# returns control immediately, even during the first step.
+	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+	var running := cmd.sprint and cmd.move.dot(forward) > 0.55 and is_on_floor() \
+		and not (crouched or cmd.walk or cmd.jump or cmd.fire or cmd.trigger or cmd.focus or cmd.interact \
+		or cmd.loot or cmd.reload_weapon or cmd.slot >= 0 or weapon.busy() \
+		or weapon.cooldown > maxi(0, Weapons.INTERVAL[weapon.kind] - 12))
+	_stride_speed = move_toward(_stride_speed, Tuning.SPRINT_SPEED, dt * 12.0) if running else Tuning.SPEED
+	var speed := Tuning.LOW_SPEED if crouched else (Tuning.WALK_SPEED if cmd.walk else _stride_speed)
 	var wish := cmd.move.limit_length(1.0) * speed
 	velocity.x = wish.x
 	velocity.z = wish.z
@@ -128,11 +142,14 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	else:
 		velocity.y -= Tuning.GRAVITY * dt
 	var before := position
+	var landing := velocity.y < -3.4
 	_slide_body(wish * dt)
+	landed = landing and is_on_floor()
 	zones.rotation.y = yaw
 	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
+	sprinting = running and travelled > Tuning.SPEED * dt and is_on_floor()
 	stepped = false
 	if is_on_floor() and travelled > 0.00001:
 		var previous := floori(step_cycle)
@@ -152,17 +169,26 @@ func _slide_body(motion: Vector3) -> void:
 	var last := get_position_delta()
 	var starting := not is_on_floor() or Vector2(last.x, last.z).length_squared() < safe_margin * safe_margin
 	move_and_slide()
-	if motion.is_zero_approx() or not is_on_floor() or is_on_wall() or get_floor_normal().y < 0.999:
+	if motion.is_zero_approx() or not is_on_floor() or get_floor_normal().y < 0.999:
 		return
-	# At a box corner GodotPhysics can use all slide attempts on the floor.
-	# Only retry an entirely unused step. Validate the end as well as the
-	# sweep because a sweep can ignore a shape already touching the capsule.
-	if position == before and get_slide_collision_count() == max_slides:
-		if _step_is_clear(before + motion):
+	# The floor and a near-tangent box can resolve to sub-0.1 mm jitter with no
+	# travel. Separate by at most the contact margin before retrying the
+	# sweep. Never recover into a wall, another actor or up a slope.
+	if position.distance_squared_to(before) < 0.0001 ** 2 and (is_on_wall() or get_slide_collision_count() == max_slides):
+		var offset := Vector3.ZERO
+		if is_on_wall():
+			var normal := get_wall_normal()
+			if absf(normal.y) > 0.001 or normal.dot(motion) < -0.0001:
+				return
+			offset = normal * safe_margin
+			if not _step_is_clear(before + offset):
+				return
+		if _step_is_clear(before + offset + motion):
+			position = before + offset
 			move_and_collide(motion, false, safe_margin * 0.5)
 	# On the first step out of contact the floor can instead mask a wall.
 	# Reject an invalid move before syncing shots, footsteps or interpolation.
-	elif starting and absf(position.y - before.y) < 0.01 and not _step_is_clear(position):
+	elif starting and not is_on_wall() and absf(position.y - before.y) < 0.01 and not _step_is_clear(position):
 		position = before
 
 
@@ -212,6 +238,7 @@ func take_hit(source: SaltActor, damage: int) -> bool:
 
 func eliminate() -> void:
 	hp = 0
+	sprinting = false
 	velocity = Vector3.ZERO
 	weapon.reload_left = 0
 	weapon.draw_left = 0

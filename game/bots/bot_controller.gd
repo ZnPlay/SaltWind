@@ -47,7 +47,7 @@ func eliminated() -> void:
 	brain.state = BotBrain.State.OUT
 
 
-# Opening lanes: one mid, a pair at each site. Only tactical opponents
+# Opening lanes: mid, both sites and two distinct flanking positions. Only tactical opponents
 # receive these orders. Demolition replaces them with round assignments.
 func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
 	radio = channel
@@ -58,7 +58,7 @@ func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
 	elif lane < 3:
 		initial_goal = layout.zone_center(lane - 1)
 	else:
-		initial_goal = layout.terraces[lane - 3].center()
+		initial_goal = layout.terraces[lane - 1].center() if actor.team == Tuning.T else layout.center("N" if lane == 3 else "S")
 
 
 func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
@@ -98,7 +98,7 @@ func sample(tick: int) -> ActorCommand:
 			return cmd
 	if gear.kind != Weapons.Kind.KNIFE and gear.ammo == 0 and gear.reserve == 0:
 		cmd.slot = gear.slot + 1
-	elif gear.reserve > 0 and (gear.ammo == 0 or (gear.ammo < 8 and not brain.visible)):
+	elif gear.reserve > 0 and (gear.ammo == 0 or (gear.ammo < mini(8, Weapons.CAPACITY[gear.kind]) and not brain.visible)):
 		cmd.reload_weapon = true
 	if radio and not operator and (cmd.reload_weapon or gear.reload_left > 0):
 		cmd.crouch = post.is_finite() and actor.position.distance_squared_to(post) < 3.24

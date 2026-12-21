@@ -469,7 +469,7 @@ func arm(left: bool) -> Kit:
 	var joint := Vector3(-0.187 if left else 0.187, -0.024, -0.007)
 	var elbow := OperatorRig.ELBOW if left else OperatorRig.RIGHT_ELBOW
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
-	var grip := Basis(Vector3.BACK, 0.205) * wrap if left else Basis(Vector3.RIGHT, -0.26)
+	var grip := Basis(Vector3.BACK, FieldHand.RAIL_ROLL) * wrap if left else Basis(Vector3.RIGHT, -0.26)
 	var at := OperatorRig.FOREND if left else OperatorRig.GRIP
 	var wrist := at + grip * (FieldHand.RAIL_WRIST if left else FieldHand.TRIGGER_WRIST)
 	arm_weights.clear()

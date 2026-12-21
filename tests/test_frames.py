@@ -16,7 +16,7 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.0.2", engine="4.8-stable (official)", map="whitewell_v2", seed=42001,
+            game="1.1.0", engine="4.8-stable (official)", map="whitewell_v3", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
@@ -111,6 +111,12 @@ class FrameChecks(unittest.TestCase):
             path.write_text(json.dumps(dict(record, **{key: value})), encoding="utf-8")
             with self.subTest(key=key), self.assertRaises(ValueError):
                 checker["verify"](path)
+        path.write_text(json.dumps(record), encoding="utf-8")
+        # The comparison release must still reject synthetic clock timings.
+        previous = dict(record, game="1.0.2", map="whitewell_v2", clock_varies=False)
+        path.write_text(json.dumps(previous), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Constant engine step"):
+            checker["verify"](path)
         path.write_text(json.dumps(record), encoding="utf-8")
         path.with_suffix(".csv").write_text(raw.replace("2,50000,", "2,51000,"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Invalid interval"):

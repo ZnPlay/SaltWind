@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Suite = preload("res://tests/suite.gd")
-const SUITES := ["smoke", "controller", "weapons", "headshots", "movement", "navigation", "obstruction", "bots", "tactics", "rules", "clock", "matches", "demolition", "rounds", "transitions", "ads", "gloves", "presentation", "benchmark"]
+const SUITES := ["smoke", "controller", "field", "weapons", "headshots", "movement", "navigation", "obstruction", "bots", "tactics", "rules", "clock", "matches", "demolition", "rounds", "transitions", "ads", "gloves", "presentation", "benchmark"]
 var selected := ""
 var seed_value := 42001
 var timeout := 600

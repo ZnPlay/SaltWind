@@ -128,11 +128,7 @@ func run() -> bool:
 			and actor.hp == 100 and not actor.shape.disabled, "Respawn resets pose side %d" % side)
 	await _cadence(people[0])
 	await _on_ramps(people[0], market.layout)
-	var sounds := MatchFeedback.REPORTS + MatchFeedback.HANDLING.slice(1) + [
-		MatchFeedback.IMPACT, MatchFeedback.STRIKE, MatchFeedback.AWAKEN, MatchFeedback.HOLD,
-		MatchFeedback.COUNTDOWN, MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]
-	for sample: AudioStreamWAV in sounds:
-		check(sample.get_length() > 0.08 and sample.mix_rate == 22050, "Cue " + sample.resource_path.get_file())
+	var wind := _field_sound(market, people[0])
 	var impacts := SurfaceImpacts.new()
 	market.add_child(impacts)
 	for i in 200:
@@ -145,6 +141,12 @@ func run() -> bool:
 	check(impacts.get_children().all(func(item: Node3D) -> bool: return not item.visible), "Clear impacts at round start")
 	market.queue_free()
 	await tree.process_frame
+	# Fixed FPS advances faster than the real mixer. Wait for the last
+	# ambient playback to be released instead of sleeping a fixed duration.
+	var deadline := Time.get_ticks_msec() + 2000
+	while wind.get_ref() and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	check(wind.get_ref() == null, "Mixer releases the wind playback on scene exit")
 	return true
 
 
@@ -396,19 +398,74 @@ func _pivot(model: RunnerModel, side: int) -> void:
 	check(valid, "Turn, crouch and stop without knee clipping side %d" % side)
 
 
+func _field_sound(market: MarketMap, actor: SaltActor) -> WeakRef:
+	var recorded := MatchFeedback.HANDLING.slice(1, 6) + [
+		MatchFeedback.IMPACT, MatchFeedback.STRIKE, MatchFeedback.LAND]
+	for takes: Array in MatchFeedback.REPORTS + MatchFeedback.STEPS:
+		check(takes.size() == 3 and takes[0].data != takes[1].data and takes[1].data != takes[2].data
+			and takes[2].data != takes[0].data, "Three takes " + takes[0].resource_path.get_file())
+		recorded.append_array(takes)
+	for sample: AudioStreamWAV in recorded:
+		check(sample.get_length() > 0.08 and sample.mix_rate == 44100 and not sample.stereo
+			and sample.format == AudioStreamWAV.FORMAT_16_BITS, "Recording " + sample.resource_path.get_file())
+	check(MatchFeedback.HANDLING[Loadout.Cue.DRAW] != MatchFeedback.DRAW, "Equip is distinct from tie")
+	check(AudioServer.get_bus_effect_count(0) == 1 and AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter,
+		"Peak limiter active on Master")
+	var sounds := [MatchFeedback.HANDLING[Loadout.Cue.SLASH], MatchFeedback.AWAKEN, MatchFeedback.HOLD,
+		MatchFeedback.COUNTDOWN, MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]
+	for sample: AudioStreamWAV in sounds:
+		check(sample.get_length() > 0.08 and sample.mix_rate == 22050, "Cue " + sample.resource_path.get_file())
+	var fx := MatchFeedback.new()
+	market.add_child(fx)
+	fx.layout = market.layout
+	var mask := MatchFeedback.FOOTING
+	check(mask.get_size() == market.layout.size and mask.get_true_bit_count() > 0,
+		"Footing covers the same market as the ground shader")
+	var materials := [false, false]
+	for y in mask.get_size().y:
+		for x in mask.get_size().x:
+			var surface := int(mask.get_bit(x, y))
+			if not materials[surface] and market.layout.walkable(x, y):
+				actor.position = Vector3(x + 0.5, 0.01, y + 0.5)
+				materials[surface] = fx._step(actor, 20) in MatchFeedback.STEPS[surface]
+		if materials[0] and materials[1]:
+			break
+	check(materials[0] and materials[1], "Footsteps match stone and sand")
+	actor.landed = true
+	check(fx._step(actor, 21) == MatchFeedback.LAND, "Landing replaces a simultaneous step")
+	actor.landed = false
+	actor.position = Vector3(49.5, 0.01, 40)
+	# The central well is centered at x=54. Both shots are in hearing range.
+	fx._at(MatchFeedback.REPORTS[0][0], Vector3(58.5, 1.6, 40), actor, 15.0, -8.0, 1.0)
+	fx._at(MatchFeedback.REPORTS[0][0], Vector3(49.5, 1.6, 37), actor, 15.0, -8.0, 1.0)
+	var shaded := fx._world[0]
+	var direct := fx._world[1]
+	check(shaded.volume_db < direct.volume_db and
+		shaded.attenuation_filter_cutoff_hz < direct.attenuation_filter_cutoff_hz, "Well damps distant reports")
+	var count := fx._world_index
+	fx._at(MatchFeedback.STEPS[0][0], Vector3(88.5, 0.2, 40), actor, 15.0, -8.0, 1.0)
+	check(count == fx._world_index, "Out-of-range sound does not claim a voice")
+	var wind: WeakRef = weakref(fx._wind.get_stream_playback())
+	fx.free()
+	return wind
+
+
 func _cadence(actor: SaltActor) -> void:
 	var cmd := ActorCommand.new()
 	var contact := true
 	var counts := PackedInt32Array()
-	for kind in 3:
-		actor.spawn(Vector3(36, 0.01, 39), -PI / 2)
+	# Start west of the new courtyard barricades. The longest run needs
+	# 22 unobstructed metres for three seconds of accelerated motion.
+	for kind in 4:
+		actor.spawn(Vector3(20, 0.01, 39), -PI / 2)
 		cmd.clear()
 		cmd.yaw = actor.yaw
 		cmd.walk = kind == 1
 		cmd.crouch = kind == 2
+		cmd.sprint = kind == 3
 		cmd.move = Vector3.RIGHT
 		var heard := 0
-		for tick in 120:
+		for tick in (180 if cmd.sprint else 120):
 			await tree.physics_frame
 			actor.simulate(cmd, 1.0 / Tuning.HZ)
 			if actor.stepped:
@@ -419,6 +476,7 @@ func _cadence(actor: SaltActor) -> void:
 		counts.append(heard)
 	print("CADENCE ", counts)
 	check(counts[0] == 8 and contact, "Eight audible steps match eight contacts over a two-second run")
+	check(counts[3] == 13 and contact and actor.sprinting, "Thirteen contacts over a three-second sprint")
 	check(counts[1] == 0 and counts[2] == 0, "No footstep cue in walk and crouch")
 
 

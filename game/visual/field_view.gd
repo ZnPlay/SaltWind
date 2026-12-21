@@ -37,6 +37,8 @@ var _task := 0.0
 var _entry := 0.0
 var _stride := 0.0
 var _motion := 0.0
+var _run := 0.0
+var _retrieve := 0.0
 var _kind := -1
 var _life := -1
 
@@ -100,6 +102,8 @@ func _equip(kind: int) -> void:
 	emitter.position = MUZZLE[kind]
 	_task = 0.0
 	_entry = 0.0
+	_run = 0.0
+	_retrieve = 0.0
 	magazine.visible = kind != Weapons.Kind.KNIFE
 	action.visible = magazine.visible
 	if magazine.visible:
@@ -107,8 +111,13 @@ func _equip(kind: int) -> void:
 		action.mesh = _slides[kind]
 
 
-func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> void:
+func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, collecting := false) -> void:
 	var gear := actor.weapon
+	if _life != actor.life or dt == 0.0:
+		_motion = 0.0
+		_stride = actor.step_cycle * PI
+		_run = 0.0
+		_retrieve = 0.0
 	if _life != actor.life or _kind != gear.kind:
 		_life = actor.life
 		_equip(gear.kind)
@@ -137,11 +146,24 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 	primary.show_arm(not scoped)
 	support.show_arm(not scoped)
 	var draw: float = float(gear.draw_left) / Weapons.DRAW[_kind]
+	# Catch the gun before presenting a shot. ADS, a reload or a stop
+	# otherwise blend out of the carry while the simulation stays responsive.
+	var attack := kick > 0.0 or (blade and gear.slash_left > 0)
+	var running := actor.sprinting and not (attack or collecting or progress > 0.0 or gear.busy())
+	_run = move_toward(_run, float(running), dt * (5.5 if running else 9.5))
+	_retrieve = move_toward(_retrieve, float(collecting), dt * 6.0)
+	if attack:
+		_run = 0.0
+		_retrieve = 0.0
+	var carry := smoothstep(0.0, 1.0, _run) * (1.0 - raised)
+	draw = maxf(draw, _retrieve * 0.4 * (1.0 - raised))
 	var lower := maxf(smoothstep(0.0, 1.0, draw), smoothstep(0.0, 0.5, _task))
 	var angle: Vector3 = ANGLE[_kind]
 	var held: Vector3 = HIP[_kind]
 	lens.position = held.lerp(RAISED[_kind], raised) + step
 	lens.rotation = angle * (1.0 - raised) + Vector3(0, 0, -sin(_stride) * 0.029 * sway)
+	if carry > 0.0:
+		_carry(carry, blade, pistol)
 	lens.position += Vector3(0.018, -0.238, 0.037) * lower
 	lens.rotation += Vector3(-0.47, -0.12, -0.22) * lower
 	if terminal.visible:
@@ -153,6 +175,8 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 		var grip := Transform3D(Basis(Vector3.UP, 1.23), Vector3(0.008, -0.129, 0.029))
 		primary.pose(lens.transform * grip, FieldHand.HANDLE)
 		var guard := Vector3(-0.121, -0.187 - 0.19 * lower, -0.355) + step
+		# Opposite arm advances as the knife hand comes back.
+		guard += Vector3(-0.025, -0.023 + 0.036 * cos(_stride), -0.065 * cos(_stride)) * carry
 		guard += Vector3(-0.043, 0, 0.015) * cut
 		guard.y -= 0.072 * sin(PI * gear.cooldown / Weapons.INTERVAL[_kind])
 		# Turn the off hand out of the path of the blade, curling it on the cut.
@@ -191,15 +215,34 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0) -> vo
 		action.position = Vector3.BACK * slide * (0.054 if sniper else 0.031)
 		action.rotation.z = 0.57 * slide if sniper else 0.0
 	_reload_pose(t, pistol, sniper)
-	_firing_hand(pistol, bolt_hand, t)
+	_firing_hand(pistol, bolt_hand, t, carry)
 	# Present the impulse once even when several physics ticks share a frame.
 	kick = move_toward(kick, 0.0, dt * 11.0)
 
 
-func _firing_hand(pistol: bool, bolt_hand: float, t: float) -> void:
+func _carry(weight: float, blade: bool, pistol: bool) -> void:
+	# Rotate the whole assembly around the shoulder. The elbow follows
+	# each wrist, so the front hand never drifts independently of the rail.
+	var swing := cos(_stride)
+	var settle := -cos(_stride * 2.0 - 0.55)
+	var chest := sin(_stride - 0.37)
+	if blade:
+		lens.position += Vector3(0.016, -0.030 - 0.043 * swing, 0.062 * swing) * weight
+		lens.rotation += Vector3(-0.19 * swing, -0.16, 0.16 * chest) * weight
+		return
+	var tuck := Vector3(0.037, -0.041, -0.054)
+	var turn := Vector3(-0.20, 0.62, -0.37)
+	if pistol:
+		tuck = Vector3(0.014, -0.063, 0.055)
+		turn = Vector3(-0.28, 0.32, -0.27)
+	lens.position += (tuck + Vector3(0.012 * chest, 0.011 * settle, 0.014 * swing)) * weight
+	lens.rotation += (turn + Vector3(0.035 * settle, -0.061 * swing, 0.048 * chest)) * weight
+
+
+func _firing_hand(pistol: bool, bolt_hand: float, t: float, carry: float) -> void:
 	var grip := Vector3(0, -0.117, 0.043) if pistol else Vector3(0, -0.145, 0.048)
 	var hold := Transform3D(Basis(Vector3.RIGHT, -0.26), grip)
-	var shape := FieldHand.SQUEEZE * kick
+	var shape := FieldHand.SQUEEZE * kick + FieldHand.POINT * carry
 	# Keep the index on the frame while changing magazines. This leaves
 	# clearance for the support thumb even on the sniper's short well.
 	if t > 0.0:
@@ -221,8 +264,8 @@ func _rest(pistol: bool, sniper: bool) -> Transform3D:
 		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(0, -0.126, 0.035))
 	# Rotate around the barrel, keeping the thumb alongside the handguard.
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
-	var roll := Basis(Vector3.BACK, 0.16 if sniper else 0.205)
-	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.216 if sniper else -0.197))
+	var roll := Basis(Vector3.BACK, FieldHand.RAIL_ROLL)
+	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.226 if sniper else -0.207))
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:

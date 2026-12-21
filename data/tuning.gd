@@ -22,6 +22,7 @@ const CROUCH := 1.18
 const EYE := 1.6
 const LOW_EYE := 1.0
 const SPEED := 5.5
+const SPRINT_SPEED := 7.35
 const WALK_SPEED := 3.0
 const LOW_SPEED := 2.0
 const JUMP := 5.9

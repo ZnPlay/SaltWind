@@ -156,7 +156,7 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 			# teammate draws attention on the opposite lane if available.
 			site = chosen if bot == assigned or support < 3 else 1 - chosen
 			if support == 2 and bot != assigned and not bot.post.is_finite():
-				route = layout.center("M") + Vector3(-5, 0, -5 if site == 0 else 5)
+				route = layout.center("L" if site == 0 else "D")
 		else:
 			# The CT opening is identical regardless of the hidden T plan.
 			site = row % 2

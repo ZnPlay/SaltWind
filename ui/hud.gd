@@ -91,8 +91,10 @@ func _draw() -> void:
 		_round_banner(mid)
 	elif actor.hp > 0:
 		_vitals(actor)
-		if not game.demolition or game.demolition.progress[0] == 0:
+		if not actor.sprinting and game.drops.progress == 0 and (not game.demolition or game.demolition.progress[0] == 0):
 			_crosshair(mid)
+		if game.phase == MatchController.Phase.PLAYING:
+			_pickup(mid)
 		if game.hurt_ticks > 0:
 			var flash := Color(0.98, 0.18, 0.10, 0.032 * game.hurt_ticks)
 			draw_rect(Rect2(Vector2.ZERO, size), flash, false, 12)
@@ -115,6 +117,8 @@ func _draw() -> void:
 		_label("%.1f 秒後重生" % (remaining / 60.0), mid + Vector2(0, 49), 22, SwUI.GOLD)
 	if game.phase == MatchController.Phase.READY:
 		_ready_count(mid)
+	if game.choosing_primary():
+		_choose_weapon(mid + Vector2(0, 122 if actor.hp == 0 else 70))
 	if game.demolition and game.phase != MatchController.Phase.ROUND_END:
 		_objectives(mid)
 	if game.benchmarking:
@@ -131,6 +135,65 @@ func _ready_count(mid: Vector2) -> void:
 	_label(str(ceili(game.ready_left / 60.0)), at + Vector2(0, 18), 55, SwUI.PAPER, SwUI.NUM)
 	draw_rect(Rect2(at + Vector2(-109, 54), Vector2(218, 38)), SHADOW)
 	_label("準備開始  /  " + Tuning.TEAM_NAMES[game.team], at + Vector2(0, 81), 19)
+
+
+func _choose_weapon(mid: Vector2) -> void:
+	_label("本局主武器" if game.player.hp > 0 else "重生主武器", mid + Vector2(0, -10), 18)
+	for i in [Weapons.Kind.RIFLE, Weapons.Kind.SNIPER]:
+		var active: bool = game.selected_primary == i
+		var ink := SwUI.GOLD if active else SwUI.MUTE
+		var origin := mid + Vector2(-271 + 276 * i, 0)
+		draw_rect(Rect2(origin, Vector2(266, 75)), SwUI.PANEL)
+		draw_rect(Rect2(origin, Vector2(266, 3)), ink if active else SwUI.LINE)
+		var key := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[i]])
+		var key_px := 15 if key.length() > 5 else 19
+		_label("[ %s ]" % key, origin + Vector2(13, 32), key_px, ink, SwUI.FONT, false)
+		_label(Weapons.CODES[i], origin + Vector2(198, 33), 28, ink, SwUI.NUM)
+		var hint := "全自動步槍" if i == Weapons.Kind.RIFLE else "栓動狙擊槍"
+		_label("%s    %d / %d" % [hint, Weapons.CAPACITY[i], Weapons.RESERVE[i]],
+			origin + Vector2(13, 60), 16, LIGHT, SwUI.FONT, false)
+		if active:
+			draw_polyline(PackedVector2Array([origin + Vector2(227, 53), origin + Vector2(233, 59),
+				origin + Vector2(246, 46)]), ink, 2.5, true)
+
+
+func _pickup(mid: Vector2) -> void:
+	var field := game.drops
+	var at := mid + Vector2(0, 174)
+	if field.receipt_ticks > 0 and field.progress == 0:
+		draw_rect(Rect2(at - Vector2(135, 0), Vector2(270, 38)), SHADOW)
+		_label(field.receipt, at + Vector2(0, 26), 18, SwUI.SEA)
+		return
+	if not field.target:
+		return
+	var aimed := field.target.point + Vector3.UP * 0.19
+	if game.camera and not game.camera.is_position_behind(aimed):
+		var point := game.camera.unproject_position(aimed)
+		if Rect2(20, 80, size.x - 40, size.y - 135).has_point(point):
+			var mark := PackedVector2Array([point + Vector2(-7, -6), point, point + Vector2(7, -6)])
+			draw_polyline(mark, SHADOW, 6, true)
+			draw_polyline(mark, SwUI.GOLD, 3, true)
+	var code: String = Weapons.CODES[field.kind]
+	var swap := field.duration == FieldDrops.SWAP_TICKS
+	var what := "換上 %s    %d / %d" % [code, field.target.loaded, field.target.spare] if swap \
+		else "補充 %s    +%d" % [code, field.available]
+	var key := Preferences.key_name(game.prefs.data.keys.loot)
+	var seconds := float(field.duration - field.progress) / Tuning.HZ
+	var line := "停下並按住 %s   %s   %.1f 秒" % [key, what, ceilf(seconds * 10) / 10]
+	if field.progress:
+		line = "%s    %.1f 秒" % [what, ceilf(seconds * 10) / 10]
+	elif not swap and field.available <= 0:
+		var empty := field.target.pistol_rounds == 0 if field.kind == Weapons.Kind.PISTOL \
+			else field.target.loaded + field.target.spare == 0
+		line = code + ("  沒有剩餘彈藥" if empty else "  備彈已滿")
+	var width := maxf(272, SwUI.FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 38)
+	draw_rect(Rect2(at - Vector2(width * 0.5, 0), Vector2(width, 45)), SwUI.PANEL)
+	_label(line, at + Vector2(0, 27), 18, SwUI.GOLD if field.progress else LIGHT)
+	if field.progress:
+		var bar := Rect2(at - Vector2(width * 0.5, -41), Vector2(width, 4))
+		draw_rect(bar, SwUI.LINE)
+		bar.size.x *= float(field.progress) / field.duration
+		draw_rect(bar, SwUI.GOLD)
 
 
 func _vitals(actor: SaltActor) -> void:
@@ -164,7 +227,7 @@ func _vitals(actor: SaltActor) -> void:
 		for i in capacity:
 			draw_rect(Rect2(right + Vector2(14 + i * width, 49), Vector2(width - 1.6, 3)),
 				SwUI.GOLD if i < gear.ammo else SwUI.LINE)
-	if game.phase == MatchController.Phase.READY or gear.draw_left:
+	if gear.draw_left:
 		var key := Preferences.key_name(game.prefs.data.keys[Weapons.SLOT_KEYS[gear.slot]])
 		var names := [Weapons.NAMES[gear.primary], "手槍", "小刀"]
 		for i in 3:

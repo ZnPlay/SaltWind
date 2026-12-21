@@ -2,15 +2,20 @@
 assets/fonts/NotoSansTC-SemiBold.ttf,Adobe,https://github.com/google/fonts/tree/main/ofl/notosanstc,SIL OFL 1.1,assets/licenses/NotoSansTC.txt,使用 fontTools 將可變字型固定在 wght 600
 assets/fonts/Saltwind-Title.ttf,Google,https://github.com/google/fonts/tree/main/ofl/notoseriftc,SIL OFL 1.1,assets/licenses/NotoSerifTC.txt,僅保留鹽風兩字與 wght 900
 assets/fonts/BarlowCondensed-Bold.ttf,The Barlow Project Authors,https://github.com/google/fonts/tree/main/ofl/barlowcondensed,SIL OFL 1.1,assets/licenses/BarlowCondensed.txt,無
-assets/ui/icon.svg,Saltwind,專案自製,原創,專案自有,以方形岩鹽晶體和兩道風線設計。AI 協作構思並以 SVG 繪製
+assets/ui/icon.svg,Saltwind,專案自製,原創,專案自有,三面立方鹽晶與單一弧形風線，AI 協作設計的 SVG
 Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godot/tree/4.8-stable,MIT 及各第三方授權,assets/licenses/Godot.txt 和 Godot-Third-Party.txt,官方標準範本
 assets/ui/whitewell.jpg,Saltwind,tools/build_cover.gd,專案自製,白井市集和 CT 角色，引用下列 CC0 貼圖,以遊戲場景離線算圖製作選單背景
-data/maps/whitewell.json,使用者,Saltwind-Plan.md 第 06 節,使用者提供,保留原文,原樣取出
+data/maps/whitewell.json,使用者及 Saltwind,Saltwind-Plan.md 第 06 節,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台
 game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
 game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊角色與第一人稱,手套和裝備及動畫
 game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
 game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
-assets/audio/*.res,Saltwind,tools/build_audio.gd,專案自製,原創合成音效含射擊、接觸和換彈動作,22050 Hz 單聲道 PCM
+assets/audio/風聲及提示音,Saltwind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
+assets/audio/rifle*、sniper*、pistol*,kurt,https://opengameart.org/content/gunshots,CC0 1.0,assets/licenses/CC0-1.0.txt,取自 22 Magnum、Unkown、22 Pistol、Black Powder，剪輯、變速、混音與加上早期反射
+assets/audio/槍聲、裝備、腳步與撞擊,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/licenses/CC0-1.0.txt,金屬、開關、彈簧與工具錄音，濾波、剪輯及混音
+assets/audio/step*、grit*、land,congusbongus,https://opengameart.org/content/footsteps-on-different-surfaces,CC BY 3.0,assets/licenses/CC-BY-3.0.txt,Footsteps on different surfaces 的 boots 與 gravel，重採樣、變速與混音
+footsteps/boots,swuing,https://freesound.org/people/swuing/sounds/38873/,CC BY 3.0,https://creativecommons.org/licenses/by/3.0/,footstep-concrete.wav 經 congusbongus 編輯後加入裝備摩擦聲
+footsteps/gravel,Ali_6868,https://freesound.org/people/Ali_6868/packs/21608/,CC0 1.0,assets/licenses/CC0-1.0.txt,Gravel Footsteps 經 congusbongus 編輯後混入腳步與落地聲
 shops,Amal Kumar,https://polyhaven.com/a/wooden_gate,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
 shops,Rob Tuytel,https://polyhaven.com/a/blue_painted_planks,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
 shops,Rob Tuytel,https://polyhaven.com/a/green_rough_planks,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
