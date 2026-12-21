@@ -12,12 +12,12 @@ var bones := PackedInt32Array()
 var weights := PackedFloat32Array()
 
 
-func bake(team: int, material: Material, quality: int) -> ArrayMesh:
+func bake(team: int, material: Material, quality: int, cuffs: Dictionary[bool, Vector3] = {}) -> ArrayMesh:
 	var suit := Uniform.new(team, quality)
 	_add(suit.torso(), J.SPINE)
 	_add(suit.belt(), J.PELVIS)
 	for left: bool in [false, true]:
-		var sleeve := suit.arm(left)
+		var sleeve := suit.arm(left, cuffs.get(left, Vector3.ZERO))
 		assert(suit.arm_weights.size() == sleeve.vertices.size())
 		_add(sleeve, J.ARMS, suit.arm_weights)
 	_add(suit.head(), J.HEAD)

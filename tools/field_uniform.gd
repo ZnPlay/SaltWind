@@ -464,15 +464,20 @@ func _scarf(m: Kit) -> void:
 		prev = ring
 
 
-func arm(left: bool) -> Kit:
+func arm(left: bool, cuff := Vector3.ZERO) -> Kit:
 	var m := Kit.new()
 	var joint := Vector3(-0.187 if left else 0.187, -0.024, -0.007)
 	var elbow := OperatorRig.ELBOW if left else OperatorRig.RIGHT_ELBOW
+	arm_weights.clear()
+	# The foreground character on the menu wears separate first-person
+	# gloves. End the sleeve at the supplied wrist without a second hand.
+	if cuff != Vector3.ZERO:
+		_sleeve(m, joint, elbow, cuff, left)
+		return m
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
 	var grip := Basis(Vector3.BACK, FieldHand.RAIL_ROLL) * wrap if left else Basis(Vector3.RIGHT, -0.26)
 	var at := OperatorRig.FOREND if left else OperatorRig.GRIP
 	var wrist := at + grip * (FieldHand.RAIL_WRIST if left else FieldHand.TRIGGER_WRIST)
-	arm_weights.clear()
 	_sleeve(m, joint, elbow, wrist, left)
 	# All five fingers move with the weapon or support wrist.
 	_fitted_grip(m, left, at, grip)

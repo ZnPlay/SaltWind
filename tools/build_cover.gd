@@ -51,13 +51,14 @@ func _render() -> void:
 	root.add_child(fill)
 	var yaw := 0.17
 	var origin := Vector3(65.0, 0.001, 20.11)
-	lens.position = origin + Vector3.UP * 1.258
-	lens.rotation = Vector3(0.093, yaw, 0)
+	lens.position = origin + Vector3.UP * 1.409
+	lens.rotation = Vector3(-0.023, yaw, 0)
 	var b := Basis(Vector3.UP, yaw)
 	fill.position = origin + b * Vector3(-0.25, 2.25, -0.3)
 	lead.position = origin + b * Vector3(0.558, 0, -1.234)
-	lead.respawn(yaw + 2.14)
-	lead.pose(0, false, yaw + 2.14, 0, false, 0.012, 0, false, Vector3.ZERO, Weapons.Kind.RIFLE, 0, true)
+	lead.respawn(yaw + 2.265)
+	lead.pose(0, false, yaw + 2.265, 0, false, 0.012, 0, false, Vector3.ZERO, Weapons.Kind.RIFLE, 0, true)
+	_fit_rifle(lead)
 	lead.reset_physics_interpolation()
 	scout.position = origin + b * Vector3(-1.02, 0, -5.16)
 	scout.respawn(yaw - 0.32)
@@ -73,3 +74,25 @@ func _render() -> void:
 	var status := frame.save_jpg(DEST, 0.947)
 	print("COVER ", DEST, " ", error_string(status))
 	quit(0 if status == OK else 1)
+
+
+# At this distance the player can see both sides of the grip. Fit the
+# detailed weapon and gloves at full scale, matching the aiming eye.
+func _fit_rifle(lead: RunnerModel) -> void:
+	var kit := FieldView.new()
+	lead.carried.mesh = null
+	lead.carried.add_child(kit)
+	kit.build(Tuning.CT, Preferences.Quality.HIGH)
+	kit.scale = Vector3.ONE
+	var actor := SaltActor.new()
+	actor.weapon.reset(1)
+	kit.update_view(actor, 1.0, 0.0)
+	actor.free()
+	kit.position = OperatorRig.OPTIC - kit.lens.position
+	var cuffs: Dictionary[bool, Vector3] = {}
+	for hand: FieldHand in [kit.primary, kit.support]:
+		hand.sleeve.hide()
+		cuffs[hand.left] = kit.transform * (hand.transform * hand.wrist)
+	var tailor := preload("res://tools/skin_uniform.gd").new()
+	var fabric := lead.body.mesh.surface_get_material(0)
+	lead.body.mesh = tailor.bake(Tuning.CT, fabric, Preferences.Quality.HIGH, cuffs)
