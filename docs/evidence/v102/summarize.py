@@ -17,9 +17,18 @@ compare = comparison.compare
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="Regenerate the two CSV files")
+    parser.add_argument("--write", action="store_true", help="Regenerate the two main CSV files and the separate retest CSV")
     args = parser.parse_args()
     runs = read_archive(HERE / "frames.zip")
     profiles = list(compare(runs))
     comparison.table(HERE / "runs.csv", runs, args.write)
     comparison.table(HERE / "profiles.csv", profiles, args.write)
+
+    # Retest the four low-resolution Vulkan cases separately from the original triples.
+    retest = read_archive(HERE / "retest-frames.zip")
+    cases = [("lva", "tdm"), ("lvs", "demolition"), ("wvf", "demolition"), ("wvf", "tdm")]
+    expected = [(profile, mode, version, trial) for profile, mode in cases
+                for version in (comparison.OLD, comparison.NEW) for trial in range(1, 5)]
+    observed = [(r["profile"], r["mode"], r["version"], r["run"]) for r in retest]
+    comparison.require(observed == expected, "Incomplete Vulkan retest")
+    comparison.table(HERE / "retest-runs.csv", retest, args.write)
