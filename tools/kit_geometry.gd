@@ -154,6 +154,14 @@ func surface_arrays() -> Array:
 
 func bake(material: Material, lods: bool) -> ArrayMesh:
 	var arrays := surface_arrays()
+	if not lods:
+		# Merge identical corners after projection and AO. UV seams, sharp
+		# edges and the paint on adjacent panels must stay distinct.
+		var tool := SurfaceTool.new()
+		tool.create_from_arrays(arrays, Mesh.PRIMITIVE_TRIANGLES)
+		tool.deindex()
+		tool.index()
+		arrays = tool.commit_to_arrays()
 	var importer := ImporterMesh.new()
 	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, material)
 	if lods:

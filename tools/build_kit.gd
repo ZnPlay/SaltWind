@@ -92,7 +92,7 @@ func _store(label: String, source: Kit, lods := true) -> void:
 		" ",
 		source.indices.size() / 3,
 		" triangles, ",
-		source.vertices.size(),
+		mesh.surface_get_array_len(0),
 		" vertices ",
 		error_string(status)
 	)

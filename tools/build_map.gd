@@ -38,15 +38,16 @@ func _initialize() -> void:
 		art.well(Vector3(mid.x, 0, mid.y), Vector2(solid.size))
 	for t in data.terraces:
 		_terrace(t)
-		SiteArt.terrace(art.props, t)
+		SiteArt.terrace(art.site_piece(), t)
 	for c in data.cover:
 		var extent := Vector3(c.rect.size.x, c.height, c.rect.size.y)
 		_box(c.center() - Vector3.UP * c.height * 0.5, extent)
-		SiteArt.cover(art.props, c, data.location(c.center()))
+		SiteArt.cover(art.site_piece(), c, data.location(c.center()))
 	for id: String in data.source.arcades:
-		SiteArt.arcade(art.props, data, id, _box)
+		SiteArt.arcade(art.site_piece(), data, id, _box)
 	_walls(false)
 	_walls(true)
+	art.group_sites()
 	DirAccess.make_dir_recursive_absolute(BAKED)
 	var decor := art.balconies.save()
 	if decor != OK or "--balconies" in OS.get_cmdline_user_args():

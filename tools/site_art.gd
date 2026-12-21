@@ -1,7 +1,7 @@
 extends RefCounted
 
-# Both sites use the existing, sun-baked market batch. Their tactile detail
-# adds no new runtime materials, meshes, physics objects or transparent passes.
+# All site pieces use the same baked sunlight and material as the shops.
+# The generator groups them into existing meshes before saving the map.
 const Batch = preload("res://tools/art_batch.gd")
 const IRON := Color("484e4c")
 const SALT := Color("d4c5a8")

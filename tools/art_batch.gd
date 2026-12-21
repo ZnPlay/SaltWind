@@ -18,7 +18,8 @@ const METER := 12
 const CANVAS := 13
 const HIDE := 14
 const GRIT := 15
-var distance_lods := false
+# Restrict distance simplification to the facade. Cover must keep its silhouette.
+var facade_index_count := 0
 var panels: Dictionary[int, Rect2] = {}
 
 
@@ -50,7 +51,7 @@ func rail(a: Vector3, b: Vector3, normal: Vector3, width: float, dye: Color) -> 
 
 func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 	var result := super.mesh(material, tiled)
-	if panels.is_empty() and not distance_lods:
+	if panels.is_empty() and facade_index_count == 0:
 		return result
 	var arrays := result.surface_get_arrays(0)
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
@@ -63,7 +64,7 @@ func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	result.clear_surfaces()
 	var lods := {}
-	if distance_lods:
+	if facade_index_count > 0:
 		# Use the same vertex buffer and draw call. Godot selects the index
 		# buffer by projected size, including the change of FOV during ADS.
 		lods[0.024] = _facade_indices(0.064)
@@ -77,7 +78,7 @@ func mesh(material: Material = null, tiled := false) -> ArrayMesh:
 # all printed panels, outlines of buildings and the separate collision mesh.
 func _facade_indices(minimum: float) -> PackedInt32Array:
 	var selected := PackedInt32Array()
-	for i in range(0, indices.size(), 3):
+	for i in range(0, facade_index_count, 3):
 		var k := indices[i]
 		if colors[k].a > 0.5:
 			var a := vertices[k]
@@ -90,4 +91,5 @@ func _facade_indices(minimum: float) -> PackedInt32Array:
 		selected.append(k)
 		selected.append(indices[i + 1])
 		selected.append(indices[i + 2])
+	selected.append_array(indices.slice(facade_index_count))
 	return selected

@@ -20,6 +20,7 @@ var balconies := Balconies.new()
 var layout: MarketLayout
 var shell := MeshBatch.new()
 var props := Batch.new()
+var _sites: Array[Batch] = []
 var basin := Batch.new()
 var shades := Batch.new()
 var facades: Dictionary[Vector2i, Batch] = {}
@@ -38,6 +39,48 @@ func _init(data: MarketLayout) -> void:
 	rng.seed = 804
 
 
+func site_piece() -> Batch:
+	var piece := Batch.new()
+	_sites.append(piece)
+	return piece
+
+
+static func _bounds(piece: Batch) -> AABB:
+	var box := AABB(piece.vertices[0], Vector3.ZERO)
+	for point in piece.vertices:
+		box = box.expand(point)
+	return box
+
+
+# Put whole pieces in existing spatial batches. Never grow a facade's bounds,
+# which would delay its LOD transitions and draw it through more doorways.
+func group_sites() -> void:
+	var regions: Dictionary[Batch, AABB] = {}
+	for batch: Batch in facades.values():
+		regions[batch] = _bounds(batch)
+		batch.facade_index_count = batch.indices.size()
+	for piece in _sites:
+		var area := _bounds(piece)
+		var target := props
+		var nearest := INF
+		for batch: Batch in regions:
+			var box := regions[batch]
+			if box.encloses(area):
+				var cost := area.get_center().distance_squared_to(box.get_center())
+				if cost < nearest:
+					nearest = cost
+					target = batch
+		var base := target.vertices.size()
+		target.vertices.append_array(piece.vertices)
+		target.normals.append_array(piece.normals)
+		target.colors.append_array(piece.colors)
+		for index in piece.indices:
+			target.indices.append(base + index)
+		for key: int in piece.panels:
+			target.panels[base + key] = piece.panels[key]
+	_sites.clear()
+
+
 func ground(rect: Rect2i) -> void:
 	var a := Vector3(rect.position.x, 0, rect.position.y)
 	var dx := Vector3.RIGHT * rect.size.x
@@ -54,7 +97,6 @@ func facade(p: Vector3, outward: Vector3, width: float) -> void:
 	var cell := Vector2i(floori(p.x / 20.0), floori(p.z / 20.0))
 	if not facades.has(cell):
 		facades[cell] = Batch.new()
-		facades[cell].distance_lods = true
 		fittings[cell] = Batch.new()
 	front = facades[cell]
 	detail = fittings[cell]
