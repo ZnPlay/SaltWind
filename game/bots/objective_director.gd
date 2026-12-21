@@ -135,12 +135,25 @@ func _position_team(side: int) -> void:
 				var other := support == 1 or (support == 3 and _spread)
 				site = 1 - chosen if other else chosen
 				support += 1
-		var offset: Vector2 = POSTS[row % POSTS.size()]
 		var center := layout.zone_center(site)
-		var guard := center + Vector3(offset.x, 0, offset.y if site == 0 else -offset.y)
-		if row == site:
+		var guard: Vector3
+		var watch := Vector3.INF
+		if side == Tuning.CT and public_site < 0:
+			# Defend both outer lanes and both inner passages regardless
+			# of the hidden target. A fifth defender covers the high ground.
+			if row < 2:
+				guard = GUARDS[site][0]
+			elif row < 4:
+				guard = layout.center("N" if site == 0 else "S")
+			else:
+				guard = layout.terraces[site].center()
+			watch = guard + Vector3(-11, 0, 0)
+		elif row == site:
 			guard = layout.terraces[site].center()
-		bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned)
+		else:
+			var offset: Vector2 = POSTS[row % POSTS.size()]
+			guard = center + Vector3(offset.x, 0, offset.y if site == 0 else -offset.y)
+		bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned, watch)
 		row += 1
 
 

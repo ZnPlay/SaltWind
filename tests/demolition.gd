@@ -131,7 +131,15 @@ func _nine_rounds() -> void:
 	check(rules.deaths == PackedInt32Array([5,5,4,4]), "Statistics persist across rounds")
 
 
+func _defensive_orders(game: MatchController) -> Array:
+	var orders := []
+	for bot: BotController in game.director.squads[Tuning.CT]:
+		orders.append([bot.objective, bot.post, bot.watch, bot.via])
+	return orders
+
+
 func _player_round(main: Node) -> void:
+	main.prefs.data.difficulty = Tuning.MEDIUM
 	main.menu.show_setup()
 	main.menu._mode(Tuning.DEMOLITION)
 	main.menu._choose(Tuning.T)
@@ -143,6 +151,12 @@ func _player_round(main: Node) -> void:
 	if not r:
 		return
 	var first_site := game.director.chosen
+	var opening := _defensive_orders(game)
+	var posts := {}
+	for bot: BotController in game.director.squads[Tuning.CT]:
+		if game.market.layout.fits(bot.post) and bot.watch.is_finite():
+			posts[bot.post] = true
+	check(posts.size() == 5, "Five distinct defensive positions with clear standing room and watch directions")
 	var point := game.market.layout.zone_center(0)
 	game.player.position = point
 	game.ready_left = 2
@@ -210,6 +224,7 @@ func _player_round(main: Node) -> void:
 		and game.player.hp == 100 and game.player.weapon.ammo == 30 and game.actors.size() == 10 and game.player.life == 2
 		and game.player.position == game.market.layout.starts[Tuning.T][0] and r.deaths[0] == 1 and r.score[1] == 1,
 		"Eliminated player returns next round, persistent score and stats")
+	check(_defensive_orders(game) == opening, "Changing the hidden site leaves defending posts, routes and sight lines unchanged")
 	await frames(180)
 	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 6300, "Fresh 105s")
 	check(main.hud._objective_caption().contains("啟動目標") and main.hud._zone_color(0) == SwUI.SEA,
