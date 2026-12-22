@@ -11,7 +11,7 @@
 | 市集牆面、石板路、織物、天空 | [build_surfaces.gd](../tools/build_surfaces.gd) | `assets/materials/` 下的材質貼圖 |
 | 道路、掩體、平台、出生點、光照 | [build_map.gd](../tools/build_map.gd) | `game/maps/whitewell.tscn`、`game/maps/baked/`、日照與地面資料 |
 | 手套、袖子、兩隊角色、武器 | [build_kit.gd](../tools/build_kit.gd) | `assets/kit/` 下的模型與材質 |
-| 腳步、射擊、裝置提示與風聲 | [build_audio.gd](../tools/build_audio.gd) | `assets/audio/` 下的音效 |
+| 腳步、射擊、裝置提示與風聲 | [field_audio.py](../tools/art/field_audio.py) 與 [build_audio.gd](../tools/build_audio.gd) | `assets/audio/` 下的音效 |
 | 主選單背景 | [build_cover.gd](../tools/build_cover.gd) | `assets/ui/whitewell.jpg` |
 
 ## 貼圖與圖集
@@ -35,7 +35,9 @@ godot --headless --path . --import
 
 ## 地圖、角色與聲音
 
-白井市集的座標來自 [whitewell.json](../data/maps/whitewell.json)。`cover` 與 `terraces` 同時影響美術、碰撞和導航。地圖場景會記錄 JSON 的 SHA-256。若修改了 JSON，請完整重建地圖，再確認出生點、白井、A／B 區及坡道可通行範圍。
+白井市集的座標來自 [whitewell.json](../data/maps/whitewell.json)。`cover`、`terraces` 與 `arcades` 同時影響美術、碰撞和導航。地圖場景會記錄 JSON 的 SHA-256。若修改了 JSON，請完整重建地圖，再確認出生點、白井、A／B 區及坡道可通行範圍。
+
+[地圖生成器](../tools/market_art.gd)會將完整落在店面分區邊界內的掩體與窗廊併入該區的網格。跨界物件留在市集共用網格。調整遠景細節時，請把 [LOD 篩選](../tools/art_batch.gd)限制在店面原有的索引範圍，保留所有掩體的外形。
 
 ```sh
 godot --headless --path . --import
@@ -53,6 +55,23 @@ godot --headless --path . --script res://tools/build_kit.gd -- --operators
 godot --headless --path . --script res://tools/build_map.gd -- --balconies
 ```
 
+### 調整握姿
+
+第一人稱裝備在材質座標與環境遮蔽烘焙後合併相同的頂點。比較原始幾何與匯出結果時，按三角面索引逐一核對座標、法線、顏色與 UV，頂點編號可能改變。
+
+先修改 [field_glove.gd](../tools/field_glove.gd) 的掌面與虎口控制點。低、中、高檔每手分別為 1,744、6,976、8,768 個三角形，取用同一組姿勢。修改掌面靠近袖口的第二圈時，要同步更新 [field_hand.gd](../game/visual/field_hand.gd) 的手腕中心。護木尺寸在 [field_equipment.gd](../tools/field_equipment.gd)，握點與換彈路徑在 [field_view.gd](../game/visual/field_view.gd)。這些資料放在不同座標系，應把手套轉回槍身座標後再量距離。
+
+### 重建實錄音效
+
+上面的 `build_audio.gd` 無參數時只更新風聲、提示音和揮刀等合成音效。槍聲、機械音和腳步取自[素材清單](../assets/SOURCES.csv)中的授權錄音。需要重新混音時，另裝 Python 3.9 以上、NumPy、SciPy 和 FFmpeg，確定終端機能執行 `ffmpeg`。請在專案外保留來源和暫存 WAV，避免 Godot 重複匯入。
+
+```sh
+python3 tools/art/field_audio.py ../saltwind-audio
+godot --headless --path . --script res://tools/build_audio.gd -- --recordings=../saltwind-audio/mix
+```
+
+第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。產出的 23 個 WAV 為 44.1 kHz 單聲道，遊戲直接使用匯入後的 `assets/audio/*.res`。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
+
 ## 中、高畫質的間接光
 
 若修改日照方向，需同步檢查 [world_light.gd](../game/visual/world_light.gd)、[daylight.gdshaderinc](../game/maps/daylight.gdshaderinc) 和烘焙資料。若 `Masonry`、`Well`、`Awnings`、UV2 或光照改變，請在專案副本中重新烘焙。
@@ -63,7 +82,7 @@ godot --headless --path . --script res://tools/build_map.gd -- --balconies
 
 ## 主選單與驗證
 
-有 3D 渲染裝置時可在 Forward+ 重拍選單。工具會在地圖中擺放兩名 CT，輸出 1920 × 1080 JPEG。正式選單只讀取這張靜態背景。
+有 3D 渲染裝置時可在 Forward+ 重拍選單。工具會在地圖中擺放兩名 CT，輸出 1920 × 1080 JPEG。近景角色使用與玩家相同的 AR-30 和手套，瞄具對準角色的慣用眼，制服袖口接到兩隻手腕。更新武器或手套時也請重拍。正式選單只讀取這張靜態背景。
 
 ```sh
 godot --path . --rendering-method forward_plus --resolution 2560x1440 --script res://tools/build_cover.gd
