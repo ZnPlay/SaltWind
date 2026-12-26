@@ -61,16 +61,16 @@ godot --headless --path . --script res://tools/build_map.gd -- --balconies
 
 先修改 [field_glove.gd](../tools/field_glove.gd) 的掌面與虎口控制點。低、中、高檔每手分別為 1,744、6,976、8,768 個三角形，取用同一組姿勢。修改掌面靠近袖口的第二圈時，要同步更新 [field_hand.gd](../game/visual/field_hand.gd) 的手腕中心。護木尺寸在 [field_equipment.gd](../tools/field_equipment.gd)，握點與換彈路徑在 [field_view.gd](../game/visual/field_view.gd)。這些資料放在不同座標系，應把手套轉回槍身座標後再量距離。
 
-### 重建實錄音效
+### 重建射擊、著彈和裝備音效
 
-上面的 `build_audio.gd` 無參數時只更新風聲、提示音和揮刀等合成音效。槍聲、機械音和腳步取自[素材清單](../assets/SOURCES.csv)中的授權錄音。需要重新混音時，另裝 Python 3.9 以上、NumPy、SciPy 和 FFmpeg，確定終端機能執行 `ffmpeg`。請在專案外保留來源和暫存 WAV，避免 Godot 重複匯入。
+上面的 `build_audio.gd` 無參數時只更新風聲、提示音和揮刀等合成音效。槍聲、機械音和撞擊音使用[素材清單](../assets/SOURCES.csv)所列的授權錄音與原創音效。腳步和落地沿用授權錄音。需要重新混音時，另裝 Python 3.9 以上、NumPy、SciPy 和 FFmpeg，確定終端機能執行 `ffmpeg`。請在專案外保留來源和暫存 WAV，避免 Godot 重複匯入。
 
 ```sh
 python3 tools/art/field_audio.py ../saltwind-audio
 godot --headless --path . --script res://tools/build_audio.gd -- --recordings=../saltwind-audio/mix
 ```
 
-第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。產出的 23 個 WAV 為 44.1 kHz 單聲道，遊戲直接使用匯入後的 `assets/audio/*.res`。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
+第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 26 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 40 個 44.1 kHz 單聲道 WAV，遊戲只讀取匯入的 `assets/audio/*.res`。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
 
 ## 中、高畫質的間接光
 
