@@ -29,6 +29,7 @@ func _initialize() -> void:
 		return
 	_store("unit", gear.long_arm(false), false)
 	_store("sniper", gear.long_arm(true), false)
+	_store("casing", gear.casing(), false)
 	_store("pistol", gear.pistol(), false)
 	_store("blade", gear.blade(), false)
 	for kind in 3:

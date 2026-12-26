@@ -224,6 +224,20 @@ func long_arm(sniper: bool) -> Kit:
 	return m
 
 
+func casing() -> Kit:
+	var m := Kit.new()
+	# Single low-poly surface. A spent case has an open neck and a recessed rim.
+	m.loft(Vector3.ZERO, [
+		Vector4(-0.026, 0.0061, 0.0061, 0), Vector4(-0.024, 0.0061, 0.0061, 0),
+		Vector4(-0.0237, 0.0050, 0.0050, 0), Vector4(-0.022, 0.0050, 0.0050, 0),
+		Vector4(-0.021, 0.0061, 0.0061, 0), Vector4(0.014, 0.0059, 0.0059, 0),
+		Vector4(0.018, 0.0043, 0.0043, 0), Vector4(0.026, 0.0043, 0.0043, 0)
+	], Color("daa052", Kit.ENAMEL), 10)
+	m.column(Vector3(0, 0.026, 0), 0.0003, 0.0038, 0.0038, OXIDE, 10)
+	m.column(Vector3(0, -0.026, 0), 0.0003, 0.0024, 0.0024, BRASS, 10)
+	return m
+
+
 func moving_parts(kind: int) -> Kit:
 	var m := Kit.new()
 	if kind == Weapons.Kind.PISTOL:

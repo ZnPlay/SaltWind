@@ -79,7 +79,7 @@ def test():
         require(movement, f"Missing movement report for {cap} FPS")
         distances.append(float(movement[1]))
     require(min(distances) > 0 and max(distances) / min(distances) <= 1.02, "Movement differs by >2%")
-    for suite in ("navigation", "obstruction", "bots", "tactics", "rules", "demolition", "clock", "rounds", "transitions", "ads", "gloves", "presentation", "benchmark"):
+    for suite in ("navigation", "obstruction", "bots", "tactics", "rules", "demolition", "clock", "rounds", "transitions", "ads", "gloves", "presentation", "feedback", "benchmark"):
         test_suite(suite)
 
 
@@ -149,7 +149,7 @@ def check_pack(content, platform):
                 f"Unexpected development file in PCK: {name}")
         data = entries[base+offset:base+offset+size]
         require(len(data) == size and hashlib.md5(data).digest() == digest, f"Corrupt {platform} entry: {name}")
-        if name == "data/maps/whitewell.json" or name == "assets/SOURCES.csv" or name.startswith("assets/licenses/"):
+        if name == "data/maps/whitewell.json" or name == "assets/SOURCES.csv" or name.startswith(("assets/licenses/", "assets/audio/")):
             require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
         names.add(name)
     require("default_bus_layout.tres" in names or "default_bus_layout.tres.remap" in names,
@@ -157,6 +157,7 @@ def check_pack(content, platform):
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
                 "game/match/demolition_rules.gdc", "game/match/field_drops.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc",
+                "game/visual/tracer.gdshader", "game/visual/feedback.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
                 "game/visual/operator_rig.gdc", "game/visual/office_scale.gdc",

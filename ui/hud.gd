@@ -33,6 +33,8 @@ var _last_view := -1
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# Read the camera pose for this frame before switching the scope mask.
+	process_priority = game.process_priority + 1
 	# Keep the scope's fixed rings and tick marks behind the live HUD.
 	# CanvasItem reuses them until the scope is shown again or resized.
 	_optic.hide()
@@ -52,7 +54,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_optic.visible = is_instance_valid(game) and game.phase != MatchController.Phase.LOADING \
-		and game.player.hp > 0 and game.player.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= 0.85
+		and game.player.hp > 0 and game.player.weapon.kind == Weapons.Kind.SNIPER and game.controls.aim >= Weapons.SCOPE_ENTER
 	queue_redraw()
 
 
@@ -321,6 +323,8 @@ func _scope() -> void:
 			var half := d.orthogonal() * (5.0 if j % 2 == 0 else 2.5)
 			_optic.draw_line(tick - half, tick + half, ink, 1.5, true)
 	_optic.draw_circle(mid, 2, Color("be2814"), true, -1, true)
+	_optic.draw_string(SwUI.NUM, mid + Vector2(r * 0.86, r * 0.66), "%d×" % Weapons.SCOPE_ZOOM,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color("c6cbc7"))
 
 
 func _top(x: float) -> void:

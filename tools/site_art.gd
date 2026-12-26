@@ -56,16 +56,16 @@ static func terrace(mesh: Batch, t: MarketLayout.Feature) -> void:
 					ramp * (side * 0.030), Vector3.FORWARD * 0.105, SALT if j % 2 else dye)
 
 
-static func cover(mesh: Batch, c: MarketLayout.Feature, district: String) -> void:
+static func cover(mesh: Batch, c: MarketLayout.Feature) -> void:
 	var top := c.center()
 	var size := Vector3(c.rect.size.x, c.height, c.rect.size.y)
 	var mid := top - Vector3.UP * c.height * 0.5
 	var north := mid.z < 40
 	var dye := BLUE if north else CLAY
 	var tall := c.height > Tuning.STAND
-	var stone := c.base > 0.0 or not north
-	var cloth := district in [MarketLayout.LABELS.L, MarketLayout.LABELS.D]
-	var salt := district == MarketLayout.LABELS.M
+	var stone := c.masonry
+	var cloth := c.fabric
+	var salt := c.salt
 	# Solid backs, inset face panels and a cap flush with collision.
 	mesh.box(mid, size - Vector3(0.026, 0.008, 0.026), IRON if not stone else RUST)
 	mesh.panel(top, Vector3.RIGHT * size.x * 0.5, Vector3.FORWARD * size.z * 0.5,

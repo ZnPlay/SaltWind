@@ -134,7 +134,9 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		or weapon.cooldown > maxi(0, Weapons.INTERVAL[weapon.kind] - 12))
 	_stride_speed = move_toward(_stride_speed, Tuning.SPRINT_SPEED, dt * 12.0) if running else Tuning.SPEED
 	var speed := Tuning.LOW_SPEED if crouched else (Tuning.WALK_SPEED if cmd.walk else _stride_speed)
-	var wish := cmd.move.limit_length(1.0) * speed
+	# A slot selection applies to this step, just as it does to this tick's shot.
+	var pace: float = Weapons.MOVE_SCALE[weapon.kind_for_slot(cmd.slot)]
+	var wish := cmd.move.limit_length(1.0) * speed * pace
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if is_on_floor() and cmd.jump and not crouched:
@@ -149,13 +151,13 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
-	sprinting = running and travelled > Tuning.SPEED * dt and is_on_floor()
+	sprinting = running and travelled > Tuning.SPEED * pace * dt and is_on_floor()
 	stepped = false
 	if is_on_floor() and travelled > 0.00001:
 		var previous := floori(step_cycle)
 		step_cycle = fposmod(step_cycle + travelled / Stride.length_at(travelled / dt, crouched), 2.0)
 		stepped = floori(step_cycle) != previous and not (cmd.walk or crouched)
-	var emitted := weapon.advance(cmd, clampf(travelled / (Tuning.SPEED * dt), 0.0, 1.0), crouched, is_on_floor())
+	var emitted := weapon.advance(cmd, clampf(travelled / (Tuning.SPEED * pace * dt), 0.0, 1.0), crouched, is_on_floor())
 	if emitted or weapon.cue == Loadout.Cue.SLASH:
 		protection = 0
 	if model:

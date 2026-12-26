@@ -25,11 +25,11 @@ func _initialize() -> void:
 	_chord("defeat", [392.0, 329.63, 293.66, 196.0], 0.145, 1.12)
 	_chord("draw", [392.0, 523.25, 392.0], 0.145, 0.95)
 	_chord("awaken", [440.0, 659.25, 880.0, 1318.51], 0.119, 0.73)
-	_chord("rest", [987.77, 739.99, 493.88, 659.25], 0.17, 0.83)
 	_chord("expire", [196.0, 146.83, 98.0, 293.66], 0.051, 1.14)
 	_chord("hold", [587.33, 880.0], 0.021, 0.174)
-	_chord("countdown", [880.0, 1760.0], 0.01, 0.139)
 	_dial()
+	_device(false)
+	_device(true)
 	quit(1 if failed else 0)
 
 
@@ -53,8 +53,8 @@ func _wind() -> void:
 
 
 func _recordings(folder: String) -> void:
-	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "impact", "land"]
-	for family: String in ["rifle", "sniper", "pistol", "step", "grit"]:
+	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "land", "bolt_open", "bolt_close", "loaded"]
+	for family: String in ["rifle", "sniper", "pistol", "step", "grit", "impact", "timber", "sand", "body", "helmet"]:
 		for variant: String in ["", "_b", "_c"]:
 			names.append(family + variant)
 	for label: String in names:
@@ -131,6 +131,34 @@ func _latch(t: float, pitch: float, grit: float) -> float:
 		return 0.0
 	var spring := sin(TAU * pitch * t) + 0.53 * sin(TAU * pitch * 2.38 * t)
 	return (spring * 0.42 + grit * 1.85) * exp(-t * 83.0) * smoothstep(0.0, 0.0009, t)
+
+
+# A short piezo pulse cuts through gunfire without an accumulating musical tail.
+func _pulse(t: float, hz: float, width: float) -> float:
+	if t < 0 or t >= width:
+		return 0.0
+	var phase := TAU * hz * t
+	var edge := smoothstep(0, 0.003, t) * (1.0 - smoothstep(width - 0.014, width, t))
+	return (sin(phase) + 0.18 * sin(phase * 2.02) + 0.09 * sin(phase * 3.0)) * edge
+
+
+func _device(safe: bool) -> void:
+	var samples := PackedFloat32Array()
+	var grit := 0.0
+	for i in roundi(RATE * (0.68 if safe else 0.13)):
+		var t := float(i) / RATE
+		grit = lerpf(grit, rng.randf_range(-1, 1), 0.51)
+		var sound := 0.44 * _latch(t, 689, grit)
+		if safe:
+			# Relay disengages, two acknowledgement pulses, then a falling power whine.
+			sound += 0.59 * _latch(t - 0.048, 353, grit)
+			sound += 0.35 * _pulse(t - 0.082, 1040, 0.076) + 0.33 * _pulse(t - 0.199, 1560, 0.138)
+			var off := maxf(t - 0.335, 0)
+			sound += 0.17 * _pulse(off, 860 - 956 * off, 0.34) * exp(-off * 9)
+		else:
+			sound += 0.38 * _pulse(t - 0.004, 1470, 0.078)
+		samples.append(tanh(sound * 1.24))
+	_save("rest" if safe else "countdown", samples)
 
 
 func _dial() -> void:

@@ -441,6 +441,21 @@ func _bolt_and_knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 		valid = valid and grip.distance_to(knob) < 0.0001 and _attached(view.primary)
 		valid = valid and view.primary.get_blend_shape_value(2) > 0.999
 	check(valid, "Bolt stays inside the grip on tier %d" % tier)
+	var ejected := 0
+	valid = true
+	for tick in Weapons.BOLT_END + 1:
+		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - tick
+		view.update_view(actor, 0.0, DT)
+		var slide := view.action.position.z
+		var lift := view.action.rotation.z
+		if slide > 0.0:
+			valid = valid and lift > 0.56 and slide <= 0.0541
+		if view.casing.visible:
+			ejected += 1
+			var at := view.lens.transform * view.casing.position
+			valid = valid and at.length() * FieldView.SCALE < Tuning.RADIUS - 0.015
+	check(valid and ejected == 18 and view.action.transform == Transform3D.IDENTITY,
+		"Bolt unlocks before extraction, ejects one case and locks on tier %d" % tier)
 	gear.delays[gear.kind] = 0
 	gear.kind = Weapons.Kind.KNIFE
 	valid = true

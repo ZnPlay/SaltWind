@@ -25,6 +25,7 @@ var emitter := Marker3D.new()
 var support := FieldHand.new()
 var magazine := MeshInstance3D.new()
 var action := MeshInstance3D.new()
+var casing := MeshInstance3D.new()
 var primary := FieldHand.new()
 var terminal := MeshInstance3D.new()
 var flash := MeshInstance3D.new()
@@ -72,6 +73,9 @@ func build(team: int, quality := 0) -> void:
 	apply_quality(quality)
 	_attach(magazine, lens, "Magazine")
 	_attach(action, lens, "Action")
+	casing.mesh = preload("res://assets/kit/casing.res")
+	casing.hide()
+	_attach(casing, lens, "SpentCase")
 	lens.add_child(emitter)
 	var plane := QuadMesh.new()
 	var light := ShaderMaterial.new()
@@ -115,11 +119,13 @@ func _equip(kind: int) -> void:
 	_entry = 0.0
 	_run = 0.0
 	_retrieve = 0.0
+	casing.hide()
 	magazine.visible = kind != Weapons.Kind.KNIFE
 	action.visible = magazine.visible
 	if magazine.visible:
 		magazine.mesh = _mags[kind]
 		action.mesh = _slides[kind]
+		action.transform = Transform3D.IDENTITY
 
 
 func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, collecting := false) -> void:
@@ -151,7 +157,7 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		_task = 0.0
 	else:
 		_task = move_toward(_task, 0, dt * 5.6)
-	var scoped := sniper and aim >= 0.85
+	var scoped := sniper and aim >= Weapons.SCOPE_ENTER
 	terminal.visible = _task >= 0.5 and not scoped
 	lens.visible = not scoped and not terminal.visible
 	primary.show_arm(not scoped)
@@ -214,25 +220,51 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 	if gear.reload_left > 0:
 		t = 1.0 - float(gear.reload_left) / Weapons.RELOAD[_kind]
 	var rack := smoothstep(0.749, 0.81, t) - smoothstep(0.81, 0.87, t)
-	var cycle := kick
 	var bolt_hand := 0.0
 	if sniper:
-		var elapsed: int = Weapons.INTERVAL[_kind] - gear.cooldown
-		cycle = smoothstep(13, 26, elapsed) - smoothstep(34, 47, elapsed)
-		bolt_hand = smoothstep(5, 14, elapsed) - smoothstep(47, 57, elapsed)
-		if gear.reload_left > 0:
-			cycle = 0.0
-			bolt_hand = smoothstep(0.692, 0.748, t) - smoothstep(0.882, 0.966, t)
-	elif pistol and gear.ammo == 0 and t < 0.82:
-		cycle = 1.0
-	var slide := maxf(rack, cycle)
-	if slide > 0.0 or action.position != Vector3.ZERO:
-		action.position = Vector3.BACK * slide * (0.054 if sniper else 0.031)
-		action.rotation.z = 0.57 * slide if sniper else 0.0
+		bolt_hand = _bolt(gear, t)
+	else:
+		var slide := 1.0 if pistol and gear.ammo == 0 and t < 0.82 else maxf(rack, kick)
+		if slide > 0.0 or action.position != Vector3.ZERO:
+			action.position = Vector3.BACK * slide * 0.031
 	_reload_pose(t, pistol, sniper)
 	_firing_hand(pistol, bolt_hand, t, carry)
 	# Present the impulse once even when several physics ticks share a frame.
 	kick = move_toward(kick, 0.0, dt * 11.0)
+
+
+# Unlock around the bore, pull straight back, chamber, then lock. The hand
+# tracks the knob in receiver space even while the rifle rolls on the shoulder.
+func _bolt(gear: Loadout, t: float) -> float:
+	var hand := 0.0
+	var lift := 0.0
+	var tick := -1
+	var pull := 0.0
+	if gear.bolt_active():
+		tick = Weapons.INTERVAL[_kind] - gear.cooldown
+		hand = smoothstep(5, Weapons.BOLT_LIFT, tick) - smoothstep(47, Weapons.BOLT_END, tick)
+		lift = smoothstep(Weapons.BOLT_LIFT, 19, tick) - smoothstep(41, 47, tick)
+		pull = smoothstep(19, 26, tick) - smoothstep(Weapons.BOLT_CLOSE, 41, tick)
+		var present := smoothstep(3, 16, tick) - smoothstep(44, Weapons.BOLT_END, tick)
+		lens.position += Vector3(-0.140, 0.047, -0.062 + pull * 0.012) * present
+		lens.rotation += Vector3(-0.118 + pull * 0.029, -0.350, 0.30) * present
+	elif t > 0.0:
+		hand = smoothstep(0.692, 0.748, t) - smoothstep(0.882, 0.966, t)
+		lift = smoothstep(0.748, 0.77, t) - smoothstep(0.851, 0.882, t)
+		pull = smoothstep(0.77, 0.81, t) - smoothstep(0.81, 0.851, t)
+	# One pooled case, ejected only on extraction after a shot. The clock
+	# is the same as the bolt's, so it stops on pause and never spawns twice.
+	casing.visible = tick >= 23 and tick < 41
+	if casing.visible:
+		var age := (tick - 23) / float(Tuning.HZ)
+		casing.position = Vector3(0.037, -0.061, -0.035) + Vector3(2.48, 1.04, 0.30) * age
+		casing.position.y -= 4.9 * age * age
+		casing.rotation = Vector3(-1.51 + 31.0 * age, 20.0 * age, -5.0 * age)
+	if lift > 0.0 or action.transform != Transform3D.IDENTITY:
+		var pivot := Vector3(0, -0.062, 0)
+		var turn := Basis(Vector3.BACK, 0.57 * lift)
+		action.transform = Transform3D(turn, pivot - turn * pivot + Vector3.BACK * (pull * 0.054))
+	return hand
 
 
 func _carry(weight: float, blade: bool, pistol: bool) -> void:

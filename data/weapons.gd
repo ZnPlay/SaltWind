@@ -14,7 +14,16 @@ const HEAD_DAMAGE := [100, 200, 68, 55]
 const INTERVAL := [8, 78, 14, 32]
 const RELOAD := [114, 150, 87, 0]
 const DRAW := [20, 24, 14, 11]
-const FOV := [48.0, 18.0, 56.0, 75.0]
+# Rectilinear projection. Magnification is the ratio of half-angle tangents.
+const SCOPE_ENTER := 0.85
+const SCOPE_ZOOM := 10.0
+const SCOPE_FOV := rad_to_deg(2.0 * atan(tan(deg_to_rad(Tuning.FOV) * 0.5) / SCOPE_ZOOM))
+const FOV := [48.0, SCOPE_FOV, 56.0, Tuning.FOV]
+const MOVE_SCALE := [1.0, 0.85, 1.08, 1.15]
+# The hand returns before the next shot, leaving enough time to raise the optic.
+const BOLT_LIFT := 14
+const BOLT_CLOSE := 34
+const BOLT_END := 57
 const RAISE_TIME := [0.16, 0.28, 0.14, 0.0]
 const HIP_CONE := [2.20, 6.0, 1.75, 0.0]
 const ADS_CONE := [0.10, 0.016, 0.23, 0.0]

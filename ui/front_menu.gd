@@ -110,7 +110,7 @@ func show_setup() -> void:
 	for i in 2:
 		SwUI.button(page, "%s    %s" % [Weapons.CODES[i], Weapons.NAMES[i]], 108 + 233 * i, 451,
 			221, 47, _equip.bind(i), primary == i, 18)
-	var handling := "全自動  ·  30 發彈匣  ·  短點射，爆頭一擊制敵" if primary == Weapons.Kind.RIFLE else "單發  ·  5 發彈匣  ·  停步開鏡，一擊制敵"
+	var handling := "全自動  ·  30 發彈匣  ·  短點射，爆頭一擊制敵" if primary == Weapons.Kind.RIFLE else "栓動  ·  5 發彈匣  ·  %d× 狙擊鏡" % Weapons.SCOPE_ZOOM
 	SwUI.text(page, handling, 108, 505, 454, 30, 16, SwUI.PAPER)
 	SwUI.box(page, 108, 550, 454, 1, SwUI.LINE)
 	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 570, 24, SwUI.GOLD)

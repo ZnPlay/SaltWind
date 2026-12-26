@@ -3,6 +3,7 @@ extends "res://tests/suite.gd"
 
 func run() -> bool:
 	_ammunition()
+	_bolt()
 	_precision()
 	_bursts()
 	await _play()
@@ -31,7 +32,8 @@ func _ammunition() -> void:
 	check(gear.kind == Weapons.Kind.PISTOL and gear.ammo == 12 and gear.reserve == 48, "Sidearm is independent")
 	gear.draw(Weapons.Slot.PRIMARY)
 	_advance(gear, 24, cmd)
-	check(gear.ammo == 4 and gear.cooldown == 40, "Rapid swap cannot bypass the bolt")
+	check(gear.ammo == 4 and gear.cooldown == 40 and not gear.bolt_active(),
+		"Rapid swap keeps fire delay without replaying an interrupted bolt")
 	cmd.fire = true
 	cmd.trigger = true
 	check(not gear.advance(cmd, 0, false, true), "Bolt blocks early shot")
@@ -78,13 +80,47 @@ func _ammunition() -> void:
 				action.append(gear.cue)
 		check(not misfire and gear.ammo == 3 and gear.reserve == 0 and gear.reload_left == 0,
 			"Partial final magazine with no premature shots %s" % kind)
-		check(action == [Loadout.Cue.EJECT, Loadout.Cue.INSERT, Loadout.Cue.RACK], "Synchronized reload cues %s" % kind)
+		check(action == [Loadout.Cue.EJECT, Loadout.Cue.INSERT, Loadout.Cue.RACK, Loadout.Cue.LOADED],
+			"Synchronized reload cues %s" % kind)
 		gear.magazines[kind] = 0
 		cmd.trigger = true
 		cmd.fire = true
 		check(not gear.advance(cmd, 0, false, true) and gear.cue == Loadout.Cue.DRY and not gear.busy(),
 			"Dry fire, no infinite reload %s" % kind)
 		cmd.clear()
+
+
+func _bolt() -> void:
+	var gear := Loadout.new()
+	gear.primary = Weapons.Kind.SNIPER
+	var cmd := ActorCommand.new()
+	for interrupt in [false, true]:
+		gear.reset(seed_value)
+		cmd.clear()
+		cmd.trigger = true
+		gear.advance(cmd, 0, false, true)
+		cmd.clear()
+		cmd.reload_weapon = true
+		gear.advance(cmd, 0, false, true)
+		cmd.clear()
+		var events: Array[int] = []
+		for tick in range(2, Weapons.BOLT_END):
+			if interrupt and tick == 3:
+				gear.draw(Weapons.Slot.SIDEARM)
+			gear.advance(cmd, 0, false, true)
+			if gear.cue:
+				events.append(tick)
+		check(gear.reload_left == 0, "Reload never overlaps bolt operation")
+		gear.advance(cmd, 0, false, true)
+		if interrupt:
+			check(events.is_empty() and gear.reload_left == 0, "Swapping cancels pending reload and bolt cues")
+		else:
+			check(events == [Weapons.BOLT_LIFT, Weapons.BOLT_CLOSE] and gear.reload_left == Weapons.RELOAD[gear.kind],
+				"Two mechanical cues then queued reload")
+			cmd.slot = Weapons.Slot.SIDEARM
+			gear.advance(cmd, 0, false, true)
+			check(gear.cue == Loadout.Cue.DRAW and gear.magazines[Weapons.Kind.SNIPER] == 4,
+				"Swap cancels reload without success sound")
 
 
 func _precision() -> void:
@@ -195,15 +231,33 @@ func _play() -> void:
 		game._setup_view()
 	game.ready_left = 1
 	await frames(3)
+	var point := player.eye() + Vector3.FORWARD * 14
+	var edge := point + Vector3.RIGHT * 0.5
+	var hip := game.camera.unproject_position(edge).distance_to(game.camera.unproject_position(point))
 	game.controls.command.focus = true
 	await frames(20)
-	check(game.camera.fov == 18 and player.weapon.spread < 0.02, "Scoped FOV and settled cone")
+	var scoped := game.camera.unproject_position(edge).distance_to(game.camera.unproject_position(point))
+	check(hip > 0 and absf(scoped / hip - Weapons.SCOPE_ZOOM) < 0.001 and scoped >= hip * 2.0
+		and player.weapon.spread < 0.02, "Measured optical magnification and settled cone")
 	game.controls.queued_shot = true
 	await frames(1)
 	await tree.process_frame
 	check(target.hp == 0 and player.weapon.ammo == 4 and player.weapon.recoil.y > 0, "Scoped hit, ammo and recoil")
 	check(game.camera.rotation.x > 0 and is_equal_approx(game.camera.rotation.x, player.weapon.recoil.y),
 		"View follows the same recoil as the attack")
+	await frames(27)
+	check(game.controls.command.focus and game.controls.aim == 0.0 and game.equipment.lens.visible
+		and game.equipment.casing.visible and is_equal_approx(game.equipment.action.position.z, 0.054),
+		"Scoped shot visibly extracts a case with the bolt fully back")
+	await frames(50)
+	check(player.weapon.cooldown > 0 and game.controls.aim == 1.0 and not game.equipment.lens.visible
+		and not game.equipment.casing.visible, "Sight returns before the next shot")
+	await frames(3)
+	game.controls.queued_shot = true
+	await frames(8)
+	game.controls.command.focus = false
+	await frames(70)
+	check(game.controls.aim == 0.0 and player.weapon.ammo == 3, "Releasing aim during extraction stays unscoped")
 	game.controls.queued_reload = true
 	await frames(11)
 	var remaining := player.weapon.reload_left

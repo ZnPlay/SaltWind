@@ -11,6 +11,7 @@ game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,�
 game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
 game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/風聲及提示音,Saltwind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
+tools/art/field_layers.npz,Saltwind,Sound 原創音效與 tools/art/field_audio.py,專案自製,AI 協作製作的槍聲與機械及撞擊聲,剪取單聲道瞬態與殘響並濾波重採樣，和下列錄音混製為遊戲音效
 assets/audio/rifle*、sniper*、pistol*,kurt,https://opengameart.org/content/gunshots,CC0 1.0,assets/licenses/CC0-1.0.txt,取自 22 Magnum、Unkown、22 Pistol、Black Powder，剪輯、變速、混音與加上早期反射
 assets/audio/槍聲、裝備、腳步與撞擊,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/licenses/CC0-1.0.txt,金屬、開關、彈簧與工具錄音，濾波、剪輯及混音
 assets/audio/step*、grit*、land,congusbongus,https://opengameart.org/content/footsteps-on-different-surfaces,CC BY 3.0,assets/licenses/CC-BY-3.0.txt,Footsteps on different surfaces 的 boots 與 gravel，重採樣、變速與混音

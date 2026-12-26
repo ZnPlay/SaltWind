@@ -102,8 +102,9 @@ def courtyard(bus, source, kind, take):
     layer(bus, normalized(report), (0.123, 0.148, 0.068)[kind], 0.035)
 
 
-def firing(directory, out, foley):
-    # Isolate different shots from each recording, in seconds. No looping tail.
+def firing(directory, out, foley, layers):
+    # Keep the snap of individual range shots. Blend a much wider, longer
+    # pressure wave and the matching outdoor decay without repeating the snap.
     starts = [[0.235, 0.935, 1.66], [0.265, 2.33, 3.71],
               [0.14, 0.595, 1.39], [0.145, 0.84, 1.555]]
     takes = []
@@ -111,27 +112,77 @@ def firing(directory, out, foley):
         rate, audio = wavfile.read(directory / name)
         mono = resample_poly(audio.mean(axis=1), RATE, rate)
         takes.append([mono[samples(t - 0.04):samples(t + 0.76)] for t in offsets])
-    # The muzzle crack, low body and later street reflections have separate envelopes.
     for kind, (name, duration, speed, body) in enumerate([
-            ("rifle", 0.64, 0.92, 0.76), ("sniper", 1.15, 0.78, 1.05),
-            ("pistol", 0.42, 0.99, 0.40)]):
+            ("rifle", 0.70, 0.96, 0.48), ("sniper", 1.23, 0.83, 0.56),
+            ("pistol", 0.59, 1.05, 0.31)]):
         for i, raw in enumerate(takes[kind]):
             bus = np.zeros(samples(duration))
-            direct = trim(raw[:samples([0.45, 0.74, 0.32][kind])], speed)
-            chest = trim(takes[3][i][:samples(0.49)], 0.67 if kind == 1 else 0.85)
-            layer(bus, direct, 0.83, decay=duration * 0.5)
-            layer(bus, normalized(band(chest, 68, 490)), body, 0.001, 0.098)
-            reflection = band(direct, 190, 5100)
-            for delay, gain in [(0.036, 0.24), (0.083, 0.17), (0.152, 0.09)]:
-                layer(bus, reflection, gain, delay + 0.002 * i, 0.18)
+            direct = trim(raw, speed)
+            chest = trim(takes[3][i], (0.79, 0.69, 0.97)[kind])
+            layer(bus, direct, (0.38, 0.44, 0.54)[kind], decay=0.051)
+            layer(bus, normalized(band(chest, 65, 390)), body, 0.002, 0.088)
+            outdoor = layers[("reports" + str(i % 2), "magnum0", "sidearm" + str(i))[kind]]
+            layer(bus, resample_poly(outdoor, 100, (95, 101, 107)[i]), 0.54 if kind == 2 else 1.0, 0.001)
+            if kind == 2:
+                layer(bus, layers[f"service{i % 2}"], 0.88, 0.002)
+            if kind != 1:
+                # A short low report under the action; no artificial bolt in the SR-5 tail.
+                layer(bus, band(layers["magnum0"], 72, 910), (0.41, 0, 0.29)[kind], 0.003, 0.054)
+                layer(bus, layers["cycle3"], 0.16, 0.027, 0.033)
+                layer(bus, clip(foley, "metal_02", 0.89), 0.08, 0.042, 0.04)
+            reflection = band(direct, 230, 6100)
+            layer(bus, reflection, 0.20, 0.061 + i * 0.002, 0.09)
             courtyard(bus, direct, kind, i)
-            layer(bus, clip(foley, "metal_02", 0.89), 0.14, 0.027, 0.042)
-            if kind == 1:
-                # The manual action reaches its stops at ticks 26 and 47.
-                layer(bus, clip(foley, "spring_03", 0.72), 0.15, 0.347, 0.077)
-                layer(bus, clip(foley, "metal_03", 0.83), 0.20, 26/60, 0.053)
-                layer(bus, clip(foley, "switch_01", 0.76), 0.21, 47/60, 0.066)
-            write(out, name + ("", "_b", "_c")[i], bus, 1.75)
+            write(out, name + ("", "_b", "_c")[i], bus, (1.40, 1.13, 1.67)[kind])
+
+
+def contacts(out, foley, layers):
+    # Each set has a direct transient and a separate, softer debris tail.
+    for i, suffix in enumerate(("", "_b", "_c")):
+        chip = layers[f"stone{i}"]
+        split = layers[f"wood{i}"]
+        ring = layers[f"steel{i % 2}"]
+        stone = np.zeros(samples(0.39))
+        layer(stone, chip, 1.0)
+        layer(stone, band(split, 250, 1800), 0.33, 0.003, 0.045)
+        layer(stone, layers["stone3"], 0.27, 0.046 + i * 0.01)
+        write(out, "impact" + suffix, stone, 1.40)
+        wood = np.zeros(samples(0.34))
+        layer(wood, split, 1.0)
+        layer(wood, band(chip, 1600, 8700), 0.37, 0.013, 0.146)
+        layer(wood, clip(foley, "tools_02"), 0.15, 0.041, 0.090)
+        write(out, "timber" + suffix, wood, 1.18)
+        sand = np.zeros(samples(0.27))
+        layer(sand, band(layers["stone3"], 470, 7800), 0.83)
+        layer(sand, band(chip, 1000, 5500), 0.5, 0.006, 0.057)
+        layer(sand, clip(foley, "hit_01", 0.82 + i * 0.04), 0.31, 0.002, 0.042)
+        write(out, "sand" + suffix, sand, 1.24)
+        vest = np.zeros(samples(0.28))
+        layer(vest, layers[f"plate{i}"], 1.0)
+        layer(vest, band(split, 80, 420), 0.36, 0.002, 0.046)
+        layer(vest, band(chip, 1800, 7100), 0.23, 0.006, 0.047)
+        layer(vest, layers["cycle4"], 0.15, 0.037, 0.042)
+        write(out, "body" + suffix, vest, 1.61)
+        helmet = np.zeros(samples(0.33))
+        layer(helmet, resample_poly(ring, 100, 76 + i * 5), 0.88, 0, 0.176)
+        layer(helmet, split, 0.38, 0.002, 0.053)
+        layer(helmet, vest, 0.79, 0.004)
+        write(out, "helmet" + suffix, helmet, 1.16)
+
+    # The action is triggered by the bolt state, so switching weapons won't
+    # play a second lock sound out of the gunshot's natural reverberation.
+    for name, hits in [
+            ("bolt_open", [(0, 0.73, 0), (3, 0.32, 0.066), (2, 0.86, 0.19)]),
+            ("bolt_close", [(1, 0.76, 0), (4, 0.70, 0.111), (5, 0.84, 0.197)]),
+            ("loaded", [(4, 0.78, 0), (5, 0.58, 0.073)])]:
+        bus = np.zeros(samples(0.32 if name != "loaded" else 0.23))
+        for index, gain, at in hits:
+            layer(bus, layers[f"cycle{index}"], gain, at)
+        if name == "loaded":
+            layer(bus, clip(foley, "switch_02", 1.11), 0.38, 0.086, 0.058)
+        else:
+            layer(bus, clip(foley, "spring_03", 0.59), 0.22, 0.049, 0.054)
+        write(out, name, bus, 1.34)
 
 
 def movement(out, foley, steps):
@@ -170,9 +221,6 @@ def handling(out, archive):
                         ("metal_02", 0.83, 0.45, 0.107, 0.034)]),
         "empty": (0.14, [("switch_01", 1.31, 0.77, 0, 0.026),
                          ("metal_02", 1.02, 0.27, 0.008, 0.023)]),
-        "impact": (0.25, [("hit_02", 1.12, 0.89, 0, 0.044),
-                          ("hit_04", 1.53, 0.68, 0.003, 0.043),
-                          ("tools_02", 1.09, 0.32, 0.056, 0.076)]),
         "strike": (0.23, [("hit_04", 0.68, 0.86, 0, 0.067),
                           ("hit_01", 0.74, 0.37, 0.016, 0.050)]),
     }
@@ -193,7 +241,11 @@ def main():
     out = directory / "mix"
     out.mkdir(exist_ok=True)
     with ZipFile(directory / FOLEY) as foley, ZipFile(directory / STEPS) as steps:
-        firing(directory, out, foley)
+        # Trimmed, DC-filtered mono layers only. The source bank stays out of the game pack.
+        with np.load(Path(__file__).with_name("field_layers.npz"), allow_pickle=False) as bank:
+            layers = {name: bank[name].astype(np.float64) / 30200.0 for name in bank.files}
+        firing(directory, out, foley, layers)
+        contacts(out, foley, layers)
         handling(out, foley)
         movement(out, foley, steps)
     print(f"Ready for Godot: {out}")

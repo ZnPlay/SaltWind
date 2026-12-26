@@ -30,17 +30,18 @@ func reset(yaw: float, pitch := 0.0) -> void:
 
 
 # One reversible ease drives the sight, camera and input gain, independent of physics FPS.
-func advance_view(delta: float) -> void:
+func advance_view(delta: float, cycling := false) -> void:
 	if weapon == Weapons.Kind.KNIFE:
 		command.focus = false
-	_aim_time = move_toward(_aim_time, 1.0 if command.focus else 0.0,
-		delta / (Weapons.RAISE_TIME[weapon] if command.focus else Tuning.ADS_OUT))
+	var raising := command.focus and not cycling
+	_aim_time = move_toward(_aim_time, 1.0 if raising else 0.0,
+		delta / (Weapons.RAISE_TIME[weapon] if raising else Tuning.ADS_OUT))
 	aim = smoothstep(0.0, 1.0, _aim_time)
 
 
 func handle(event: InputEvent, active: bool) -> void:
 	if event is InputEventMouseMotion:
-		var gain: float = prefs.data.ads_scale * (0.38 if weapon == Weapons.Kind.SNIPER else 1.0)
+		var gain: float = prefs.data.ads_scale * (1.84 / Weapons.SCOPE_ZOOM if weapon == Weapons.Kind.SNIPER else 1.0)
 		var sensitivity := deg_to_rad(prefs.data.sensitivity) * lerpf(1.0, gain, aim)
 		var motion: Vector2 = event.screen_relative * sensitivity
 		command.yaw = wrapf(command.yaw - motion.x, -PI, PI)

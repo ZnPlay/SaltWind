@@ -235,10 +235,9 @@ func head() -> Kit:
 		Basis.IDENTITY,
 		0.001
 	)
-	if coast:
-		_helmet(m)
-	else:
-		_scarf(m)
+	_helmet(m)
+	if not coast:
+		_neck_wrap(m)
 	var frame := BLACK
 	# Wrap one piece over the cheeks and the bridge of the nose. Broad,
 	# oblique folds sit lower on the jaw than on the nose.
@@ -352,7 +351,7 @@ func _face(m: Kit) -> void:
 
 
 func _helmet(m: Kit) -> void:
-	var shell := Color(0.214, 0.258, 0.261, Kit.ENAMEL)
+	var shell := Color(0.214, 0.258, 0.261, Kit.ENAMEL) if coast else Color("ad8b5b", Kit.ENAMEL)
 	m.loft(
 		Vector3.ZERO,
 		[
@@ -375,10 +374,10 @@ func _helmet(m: Kit) -> void:
 		Basis(Vector3.RIGHT, 0.16)
 	)
 	m.casework(
-		Vector3(0, 0.089, -0.137), Vector3(0.070, 0.067, 0.031), 0.009, BLACK, Basis(Vector3.RIGHT, 0.38)
+		Vector3(0, 0.089, -0.137), Vector3(0.070, 0.067, 0.031), 0.009, BLACK if coast else webbing, Basis(Vector3.RIGHT, 0.38)
 	)
 	m.casework(
-		Vector3(0, 0.091, -0.148), Vector3(0.040, 0.045, 0.022), 0.006, CLIP, Basis(Vector3.RIGHT, 0.38)
+		Vector3(0, 0.091, -0.148), Vector3(0.040, 0.045, 0.022), 0.006, CLIP if coast else tape, Basis(Vector3.RIGHT, 0.38)
 	)
 	m.box(Vector3(0, 0.089, -0.163), Vector3(0.023, 0.020, 0.011), DARK)
 	m.casework(Vector3(0, 0.053, 0.139), Vector3(0.125, 0.052, 0.036), 0.012, webbing)
@@ -408,34 +407,10 @@ func _helmet(m: Kit) -> void:
 	m.oval(Vector3(-0.048, -0.073, -0.129), Vector3(0.019, 0.011, 0.013), RUBBER, Basis.IDENTITY, 8, 4)
 
 
-func _scarf(m: Kit) -> void:
-	# A light head wrap with a diagonally tucked end. The rear panel
-	# follows the nape, widening into the collar rather than hanging rigidly.
+func _neck_wrap(m: Kit) -> void:
+	# The cloth trails from under the sand shell and widens into the collar.
 	var sand := Color("997951", Kit.CANVAS)
 	var n := _sides(18)
-	m.loft(Vector3(0, 0.0, 0.012), [
-		Vector4(-0.068, 0.085, 0.074, 0.022),
-		Vector4(0.004, 0.093, 0.096, 0.015),
-		Vector4(0.054, 0.100, 0.117, -0.005),
-		Vector4(0.087, 0.100, 0.116, -0.011),
-		Vector4(0.115, 0.087, 0.096, -0.007),
-		Vector4(0.129, 0.060, 0.073, 0),
-		Vector4(0.137, 0.034, 0.040, 0.001),
-		Vector4(0.139, 0.012, 0.014, 0.002)
-	], sand, n, Basis.IDENTITY, 0.0029)
-	var start := m.vertices.size()
-	m.loft(Vector3.ZERO, [
-		Vector4(0.042, 0.095, 0.117, 0.001),
-		Vector4(0.045, 0.102, 0.124, -0.003),
-		Vector4(0.052, 0.105, 0.126, -0.003),
-		Vector4(0.059, 0.103, 0.125, -0.002),
-		Vector4(0.072, 0.108, 0.123, -0.001),
-		Vector4(0.079, 0.104, 0.121, 0.0),
-		Vector4(0.086, 0.099, 0.116, 0.0)
-	], Color("b29266", Kit.CANVAS), n, Basis(Vector3.BACK, -0.085), 0.0014)
-	for j in [2, 3, 4]:
-		for i in n + 1:
-			m.colors[start + j * (n + 1) + i] = Color("705443" if j == 3 else "846749", Kit.CANVAS)
 	var prev := PackedVector3Array()
 	for row in 7:
 		var t := row / 6.0
@@ -454,7 +429,7 @@ func _scarf(m: Kit) -> void:
 				var shade := 0.79 + 0.052 * fold
 				var cloth := Color(shade, shade, shade, Kit.INK)
 				# Spread the woven pattern across the pleats and line the
-				# visible underside with the same cloth as the crown.
+				# visible underside with plain canvas.
 				var cut := Rect2((4.0 + (j - 1) * 504.0 / n) / 1024.0,
 					(564.0 + (row - 1) * 455.0 / 6) / 1024.0, 504.0 / n / 1024, 455.0 / 6 / 1024)
 				m.labels[m.vertices.size()] = cut

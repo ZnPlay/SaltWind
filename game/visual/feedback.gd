@@ -17,9 +17,18 @@ const REPORTS := [
 const HANDLING := [
 	null, preload("res://assets/audio/equip.res"), preload("res://assets/audio/mag_out.res"),
 	preload("res://assets/audio/mag_in.res"), preload("res://assets/audio/rack.res"),
-	preload("res://assets/audio/empty.res"), preload("res://assets/audio/swing.res")
+	preload("res://assets/audio/empty.res"), preload("res://assets/audio/swing.res"),
+	preload("res://assets/audio/bolt_open.res"), preload("res://assets/audio/bolt_close.res"),
+	preload("res://assets/audio/loaded.res")
 ]
-const IMPACT := preload("res://assets/audio/impact.res")
+enum Surface { STONE, WOOD, SAND, VEST, HELMET }
+const CONTACTS := [
+	[preload("res://assets/audio/impact.res"), preload("res://assets/audio/impact_b.res"), preload("res://assets/audio/impact_c.res")],
+	[preload("res://assets/audio/timber.res"), preload("res://assets/audio/timber_b.res"), preload("res://assets/audio/timber_c.res")],
+	[preload("res://assets/audio/sand.res"), preload("res://assets/audio/sand_b.res"), preload("res://assets/audio/sand_c.res")],
+	[preload("res://assets/audio/body.res"), preload("res://assets/audio/body_b.res"), preload("res://assets/audio/body_c.res")],
+	[preload("res://assets/audio/helmet.res"), preload("res://assets/audio/helmet_b.res"), preload("res://assets/audio/helmet_c.res")],
+]
 const STRIKE := preload("res://assets/audio/strike.res")
 const HIT := preload("res://assets/audio/hit.res")
 const CREDIT := preload("res://assets/audio/credit.res")
@@ -36,16 +45,20 @@ const COUNTDOWN := preload("res://assets/audio/countdown.res")
 const AWAKEN := preload("res://assets/audio/awaken.res")
 const REST := preload("res://assets/audio/rest.res")
 const EXPIRE := preload("res://assets/audio/expire.res")
-const TRAIL_TIME := 0.036
+const TRAIL_TIME := 0.112
 
 var layout: MarketLayout
 var impacts := SurfaceImpacts.new()
 var _wind := AudioStreamPlayer.new()
+var _device := AudioStreamPlayer.new()
+var _returns: Array[AudioStreamPlayer] = []
+var _arrival := PackedInt32Array()
+var _next_return := 0
 var _world: Array[AudioStreamPlayer3D] = []
 var _local: Array[AudioStreamPlayer] = []
 var _trails: Array[MeshInstance3D] = []
 var _remaining := PackedFloat32Array()
-var _colors: Array[StandardMaterial3D] = []
+var _ribbons: Array[ShaderMaterial] = []
 var _sound_path := PhysicsRayQueryParameters3D.new()
 var _local_index := 0
 var _world_index := 0
@@ -57,6 +70,13 @@ func _ready() -> void:
 	_sound_path.collision_mask = Tuning.WORLD
 	add_child(impacts)
 	add_child(_wind)
+	add_child(_device)
+	set_physics_process(false)
+	for i in 4:
+		var voice := AudioStreamPlayer.new()
+		add_child(voice)
+		_returns.append(voice)
+		_arrival.append(0)
 	_wind.stream = WIND
 	_wind.volume_db = -18
 	_wind.play()
@@ -70,21 +90,19 @@ func _ready() -> void:
 		emitter.max_db = -6.0
 		add_child(emitter)
 		_world.append(emitter)
-	for tint: Color in [Color("f7d9a1"), Color("eab883")]:
-		var material := StandardMaterial3D.new()
-		material.albedo_color = tint
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_colors.append(material)
-	# Ten actors, with at most one active streak per actor at a time.
-	var shard := CylinderMesh.new()
-	shard.radial_segments = 5
-	shard.rings = 0
-	shard.height = 1.0
-	shard.top_radius = 0.005
-	shard.bottom_radius = 0.002
+	# Ten shooters. A tracer expires before the shortest firing interval.
+	set_process(false)
+	var ribbon := QuadMesh.new()
+	ribbon.size = Vector2(0.04, 1.0)
 	for i in 10:
 		var streak := MeshInstance3D.new()
-		streak.mesh = shard
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://game/visual/tracer.gdshader")
+		streak.material_override = material
+		_ribbons.append(material)
+		streak.mesh = ribbon
+		streak.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		streak.extra_cull_margin = 0.12
 		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		streak.visible = false
 		add_child(streak)
@@ -104,9 +122,7 @@ func cue(sample: AudioStream, level := -5.0, pitch := 1.0) -> void:
 func _step(actor: SaltActor, tick: int) -> AudioStream:
 	if actor.landed:
 		return LAND
-	var cell := Vector2i(floori(actor.position.x), floori(actor.position.z))
-	var loose := layout != null and actor.position.y < 0.1 and Rect2i(Vector2i.ZERO,
-		FOOTING.get_size()).has_point(cell) and FOOTING.get_bitv(cell)
+	var loose := _loose(actor.position)
 	# Offset the takes by foot and runner. Audio never consumes the shot RNG.
 	var take := (tick / 13 + floori(actor.step_cycle) + actor.actor_id) % 3
 	return STEPS[int(loose)][take]
@@ -124,7 +140,8 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 		else:
 			_at(report, actor.eye(), listener, Tuning.HEARING, -8.0, pitch)
 	if here and gear.cue != Loadout.Cue.NONE:
-		cue(HANDLING[gear.cue], -9.0, 1.12 if gear.kind == Weapons.Kind.PISTOL else 1.0)
+		var gain := -5.0 if gear.cue == Loadout.Cue.LOADED else -8.0
+		cue(HANDLING[gear.cue], gain, 1.12 if gear.kind == Weapons.Kind.PISTOL else 1.0)
 	elif not here and gear.cue == Loadout.Cue.SLASH:
 		_at(HANDLING[gear.cue], actor.eye(), listener, 8.0, -9.0, pitch)
 	if actor.landed or actor.stepped:
@@ -157,23 +174,77 @@ func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: flo
 	emitter.play()
 
 
+func _loose(point: Vector3) -> bool:
+	var cell := Vector2i(floori(point.x), floori(point.z))
+	return layout != null and point.y < 0.1 and Rect2i(Vector2i.ZERO, FOOTING.get_size()).has_point(cell) \
+		and FOOTING.get_bitv(cell)
+
+
+func _surface(point: Vector3, normal: Vector3) -> Surface:
+	if normal.y > 0.9 and _loose(point):
+		return Surface.SAND
+	if layout:
+		# Probe just inside the struck face, including the far edge of a cover rect.
+		var inside := point - normal * 0.01
+		var cell := Vector2i(floori(inside.x), floori(inside.z))
+		for feature in layout.cover:
+			if inside.y < feature.base or inside.y > feature.base + feature.height or not feature.rect.has_point(cell):
+				continue
+			if feature.salt and normal.y < 0.9:
+				return Surface.STONE
+			return Surface.WOOD if feature.fabric or not feature.masonry else Surface.STONE
+	return Surface.STONE
+
+
 func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	var source: SaltActor = shot.source
 	var blade := source.weapon.kind == Weapons.Kind.KNIFE
-	var pitch := 0.92 + float(tick % 7) * 0.026
+	var pitch := 0.94 + float(tick % 7) * 0.02
+	var distance := listener.eye().distance_to(shot.point)
+	if not shot.target:
+		if shot.normal.is_zero_approx():
+			return
+		if source == listener or distance <= 44.0:
+			impacts.strike(shot.point, shot.normal, not blade)
+	if blade:
+		_at(STRIKE, shot.point, listener, 9.0, -6.0, pitch)
+		return
+	if source != listener and distance > 18.0:
+		return
+	var surface: Surface
 	if shot.target:
-		if blade:
-			_at(STRIKE, shot.point, listener, 9.0, -6.0, pitch)
-		return
-	if shot.normal.is_zero_approx():
-		return
-	_at(IMPACT, shot.point + shot.normal * 0.02, listener, 13.0, -11.0, pitch)
-	if source == listener or listener.position.distance_squared_to(shot.point) <= 44 * 44:
-		impacts.strike(shot.point, shot.normal, not blade)
+		surface = Surface.HELMET if shot.headshot else Surface.VEST
+	else:
+		surface = _surface(shot.point, shot.normal)
+	var sound: AudioStream = CONTACTS[surface][(source.weapon.ammo + source.actor_id) % 3]
+	if source == listener:
+		# Return the player's own impact after the crack. The path has already
+		# been traced. Only sound travels back, never delay damage or scoring.
+		var i := _next_return
+		_next_return = (i + 1) % _returns.size()
+		_returns[i].stream = sound
+		_returns[i].pitch_scale = pitch
+		_returns[i].volume_db = (-3.0 if shot.target else -4.5) - minf(distance * 0.16, 12.0)
+		_arrival[i] = clampi(2 + roundi(distance * Tuning.HZ / 343.0), 3, 11)
+		set_physics_process(true)
+	else:
+		_at(sound, shot.point + shot.normal * 0.02, listener, 18.0, -5.0, pitch)
 
 
+func _physics_process(_delta: float) -> void:
+	var pending := false
+	for i in _arrival.size():
+		if _arrival[i] > 0:
+			_arrival[i] -= 1
+			if _arrival[i] == 0:
+				_returns[i].play()
+			else:
+				pending = true
+	if not pending:
+		set_physics_process(false)
 
-func streak(start: Vector3, end: Vector3, side: int) -> void:
+
+func streak(start: Vector3, end: Vector3) -> void:
 	var segment := end - start
 	var length := segment.length()
 	if length < 0.075:
@@ -182,44 +253,59 @@ func streak(start: Vector3, end: Vector3, side: int) -> void:
 	_trail_index = (index + 1) % _trails.size()
 	var trail := _trails[index]
 	var axes := Basis(Quaternion(Vector3.UP, segment / length))
-	length = minf(length * 0.77, 6.5)
-	start = end - axes.y * length
 	trail.transform = Transform3D(axes.scaled_local(Vector3(1, length, 1)), start.lerp(end, 0.5))
-	trail.material_override = _colors[side]
+	_ribbons[index].set_shader_parameter("age", 0.0)
 	_remaining[index] = TRAIL_TIME
 	trail.visible = true
+	set_process(true)
 
 
 func _process(delta: float) -> void:
+	var active := false
 	for i in _remaining.size():
 		if _remaining[i] <= 0.0:
 			continue
+		# Show a fresh tracer at least once on slow frames.
 		_remaining[i] -= minf(delta, 0.016) if _remaining[i] >= TRAIL_TIME - 0.0001 else delta
-		var trail := _trails[i]
 		if _remaining[i] <= 0.0:
-			trail.visible = false
+			_trails[i].hide()
 		else:
-			var width := _remaining[i] / TRAIL_TIME
-			trail.scale = Vector3(width, trail.scale.y, width)
+			_ribbons[i].set_shader_parameter("age", 1.0 - _remaining[i] / TRAIL_TIME)
+			active = true
+	if not active:
+		set_process(false)
 
 
-# Only personal progress and public round events are audible.
+func _signal_device(sample: AudioStream, gain: float, pitch := 1.0) -> void:
+	_device.stream = sample
+	_device.pitch_scale = pitch
+	_device.volume_db = gain
+	_device.play()
+
+
+# Only personal progress and public round events are audible. The device plays
+# on its own voice, so a volley cannot steal the countdown or defusal signal.
 func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> void:
 	if rules.reason != DemolitionRules.Reason.NONE:
+		_device.stop()
 		match rules.reason:
-			DemolitionRules.Reason.DISARMED: cue(REST)
-			DemolitionRules.Reason.EXPIRED: cue(EXPIRE)
+			DemolitionRules.Reason.DISARMED: _signal_device(REST, -4.5)
+			DemolitionRules.Reason.EXPIRED: _signal_device(EXPIRE, -5.0)
 			_: cue(VICTORY if rules.winner == side else DEFEAT)
-		return
-	if rules.site != previous:
-		cue(AWAKEN)
 		return
 	var held := rules.progress[0]
 	if held > 0 and (held == 1 or held % Tuning.HZ == 0):
 		cue(HOLD, -10.0, 0.84 + 0.44 * held / rules.duration())
 	var left := rules.deadline - now
-	if rules.site >= 0 and left <= 10 * Tuning.HZ and left % Tuning.HZ == 0:
-		cue(COUNTDOWN, -12.0, 1.18 if left <= 3 * Tuning.HZ else 1.0)
+	if rules.site < 0 or left <= 0:
+		return
+	if rules.site != previous:
+		cue(AWAKEN, -7.0)
+	var urgent := left <= 3 * Tuning.HZ
+	var fast := left <= 10 * Tuning.HZ
+	var interval := Tuning.HZ / (4 if urgent else (2 if fast else 1))
+	if left % interval == 0:
+		_signal_device(COUNTDOWN, -7.0 if fast else -9.0, 1.26 if urgent else (1.12 if fast else 1.0))
 
 
 func _exit_tree() -> void:
@@ -228,6 +314,11 @@ func _exit_tree() -> void:
 
 func _stop_playback() -> void:
 	_wind.stop()
+	_device.stop()
+	_arrival.fill(0)
+	set_physics_process(false)
+	for voice in _returns:
+		voice.stop()
 	for emitter in _world:
 		emitter.stop()
 	for voice in _local:

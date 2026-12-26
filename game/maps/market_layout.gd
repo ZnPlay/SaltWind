@@ -15,6 +15,10 @@ class Feature:
 	var height: float
 	var run: int
 	var base := 0.0
+	# Both the mesh baker and the runtime impact selector use this finish.
+	var masonry := false
+	var fabric := false
+	var salt := false
 
 	func _init(raw: Array) -> void:
 		rect = Rect2i(raw[0], raw[1], raw[2], raw[3])
@@ -260,6 +264,10 @@ func _features() -> bool:
 				if not t.deck().encloses(c.rect) or c.height > 1.3:
 					return _fail("Cover straddles a ramp or is too tall")
 				c.base = t.height
+		var district := location(c.center())
+		c.masonry = c.base > 0.0 or c.center().z >= 40
+		c.fabric = district in [LABELS.L, LABELS.D]
+		c.salt = district == LABELS.M
 		_exclude(c.rect.grow(1))
 		cover.append(c)
 	if not source.get("arcades") is Dictionary or not source.arcades.has_all(["N", "S"]) or source.arcades.size() != 2:

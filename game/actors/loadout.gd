@@ -3,7 +3,7 @@ extends RefCounted
 
 # The same fixed-step state drives local input, bots and tests. Neither rendering
 # nor sound consumes the shot RNG. Ammo and cooldown belong to each weapon.
-enum Cue { NONE, DRAW, EJECT, INSERT, RACK, DRY, SLASH }
+enum Cue { NONE, DRAW, EJECT, INSERT, RACK, DRY, SLASH, BOLT_OPEN, BOLT_CLOSE, LOADED }
 var primary := Weapons.Kind.RIFLE
 var kind := Weapons.Kind.RIFLE
 var slot := Weapons.Slot.PRIMARY
@@ -27,6 +27,8 @@ var _sight := 0.0
 var _bloom := 0.0
 var _recovery_tick := 0
 var _pace := 0.0
+var _reload_after_bolt := false
+var _bolt_stowed := false
 var _buffer := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -49,6 +51,8 @@ func reset(random_seed: int) -> void:
 	_sight = 0.0
 	_bloom = 0.0
 	_buffer = 0
+	_reload_after_bolt = false
+	_bolt_stowed = false
 	spread = Weapons.HIP_CONE[kind]
 
 
@@ -64,6 +68,7 @@ func equip_drop(new_primary: Weapons.Kind, loaded: int, spare: int) -> void:
 	magazines[kind] = loaded
 	reserves[kind] = spare
 	draw_left = Weapons.DRAW[kind]
+	_reload_after_bolt = false
 	cancel_aim()
 	_bloom = 0.0
 	recoil = Vector2.ZERO
@@ -79,15 +84,38 @@ func cancel_aim() -> void:
 	_buffer = 0
 
 
+func bolt_active() -> bool:
+	if kind != Weapons.Kind.SNIPER or _bolt_stowed or draw_left > 0:
+		return false
+	var elapsed: int = Weapons.INTERVAL[kind] - cooldown
+	return elapsed >= 0 and elapsed < Weapons.BOLT_END
+
+
+func lowering_scope() -> bool:
+	# Leave the reticle and hit feedback in view for the initial kick.
+	return bolt_active() and cooldown <= Weapons.INTERVAL[kind] - 3
+
+
 func busy() -> bool:
-	return reload_left > 0 or draw_left > 0 or slash_left > 0
+	return reload_left > 0 or draw_left > 0 or slash_left > 0 or bolt_active()
+
+
+func kind_for_slot(index: int) -> Weapons.Kind:
+	match index:
+		Weapons.Slot.PRIMARY: return primary
+		Weapons.Slot.SIDEARM: return Weapons.Kind.PISTOL
+		Weapons.Slot.BLADE: return Weapons.Kind.KNIFE
+	return kind
 
 
 func draw(index: int) -> void:
 	if index == slot or index < 0 or index > Weapons.Slot.BLADE:
 		return
 	slot = index as Weapons.Slot
-	kind = primary if index == 0 else (Weapons.Kind.PISTOL if index == 1 else Weapons.Kind.KNIFE)
+	kind = kind_for_slot(index)
+	_reload_after_bolt = false
+	# Do not snap the hand onto a half-open bolt when reselecting the rifle.
+	_bolt_stowed = kind == Weapons.Kind.SNIPER and cooldown > 0
 	# A swap interrupts a reload before any transfer. Cooldowns keep counting
 	# in the holster, so drawing after a shot cannot skip the action cycle.
 	reload_left = 0
@@ -109,10 +137,15 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 		draw(cmd.slot)
 	if reload_left > 0:
 		_reload_step()
-	elif kind == Weapons.Kind.SNIPER and cooldown == 53:
-		cue = Cue.RACK
+	elif bolt_active():
+		var elapsed: int = Weapons.INTERVAL[kind] - cooldown
+		if elapsed == Weapons.BOLT_LIFT:
+			cue = Cue.BOLT_OPEN
+		elif elapsed == Weapons.BOLT_CLOSE:
+			cue = Cue.BOLT_CLOSE
 
-	var aiming := cmd.focus and can_aim()
+	# Keep the player's hold/toggle intent while the bolt forces the sights down.
+	var aiming := cmd.focus and can_aim() and not lowering_scope()
 	if aiming:
 		_sight = minf(_sight + 1.0 / (Tuning.HZ * Weapons.RAISE_TIME[kind]), 1.0)
 	else:
@@ -141,7 +174,10 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 			slash_left = Weapons.SLASH_CONTACT
 			cue = Cue.SLASH
 		return false
-	if (cmd.reload_weapon or (cmd.fire and ammo == 0)) and reserve > 0 and ammo < Weapons.CAPACITY[kind]:
+	if (_reload_after_bolt or cmd.reload_weapon or (cmd.fire and ammo == 0)) and reserve > 0 and ammo < Weapons.CAPACITY[kind]:
+		_reload_after_bolt = bolt_active()
+		if _reload_after_bolt:
+			return false
 		reload_left = Weapons.RELOAD[kind]
 		cancel_aim()
 		return false
@@ -157,6 +193,7 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 			cue = Cue.DRY
 		return false
 	magazines[kind] -= 1
+	_bolt_stowed = false
 	delays[kind] = Weapons.INTERVAL[kind]
 	_fire(cmd, blend, low)
 	return true
@@ -175,6 +212,8 @@ func _reload_step() -> void:
 		var amount := mini(Weapons.CAPACITY[kind] - ammo, reserve)
 		magazines[kind] += amount
 		reserves[kind] -= amount
+		if amount > 0:
+			cue = Cue.LOADED
 
 
 func _cone(blend: float, movement: float, low: bool, grounded: bool) -> float:

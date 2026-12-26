@@ -9,8 +9,8 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.1.0"
-TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", VERSION)
+VERSION = "1.1.1"
+TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", VERSION)
 
 
 # The numeric targets describe an intended configuration. A software renderer

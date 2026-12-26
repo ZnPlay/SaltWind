@@ -266,7 +266,7 @@ func _process(delta: float) -> void:
 	if player.hp <= 0 or not player.weapon.can_aim() or phase != Phase.PLAYING:
 		controls.command.focus = false
 	var opening := controls.aim < 0.40
-	controls.advance_view(delta)
+	controls.advance_view(delta, player.weapon.lowering_scope())
 	if feedback and opening and controls.aim >= 0.40:
 		feedback.cue(MatchFeedback.DIAL, -10.0)
 	if not camera:
@@ -280,7 +280,9 @@ func _process(delta: float) -> void:
 		_shot_frame.capture(actors, camera.global_position, tick)
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
 		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
-	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], controls.aim)
+	# Keep the scope housing out of the way as the eye approaches the optic.
+	var zoom := controls.aim * controls.aim if player.weapon.kind == Weapons.Kind.SNIPER else controls.aim
+	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], zoom)
 	_present_runners()
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
@@ -417,13 +419,13 @@ func emit_attack(source: SaltActor, direction: Vector3) -> void:
 func _queue_contact(source: SaltActor, contact: Dictionary) -> void:
 	contact.source = source
 	_pending.append(contact)
-	if feedback:
+	if feedback and not contact.target:
 		feedback.contact(contact, view_actor(), tick)
 	if source == player and equipment:
 		equipment.kick = 1.0
 	if feedback and source.weapon.kind != Weapons.Kind.KNIFE:
 		var start := equipment.emitter.global_position if source == player else source.model.hand.global_position
-		feedback.streak(start, contact.point, source.team)
+		feedback.streak(start, contact.point)
 
 
 func resolve_attacks() -> void:
@@ -438,6 +440,8 @@ func resolve_attacks() -> void:
 			# run suppresses lethal damage to its persistent participants.
 			shot.damage = mini(shot.damage, Tuning.HP - 1)
 		if target and target.take_hit(source, shot.damage):
+			if feedback:
+				feedback.contact(shot, view_actor(), tick)
 			if rules:
 				rules.hits[source.actor_id] += 1
 				if shot.headshot:
@@ -456,7 +460,7 @@ func resolve_attacks() -> void:
 				last_hit_was_head = shot.headshot
 				if feedback:
 					feedback.cue(MatchFeedback.CREDIT if last_hit_was_out else MatchFeedback.HIT,
-						-5.0, 1.34 if last_hit_was_head else 1.0)
+						-14.0 if last_hit_was_out else -19.0, 1.12 if last_hit_was_head else 1.0)
 	_pending.clear()
 
 

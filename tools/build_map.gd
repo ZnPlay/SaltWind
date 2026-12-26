@@ -42,7 +42,7 @@ func _initialize() -> void:
 	for c in data.cover:
 		var extent := Vector3(c.rect.size.x, c.height, c.rect.size.y)
 		_box(c.center() - Vector3.UP * c.height * 0.5, extent)
-		SiteArt.cover(art.site_piece(), c, data.location(c.center()))
+		SiteArt.cover(art.site_piece(), c)
 	for id: String in data.source.arcades:
 		SiteArt.arcade(art.site_piece(), data, id, _box)
 	_walls(false)
