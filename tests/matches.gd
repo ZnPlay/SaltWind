@@ -50,8 +50,17 @@ func _completed(path: String) -> Dictionary:
 	if resume and FileAccess.file_exists(path):
 		var old := FileAccess.open(path, FileAccess.READ)
 		if old:
+			var parser := JSON.new()
 			while old.get_position() < old.get_length():
-				var row: Variant = JSON.parse_string(old.get_line())
+				var line := old.get_line()
+				if line.strip_edges().is_empty():
+					continue
+				# An interrupted write is incomplete. Replay that match instead
+				# of reporting a JSON engine error or counting a partial row.
+				if parser.parse(line) != OK:
+					push_warning("Ignoring an incomplete match record in " + path)
+					continue
+				var row: Variant = parser.data
 				if row is Dictionary and row.get("signature") == signature and row.get("ok") == true:
 					var index: int = int(row.get("index", -1))
 					if index >= offset and index < end and row.get("seed") == _spec(index).seed:
@@ -72,9 +81,10 @@ func run() -> bool:
 	if not file:
 		check(false, "Cannot write " + path)
 		return false
-	if append:
-		file.seek_end()
-		file.store_string("\n") # A previous process may have stopped during a write.
+	if append and file.get_length() > 0:
+		file.seek_end(-1)
+		if file.get_8() != 10:
+			file.store_string("\n") # Separate an interrupted line from the next result.
 	print("BATCH ", JSON.stringify({"path": ProjectSettings.globalize_path(path), "signature": signature}))
 	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
