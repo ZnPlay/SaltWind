@@ -457,7 +457,7 @@ func arm(left: bool, cuff := Vector3.ZERO) -> Kit:
 	# All five fingers move with the weapon or support wrist.
 	_fitted_grip(m, left, at, grip)
 	while arm_weights.size() < m.vertices.size():
-		arm_weights.append(1.0 if left else 0.0)
+		arm_weights.append(1.0)
 	return m
 
 
@@ -510,7 +510,7 @@ func _sleeve(m: Kit, shoulder: Vector3, elbow: Vector3, wrist: Vector3, left: bo
 		var dye := shirt.lerp(sleeve, smoothstep(0.18, 0.34, along))
 		# Every vertex in a cross-section shares the same weights. This
 		# prevents a bend from splitting the near and far sides of a cuff.
-		var blend := smoothstep(0.115, 0.31, along) - 1.0
+		var blend := smoothstep(0.115, 0.31, along) - 1.0 + smoothstep(0.31, 0.523, along)
 		if left:
 			blend = smoothstep(0.0, 0.229, along) - 1.0 + smoothstep(0.229, 0.613, along)
 		# Sew the team stripe directly into the sleeve. A rigid ring can
@@ -547,7 +547,7 @@ func _sleeve(m: Kit, shoulder: Vector3, elbow: Vector3, wrist: Vector3, left: bo
 		m.triangle(centres[0], m.vertices[offset+i], m.vertices[offset+i+1], shirt)
 		m.triangle(centres[-1], m.vertices[end+i+1], m.vertices[end+i], BLACK)
 		for j in 6:
-			arm_weights.append(-1.0 if j < 3 else (1.0 if left else 0.0))
+			arm_weights.append(-1.0 if j < 3 else 1.0)
 
 	# The patch follows the cloth between shoulder rings 3 and 4.
 	# Split the atlas region at each fold and share the sleeve weights.

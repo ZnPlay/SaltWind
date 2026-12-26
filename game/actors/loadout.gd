@@ -84,16 +84,20 @@ func cancel_aim() -> void:
 	_buffer = 0
 
 
-func bolt_active() -> bool:
+func bolt_tick() -> int:
 	if kind != Weapons.Kind.SNIPER or _bolt_stowed or draw_left > 0:
-		return false
+		return -1
 	var elapsed: int = Weapons.INTERVAL[kind] - cooldown
-	return elapsed >= 0 and elapsed < Weapons.BOLT_END
+	return elapsed if elapsed >= 0 and elapsed < Weapons.BOLT_END else -1
+
+
+func bolt_active() -> bool:
+	return bolt_tick() >= 0
 
 
 func lowering_scope() -> bool:
 	# Leave the reticle and hit feedback in view for the initial kick.
-	return bolt_active() and cooldown <= Weapons.INTERVAL[kind] - 3
+	return bolt_tick() >= 3
 
 
 func busy() -> bool:
@@ -137,8 +141,8 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 		draw(cmd.slot)
 	if reload_left > 0:
 		_reload_step()
-	elif bolt_active():
-		var elapsed: int = Weapons.INTERVAL[kind] - cooldown
+	elif kind == Weapons.Kind.SNIPER:
+		var elapsed := bolt_tick()
 		if elapsed == Weapons.BOLT_LIFT:
 			cue = Cue.BOLT_OPEN
 		elif elapsed == Weapons.BOLT_CLOSE:

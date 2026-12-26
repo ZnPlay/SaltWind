@@ -160,7 +160,7 @@ def check_pack(content, platform):
                 "game/visual/tracer.gdshader", "game/visual/feedback.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
-                "game/visual/operator_rig.gdc", "game/visual/office_scale.gdc",
+                "game/visual/operator_rig.gdc", "game/visual/office_scale.gdc", "game/visual/rifle_bolt.gdc",
                 "game/visual/carried.gdshader", "game/visual/runner_model.gdc",
                 "game/maps/whitewell.lmbake", "game/maps/whitewell.tscn.remap"}
     for folder in ("assets/audio", "assets/materials", "assets/kit", "game/maps/baked", "assets/licenses"):

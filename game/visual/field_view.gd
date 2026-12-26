@@ -26,6 +26,7 @@ var support := FieldHand.new()
 var magazine := MeshInstance3D.new()
 var action := MeshInstance3D.new()
 var casing := MeshInstance3D.new()
+var _cycle := RifleBolt.new()
 var primary := FieldHand.new()
 var terminal := MeshInstance3D.new()
 var flash := MeshInstance3D.new()
@@ -236,22 +237,11 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 # Unlock around the bore, pull straight back, chamber, then lock. The hand
 # tracks the knob in receiver space even while the rifle rolls on the shoulder.
 func _bolt(gear: Loadout, t: float) -> float:
-	var hand := 0.0
-	var lift := 0.0
-	var tick := -1
-	var pull := 0.0
-	if gear.bolt_active():
-		tick = Weapons.INTERVAL[_kind] - gear.cooldown
-		hand = smoothstep(5, Weapons.BOLT_LIFT, tick) - smoothstep(47, Weapons.BOLT_END, tick)
-		lift = smoothstep(Weapons.BOLT_LIFT, 19, tick) - smoothstep(41, 47, tick)
-		pull = smoothstep(19, 26, tick) - smoothstep(Weapons.BOLT_CLOSE, 41, tick)
-		var present := smoothstep(3, 16, tick) - smoothstep(44, Weapons.BOLT_END, tick)
-		lens.position += Vector3(-0.140, 0.047, -0.062 + pull * 0.012) * present
-		lens.rotation += Vector3(-0.118 + pull * 0.029, -0.350, 0.30) * present
-	elif t > 0.0:
-		hand = smoothstep(0.692, 0.748, t) - smoothstep(0.882, 0.966, t)
-		lift = smoothstep(0.748, 0.77, t) - smoothstep(0.851, 0.882, t)
-		pull = smoothstep(0.77, 0.81, t) - smoothstep(0.81, 0.851, t)
+	var tick := gear.bolt_tick()
+	_cycle.sample(tick, t)
+	if _cycle.cant > 0:
+		lens.position += Vector3(-0.140, 0.047, -0.062 + _cycle.pull * 0.012) * _cycle.cant
+		lens.rotation += Vector3(-0.118 + _cycle.pull * 0.029, -0.350, 0.30) * _cycle.cant
 	# One pooled case, ejected only on extraction after a shot. The clock
 	# is the same as the bolt's, so it stops on pause and never spawns twice.
 	casing.visible = tick >= 23 and tick < 41
@@ -260,11 +250,9 @@ func _bolt(gear: Loadout, t: float) -> float:
 		casing.position = Vector3(0.037, -0.061, -0.035) + Vector3(2.48, 1.04, 0.30) * age
 		casing.position.y -= 4.9 * age * age
 		casing.rotation = Vector3(-1.51 + 31.0 * age, 20.0 * age, -5.0 * age)
-	if lift > 0.0 or action.transform != Transform3D.IDENTITY:
-		var pivot := Vector3(0, -0.062, 0)
-		var turn := Basis(Vector3.BACK, 0.57 * lift)
-		action.transform = Transform3D(turn, pivot - turn * pivot + Vector3.BACK * (pull * 0.054))
-	return hand
+	if _cycle.lift > 0.0 or action.transform != Transform3D.IDENTITY:
+		action.transform = _cycle.motion(Vector3(0, -0.062, 0))
+	return _cycle.hand
 
 
 func _carry(weight: float, blade: bool, pistol: bool) -> void:

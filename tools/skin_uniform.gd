@@ -19,7 +19,7 @@ func bake(team: int, material: Material, quality: int, cuffs: Dictionary[bool, V
 	for left: bool in [false, true]:
 		var sleeve := suit.arm(left, cuffs.get(left, Vector3.ZERO))
 		assert(suit.arm_weights.size() == sleeve.vertices.size())
-		_add(sleeve, J.ARMS, suit.arm_weights)
+		_add(sleeve, J.ARMS, suit.arm_weights, J.SUPPORT if left else J.FIRING)
 	_add(suit.head(), J.HEAD)
 	for i in 2:
 		_add(suit.leg(-1.0 if i == 0 else 1.0), J.THIGH_L + i)
@@ -39,14 +39,14 @@ func bake(team: int, material: Material, quality: int, cuffs: Dictionary[bool, V
 	return importer.get_mesh()
 
 
-func _add(part: Kit, bone: int, arm_weights := PackedFloat32Array()) -> void:
+func _add(part: Kit, bone: int, arm_weights := PackedFloat32Array(), forearm := -1) -> void:
 	Occlusion.new().shade(part)
 	var start := joined.vertices.size()
 	var bind := Rig.origin(bone)
 	for i in part.vertices.size():
 		var p := part.vertices[i]
 		joined.vertices.append(p + bind)
-		_skin(bone, p, part.seams.has(i), arm_weights[i] if bone == J.ARMS else 0.0)
+		_skin(bone, p, part.seams.has(i), arm_weights[i] if bone == J.ARMS else 0.0, forearm)
 	joined.normals.append_array(part.normals)
 	joined.colors.append_array(part.colors)
 	for i in part.indices:
@@ -57,7 +57,7 @@ func _add(part: Kit, bone: int, arm_weights := PackedFloat32Array()) -> void:
 		joined.labels[start + i] = part.labels[i]
 
 
-func _skin(bone: int, p: Vector3, cloth: bool, sleeve: float) -> void:
+func _skin(bone: int, p: Vector3, cloth: bool, sleeve: float, forearm: int) -> void:
 	var second := bone
 	var blend := 0.0
 	match bone:
@@ -70,7 +70,7 @@ func _skin(bone: int, p: Vector3, cloth: bool, sleeve: float) -> void:
 			second = J.SPINE
 			blend = 1.0 - smoothstep(-0.205, -0.105, p.y)
 		J.ARMS:
-			second = J.SUPPORT if sleeve > 0.0 else J.SPINE
+			second = forearm if sleeve > 0.0 else J.SPINE
 			blend = absf(sleeve)
 		J.THIGH_L, J.THIGH_R:
 			var knee := p.y + Rig.SEGMENT

@@ -25,6 +25,10 @@ var _flinch := 0.0
 var _breath := 0.0
 var _carry := 0.0
 var _magazine_shift := Vector3.ZERO
+var _cycle := RifleBolt.new()
+var _bolt_pose := Transform3D.IDENTITY
+var _trigger_pose := Transform3D(Basis.IDENTITY, OperatorRig.RIGHT_ELBOW)
+var _trigger_dirty := false
 var _spine := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _walker: CharacterBody3D
@@ -147,7 +151,8 @@ func pose(
 	kind := Weapons.Kind.RIFLE,
 	step_cycle := -1.0,
 	focused := false,
-	stance := -1.0
+	stance := -1.0,
+	bolt_tick := -1
 ) -> void:
 	rotation = Vector3(0, yaw, 0)
 	var normal := Vector3.UP
@@ -181,7 +186,12 @@ func pose(
 	_aim = Vector3(clampf(pitch, -0.76, 0.57) + 0.060 * impulse - 0.34 * reload_pose,
 		0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.024)
 	_aim += Vector3(-0.302 + 0.058 * sweep, 0.089 + 0.046 * sweep, 0.122 * sweep) * _carry
-	_pose_upper(eye, reload_pose, kind, reload_t)
+	if bolt_tick >= 0 or (kind == Weapons.Kind.SNIPER and reload_t > 0) or _cycle.hand > 0 or _cycle.cant > 0:
+		_cycle.sample(bolt_tick, reload_t if kind == Weapons.Kind.SNIPER else 0.0)
+		_aim += Vector3(-0.126, -0.048, 0.19) * _cycle.cant
+		eye.x -= 0.061 * _cycle.cant
+		_pose_trigger()
+	_pose_upper(eye, maxf(reload_pose, _cycle.cant * 0.62), kind, reload_t)
 	_flash.visible = impulse > 0.77 and not blade
 	_floor = normal
 	_pending_skin = true
@@ -222,6 +232,9 @@ func _apply_upper() -> void:
 	set_bone_pose(J.HEAD, _head_pose)
 	set_bone_pose(J.ARMS, _arm_pose)
 	set_bone_pose(J.SUPPORT, _support_pose)
+	if _trigger_dirty:
+		set_bone_pose(J.FIRING, _trigger_pose)
+		_trigger_dirty = false
 
 
 func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0) -> void:
@@ -280,6 +293,23 @@ func _pose_support(kind: int, reload_t: float) -> void:
 		_magazine_shift = shift
 		carried.set_instance_shader_parameter(&"magazine_shift", shift)
 	_support_pose = _fold_arm(kind, grasp)
+
+
+# The bolt and right forearm use the same local contact on the carried
+# rifle. Move the glove clear of the trigger guard before approaching it.
+func _pose_trigger() -> void:
+	var motion := _cycle.motion(OperatorRig.BOLT_PIVOT)
+	if motion != _bolt_pose:
+		_bolt_pose = motion
+		carried.set_instance_shader_parameter(&"bolt_turn", Vector2(motion.basis.x.x, motion.basis.x.y))
+		carried.set_instance_shader_parameter(&"bolt_shift", motion.origin)
+	var grip := OperatorRig.GRIP
+	var pivot := OperatorRig.RIGHT_ELBOW
+	var contact := grip.lerp(motion * OperatorRig.BOLT_KNOB, _cycle.hand)
+	contact.x += sin(_cycle.hand * PI) * 0.039
+	var turn := Basis(Quaternion(pivot.direction_to(grip), pivot.direction_to(contact)))
+	_trigger_pose = Transform3D(turn, contact - turn * (grip - pivot))
+	_trigger_dirty = true
 
 
 func _fold_arm(kind: int, reach: float) -> Transform3D:

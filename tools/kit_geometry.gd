@@ -8,6 +8,7 @@ const GLASS := 0.30
 const INK := 0.16
 const LIGHT := 0.045
 var magazine_start := -1
+var bolt_start := -1
 var labels: Dictionary[int, Rect2] = {}
 var seams: Dictionary[int, Vector2] = {}
 
@@ -145,6 +146,9 @@ func surface_arrays() -> Array:
 	if magazine_start >= 0:
 		var mask := PackedVector2Array()
 		mask.resize(vertices.size())
+		if bolt_start >= 0:
+			for i in range(bolt_start, magazine_start):
+				mask[i] = Vector2.DOWN
 		for i in range(magazine_start, vertices.size()):
 			mask[i] = Vector2.RIGHT
 		arrays[Mesh.ARRAY_TEX_UV2] = mask

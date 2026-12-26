@@ -162,7 +162,7 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 		protection = 0
 	if model:
 		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
-			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance)
+			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance, weapon.bolt_tick())
 	return emitted
 
 

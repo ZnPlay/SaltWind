@@ -4,7 +4,7 @@ extends RefCounted
 # Shared bind pose for the mesh builder and the runtime skeleton. Global rest
 # offsets are in metres; the boot soles meet the ground in the rest pose.
 enum Joint {
-	PELVIS, SPINE, HEAD, ARMS, SUPPORT, THIGH_L, THIGH_R, KNEE_L, KNEE_R, SHIN_L, SHIN_R, FOOT_L, FOOT_R
+	PELVIS, SPINE, HEAD, ARMS, SUPPORT, THIGH_L, THIGH_R, KNEE_L, KNEE_R, SHIN_L, SHIN_R, FOOT_L, FOOT_R, FIRING
 }
 const HIP := 0.877
 const SEGMENT := 0.405
@@ -15,6 +15,8 @@ const GRIP := Vector3(0.058, -0.010, -0.309)
 const FOREND := Vector3(0.058, 0.045, -0.535)
 const ELBOW := Vector3(-0.166, -0.210, -0.282)
 const RIGHT_ELBOW := Vector3(0.247, -0.237, -0.127)
+const BOLT_PIVOT := Vector3(0.058, 0.051, -0.311)
+const BOLT_KNOB := BOLT_PIVOT + Vector3(0.066, -0.023, 0.0)
 const EYE := Vector3(0.033, 0.014, -0.112)
 const OPTIC := Vector3(0.058, 0.124, -0.376)
 const REAR_SIGHT := Vector3(0.058, 0.102, -0.303)
@@ -43,11 +45,11 @@ const REST := [
 	Vector3(-HALF_WIDTH, 0, 0), Vector3(HALF_WIDTH, 0, 0),
 	Vector3.DOWN * SEGMENT, Vector3.DOWN * SEGMENT,
 	Vector3.DOWN * SEGMENT, Vector3.DOWN * SEGMENT,
-	Vector3.DOWN * SEGMENT, Vector3.DOWN * SEGMENT
+	Vector3.DOWN * SEGMENT, Vector3.DOWN * SEGMENT, RIGHT_ELBOW
 ]
 const PARENT := [-1, Joint.PELVIS, Joint.SPINE, Joint.SPINE, Joint.ARMS,
 	Joint.PELVIS, Joint.PELVIS, Joint.THIGH_L, Joint.THIGH_R, Joint.THIGH_L, Joint.THIGH_R,
-	Joint.SHIN_L, Joint.SHIN_R]
+	Joint.SHIN_L, Joint.SHIN_R, Joint.ARMS]
 
 
 static func origin(joint: int) -> Vector3:

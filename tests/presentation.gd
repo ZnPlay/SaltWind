@@ -94,9 +94,9 @@ func run() -> bool:
 			valid = valid and absf(total - 1.0) < 0.001
 			if weights[i] > 0.01 and weights[i + 1] > 0.01:
 				blends[bones[i + 1]] = true
-		check(valid and model.get_bone_count() == 13 and model.body.mesh.get_surface_count() == 1,
+		check(valid and model.get_bone_count() == OperatorRig.Joint.size() and model.body.mesh.get_surface_count() == 1,
 			"One shared skin, normalized weights and valid bones side %d" % side)
-		check(blends.has_all([OperatorRig.Joint.SUPPORT, OperatorRig.Joint.KNEE_L, OperatorRig.Joint.KNEE_R,
+		check(blends.has_all([OperatorRig.Joint.SUPPORT, OperatorRig.Joint.FIRING, OperatorRig.Joint.KNEE_L, OperatorRig.Joint.KNEE_R,
 			OperatorRig.Joint.PELVIS, OperatorRig.Joint.SPINE]), "Blended cloth across joints side %d" % side)
 		model.set_full_shadows(false)
 		check(model.shade.visible and model.body.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -106,6 +106,7 @@ func run() -> bool:
 			and model.shield_marker.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"Full model shadow without marker shadows side %d" % side)
 		_equipment_pose(model, side)
+		_squad_bolt(actor)
 		_stride(model, side, Vector3.FORWARD, Tuning.WALK_SPEED, false)
 		_stride(model, side, Vector3.FORWARD, Tuning.SPEED, false)
 		_stride(model, side, Vector3.BACK, Tuning.SPEED, false)
@@ -200,7 +201,7 @@ func _carried_reload(model: RunnerModel, kind: int, label: String) -> void:
 			var gap := vertices[i].distance_to(foot)
 			nearest = minf(nearest, gap)
 			valid = valid and gap < 0.16
-	check(valid and nearest < 0.045 and marked < mask.size() / 2, "Only the magazine moves " + label)
+	check(valid and nearest < 0.045 and marked < mask.size() / 2, "Magazine mask excludes the receiver " + label)
 
 	var total: int = Weapons.RELOAD[kind]
 	var grip := Vector3.INF
@@ -235,6 +236,63 @@ func _carried_reload(model: RunnerModel, kind: int, label: String) -> void:
 	model.pose(0, false, 0, 0, false, 0, 0, false, Vector3.ZERO, kind)
 
 
+func _squad_bolt(actor: SaltActor) -> void:
+	var model := actor.model
+	var start := actor.position
+	var gear := actor.weapon
+	var grip := OperatorRig.GRIP - OperatorRig.RIGHT_ELBOW
+	gear.primary = Weapons.Kind.SNIPER
+	for tier in 3:
+		var label := "%d/%d" % [actor.team, tier]
+		model.apply_quality(tier)
+		actor.spawn(start, 0)
+		var command := ActorCommand.new()
+		var valid := true
+		var locked := true
+		for tick in Weapons.BOLT_END + 1:
+			command.fire = tick == 0
+			command.trigger = command.fire
+			actor.simulate(command, 1.0 / Tuning.HZ)
+			var hand := model.get_bone_pose(OperatorRig.Joint.FIRING) * grip
+			var support := model.get_bone_pose(OperatorRig.Joint.SUPPORT)
+			valid = valid and support.origin.distance_to(OperatorRig.ELBOW) < 0.0001
+			if tick >= Weapons.BOLT_LIFT and tick <= 47:
+				var handle := model._bolt_pose * OperatorRig.BOLT_KNOB
+				valid = valid and hand.distance_to(handle) < 0.0001
+			if tick == 26:
+				var shift: Vector3 = model.carried.get_instance_shader_parameter(&"bolt_shift")
+				var turn: Vector2 = model.carried.get_instance_shader_parameter(&"bolt_turn")
+				locked = is_equal_approx(shift.z, 0.054) and turn.y > 0.5
+			if tick == Weapons.BOLT_END:
+				locked = locked and model._bolt_pose == Transform3D.IDENTITY and hand.distance_to(OperatorRig.GRIP) < 0.0001
+		check(valid and gear.ammo == 4, "Firing hand follows the handle while the support stays fixed " + label)
+		check(locked, "Carried SR-5 extracts, locks and returns to the grip " + label)
+		var arrays := model.carried.mesh.surface_get_arrays(0)
+		var mask: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var marked := 0
+		for i in mask.size():
+			if mask[i].y > 0.5:
+				marked += 1
+				valid = valid and mask[i].x == 0 and points[i].distance_to(OperatorRig.BOLT_KNOB) < 0.09
+		check(valid and marked > 0 and model.carried.mesh.get_surface_count() == 1,
+			"Handle and magazine move independently on one surface " + label)
+		# Interrupt an extraction before the skin is uploaded. Only the final
+		# pose of a catch-up batch should reach the next weapon.
+		model.batch_skin = true
+		model.pose(0, false, 0, 52, false, 0, 0, false, Vector3.ZERO, gear.kind, 0, true, 0, 26)
+		command.slot = Weapons.Slot.BLADE
+		actor.simulate(command, 1.0 / Tuning.HZ)
+		model.present(Transform3D(Basis.IDENTITY, actor.position + Vector3.BACK * 3.0))
+		var released := model.get_bone_pose(OperatorRig.Joint.FIRING) * grip
+		check(gear.kind == Weapons.Kind.KNIFE and model._bolt_pose == Transform3D.IDENTITY
+			and released.distance_to(OperatorRig.GRIP) < 0.0001, "Stowing the SR-5 clears the handle and right wrist " + label)
+		model.batch_skin = false
+	gear.primary = Weapons.Kind.RIFLE
+	model.apply_quality(0)
+	actor.spawn(start, 0)
+
+
 func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
 	var behind := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.FORWARD * 5)
 	var facing := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.BACK * 5)
@@ -258,7 +316,7 @@ func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
 				for bone in batched.get_bone_count():
 					identical = identical and batched.get_bone_pose(bone) == reference.get_bone_pose(bone)
 		check(timely, "Keep the muzzle current on every tick, including behind the camera %d" % quality)
-		check(identical, "All 13 poses match on the first visible frame after catch-up %d" % quality)
+		check(identical, "All joint poses match on the first visible frame after catch-up %d" % quality)
 	batched.batch_skin = false
 	for model: RunnerModel in [reference, batched]:
 		model.apply_quality(0)

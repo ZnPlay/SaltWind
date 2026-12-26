@@ -664,6 +664,11 @@ func carried(kind: int) -> Kit:
 			_axial(m, optic.y, optic.z + s * 0.137, 0.060, 0.032, GRAPHITE, 16, x)
 			_axial(m, optic.y, optic.z + s * 0.167, 0.002, 0.026, SEAL, 16, x)
 		m.column(optic + Vector3.UP * 0.025, 0.027, 0.016, 0.016, GRIP, 12)
+		# The handle occupies a separate UV2 channel of the same surface.
+		m.bolt_start = m.vertices.size()
+		var knob := OperatorRig.BOLT_KNOB
+		m.link(OperatorRig.BOLT_PIVOT, knob, 0.008, 0.005, PEWTER, 8)
+		m.link(knob + Vector3.LEFT * 0.011, knob + Vector3.RIGHT * 0.011, 0.013, 0.015, OXIDE, 10)
 	else:
 		for s: float in [-1, 1]:
 			m.box(optic + Vector3.RIGHT * s * 0.030, Vector3(0.008, 0.055, 0.033), OXIDE,
