@@ -23,12 +23,12 @@ func run() -> bool:
 	main.menu.start_button.pressed.emit()
 	await frames(8)
 	var arena: MatchController = main.arena
-	var medium := 0
+	var allies := 0
 	var expert := 0
 	for bot in arena.bots:
-		medium += int(bot.actor.team == arena.team and bot.brain.level == 1)
-		expert += int(bot.actor.team != arena.team and bot.brain.level == 3)
-	check(arena.demolition != null and medium == 4 and expert == 5, "Exact 4 medium allies / 5 expert enemies")
+		allies += int(bot.actor.team == arena.team and bot.brain.level == Tuning.EXPERT)
+		expert += int(bot.actor.team != arena.team and bot.brain.level == Tuning.EXPERT)
+	check(arena.demolition != null and allies == 4 and expert == 5, "Expert difficulty applies to four allies and five opponents")
 	check(arena.player.weapon.kind == Weapons.Kind.SNIPER and arena.bots[0].actor.weapon.kind == Weapons.Kind.RIFLE, "Player loadout and bot default")
 	main.show_menu(true)
 	check(main.menu.difficulty == 3 and main.menu.mode == Tuning.DEMOLITION and main.menu.side == 1, "Repeat all settings")
@@ -67,6 +67,7 @@ func _settings_file() -> void:
 	a.data.volume = 0.42
 	a.data.mode = 1
 	a.data.difficulty = 3
+	a.data.allies = false
 	a.data.ads_hold = true
 	a.data.ads_scale = 0.42
 	a.data.quality = Preferences.Quality.HIGH
@@ -74,6 +75,16 @@ func _settings_file() -> void:
 	var b := Preferences.new()
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
+	check(not b.data.allies and b.data.version == 4, "Solo preference persists in the shared release format")
+	var previous := a.data.duplicate(true)
+	previous.erase("allies")
+	previous.version = 4
+	var v4 := FileAccess.open(path, FileAccess.WRITE)
+	v4.store_string(JSON.stringify(previous))
+	v4.close()
+	b.load_file(path)
+	check(b.data.allies and b.data.difficulty == 3 and b.data.version == Preferences.FORMAT,
+		"Existing players keep an allied squad and their selected difficulty")
 	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42), "ADS hold and gain persisted")
 	check(b.data.auto_scale and b.data.quality == Preferences.Quality.HIGH, "High quality and automatic budget persist")
 	check(Preferences.fit_scale(Vector2i(960,540),0) == 1.0
@@ -86,6 +97,7 @@ func _settings_file() -> void:
 	check(absf(tall.x*tall.y*ratio*ratio-960*540) < 1, "16:10 preserves area budget")
 	a.data.quality = Preferences.Quality.MEDIUM
 	var prior := a.data.duplicate(true)
+	prior.erase("allies")
 	prior.erase("auto_scale")
 	prior.version = 2
 	prior.erase("primary")
@@ -105,7 +117,7 @@ func _settings_file() -> void:
 	old.erase("primary")
 	old.version = 1
 	old.keys.focus = KEY_J
-	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "auto_scale"]:
+	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "auto_scale", "allies"]:
 		old.erase(field)
 	var legacy := FileAccess.open(path, FileAccess.WRITE)
 	legacy.store_string(JSON.stringify(old))
@@ -125,7 +137,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
 	DirAccess.remove_absolute(b.last_backup)
-	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "primary": 2, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1}
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "primary": 2, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1, "allies": "false"}
 	for field: String in invalid:
 		a.data = Preferences.DEFAULTS.duplicate(true)
 		a.data[field] = invalid[field]

@@ -16,13 +16,13 @@ func configure(start: int, count: int, continue_batch: bool) -> void:
 	resume = continue_batch
 
 
-# First 48: the player's slot uses medium AI. Final 240: hold every seed and
+# First 48: both squads use the selected level. Final 240: hold each seed and
 # actor index fixed while swapping the two adjacent skill profiles.
 func _spec(index: int) -> Dictionary:
 	if index < 48:
 		var side := (index / 12) % 2
-		var levels := [Tuning.MEDIUM, Tuning.MEDIUM]
-		levels[1 - side] = (index / 3) % 4
+		var level := (index / 3) % 4
+		var levels := [level, level]
 		return {"index": index, "group": "play", "mode": index / 24, "side": side,
 			"levels": levels, "seed": seed_value + index % 3}
 	var slot := index - 48

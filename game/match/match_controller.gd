@@ -29,6 +29,7 @@ var _controllers: Array[BotController] = []
 var _radios := [SquadRadio.new(), SquadRadio.new()]
 # Test-only player adapter uses exactly the movement and perception path of a teammate.
 var automated_player := false
+var allies_enabled := true
 var levels := PackedInt32Array([Tuning.MEDIUM, Tuning.MEDIUM])
 var spawns: SpawnSelector
 var feed: Array[Dictionary] = []
@@ -73,7 +74,8 @@ func setup(settings: Preferences, side: int, serial: int) -> void:
 	match_id = serial
 	prefs = settings
 	team = side
-	levels[1 - side] = prefs.data.difficulty
+	allies_enabled = benchmarking or prefs.data.allies
+	levels.fill(int(prefs.data.difficulty))
 	controls = PlayerController.new(prefs)
 	if not benchmarking:
 		selected_primary = prefs.data.primary as Weapons.Kind
@@ -123,7 +125,7 @@ func _begin() -> void:
 		layout.center("B"), layout.goals[2], layout.goals[5]]
 	for side in [team, 1 - team]:
 		for i in 5:
-			if side == team and i == 0:
+			if side == team and (i == 0 or not allies_enabled):
 				continue
 			var at := layout.starts[side][i]
 			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing, i == 4)
@@ -151,7 +153,7 @@ func _begin() -> void:
 		if not simulation_only:
 			for index in 2:
 				var beacon := ZoneBeacon.new()
-				beacon.build(market.get_node("Zones").get_child(index), index)
+				beacon.build(market.get_node("Zones").get_child(index), index, layout)
 				_beacons.append(beacon)
 	else:
 		tdm = DeathmatchRules.new(match_id, teams)
@@ -184,6 +186,8 @@ func apply_quality(quality: int) -> void:
 		market.apply_quality(quality)
 	if equipment:
 		equipment.apply_quality(quality)
+	if feedback:
+		feedback.apply_quality(quality)
 	for actor in actors:
 		if actor.model:
 			actor.model.apply_quality(quality)
@@ -216,6 +220,7 @@ func _setup_view() -> void:
 	equipment.build(team, prefs.data.quality)
 	feedback = MatchFeedback.new()
 	add_child(feedback)
+	feedback.apply_quality(prefs.data.quality)
 
 
 func clear_input() -> void:
@@ -226,7 +231,7 @@ func clear_input() -> void:
 		player.weapon.cancel_aim()
 	if camera and player:
 		camera.fov = Tuning.FOV
-		equipment.update_view(player, 0.0, 0.0)
+		equipment.update_view(player, 0.0, 0.0, 0.0, false, choosing_primary())
 	Preferences.release_inputs()
 
 
@@ -275,7 +280,7 @@ func _process(delta: float) -> void:
 		_spectator_camera()
 		_present_runners()
 		return
-	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.eye_height
+	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.rendered_eye_height()
 	if phase == Phase.PLAYING and player.hp > 0 and not automated_player:
 		_shot_frame.capture(actors, camera.global_position, tick)
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
@@ -286,7 +291,7 @@ func _process(delta: float) -> void:
 	_present_runners()
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
-	equipment.update_view(player, controls.aim, delta, progress, drops.progress > 0)
+	equipment.update_view(player, controls.aim, delta, progress, drops.progress > 0, choosing_primary())
 	if _office_scale and phase == Phase.PLAYING:
 		var can_resize := controls.aim == 0.0 and not controls.command.focus and not controls.command.fire \
 			and not controls.command.interact and not player.weapon.busy() and player.weapon.cooldown == 0 and progress == 0.0
@@ -297,9 +302,14 @@ func _process(delta: float) -> void:
 
 func _present_runners() -> void:
 	var view := camera.global_transform
+	var half_view := Vector2.INF
+	if prefs.data.quality == Preferences.Quality.LOW:
+		# One projection for the entire squad. Includes zoom and aspect ratio.
+		var projection := camera.get_camera_projection()
+		half_view = Vector2(1.0 / absf(projection.x.x), 1.0 / absf(projection.y.y))
 	for actor in actors:
 		if actor.model:
-			actor.model.present(view)
+			actor.model.present(view, half_view)
 
 
 func _physics_process(delta: float) -> void:
@@ -375,7 +385,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
-	var fired := actor.simulate(cmd, delta)
+	var fired := actor.simulate(cmd, delta, actor != player or automated_player)
 	if actor == player:
 		controls.weapon = actor.weapon.kind
 		controls.selected_slot = actor.weapon.slot
@@ -383,7 +393,7 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 			controls.command.focus = false
 	if demolition and cmd.interact and not cmd.loot and not actor.weapon.busy() and not (fired or cmd.fire or cmd.reload_weapon or cmd.jump) \
 			and cmd.move.is_zero_approx() and actor.is_on_floor():
-		var zone := market.layout.zone_index(actor.position)
+		var zone := demolition.interaction_zone(market.layout, actor.position)
 		_site_intents[actor.actor_id] = zone
 		if actor == player and demolition.eligible(team, zone):
 			controls.command.focus = false
@@ -544,14 +554,21 @@ func clock_text() -> String:
 func _resolve_objective() -> void:
 	var previous := demolition.site
 	var ended_round := demolition.finish_tick(match_id, demolition.round_id, tick, _site_intents)
+	if previous == DemolitionRules.NONE and demolition.site >= 0:
+		# Only the winner of the completed hold places a device. Synthetic
+		# benchmark activations have no carrier and use the site center.
+		var carrier := demolition.activated_by
+		demolition.device_position = actors[carrier].position if carrier >= 0 else market.layout.zone_center(demolition.site)
 	if feedback:
 		feedback.objective(demolition, previous, tick, team)
 	for beacon in _beacons:
-		beacon.refresh(demolition.site, tick)
+		beacon.refresh(demolition.site, tick, demolition.device_position)
 	if player.hp == 0 and ((watching < 0 and demolition.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
 		switch_view(1)
 	if ended_round and benchmarking:
 		demolition.next_round()
+		for beacon in _beacons:
+			beacon.refresh(-1, tick)
 		director.start(tick)
 		return
 	if ended_round:
@@ -559,7 +576,7 @@ func _resolve_objective() -> void:
 		round_left = Tuning.ROUND_BREAK
 		clear_input()
 		return
-	director.update(demolition.site, tick)
+	director.update(demolition.site, tick, demolition.device_position)
 
 
 func _next_round() -> void:
@@ -569,7 +586,7 @@ func _next_round() -> void:
 	drops.clear()
 	player.weapon.primary = selected_primary
 	if feedback:
-		feedback.impacts.clear()
+		feedback.clear_impacts()
 	for actor in actors:
 		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
 	for bot in _controllers:
@@ -579,6 +596,8 @@ func _next_round() -> void:
 	director.start(tick)
 	for beacon in _beacons:
 		beacon.refresh(-1, tick)
+	ready_left = Tuning.READY_TICKS
+	phase = Phase.READY
 	controls.reset(player.yaw)
 	clear_input()
 	feed.clear()
@@ -590,8 +609,6 @@ func _next_round() -> void:
 	last_out = ""
 	headshot_out = false
 	headshot_credit = false
-	ready_left = Tuning.READY_TICKS
-	phase = Phase.READY
 
 
 func _finish() -> void:
@@ -632,9 +649,13 @@ func _spectator_camera() -> void:
 	camera.fov = Tuning.FOV
 	if watching >= 0:
 		var ally := actors[watching]
-		camera.global_position = ally.get_global_transform_interpolated().origin + Vector3.UP * ally.eye_height
+		camera.global_position = ally.get_global_transform_interpolated().origin + Vector3.UP * ally.rendered_eye_height()
 		camera.rotation = Vector3(ally.pitch, ally.yaw, 0)
 	elif demolition.site >= 0:
-		var point := market.layout.zone_center(demolition.site)
-		camera.global_position = point + Vector3(5.5, 4.25, 5.0)
+		var point := demolition.device_position
+		var inward := market.layout.zone_center(demolition.site) - point
+		inward.y = 0.0
+		if inward.length_squared() < 0.01:
+			inward = Vector3.BACK
+		camera.global_position = point + inward.normalized() * 2.2 + Vector3.UP * 5.3
 		camera.look_at(point + Vector3.UP * 0.5)

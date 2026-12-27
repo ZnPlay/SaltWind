@@ -5,6 +5,7 @@ extends MatchRules
 enum Reason { NONE, ELIMINATION, TIME, EXPIRED, DISARMED }
 const NONE := -1
 var site := NONE
+var device_position := Vector3.INF
 var deadline := Tuning.ROUND_TICKS
 var last_tick := 0
 var alive := PackedByteArray()
@@ -30,6 +31,7 @@ func _clear_round() -> void:
 	reason = Reason.NONE
 	winner = -1
 	site = NONE
+	device_position = Vector3.INF
 	activated_by = -1
 	disarmed_by = -1
 	deadline = last_tick + Tuning.ROUND_TICKS
@@ -61,6 +63,12 @@ func _on_exit(_now: int, victim: int, _source: int) -> void:
 	remaining[sides[victim]] -= 1
 	progress[victim] = 0
 	working_site[victim] = NONE
+
+
+func interaction_zone(layout: MarketLayout, feet: Vector3) -> int:
+	if site == NONE:
+		return layout.zone_index(feet)
+	return site if layout.can_reach_device(feet, device_position) else NONE
 
 
 func eligible(side: int, zone: int) -> bool:

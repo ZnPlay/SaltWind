@@ -2,7 +2,7 @@
 assets/fonts/NotoSansTC-SemiBold.ttf,Adobe,https://github.com/google/fonts/tree/main/ofl/notosanstc,SIL OFL 1.1,assets/licenses/NotoSansTC.txt,使用 fontTools 將可變字型固定在 wght 600
 assets/fonts/Saltwind-Title.ttf,Google,https://github.com/google/fonts/tree/main/ofl/notoseriftc,SIL OFL 1.1,assets/licenses/NotoSerifTC.txt,僅保留鹽風兩字與 wght 900
 assets/fonts/BarlowCondensed-Bold.ttf,The Barlow Project Authors,https://github.com/google/fonts/tree/main/ofl/barlowcondensed,SIL OFL 1.1,assets/licenses/BarlowCondensed.txt,無
-assets/ui/icon.svg,Saltwind,專案自製,原創,專案自有,三面立方鹽晶與單一弧形風線，AI 協作設計的 SVG
+assets/ui/icon.svg,ZnPlay 提供,docs/02B-Seabreeze.svg,由專案持有人提供使用,未另附授權檔,保留 SVG 原始內容
 Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godot/tree/4.8-stable,MIT 及各第三方授權,assets/licenses/Godot.txt 和 Godot-Third-Party.txt,官方標準範本
 assets/ui/whitewell.jpg,Saltwind,tools/build_cover.gd,專案自製,白井市集和 CT 角色，引用下列 CC0 貼圖,以遊戲場景離線算圖製作選單背景
 data/maps/whitewell.json,使用者及 Saltwind,Saltwind-Plan.md 第 06 節,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台

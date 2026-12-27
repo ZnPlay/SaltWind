@@ -9,8 +9,8 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.1.1"
-TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", VERSION)
+VERSION = "1.2.0-dev"
+TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", VERSION)
 
 
 # The numeric targets describe an intended configuration. A software renderer
@@ -160,6 +160,13 @@ def compare_target(name, runs):
         require(report["occlusion"] and math.isclose(report["lod_threshold"], {"low": 2, "medium": 1, "high": 0.65}[quality], abs_tol=1e-5)
                 and report["msaa_3d"] == int(quality == "high") and report["screen_aa"] == int(fxaa),
                 "Unexpected rendering settings")
+        # Godot DirectionalLight3D modes 0 and 1 select one map and two splits.
+        # A disabled sun has no effective range, regardless of the stored slider.
+        high_gl = quality == "high" and report["renderer"] == "gl_compatibility"
+        expected_mode = -1 if quality == "low" else int(quality == "high" and not high_gl)
+        expected_range = {"low": 0, "medium": 28, "high": 38 if high_gl else 52}[quality]
+        require(report.get("shadow_mode") == expected_mode and report.get("shadow_distance_m") == expected_range
+                and report.get("shadow_blend") is False, "Unexpected directional shadow settings")
         fingerprint = hashlib.sha256(path.with_suffix(".csv").read_bytes().replace(b"\r", b"")).digest()
         require(report["utc"] not in seen and fingerprint not in traces, f"Repeated run at {path}")
         seen.add(report["utc"])

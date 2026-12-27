@@ -13,9 +13,15 @@ float sunlight(vec3 p) {
 	return 1.0 - smoothstep(0.08, 0.21, depth - p.y);
 }
 
+vec2 light_factors(vec3 n) {
+	return vec2(n.y * 0.12 + 0.90, max(dot(n, DAY), 0.0));
+}
+
+vec3 afternoon_light(vec2 factors, float clear) {
+	vec3 fill = vec3(0.596, 0.646, 0.712) * factors.x;
+	return fill + vec3(0.802, 0.709, 0.562) * (factors.y * clear);
+}
+
 vec3 afternoon(vec3 n, float clear) {
-	float sky = n.y * 0.12 + 0.90;
-	float direct = max(dot(n, DAY), 0.0) * clear;
-	vec3 fill = vec3(0.596, 0.646, 0.712) * sky;
-	return fill + vec3(0.802, 0.709, 0.562) * direct;
+	return afternoon_light(light_factors(n), clear);
 }

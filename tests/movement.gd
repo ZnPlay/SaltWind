@@ -28,10 +28,36 @@ func run() -> bool:
 		Engine.max_fps, Engine.get_process_frames() - frame, elapsed, distance])
 	check(absf(distance - Tuning.SPEED * 5.0) <= 0.01, "Five-second flat displacement")
 	check(is_equal_approx(actor.position.z, start.z), "Straight movement")
+	await _bot_motion(actor)
 	await _weapon_paces(actor)
 	yard.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _bot_motion(actor: SaltActor) -> void:
+	actor.spawn(Vector3(-12, 0.002, 11), 0.0)
+	var dt := 1.0 / Tuning.HZ
+	var cmd := ActorCommand.new()
+	cmd.move = Vector3.RIGHT
+	var last := 0.0
+	var smooth := true
+	for i in 12:
+		await tree.physics_frame
+		actor.simulate(cmd, dt, true)
+		var speed := actor.velocity.x
+		smooth = smooth and speed >= last and speed - last <= Tuning.BOT_ACCELERATION * dt + 0.001
+		last = speed
+	check(smooth and is_equal_approx(last, Tuning.SPEED), "Bot accelerates to the same top speed")
+	cmd.move = Vector3.LEFT
+	await tree.physics_frame
+	actor.simulate(cmd, dt, true)
+	check(actor.velocity.x > 0 and actor.velocity.x < last, "Bot brakes before reversing")
+	cmd.clear()
+	cmd.interact = true
+	await tree.physics_frame
+	actor.simulate(cmd, dt, true)
+	check(is_zero_approx(actor.velocity.x), "Objective hold cancels travel without drifting")
 
 
 func _weapon_paces(actor: SaltActor) -> void:

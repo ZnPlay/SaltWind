@@ -16,6 +16,7 @@ func run() -> bool:
 	tree.root.add_child(main)
 	await _player_round(main)
 	await _bot_objectives(main)
+	await _solo_retake(main)
 	main.queue_free()
 	await tree.process_frame
 	return true
@@ -173,10 +174,10 @@ func _player_round(main: Node) -> void:
 	check(r.progress[0] == 0 and game.tick == stamp + 1, "R08 no buffered hold after resume")
 	Input.action_press("sw_use")
 	await frames(4)
-	game.player.position = point + Vector3.BACK * 4.01
+	game.player.position = point + Vector3.BACK * (Tuning.PLANT_RADIUS + 0.01)
 	await frames(1)
 	check(r.progress[0] == 0, "R06 leave zone discards hold")
-	game.player.position = point + Vector3.BACK * 4.0
+	game.player.position = point + Vector3.BACK * Tuning.PLANT_RADIUS
 	await frames(1)
 	check(r.progress[0] == 1, "R06 return at exact zone boundary")
 	Input.action_press("sw_fire")
@@ -186,6 +187,17 @@ func _player_round(main: Node) -> void:
 	await frames(180)
 	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 2100 and game.director.assigned.actor.team == 0,
 		"Player activation switches Bot task on same step")
+	var marker := r.device_position
+	check(marker.is_equal_approx(game.player.position) and game.director.assigned.objective == marker,
+		"Device and retaking operator follow the actual installation rather than the center")
+	var layout := game.market.layout
+	check(r.interaction_zone(layout, point) == DemolitionRules.NONE
+		and r.interaction_zone(layout, marker + Vector3.UP * 1.68) == DemolitionRules.NONE
+		and r.interaction_zone(layout, marker + Vector3.LEFT * (Tuning.DISARM_RADIUS + 0.01)) == DemolitionRules.NONE,
+		"Wrong end of the same circle, wrong elevation and excessive distance cannot disarm")
+	var outer := marker + Vector3.BACK * (Tuning.DISARM_RADIUS - 0.01)
+	check(layout.zone_index(outer) == -1 and r.interaction_zone(layout, outer) == 0,
+		"Device at outer rim can be disarmed from immediately outside the circle")
 	check(main.hud._objective_caption().contains("保護目標") and main.hud._zone_color(0) == SwUI.GOLD,
 		"Active T objective has a live instruction and marker")
 	stamp = game.tick
@@ -221,6 +233,7 @@ func _player_round(main: Node) -> void:
 	check(game.round_left == 1 and game.player.hp == 0, "No early respawn")
 	await frames(1)
 	check(game.phase == MatchController.Phase.READY and game.ready_left == 180 and game.watching == -1 and r.site == -1
+		and not r.device_position.is_finite()
 		and game.player.hp == 100 and game.player.weapon.ammo == 30 and game.actors.size() == 10 and game.player.life == 2
 		and game.player.position == game.market.layout.starts[Tuning.T][0] and r.deaths[0] == 1 and r.score[1] == 1,
 		"Eliminated player returns next round, persistent score and stats")
@@ -268,5 +281,54 @@ func _bot_objectives(main: Node) -> void:
 	check(main.hud._objective_caption() == r.reason_text() and main.hud._zone_color(r.site) != SwUI.GOLD,
 		"Disarmed site replaces the CT instruction with the result")
 	print("TASKS ", JSON.stringify(r.history))
+	main.show_menu()
+	await frames(3)
+
+
+func _solo_retake(main: Node) -> void:
+	main.prefs.data.mode = Tuning.DEMOLITION
+	main.prefs.data.team = Tuning.CT
+	main.prefs.data.allies = false
+	main.start_match(Tuning.CT, false, seed_value)
+	await frames(8)
+	var game: MatchController = main.arena
+	var carrier := game.director.assigned
+	var ruleset := game.demolition
+	var layout := game.market.layout
+	var site := game.director.chosen
+	var center := layout.zone_center(site)
+	var lane := Vector3.BACK if site == 0 else Vector3.FORWARD
+	var spot := center + lane * (Tuning.PLANT_RADIUS - 0.4)
+	# Leave only the planter moving. Use real bot interaction, physics and
+	# player input so the test also covers the match controller's intent gate.
+	game._controllers.clear()
+	game._controllers.append(carrier)
+	var home := carrier.actor.position
+	carrier.actor.position = spot
+	carrier.actor.weapon.delays[carrier.actor.weapon.kind] = Tuning.GAME_TICKS
+	carrier.assign_post(spot, spot, Tuning.PLANT_RADIUS, true)
+	game.player.position = center
+	game.ready_left = 1
+	await frames(Tuning.ACTIVATE + 12)
+	game._controllers.clear()
+	check(ruleset.site == site and ruleset.device_position.distance_to(spot) < 0.05
+		and game.director.assigned == null and ruleset.remaining[Tuning.CT] == 1,
+		"Solo CT has no invisible helper at the device")
+	carrier.actor.position = home
+	Input.action_press("sw_use")
+	await frames(8)
+	check(ruleset.progress[0] == 0, "Holding use at the center cannot disarm a distant device")
+	var outside := spot + lane * 1.0
+	game.player.position = outside
+	await frames(10)
+	check(layout.zone_index(outside) == -1 and ruleset.progress[0] > 0, "Near the device from outside the rim")
+	game.player.position = center
+	await frames(2)
+	check(ruleset.progress[0] == 0, "Moving away loses the hold even inside the site")
+	game.player.position = outside
+	await frames(Tuning.DISARM + 5)
+	Input.action_release("sw_use")
+	check(ruleset.disarmed_by == 0 and ruleset.reason == DemolitionRules.Reason.DISARMED,
+		"Solo CT can complete a five-second disarm")
 	main.show_menu()
 	await frames(3)

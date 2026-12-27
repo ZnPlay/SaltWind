@@ -21,7 +21,7 @@ const ACTIONS := {
 	"primary": "主武器", "sidearm": "手槍", "blade": "小刀",
 }
 const DEFAULTS := {
-	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1, "primary": 0,
+	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1, "primary": 0, "allies": true,
 	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
 	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": Quality.LOW,
 	"keys": DEFAULT_KEYS,
@@ -59,6 +59,10 @@ func load_file(path: String = PATH) -> void:
 			and parsed.data.version == 3 and parsed.data.get("keys") is Dictionary:
 		parsed.data.version = FORMAT
 		_add_keys(parsed.data.keys, ["sprint", "loot"])
+	# Keep the additive option readable by both released builds, which
+	# share settings.json and accept extra keys in the same format.
+	if result == OK and parsed.data is Dictionary and not parsed.data.has("allies"):
+		parsed.data.allies = DEFAULTS.allies
 	# Older saves contain an explicit fixed percentage. Keep it until the
 	# player chooses automatic sizing or restores defaults.
 	if result == OK and parsed.data is Dictionary and not parsed.data.has("auto_scale"):
@@ -130,7 +134,7 @@ func _valid(value: Variant) -> bool:
 		return false
 	if not value.ads_hold is bool or value.ads_scale < 0.2 or value.ads_scale > 1.0:
 		return false
-	if not value.auto_scale is bool:
+	if not value.auto_scale is bool or not value.allies is bool:
 		return false
 	if value.scale < 0.5 or value.scale > 1.0 or value.volume < 0.0 or value.volume > 1.0:
 		return false

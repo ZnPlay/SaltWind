@@ -49,6 +49,8 @@ const TRAIL_TIME := 0.112
 
 var layout: MarketLayout
 var impacts := SurfaceImpacts.new()
+var spray: BloodSpray
+var _quality: int = Preferences.Quality.LOW
 var _wind := AudioStreamPlayer.new()
 var _device := AudioStreamPlayer.new()
 var _returns: Array[AudioStreamPlayer] = []
@@ -108,6 +110,25 @@ func _ready() -> void:
 		add_child(streak)
 		_trails.append(streak)
 		_remaining.append(0.0)
+
+
+func apply_quality(quality: int) -> void:
+	if quality == _quality:
+		return
+	_quality = quality
+	if spray:
+		spray.free()
+		spray = null
+	if quality != Preferences.Quality.LOW:
+		spray = BloodSpray.new(quality)
+		add_child(spray)
+		spray.clear()
+
+
+func clear_impacts() -> void:
+	impacts.clear()
+	if spray:
+		spray.clear()
 
 
 func cue(sample: AudioStream, level := -5.0, pitch := 1.0) -> void:
@@ -206,6 +227,10 @@ func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 			return
 		if source == listener or distance <= 44.0:
 			impacts.strike(shot.point, shot.normal, not blade)
+	elif spray and shot.target.team != listener.team and (source == listener or distance <= 32.0):
+		# Only confirmed damage reaches this branch. Walls, friendly actors
+		# and protected spawns never reveal a hit.
+		spray.splash(shot.point, shot.normal, tick)
 	if blade:
 		_at(STRIKE, shot.point, listener, 9.0, -6.0, pitch)
 		return
@@ -326,5 +351,6 @@ func _stop_playback() -> void:
 
 
 func finish(winner: int, side: int) -> void:
+	clear_impacts()
 	_stop_playback()
 	cue(DRAW if winner < 0 else (VICTORY if winner == side else DEFEAT))

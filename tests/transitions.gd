@@ -16,15 +16,22 @@ func _cycles(main: Node) -> void:
 	var valid := true
 	var twenty_signals := 0
 	for i in 20:
-		var side := i % 2
+		var side := (i >> 1) % 2
+		var allies := i % 8 < 4
 		main.menu.show_setup()
 		main.menu._choose(side)
 		main.menu._mode(i % 2)
 		main.menu._difficulty(i % 4)
+		if main.menu.allies != allies:
+			main.menu._toggle_allies()
 		main.menu.start_button.pressed.emit()
 		await frames(6)
 		var session: MatchController = main.arena
-		valid = valid and session.actors.size() == 10 and session.bots.size() == 9 and session.team == side
+		var count := 10 if allies else 6
+		valid = valid and session.actors.size() == count and session.bots.size() == count - 1 and session.team == side
+		valid = valid and session.rules.sides.count(side) == count - 5 and session.rules.sides.count(1 - side) == 5
+		for bot in session.bots:
+			valid = valid and bot.brain.level == i % 4 and (allies or bot.actor.team != side)
 		valid = valid and session.ended.get_connections().size() == 1 and session.spawns._candidates.size() == 40
 		var weak_session: WeakRef = weakref(session)
 		session.ready_left = 1
@@ -45,6 +52,7 @@ func _cycles(main: Node) -> void:
 		if i % 2:
 			main.results.setup.emit()
 			valid = valid and main.menu.setting_up and main.menu.side == side and main.menu.mode == i % 2 and main.menu.difficulty == i % 4
+			valid = valid and main.menu.allies == allies
 			main.menu.show_home()
 		else:
 			main.results.home.emit()

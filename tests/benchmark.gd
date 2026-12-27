@@ -26,8 +26,11 @@ func run() -> bool:
 		check(not prefs.data.auto_scale, "Benchmark defaults to a fixed percentage")
 		prefs.apply(tree.root, false)
 		var game := MatchController.new()
-		game.setup(prefs, Tuning.CT, 1)
+		# A saved solo preference must not reduce benchmark load.
+		prefs.data.allies = false
 		game.benchmarking = true
+		game.setup(prefs, Tuning.CT, 1)
+		check(game.allies_enabled and not prefs.data.allies, "Benchmark keeps both squads without changing the save")
 		game.seed_value = seed_value
 		game.pilot = bench._drive
 		tree.root.add_child(game)

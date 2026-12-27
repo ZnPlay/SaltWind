@@ -9,25 +9,33 @@ uniform sampler2D lime_normal : repeat_enable, filter_linear_mipmap;
 uniform sampler2D sett_normal : repeat_enable, filter_linear_mipmap;
 #endif
 varying vec3 world;
-varying vec3 normal;
+// Flat masonry faces share a normal across all vertices. On Low the
+// sky and sun factors can be interpolated instead of rebuilt per pixel.
+varying vec3 surface;
 varying vec3 tint;
 
 void vertex() {
 	world = VERTEX;
-	normal = NORMAL;
+	surface = vec3(NORMAL.y, light_factors(NORMAL));
 	tint = COLOR.rgb;
 }
 
 void fragment() {
 	vec3 paint;
 	float lit;
-	if (normal.y > 0.99) {
+	if (surface.x > 0.99) {
 		vec2 spot = world.xz / vec2(112.0, 80.0);
 		vec4 wear = texture(district, spot);
 		lit = wear.a;
 		vec2 uv = UV / 3.42;
+#ifdef RELIEF
 		vec3 blocks = texture(setts, uv, -0.72).rgb;
 		vec3 grit = texture(dust, UV / 3.84, -0.46).rgb;
+#else
+		// Let derivatives select the native mip on bandwidth-limited GPUs.
+		vec3 blocks = texture(setts, uv).rgb;
+		vec3 grit = texture(dust, UV / 3.84).rgb;
+#endif
 		float path = smoothstep(0.32, 0.67, wear.r + (grit.g - 0.48) * 1.24);
 		paint = mix(blocks * vec3(1.06,1.065,1.10), grit * 1.14, path);
 		paint *= (0.52 + 0.48 * wear.g) * (0.84 + wear.b * 0.30);
@@ -39,7 +47,7 @@ void fragment() {
 	} else {
 		// Grime near the roofline and spalled lime along the ground. Two
 		// different repeat lengths break up large uniform bays.
-		#ifndef RELIEF
+#ifndef RELIEF
 		lit = sunlight(world);
 #endif
 		vec2 uv = UV / 2.62;
@@ -61,6 +69,6 @@ void fragment() {
 #ifdef RELIEF
 	ALBEDO = display_to_scene(paint);
 #else
-	ALBEDO = display_to_scene(paint * afternoon(normal, lit));
+	ALBEDO = display_to_scene(paint * afternoon_light(surface.yz, lit));
 #endif
 }

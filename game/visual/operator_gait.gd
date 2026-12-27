@@ -22,7 +22,13 @@ var feet: Array[Foot] = [Foot.new(), Foot.new()]
 var cycle := Stride.START
 var motion := 0.0
 var drop := 0.0
+var _preview_step := 0
 var twist := 0.0
+var lean := Vector2.ZERO
+var turn := 0.0
+var landing := 0.0
+var _coast := Vector3.ZERO
+var _descent := 0.0
 var hips := Vector3.ZERO
 var heading := 0.0
 var pelvis := Basis.IDENTITY
@@ -39,8 +45,15 @@ func reset(yaw: float) -> void:
 	_backpedal = false
 	motion = 0
 	drop = 0
+	_preview_step = 0
 	cycle = Stride.START
 	heading = 0
+	twist = 0.0
+	lean = Vector2.ZERO
+	turn = 0.0
+	landing = 0.0
+	_coast = Vector3.ZERO
+	_descent = 0.0
 	_step_left = 0
 	for i in 2:
 		var side := i * 2.0 - 1.0
@@ -54,7 +67,7 @@ func reset(yaw: float) -> void:
 
 func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vector3,
 		airborne: bool, step_cycle: float, stance: float) -> void:
-	var speed := minf(distance * Tuning.HZ, Tuning.SPEED)
+	var speed := minf(distance * Tuning.HZ, Tuning.SPRINT_SPEED)
 	var running := smoothstep(Tuning.WALK_SPEED, Tuning.SPEED, speed)
 	var moving := speed >= 0.06 and not airborne
 	var delta := angle_difference(_last_yaw, yaw)
@@ -66,7 +79,11 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 		cycle = fposmod(cycle + distance / length, 2.0)
 	# Actors supply the physics pose. Standalone animation previews
 	# advance by the same amount without needing a collision body.
-	drop = stance if stance >= 0.0 else Stride.next_stance(drop, low)
+	if stance >= 0.0:
+		drop = stance
+	else:
+		_preview_step = Stride.advance_stance(_preview_step, low)
+		drop = Stride.stance_at(_preview_step)
 	motion = move_toward(motion, minf(1.0, speed) if moving else 0.0, 0.15)
 	var change := Vector3.ZERO
 	if moving:
@@ -76,6 +93,7 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 		# forward and backward strides while tracking a moving opponent.
 		if absf(_direction.z) > 0.22:
 			_backpedal = _direction.z > 0
+	_transfer_weight(change, delta, travel.y, airborne)
 	var facing := -_direction if _backpedal else _direction
 	var bearing := clampf(atan2(-facing.x, -facing.z), -1.12, 1.12) if moving else 0.0
 	heading = rotate_toward(heading - delta, bearing, 0.137)
@@ -87,7 +105,7 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 	# Sit behind the heels when crouched. Putting the hips over a trailing
 	# boot on a deep crouch would force that knee through the ground.
 	hips = Vector3(-0.021 * cos(beat) * motion, OperatorRig.HIP - LOWER * drop
-		+ motion * (bob - 0.042 - running * 0.008) * (1.0 - 0.76 * drop),
+		- landing * 0.042 + motion * (bob - 0.042 - running * 0.008) * (1.0 - 0.76 * drop),
 		0.054 + 0.145 * drop - 0.016 * motion)
 	pelvis = Basis(Vector3.UP, heading + twist * 0.092)
 	for foot in feet:
@@ -102,8 +120,8 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 		for i in 2:
 			var foot := feet[i]
 			foot.planted = false
-			var landing := Vector3(-0.132 if i == 0 else 0.132, 0, -0.146 if i == 0 else 0.227)
-			foot.floor_point = foot.floor_point.move_toward(landing, 0.058)
+			var air_pose := Vector3(-0.132 if i == 0 else 0.132, 0, -0.146 if i == 0 else 0.227)
+			foot.floor_point = foot.floor_point.move_toward(air_pose, 0.058)
 			foot.lift = move_toward(foot.lift, 0.158 if i == 0 else 0.053, 0.039)
 			foot.pitch = move_toward(foot.pitch, -0.19 if i == 0 else -0.39, 0.124)
 			foot.heading = rotate_toward(foot.heading, heading, 0.1)
@@ -111,6 +129,27 @@ func update(distance: float, low: bool, yaw: float, travel: Vector3, normal: Vec
 		_settle()
 	for i in 2:
 		_place(feet[i], i * 2.0 - 1, normal)
+
+
+# Compare actual travel to a short history in the same yaw space. A stop
+# or reversal loads the opposite leg without moving planted boots or
+# delaying a command. Turning the view alone does not create acceleration.
+func _transfer_weight(change: Vector3, yaw_delta: float, rise: float, airborne: bool) -> void:
+	var pace := change * (float(Tuning.HZ) / Tuning.SPEED)
+	_coast = _coast.rotated(Vector3.UP, -yaw_delta).lerp(pace, 0.18)
+	var push := (pace - _coast).limit_length(1.0)
+	turn = lerpf(turn, clampf(yaw_delta / Tuning.TURN_PER_TICK, -1.0, 1.0), 0.22)
+	var side := 0.045 * pace.x + 0.105 * push.x - 0.073 * turn * motion
+	var forward := -0.041 * pace.z - 0.15 * push.z
+	lean = lean.lerp(Vector2(side, forward) * (1.0 - 0.48 * drop), 0.27)
+	if airborne:
+		_descent = clampf(-rise * Tuning.HZ / 5.2, 0.0, 1.0)
+		landing = 0.0
+	elif _descent > 0.0:
+		landing = _descent
+		_descent = 0.0
+	else:
+		landing = move_toward(landing, 0.0, 0.105)
 
 
 func _stride(foot: Foot, side: float, phase: float, length: float, contact: float, running: float) -> void:

@@ -44,6 +44,7 @@ var _run := 0.0
 var _retrieve := 0.0
 var _kind := -1
 var _life := -1
+var _selection := 0.0
 
 
 func build(team: int, quality := 0) -> void:
@@ -129,16 +130,33 @@ func _equip(kind: int) -> void:
 		action.transform = Transform3D.IDENTITY
 
 
-func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, collecting := false) -> void:
+# Ready-room selection commits immediately in the simulation. Lower the
+# outgoing model with both hands, change it below frame, then raise the new
+# one. Re-selecting mid-motion simply reverses the current travel.
+func _select_primary(actor: SaltActor, dt: float, choosing: bool) -> void:
+	var kind := actor.weapon.kind
+	if not choosing or _life != actor.life:
+		_selection = 1.0 if choosing else 0.0
+		if _life != actor.life or _kind != kind:
+			_life = actor.life
+			_equip(kind)
+	elif _kind != kind:
+		_selection = move_toward(_selection, 1.0, dt / 0.16)
+		if _selection == 1.0:
+			_equip(kind)
+	else:
+		_selection = move_toward(_selection, 0.0, dt / 0.22)
+
+
+func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, collecting := false,
+		choosing := false) -> void:
 	var gear := actor.weapon
 	if _life != actor.life or dt == 0.0:
 		_motion = 0.0
 		_stride = actor.step_cycle * PI
 		_run = 0.0
 		_retrieve = 0.0
-	if _life != actor.life or _kind != gear.kind:
-		_life = actor.life
-		_equip(gear.kind)
+	_select_primary(actor, dt, choosing)
 	var speed := Vector2(actor.velocity.x, actor.velocity.z).length()
 	_motion = move_toward(_motion, clampf(speed / Tuning.SPEED, 0.0, 1.0), dt * 7.0)
 	# Smooth the same heel-strike phase as the world model across render frames.
@@ -174,6 +192,7 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		_run = 0.0
 		_retrieve = 0.0
 	var carry := smoothstep(0.0, 1.0, _run) * (1.0 - raised)
+	draw = maxf(draw, _selection)
 	draw = maxf(draw, _retrieve * 0.4 * (1.0 - raised))
 	var lower := maxf(smoothstep(0.0, 1.0, draw), smoothstep(0.0, 0.5, _task))
 	var angle: Vector3 = ANGLE[_kind]
@@ -184,6 +203,10 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		_carry(carry, blade, pistol)
 	lens.position += Vector3(0.018, -0.238, 0.037) * lower
 	lens.rotation += Vector3(-0.47, -0.12, -0.22) * lower
+	if _selection > 0.0:
+		# Keep the longer barrel and scope out of sight at the exchange.
+		lens.position += Vector3(-0.054, -0.21, 0.025) * lower
+		lens.rotation.x -= 0.24 * lower
 	if terminal.visible:
 		_use_device(_entry)
 		return

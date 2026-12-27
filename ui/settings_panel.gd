@@ -126,6 +126,7 @@ func _defaults() -> void:
 	draft.team = prefs.data.team
 	draft.mode = prefs.data.mode
 	draft.difficulty = prefs.data.difficulty
+	draft.allies = prefs.data.allies
 	draft.primary = prefs.data.primary
 	_build()
 

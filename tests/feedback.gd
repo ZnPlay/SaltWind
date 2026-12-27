@@ -10,6 +10,7 @@ func run() -> bool:
 	check(fx.layout.read(), "Impact surface map")
 	_surfaces()
 	_shots()
+	_blood()
 	_device(false)
 	_device(true)
 	# The real mixer runs on its own clock while the test simulates 70 s
@@ -82,6 +83,44 @@ func _shots() -> void:
 	check(not fx.is_physics_processing() and fx._arrival.count(0) == fx._arrival.size(),
 		"Results cancel delayed sounds")
 	target.free()
+	player.free()
+
+
+func _blood() -> void:
+	var player := SaltActor.new()
+	var foe := SaltActor.new()
+	player.configure(0, Tuning.CT, "Listener", false)
+	foe.configure(1, Tuning.T, "Target", false)
+	tree.root.add_child(player)
+	tree.root.add_child(foe)
+	player.spawn(Vector3.ZERO, 0.0)
+	foe.spawn(Vector3.FORWARD * 8, PI)
+	var shot := {"source": player, "target": foe, "point": foe.eye(), "normal": Vector3.BACK, "headshot": true}
+	fx.contact(shot, player, 1)
+	check(fx.spray == null, "Low allocates no blood batch")
+	var last_size := 0
+	for tier in [Preferences.Quality.MEDIUM, Preferences.Quality.HIGH]:
+		fx.apply_quality(tier)
+		var batch := fx.spray.multimesh
+		fx.contact(shot, foe, 2)
+		check(not fx.spray.visible and batch.visible_instance_count == 0, "No splash on listener's team")
+		fx.contact(shot, player, 3)
+		check(fx.spray.visible and batch.visible_instance_count > last_size, "Enemy hit and tier budget")
+		last_size = batch.visible_instance_count
+		for i in 24:
+			fx.contact(shot, player, 4 + i)
+		check(batch == fx.spray.multimesh and batch.visible_instance_count == batch.instance_count,
+			"Sustained fire reuses the same fixed batch")
+		fx.spray._process(0.4)
+		fx.spray._process(0.4)
+		check(not fx.spray.visible and not fx.spray.is_processing(), "Droplets expire and sleep")
+		fx.contact(shot, player, 30)
+		fx.clear_impacts()
+		check(batch.visible_instance_count == 0 and not fx.spray.visible, "Round reset clears blood")
+	fx.apply_quality(Preferences.Quality.LOW)
+	check(fx.spray == null, "Returning to Low releases the batch")
+	fx.finish(Tuning.T, Tuning.CT)
+	foe.free()
 	player.free()
 
 

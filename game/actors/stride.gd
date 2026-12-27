@@ -10,10 +10,17 @@ const WALK := 0.78
 const LOW := 0.64
 
 
-# Match the body animation over four physics ticks. A reversal continues
-# from the current pose, including in the headless simulation.
-static func next_stance(amount: float, crouched: bool) -> float:
-	return move_toward(amount, float(crouched), 0.31)
+# Keep the phase linear so reversing a partial crouch retraces the same
+# samples, even after repeated taps. Smooth only the resulting pose.
+const STANCE_TICKS := 10
+
+
+static func stance_at(step: int) -> float:
+	return smoothstep(0.0, float(STANCE_TICKS), float(step))
+
+
+static func advance_stance(step: int, crouched: bool) -> int:
+	return clampi(step + (1 if crouched else -1), 0, STANCE_TICKS)
 
 
 static func length_at(speed: float, crouched: bool) -> float:

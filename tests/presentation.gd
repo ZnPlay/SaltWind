@@ -26,6 +26,7 @@ func run() -> bool:
 	check(sun.get_size() == Vector2(4096, 3072) and shade.get_size() == Vector2(896, 640),
 		"Daylight and ground masks cover all of Whitewell")
 	_streets(market)
+	_plant_markers(market)
 	var geometry: int = market.get_node("Environment").get_child_count()
 	market.apply_quality(Preferences.Quality.LOW)
 	var trim: MeshInstance3D = market.get_node("Fittings").get_child(0)
@@ -62,8 +63,12 @@ func run() -> bool:
 	check(day.sun.shadow_enabled and day.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL
 		and view.msaa_3d == Viewport.MSAA_DISABLED, "One shadow pass on medium")
 	day.apply_quality(Preferences.Quality.HIGH)
-	check(day.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		and view.msaa_3d == Viewport.MSAA_2X and view.mesh_lod_threshold < 1.0, "High uses two splits, finer LOD and MSAA")
+	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	var high_mode := DirectionalLight3D.SHADOW_ORTHOGONAL if compat else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	check(day.sun.directional_shadow_mode == high_mode and not day.sun.directional_shadow_blend_splits
+		and day.sun.directional_shadow_max_distance == (38.0 if compat else 52.0)
+		and view.msaa_3d == Viewport.MSAA_2X and view.mesh_lod_threshold < 1.0,
+		"High uses the renderer-specific shadow budget, detailed LOD and MSAA")
 	day.apply_quality(Preferences.Quality.LOW)
 	check(not day.sun.shadow_enabled and view.msaa_3d == Viewport.MSAA_DISABLED, "Switching back down resets MSAA and shadows")
 	day.queue_free()
@@ -76,6 +81,7 @@ func run() -> bool:
 		people.append(actor)
 	check(people[0].model.body.mesh == people[2].model.body.mesh
 		and people[1].model.body.mesh != people[0].model.body.mesh, "Two distinct shared outfits")
+	_weight_transfer()
 	_batch_skin(people[0].model, people[2].model)
 	_operator_quality(people)
 	for side in 2:
@@ -115,7 +121,7 @@ func run() -> bool:
 		_pivot(model, side)
 		model.pose(0, false, PI, 0, true, 0.0, 0, true)
 		check(model.shield_marker.visible and not model.shade.visible, "Airborne protected pose side %d" % side)
-		for i in 8:
+		for i in Stride.STANCE_TICKS:
 			model.pose(0, true, 0, 0, false)
 		var crown: Vector3 = model.get_bone_global_pose(OperatorRig.Joint.HEAD) * (Vector3.UP * 0.162)
 		check(crown.y <= 1.2 and crown.y > 0.96, "Crouched silhouette side %d" % side)
@@ -293,9 +299,48 @@ func _squad_bolt(actor: SaltActor) -> void:
 	actor.spawn(start, 0)
 
 
+func _plant_markers(market: MarketMap) -> void:
+	for index in 2:
+		var marker := market.get_node("Zones").get_child(index) as Node3D
+		var beacon := ZoneBeacon.new()
+		beacon.build(marker, index, market.layout)
+		var ring := marker.get_child(0) as MeshInstance3D
+		check(not beacon.visible and is_equal_approx(ring.get_aabb().size.x * ring.scale.x, Tuning.PLANT_RADIUS * 2.0)
+			and marker.has_node("TerraceRing"), "Expanded site ring reaches the terrace %d" % index)
+		var center := market.layout.zone_center(index)
+		var point := center + Vector3(3.5, 0, -4.6 if index == 0 else 4.6)
+		point.y = market.layout.elevation(point.x, point.z)
+		beacon.refresh(index, 1, point)
+		check(point.y > 0.0 and beacon.visible and beacon.global_position.is_equal_approx(point),
+			"Plate follows the position and elevation of the installation %d" % index)
+		beacon.refresh(-1, 2)
+		check(not beacon.visible, "Plate is hidden during the next opening %d" % index)
+
+
+func _weight_transfer() -> void:
+	var gait := OperatorGait.new()
+	gait.reset(0.0)
+	var stride := Tuning.SPEED / Tuning.HZ
+	for i in 24:
+		gait.update(stride, false, 0.0, Vector3.FORWARD * stride, Vector3.UP, false, -1, 0.0)
+	check(gait.lean.y > 0.0, "Forward weight transfer on acceleration")
+	for i in 4:
+		gait.update(0, false, 0.0, Vector3.ZERO, Vector3.UP, false, -1, 0.0)
+	check(gait.lean.y < 0.0, "Brake into the trailing leg")
+	gait.update(0, false, 0.0, Vector3.DOWN * 0.09, Vector3.UP, true, -1, 0.0)
+	gait.update(0, false, 0.0, Vector3.ZERO, Vector3.UP, false, -1, 0.0)
+	check(gait.landing > 0.95 and gait.hips.y < OperatorRig.HIP, "Absorb a landing at the hips")
+	for i in 18:
+		gait.update(stride, false, (i + 1) * Tuning.TURN_PER_TICK, Vector3.RIGHT * stride, Vector3.UP, false, -1, 0.0)
+	check(gait.turn > 0.9 and gait.landing == 0.0, "Torso follows the turn and landing recovers")
+	gait.reset(PI)
+	check(gait.lean == Vector2.ZERO and gait.turn == 0.0 and gait.landing == 0.0, "Clear momentum on respawn")
+
+
 func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
 	var behind := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.FORWARD * 5)
 	var facing := Transform3D(Basis.IDENTITY, batched.global_position + Vector3.BACK * 5)
+	var outside := Transform3D(Basis.IDENTITY, batched.global_position + Vector3(22, 0, 4))
 	batched.batch_skin = true
 	for quality in 3:
 		for model: RunnerModel in [reference, batched]:
@@ -312,7 +357,9 @@ func _batch_skin(reference: RunnerModel, batched: RunnerModel) -> void:
 			if i % 3 == 2:
 				batched.present(behind)
 				timely = timely and batched._pending_skin == (quality == 0)
-				batched.present(facing)
+				batched.present(outside, Vector2(1.4, 0.78))
+				timely = timely and batched._pending_skin == (quality == 0)
+				batched.present(facing, Vector2(1.4, 0.78))
 				for bone in batched.get_bone_count():
 					identical = identical and batched.get_bone_pose(bone) == reference.get_bone_pose(bone)
 		check(timely, "Keep the muzzle current on every tick, including behind the camera %d" % quality)
@@ -424,7 +471,7 @@ func _stride(model: RunnerModel, side: int, heading: Vector3, speed: float, low:
 		longest = maxi(longest, flight)
 		if tick >= 5:
 			var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
-			head_error = maxf(head_error, head.origin.distance_to(HitZones.head_offset(low)))
+			head_error = maxf(head_error, head.origin.distance_to(HitZones.center(model.gait.drop)))
 	print("GAIT ", label, " flat=", steady, " slip=", worst, " flight=", longest,
 		" low=", clearance, " knee=", kneepad, " head=", head_error)
 	check(steady >= 20 and worst < 0.002, "Stable contact " + label)

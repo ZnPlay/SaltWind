@@ -10,7 +10,6 @@ const POSTS := [Vector2(-5.5, -2.3), Vector2(5.5, 2.7), Vector2(-5.4, 2.8),
 # Whitewell sightlines. West and east are reversed for a defender and a
 # retaker. Ground positions are deliberately outside the solid boxes.
 const PLANT := [Vector3(69.0, 0, 13.8), Vector3(64.0, 0, 64.7)]
-const DISARM := [Vector3(67.0, 0, 14.1), Vector3(62.0, 0, 65.0)]
 const GUARDS := [
 	[Vector3(73.0, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12.0), Vector3(68.8, 0, 11.4)],
 	[Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60.0), Vector3(58.0, 0, 63.2), Vector3(62.8, 0, 68.0)]
@@ -26,6 +25,8 @@ var _rng := RandomNumberGenerator.new()
 var _paired_round := false
 var _spread := true
 var public_site := -2
+var public_device := Vector3.INF
+var _approach := Vector3.INF
 var assigned: BotController
 var handoffs := 0
 var expired_tasks := 0
@@ -56,11 +57,15 @@ func start(now: int) -> void:
 	update(-1, now)
 
 
-func update(site: int, now: int) -> void:
+func update(site: int, now: int, device := Vector3.INF) -> void:
 	var side := Tuning.T if site < 0 else Tuning.CT
-	var target := layout.zone_center(chosen if site < 0 else site)
-	if public_site != site:
+	var changed := public_site != site
+	if changed:
 		public_site = site
+		public_device = device
+		_approach = _disarm_approach(device) if site >= 0 else Vector3.INF
+	var target := layout.zone_center(chosen) if site < 0 else _approach
+	if changed:
 		assigned = null
 		_assign(side, target, now)
 		_position_team(1 - side)
@@ -84,6 +89,32 @@ func update(site: int, now: int) -> void:
 		expired_tasks += 1
 		print("TASK_RETRY tick=", now, " actor=", assigned.actor.actor_id, " site=", target)
 		_assign(side, target, now)
+
+
+# A carrier can stand closer to the edge of a ramp or crate than the
+# navigation mesh allows. Pick a reachable side of the panel once per plant.
+func _disarm_approach(device: Vector3) -> Vector3:
+	if squads[Tuning.CT].is_empty():
+		return device
+	var defender: BotController = squads[Tuning.CT][0]
+	var nav := defender.actor.get_world_3d().navigation_map
+	var snapped := NavigationServer3D.map_get_closest_point(nav, device)
+	if layout.can_reach_device(snapped, device):
+		return snapped
+	# At the foot of a ramp the Euclidean nearest point can be on the
+	# upper deck. Prefer a ground-level approach to the final short walk.
+	var best := snapped
+	var cost := snapped.distance_to(device) + absf(snapped.y - device.y)
+	for i in 12:
+		var offset := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 12.0) * 1.1
+		var candidate := NavigationServer3D.map_get_closest_point(nav, device + offset)
+		if layout.can_reach_device(candidate, device):
+			return candidate
+		var price := candidate.distance_to(device) + absf(candidate.y - device.y)
+		if price < cost:
+			best = candidate
+			cost = price
+	return best
 
 
 func _assign(side: int, target: Vector3, now: int) -> void:
@@ -116,6 +147,10 @@ func _position_team(side: int) -> void:
 	var support := 0
 	for bot: BotController in squads[side]:
 		if bot.actor.hp <= 0:
+			continue
+		if public_site >= 0 and bot == assigned:
+			bot.assign_device(layout, public_device, _approach)
+			row += 1
 			continue
 		if bot.radio:
 			_tactical_order(bot, row, support)
@@ -153,7 +188,7 @@ func _position_team(side: int) -> void:
 		else:
 			var offset: Vector2 = POSTS[row % POSTS.size()]
 			guard = center + Vector3(offset.x, 0, offset.y if site == 0 else -offset.y)
-		bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned, watch)
+		bot.assign_post(center, guard, Tuning.PLANT_RADIUS, bot == assigned, watch)
 		row += 1
 
 
@@ -183,13 +218,13 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 	var watch := center + Vector3(13 if attacking else -13, 0, 0)
 	var guard := layout.terraces[site].center()
 	if bot == assigned:
-		guard = PLANT[site] if attacking else DISARM[site]
+		guard = PLANT[site]
 	elif slot > 0:
 		var point := (slot + 1) % 4 if attacking else (slot - 1) % 4
 		guard = GUARDS[site][point]
 		if point == 1:
 			watch = center + Vector3(0, 0, 11 if site == 0 else -11)
-	bot.assign_post(center, guard, layout.source.zone_radius, bot == assigned, watch, route)
+	bot.assign_post(center, guard, Tuning.PLANT_RADIUS, bot == assigned, watch, route)
 
 
 func _reinforce(now: int) -> void:
@@ -201,7 +236,7 @@ func _reinforce(now: int) -> void:
 	for site in 2:
 		var center := layout.zone_center(site)
 		if site != _reinforcing and center.distance_squared_to(signal_point) < 18.0 * 18.0:
-			reserve.assign_post(center, GUARDS[site][1], layout.source.zone_radius, false, signal_point)
+			reserve.assign_post(center, GUARDS[site][1], Tuning.PLANT_RADIUS, false, signal_point)
 			_reinforcing = site
 			_rotate_after = now + Tuning.HZ * 5
 			rotations += 1

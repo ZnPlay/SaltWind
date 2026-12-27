@@ -33,7 +33,7 @@ func run() -> bool:
 	var crouch := ActorCommand.new()
 	crouch.crouch = true
 	crouch.yaw = PI / 2
-	for i in 10:
+	for i in Stride.STANCE_TICKS:
 		await tree.physics_frame
 		foe.simulate(crouch, DT)
 	check(player.trace(Vector3.RIGHT).target != foe, "Crouch removes standing head")
@@ -126,8 +126,11 @@ func _stance_changes() -> void:
 		var previous := 0.0
 		# Both full transitions, a reversal after two ticks, then respawn
 		# while lowering. Trace directly at the animated joint on every tick.
-		for i in 14:
-			cmd.crouch = i < 4 or i in [8, 9, 12, 13]
+		var duration := Stride.STANCE_TICKS
+		var heights := PackedFloat32Array([Tuning.EYE])
+		for i in (2 * duration + 6):
+			var reversal := i - 2 * duration
+			cmd.crouch = i < duration or reversal in [0, 1, 4, 5]
 			await tree.physics_frame
 			target.simulate(cmd, DT)
 			var head := target.model.get_bone_global_pose(OperatorRig.Joint.HEAD).origin
@@ -139,7 +142,15 @@ func _stance_changes() -> void:
 				and point.distance_to(target.zones.head.global_position) < 0.09 \
 				and ray.target == target and ray.headshot and body.target == target and not body.headshot
 			var current := target.zones.stance
-			legal = legal and absf(current - previous) <= 0.311 \
+			if i < duration:
+				heights.append(target.eye_height)
+			elif reversal < 0:
+				legal = legal and is_equal_approx(target.eye_height, heights[2 * duration - i - 1])
+			var shell := target.shape.shape as CapsuleShape3D
+			legal = legal and is_equal_approx(shell.height, lerpf(Tuning.STAND, Tuning.CROUCH, current)) \
+				and is_equal_approx(shell.height, 2.0 * target.shape.position.y) \
+				and is_equal_approx(target.eye_height, lerpf(Tuning.EYE, Tuning.LOW_EYE, current)) \
+				and absf(current - previous) <= 0.151 \
 				and (current > previous if cmd.crouch else current < previous)
 			previous = current
 		check(legal and previous > 0.0 and previous < 1.0, "Continuous crouch and reversal %d" % tier)

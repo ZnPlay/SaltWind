@@ -167,8 +167,11 @@ func pose(
 	_breath = fmod(_breath + 0.033, TAU)
 	_spine = Vector3(-0.168 - 0.24 * drop - 0.052 * gait.motion,
 		-0.252 - 0.084 * sweep, -0.036 * sweep)
-	_spine.x += 0.106 * _flinch + 0.007 * sin(_breath)
-	_spine.z -= 0.071 * _flinch
+	# The pelvis follows the travelling feet, while the jacket and stock
+	# lag a turn. The gaze and sight constraints below stay independent.
+	_spine.x += 0.106 * _flinch + 0.007 * sin(_breath) - gait.lean.y - gait.landing * 0.058
+	_spine.y -= 0.115 * gait.turn
+	_spine.z -= 0.071 * _flinch + gait.lean.x
 	_flinch = maxf(0.0, _flinch - 0.086)
 	var impulse := clampf(1.0 - (Weapons.INTERVAL[kind] - cooldown) / 8.0, 0, 1)
 	var reload_t := 0.0
@@ -186,6 +189,7 @@ func pose(
 	_aim = Vector3(clampf(pitch, -0.76, 0.57) + 0.060 * impulse - 0.34 * reload_pose,
 		0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.024)
 	_aim += Vector3(-0.302 + 0.058 * sweep, 0.089 + 0.046 * sweep, 0.122 * sweep) * _carry
+	_aim += Vector3(-0.074 * gait.landing, -0.065 * gait.turn, -0.48 * gait.lean.x) * _carry
 	if bolt_tick >= 0 or (kind == Weapons.Kind.SNIPER and reload_t > 0) or _cycle.hand > 0 or _cycle.cant > 0:
 		_cycle.sample(bolt_tick, reload_t if kind == Weapons.Kind.SNIPER else 0.0)
 		_aim += Vector3(-0.126, -0.048, 0.19) * _cycle.cant
@@ -204,13 +208,17 @@ func pose(
 	shade.position.y = 0.013 - Tuning.RADIUS * (1.0 / normal.y - 1.0)
 
 
-func present(view: Transform3D) -> void:
+func present(view: Transform3D, half_view := Vector2.INF) -> void:
 	if not _pending_skin or not visible:
 		return
 	# Conservative sphere around the uniform with interpolation margin.
 	# Off-camera models still cast visible shadows on Medium and High.
-	if _quality == 0 and view.basis.z.dot(global_position + Vector3.UP - view.origin) > 2.5:
-		return
+	if _quality == Preferences.Quality.LOW:
+		var offset := global_position + Vector3.UP - view.origin
+		var far_edge := 2.5 - view.basis.z.dot(offset)
+		if far_edge <= 0.0 or absf(view.basis.x.dot(offset)) > 2.5 + half_view.x * far_edge \
+				or absf(view.basis.y.dot(offset)) > 2.5 + half_view.y * far_edge:
+			return
 	_apply_skin()
 
 

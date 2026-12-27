@@ -13,6 +13,7 @@ var post := Vector3.INF
 var objective := Vector3.INF
 var radius_squared := 0.0
 var operator := false
+var _device_layout: MarketLayout
 var radio: SquadRadio
 var via := Vector3.INF
 var watch := Vector3.INF
@@ -37,6 +38,7 @@ func reset() -> void:
 	post = Vector3.INF
 	objective = Vector3.INF
 	operator = false
+	_device_layout = null
 	via = Vector3.INF
 	watch = Vector3.INF
 	_last_chase = Vector3.INF
@@ -47,8 +49,8 @@ func eliminated() -> void:
 	brain.state = BotBrain.State.OUT
 
 
-# Opening lanes: mid, both sites and two distinct flanking positions. Only tactical opponents
-# receive these orders. Demolition replaces them with round assignments.
+# Tactical squads use mid, both sites and two distinct flanks.
+# Demolition replaces these orders with round assignments.
 func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
 	radio = channel
 	lane = actor.actor_id % 5
@@ -66,11 +68,17 @@ func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
 	objective = center
 	radius_squared = radius * radius
 	operator = execute
-	post = center if execute and not radio else guard
+	_device_layout = null
+	post = center if execute and not radio and actor.team == Tuning.T else guard
 	watch = watch_point
 	via = route
 	initial_goal = Vector3.INF
 	navigator.intend(via if via.is_finite() else post)
+
+
+func assign_device(layout: MarketLayout, device: Vector3, approach: Vector3) -> void:
+	assign_post(device, approach, Tuning.DISARM_RADIUS, true)
+	_device_layout = layout
 
 
 func sample(tick: int) -> ActorCommand:
@@ -106,21 +114,41 @@ func sample(tick: int) -> ActorCommand:
 
 
 func _objective_step(tick: int) -> void:
-	var offset := actor.position - objective
-	offset.y = 0.0
 	var distance := actor.position.distance_squared_to(post)
 	if via.is_finite() and (navigator.finished or actor.position.distance_squared_to(via) < 1.44):
 		via = Vector3.INF
 		navigator.intend(post)
-	# Tactical operators prefer the marked, screened point. If a teammate
-	# occupies it, use the legal section of the zone already reached.
-	if operator and offset.length_squared() <= radius_squared and (
-			not radio or distance < 0.68 or navigator.finished or navigator.stalled > 30):
+	# Retake the actual panel, even when the closest reachable position
+	# is just outside the site. Planters prefer cover further inside.
+	var ready := false
+	if operator:
+		if _device_layout:
+			ready = _device_layout.can_reach_device(actor.position, objective)
+		else:
+			var offset := actor.position - objective
+			offset.y = 0.0
+			var preferred := 0.68 if radio else 3.5 * 3.5
+			ready = offset.length_squared() <= radius_squared and (
+				distance < preferred or navigator.finished or navigator.stalled > 30)
+	if ready:
 		brain.state = BotBrain.State.INTERACT
 		if not navigator.finished:
 			navigator.stop()
 		cmd.crouch = true
 		cmd.interact = not actor.weapon.busy()
+		return
+	if _device_layout and navigator.finished and distance <= 1.44:
+		# The one-metre navigation inset omits narrow gaps between crates.
+		# Walk the last stretch using the same body collision and reach check
+		# as a player. Never grant interaction just for reaching the path end.
+		var step := objective - actor.position
+		var to_edge := post - actor.position
+		if distance > 0.04 and to_edge.dot(objective - post) > 0.0:
+			step = to_edge
+		step.y = 0.0
+		cmd.walk = true
+		cmd.move = step.normalized()
+		cmd.yaw = rotate_toward(cmd.yaw, atan2(-step.x, -step.z), Tuning.TURN_PER_TICK)
 		return
 	if navigator.failed:
 		lost_paths += 1
@@ -130,7 +158,7 @@ func _objective_step(tick: int) -> void:
 	if brain.state == BotBrain.State.ENGAGE and not operator:
 		_engage(tick)
 		return
-	if navigator.finished and distance > 1.44:
+	if navigator.finished and (distance > 1.44 or operator):
 		navigator.intend(post)
 	if brain.state == BotBrain.State.ENGAGE:
 		_engage(tick, true)

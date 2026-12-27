@@ -19,8 +19,13 @@ func run() -> bool:
 	check(layout.rooms.size() == 15 and layout.source.paths.size() == 28, "15 rooms and 28 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
-	check(layout.in_zone(layout.center("B") + Vector3(4, 2, 0), "B")
-		and not layout.in_zone(layout.center("B") + Vector3(4.01, 0, 0), "B"), "Foot projection includes boundary")
+	check(layout.in_zone(layout.center("B") + Vector3(Tuning.PLANT_RADIUS, 2, 0), "B")
+		and not layout.in_zone(layout.center("B") + Vector3(Tuning.PLANT_RADIUS + 0.01, 0, 0), "B"), "Foot projection includes boundary")
+	check(Tuning.PLANT_RADIUS > 4.0 and layout.zone_index(Vector3(68, 1.68, 8)) == 0
+		and layout.zone_index(Vector3(63, 1.68, 71)) == 1, "Expanded sites include both terraces")
+	check(not layout.can_reach_device(Vector3(69.55, 0, 12.6), Vector3(70.6, 0, 11.55))
+		and layout.can_reach_device(Vector3(69.55, 0, 12.6), Vector3(69.55, 0, 11.55)),
+		"Retake requires access around the corner of the site crate")
 	check(not layout.fits(layout.center("M")), "Well solid")
 	_bad_maps()
 	for i in 120:
@@ -33,6 +38,7 @@ func run() -> bool:
 		return false
 	_geometry()
 	await _terrain()
+	await _retake_gaps()
 	await _flanks()
 	await _replanning()
 	var longest := 0
@@ -48,6 +54,32 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _retake_gaps() -> void:
+	var actor := SaltActor.new()
+	actor.configure(0, Tuning.CT, "Retake", false)
+	market.add_child(actor)
+	var bot := BotController.new(actor, layout.goals, seed_value)
+	var squad: Array[BotController] = [bot]
+	var director := ObjectiveDirector.new(layout, squad, seed_value)
+	for device: Vector3 in [Vector3(71, 0, 16), Vector3(71, 0, 10.45), Vector3(60, 0, 68.55)]:
+		var edge := director._disarm_approach(device)
+		actor.spawn(edge + Vector3.UP * 0.002, 0)
+		bot.reset()
+		bot.assign_device(layout, device, edge)
+		bot.navigator.stop()
+		var reached := false
+		for tick in Tuning.HZ:
+			await tree.physics_frame
+			var command := bot.sample(tick)
+			actor.simulate(command, 1.0 / Tuning.HZ, true)
+			if command.interact:
+				reached = actor.is_on_floor() and layout.can_reach_device(actor.position, device)
+				break
+		check(reached, "Walk beyond the navigation inset to reach %s" % device)
+	actor.queue_free()
+	await tree.process_frame
 
 
 func _geometry() -> void:
@@ -221,7 +253,7 @@ func _screened_site(i: int) -> void:
 	var contact := BotPerception.observe(observer, actors, 0)
 	check(contact.get("id") == 1 and observer.trace(-axis).target == runner, "Standing visible at site %d" % i)
 	cmd.crouch = true
-	for j in 8:
+	for j in Stride.STANCE_TICKS:
 		await tree.physics_frame
 		runner.simulate(cmd, 1.0 / Tuning.HZ)
 	var sight := (runner.eye() - observer.eye()).normalized()

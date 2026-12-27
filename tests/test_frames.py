@@ -16,12 +16,13 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.1.1", engine="4.8-stable (official)", map="whitewell_v3", seed=42001,
+            game="1.2.0-dev", engine="4.8-stable (official)", map="whitewell_v3", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
             wine_environment=False, quality="low", window_px=[1280, 720], internal_px=[1280, 720],
             scale=1, auto_scale=False, physics_hz=60, recoveries=0, simulation_hz=60,
+            shadow_mode=-1, shadow_distance_m=0, shadow_blend=False,
             occlusion=True, lod_threshold=2, msaa_3d=0, screen_aa=0, avg_fps=30, p95_ms=40,
         )
         self.runs = []
@@ -52,8 +53,9 @@ class FrameChecks(unittest.TestCase):
             ("gpu", "llvmpipe"), ("gpu", "Microsoft Basic Render Driver"), ("gpu", "Iris Plus"),
             ("cpu", "CPU"), ("ram_bytes", 8 * 2**30), ("os_version", "10.0.19043"),
             ("wine_environment", True), ("device_type", 4), ("auto_scale", True),
-            ("game", "0.10.0"), ("game", "1.0.0"), ("game", "1.0.1"),
+            ("game", "0.10.0"), ("game", "1.0.0"), ("game", "1.0.1"), ("game", "1.1.1"),
             ("power", "battery"), ("scale", 0.5), ("recoveries", 1),
+            ("shadow_mode", 0), ("shadow_distance_m", 28), ("shadow_blend", True),
             ("screen_aa", 1), ("occlusion", False), ("seed", 123), ("backend", "opengl3"),
         ):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
@@ -85,6 +87,8 @@ class FrameChecks(unittest.TestCase):
             alt = dict(platform=platform, backend=api, quality=quality, device_type=2,
                        avg_fps=60, p95_ms=20, window_px=[1920, 1080], internal_px=[1920, 1080],
                        lod_threshold=0.65 if quality == "high" else 1, msaa_3d=int(quality == "high"),
+                       shadow_mode=int(quality == "high" and api != "opengl3"),
+                       shadow_distance_m=28 if quality == "medium" else (38 if api == "opengl3" else 52),
                        screen_aa=int(quality == "medium"), gpu="Test GPU")
             if platform == "macOS":
                 alt.update(os_version="13.6", architecture="arm64" if api == "metal" else "x86_64",
@@ -92,6 +96,10 @@ class FrameChecks(unittest.TestCase):
             sample = [(p, dict(r, **alt)) for p, r in self.runs]
             with self.subTest(name=name), contextlib.redirect_stdout(io.StringIO()):
                 checker["compare_target"](name, sample)
+                if name == "mac-high":
+                    old = [(p, dict(r, shadow_mode=1, shadow_distance_m=52, shadow_blend=True)) for p, r in sample]
+                    with self.assertRaisesRegex(ValueError, "directional shadow"):
+                        checker["compare_target"](name, old)
         with self.assertRaises(ValueError):
             checker["check_machine"]("windows-high", self.reference)
 

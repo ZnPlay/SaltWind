@@ -115,7 +115,9 @@ func parse(document: Dictionary) -> bool:
 			or source.zones != ["A", "B"]):
 		return _fail("Invalid zones")
 	for zone: String in source.zones:
-		if not fits(center(zone), source.zone_radius):
+		# The serialized radius describes the existing painted mesh. The
+		# active game rule also needs enough space inside the street walls.
+		if not fits(center(zone), maxf(source.zone_radius, Tuning.PLANT_RADIUS)):
 			return _fail("Zone intersects obstacle " + zone)
 	if not _features():
 		return false
@@ -307,7 +309,25 @@ func center(id: String) -> Vector3:
 
 
 func in_zone(point: Vector3, id: String) -> bool:
-	return id in source.zones and Vector3(point.x, 0, point.z).distance_squared_to(center(id)) <= source.zone_radius ** 2
+	return id in source.zones and Vector3(point.x, 0, point.z).distance_squared_to(center(id)) <= Tuning.PLANT_RADIUS ** 2
+
+
+# Unlike the site circle, device reach includes elevation. A crate corner
+# can separate two points even within arm's reach. Check only nearby actors.
+func can_reach_device(feet: Vector3, device: Vector3) -> bool:
+	if not device.is_finite() or feet.distance_squared_to(device) > Tuning.DISARM_RADIUS ** 2:
+		return false
+	var hand := feet + Vector3.UP * 0.85
+	var panel := device + Vector3.UP * 0.09
+	for piece in cover:
+		var r := piece.rect
+		if not Rect2(r).grow(Tuning.DISARM_RADIUS).has_point(Vector2(device.x, device.z)):
+			continue
+		var box := AABB(Vector3(r.position.x, piece.base, r.position.y),
+			Vector3(r.size.x, piece.height, r.size.y))
+		if box.intersects_segment(hand, panel) != null:
+			return false
+	return true
 
 
 func walkable(x: int, z: int) -> bool:

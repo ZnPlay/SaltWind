@@ -81,12 +81,11 @@ func _squads(main: Node) -> void:
 	var lanes := {}
 	var teams_ok := true
 	for bot in game.bots:
-		if bot.actor.team == Tuning.CT:
-			teams_ok = teams_ok and bot.brain.level == Tuning.MEDIUM and not bot.radio
-		else:
-			teams_ok = teams_ok and bot.radio == game._radios[Tuning.T]
+		teams_ok = teams_ok and bot.brain.level == Tuning.EXPERT and bot.radio == game._radios[bot.actor.team]
+		if bot.actor.team == Tuning.T:
 			lanes[bot.initial_goal] = true
-	check(teams_ok and lanes.size() == 5, "Opponents open in five posts, allies keep medium movement")
+	check(teams_ok and lanes.size() == 5 and game._radios[0] != game._radios[1],
+		"Both sides use expert AI with separate radio channels")
 	var ai := game.bots[4]
 	var mark := ai.actor.eye() + Vector3.RIGHT * 10
 	var contact := {"id": 1, "point": mark, "tick": 0}
@@ -135,7 +134,7 @@ func _objectives(main: Node, level: int) -> void:
 	var nav := game.get_world_3d().navigation_map
 	for site in 2:
 		var points: Array = ObjectiveDirector.GUARDS[site].duplicate()
-		points.append_array([ObjectiveDirector.PLANT[site], ObjectiveDirector.DISARM[site]])
+		points.append(ObjectiveDirector.PLANT[site])
 		var valid := true
 		for point: Vector3 in points:
 			var snapped := NavigationServer3D.map_get_closest_point(nav, point)

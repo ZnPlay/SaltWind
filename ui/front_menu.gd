@@ -11,6 +11,7 @@ var setting_up := false
 var side := 0
 var mode := Tuning.TDM
 var difficulty := Tuning.MEDIUM
+var allies := true
 var primary := Weapons.Kind.RIFLE
 var start_button: Button
 var error: Label
@@ -29,6 +30,7 @@ func open(settings: Preferences, setup: bool = false) -> void:
 	side = int(prefs.data.team)
 	mode = prefs.data.mode
 	difficulty = prefs.data.difficulty
+	allies = prefs.data.allies
 	primary = prefs.data.primary as Weapons.Kind
 	if setup:
 		show_setup()
@@ -83,7 +85,7 @@ func show_setup() -> void:
 	SwUI.box(page, 66, 29, 538, 752, SwUI.PANEL)
 	SwUI.box(page, 66, 29, 538, 3, SwUI.GOLD)
 	SwUI.text(page, "對戰設定", 108, 51, 300, 58, 36)
-	SwUI.text(page, "5  vs  5", 405, 54, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.text(page, "5  vs  5" if allies else "1  vs  5", 405, 54, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
 	SwUI.box(page, 108, 120, 454, 1, SwUI.LINE)
 	SwUI.text(page, "模式", 108, 128, 200, 32, 18, SwUI.MUTE)
 	for index in 2:
@@ -99,9 +101,9 @@ func show_setup() -> void:
 			btn.add_theme_stylebox_override("normal", SwUI.flat(tint))
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
 		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 11, 30, SwUI.INK if active else tint)
-	SwUI.text(page, "對手難度", 108, 319, 200, 32, 18, SwUI.MUTE)
+	SwUI.text(page, "AI 難度", 108, 319, 200, 32, 18, SwUI.MUTE)
 	var style: String = ["反應較慢", "槍法穩定", "分路包抄", "預判與增援"][difficulty]
-	SwUI.text(page, style + "   ·   隊友固定中等", 242, 319, 320, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
+	SwUI.text(page, style + ("   ·   雙方 AI 同級" if allies else "   ·   單人挑戰"), 242, 319, 320, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
 	for index in 4:
 		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 357, 106, 46,
 			_difficulty.bind(index), difficulty == index, 18)
@@ -114,12 +116,14 @@ func show_setup() -> void:
 	SwUI.text(page, handling, 108, 505, 454, 30, 16, SwUI.PAPER)
 	SwUI.box(page, 108, 550, 454, 1, SwUI.LINE)
 	MenuGlyph.add(page, MenuGlyph.Kind.LOCATION, 108, 570, 24, SwUI.GOLD)
-	SwUI.text(page, "白井市集", 143, 561, 420, 40, 22, SwUI.GOLD)
+	SwUI.text(page, "白井市集", 143, 561, 203, 40, 22, SwUI.GOLD)
+	SwUI.button(page, "AI 隊友　開" if allies else "AI 隊友　關", 365, 559, 197, 42,
+		_toggle_allies, allies, 17)
 	var goal := "先得 50 分獲勝。8 分鐘到時，比較雙方得分。"
 	var detail := "出局後 3 秒重生，重生保護持續 1.5 秒。"
 	if mode == Tuning.DEMOLITION:
 		goal = "先贏 5 回合。每回合一命，倒數 105 秒。"
-		detail = "T 在 A 或 B 啟動，CT 須在 35 秒內解除。"
+		detail = "T 圈內原地安裝，CT 在 35 秒內靠近裝置解除。"
 	SwUI.text(page, goal, 108, 606, 460, 32, 17)
 	SwUI.text(page, detail, 108, 638, 460, 32, 17, SwUI.MUTE)
 	SwUI.button(page, "返回", 108, 691, 140, 62, show_home)
@@ -129,6 +133,11 @@ func show_setup() -> void:
 
 func _mode(index: int) -> void:
 	mode = index
+	show_setup()
+
+
+func _toggle_allies() -> void:
+	allies = not allies
 	show_setup()
 
 
@@ -151,6 +160,7 @@ func _start() -> void:
 	prefs.data.team = side
 	prefs.data.mode = mode
 	prefs.data.difficulty = difficulty
+	prefs.data.allies = allies
 	prefs.data.primary = primary
 	prefs.save_file()
 	start_button.disabled = true

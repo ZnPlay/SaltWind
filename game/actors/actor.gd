@@ -13,6 +13,8 @@ var shot_seed := 0
 var protection := 0
 var crouched := false
 var eye_height := Tuning.EYE
+var _previous_eye := Tuning.EYE
+var _stance_step := 0
 var yaw := 0.0
 var pitch := 0.0
 var shape: CollisionShape3D
@@ -76,8 +78,11 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	last_safe = at
 	pitch = 0.0
 	yaw = facing
-	_set_height(false)
+	crouched = false
+	_stance_step = 0
+	_set_height(0.0)
 	zones.set_stance(0.0)
+	_previous_eye = Tuning.EYE
 	eye_height = Tuning.EYE
 	collision_layer = Tuning.BODY
 	collision_mask = Tuning.WORLD | Tuning.BODY
@@ -96,35 +101,39 @@ func eye() -> Vector3:
 	return global_position + Vector3.UP * eye_height
 
 
+func rendered_eye_height() -> float:
+	return lerpf(_previous_eye, eye_height, Engine.get_physics_interpolation_fraction())
+
+
 func can_stand() -> bool:
 	_headroom.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (0.5 * Tuning.STAND + FLOOR_CLEARANCE))
 	return get_world_3d().direct_space_state.intersect_shape(_headroom, 1).is_empty()
 
 
-func _set_height(low: bool) -> void:
-	crouched = low
-	var height := Tuning.CROUCH if low else Tuning.STAND
+func _set_height(amount: float) -> void:
+	var height := lerpf(Tuning.STAND, Tuning.CROUCH, amount)
 	(shape.shape as CapsuleShape3D).height = height
 	(_clearance.shape as CapsuleShape3D).height = height - FLOOR_CLEARANCE
 	shape.position.y = height * 0.5
 
 
 # Called exactly once per live actor and tick. Return true when an attack made contact with the world (or missed).
-func simulate(cmd: ActorCommand, dt: float) -> bool:
+func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 	if hp <= 0:
 		return false
 	yaw = cmd.yaw
 	pitch = cmd.pitch
-	if cmd.crouch != crouched and (cmd.crouch or can_stand()):
-		_set_height(cmd.crouch)
-	# The locomotion capsule must clear low obstacles immediately. Only
-	# the two shot volumes follow the visible neck and torso in transit.
+	# Feet stay planted while the movement capsule, hit zones and camera
+	# traverse the same curve. Recheck overhead clearance on the way up
+	# in case horizontal movement carries us back under a low obstacle.
+	crouched = cmd.crouch or (_stance_step > 0 and not can_stand())
+	_previous_eye = eye_height
 	if zones.stance != float(crouched):
-		zones.set_stance(Stride.next_stance(zones.stance, crouched))
-	var desired_eye := Tuning.LOW_EYE if crouched else Tuning.EYE
-	eye_height = move_toward(eye_height, desired_eye, 6.5 * dt)
-	if crouched:
-		eye_height = minf(eye_height, Tuning.CROUCH - 0.06)
+		_stance_step = Stride.advance_stance(_stance_step, crouched)
+		var stance := Stride.stance_at(_stance_step)
+		_set_height(stance)
+		zones.set_stance(stance)
+		eye_height = lerpf(Tuning.EYE, Tuning.LOW_EYE, stance)
 	# Accelerate only into a forward sprint. Aiming or taking an action
 	# returns control immediately, even during the first step.
 	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
@@ -137,6 +146,14 @@ func simulate(cmd: ActorCommand, dt: float) -> bool:
 	# A slot selection applies to this step, just as it does to this tick's shot.
 	var pace: float = Weapons.MOVE_SCALE[weapon.kind_for_slot(cmd.slot)]
 	var wish := cmd.move.limit_length(1.0) * speed * pace
+	# Ease AI starts, stops and direction changes using actual velocity.
+	# Keep human input immediate and leave collision detours and stationary
+	# objective holds free of residual motion.
+	if bot and not cmd.interact and not is_on_wall():
+		var last := Vector3(velocity.x, 0.0, velocity.z)
+		var braking := last.dot(wish - last) < 0.0
+		var rate := Tuning.BOT_BRAKING if braking else Tuning.BOT_ACCELERATION
+		wish = last.move_toward(wish, rate * dt).limit_length(speed * pace)
 	velocity.x = wish.x
 	velocity.z = wish.z
 	if is_on_floor() and cmd.jump and not crouched:

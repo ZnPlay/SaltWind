@@ -44,10 +44,37 @@ func run() -> bool:
 		_rack(view, actor, tier)
 		_clear_hands(view, actor, tier)
 		_reload(view, actor, tier)
+	_selection(view, actor)
 	_scope(view, actor)
 	view.free()
 	actor.free()
 	return true
+
+
+func _selection(view: FieldView, actor: SaltActor) -> void:
+	actor.weapon.primary = Weapons.Kind.RIFLE
+	actor.spawn(Vector3.ZERO, 0.0)
+	for i in 18:
+		view.update_view(actor, 0.0, DT, 0.0, false, true)
+	var initial := view.lens.position
+	actor.weapon.primary = Weapons.Kind.SNIPER
+	actor.weapon.reset(42)
+	view.update_view(actor, 0.0, 0.08, 0.0, false, true)
+	check(view._kind == Weapons.Kind.RIFLE and view.lens.position.y < initial.y - 0.1,
+		"Original weapon lowers before replacement")
+	view.update_view(actor, 0.0, 0.09, 0.0, false, true)
+	check(view._kind == Weapons.Kind.SNIPER and view.lens.position.y < -0.50,
+		"Change meshes below the frame")
+	for i in 15:
+		view.update_view(actor, 0.0, DT, 0.0, false, true)
+	check(view.lens.position.is_equal_approx(FieldView.HIP[1]) and not actor.weapon.busy(),
+		"New weapon and hands reach the ready position without charging a draw delay")
+	actor.weapon.primary = Weapons.Kind.RIFLE
+	actor.weapon.reset(42)
+	view.update_view(actor, 0.0, DT, 0.0, false, true)
+	view.update_view(actor, 0.0, DT)
+	check(view._kind == Weapons.Kind.RIFLE and view._selection == 0.0,
+		"Last tick selection cannot obscure live fire")
 
 
 func _scope(view: FieldView, actor: SaltActor) -> void:

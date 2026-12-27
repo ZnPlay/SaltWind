@@ -1,23 +1,29 @@
 class_name ZoneBeacon
 extends Node3D
 
-# The plate sits flush with the paving. It never acts as an extra target or
-# affects reach. Rules still use the entire four-metre circle from the layout.
+# The painted ring stays at the site. Its sibling device only appears
+# where an installation completed and never adds a physics collider.
 const METAL := Color("61615a")
 const SEAL := Color("292f31")
 const DUST := Color("b6a790")
 const WHITE := Color("eee7ca")
 var _state := -2
 var _index: int
+var _layout: MarketLayout
 var _lamp := StandardMaterial3D.new()
 var _paint := StandardMaterial3D.new()
 
 
-func build(marker: Node3D, index: int) -> void:
+func build(marker: Node3D, index: int, layout: MarketLayout) -> void:
 	_index = index
+	_layout = layout
+	scale = Vector3.ONE * 0.72
 	marker.add_child(self)
 	var rim := marker.get_child(0) as MeshInstance3D
+	var factor := Tuning.PLANT_RADIUS / float(layout.source.zone_radius)
+	rim.scale = Vector3(factor, 1.0, factor)
 	rim.material_override = _paint
+	_paint_terrace(marker)
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_paint.roughness = 1.0
 	var cover := MeshBatch.new()
@@ -41,9 +47,50 @@ func build(marker: Node3D, index: int) -> void:
 	refresh(-1, 0)
 
 
-func refresh(site: int, tick: int) -> void:
+# Only the front of the site's terrace crosses the circle. Build the
+# stripe from pairs of points at the same X, so both sit on the ramp
+# instead of floating or disappearing under it between horizontal slices.
+func _paint_terrace(marker: Node3D) -> void:
+	var arc := MeshBatch.new()
+	var center := _layout.zone_center(_index)
+	var terrace := _layout.terraces[_index]
+	var direction := signf(terrace.center().z - center.z)
+	var edge := terrace.rect.position.y if direction > 0.0 else terrace.rect.end.y
+	var depth := absf(edge - center.z)
+	var radius := Tuning.PLANT_RADIUS
+	if depth >= radius:
+		return
+	var span := sqrt(radius * radius - depth * depth)
+	var inset := radius - 0.25
+	const SEGMENTS := 48
+	var previous_inner := Vector3.ZERO
+	var previous_outer := Vector3.ZERO
+	for i in SEGMENTS + 1:
+		var x := direction * lerpf(span, -span, float(i) / SEGMENTS)
+		var y := _layout.elevation(center.x + x, edge) + 0.025
+		var outer := Vector3(x, y, direction * sqrt(radius * radius - x * x))
+		var inner := Vector3(x, y, direction * sqrt(maxf(depth * depth, inset * inset - x * x)))
+		if i == 1:
+			arc.triangle(previous_inner, inner, outer, WHITE)
+		elif i == SEGMENTS:
+			arc.triangle(previous_inner, inner, previous_outer, WHITE)
+		elif i > 1:
+			arc.quad(previous_inner, inner, outer, previous_outer, WHITE)
+		previous_inner = inner
+		previous_outer = outer
+	var stripe := arc.attach(marker, "TerraceRing", _paint)
+	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func refresh(site: int, tick: int, device := Vector3.INF) -> void:
 	if _state != site:
 		_state = site
+		visible = _state == _index and device.is_finite()
+		if visible:
+			global_position = device
+			var rise := _layout.elevation(device.x + 0.05, device.z) - _layout.elevation(device.x - 0.05, device.z)
+			rotation.z = atan2(rise, 0.10)
+			reset_physics_interpolation()
 		_paint.albedo_color = Color("69a7a3") if _index == 0 else Color("cc8653")
 		if site >= 0:
 			_paint.albedo_color = Color("e8b459") if _index == site else Color("938877")

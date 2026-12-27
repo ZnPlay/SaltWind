@@ -156,7 +156,7 @@ def check_pack(content, platform):
             f"{platform} is missing the master limiter")
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
                 "game/match/demolition_rules.gdc", "game/match/field_drops.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
-                "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc",
+                "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc", "game/visual/blood_spray.gdc",
                 "game/visual/tracer.gdshader", "game/visual/feedback.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",

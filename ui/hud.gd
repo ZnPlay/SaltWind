@@ -349,7 +349,7 @@ func _top(x: float) -> void:
 		if rules.site >= 0 and not round_over:
 			tone = SwUI.GOLD
 		for side in 2:
-			for i in 5:
+			for i in rules.sides.count(side):
 				var p := Vector2(x + (-139 if side == 0 else 61) + i * 16, 60)
 				draw_rect(Rect2(p, Vector2(13, 3)), _color(side) if i < rules.remaining[side] else SwUI.LINE)
 	draw_rect(Rect2(x - 145, 66, 290, 28), SHADOW)
@@ -378,7 +378,7 @@ func _map() -> void:
 	draw_texture_rect(_map_surface, Rect2(corner, span), false)
 	if game.demolition:
 		for i in 2:
-			var center := layout.zone_center(i)
+			var center := game.demolition.device_position if game.demolition.site == i else layout.zone_center(i)
 			var spot := corner + Vector2(center.x, center.z) * k
 			var color := _zone_color(i)
 			draw_texture_rect(_map_icons[color], Rect2(spot - Vector2(12, 12), Vector2(24, 24)), false)
@@ -413,7 +413,7 @@ func _team_markers() -> void:
 		if unit.hp <= 0 or unit.team != game.team or unit == game.view_actor():
 			continue
 		var origin := unit.get_global_transform_interpolated().origin
-		var world := origin + Vector3.UP * (1.44 if unit.crouched else 2.12)
+		var world := origin + Vector3.UP * lerpf(2.12, 1.44, unit.zones.stance)
 		if game.camera.is_position_behind(world):
 			continue
 		var p := game.camera.unproject_position(world)
@@ -499,10 +499,11 @@ func _objectives(mid: Vector2) -> void:
 		for index in 2:
 			if rules.site >= 0 and rules.site != index:
 				continue
-			var origin := layout.zone_center(index)
+			var active := rules.site == index
+			var origin := rules.device_position if active else layout.zone_center(index)
 			var distance := game.camera.global_position.distance_to(origin)
-			var world := origin + Vector3.UP * 2.85
-			if distance < 4.5 or game.camera.is_position_behind(world):
+			var world := origin + Vector3.UP * (0.42 if active else 2.85)
+			if distance < (1.8 if active else 4.5) or game.camera.is_position_behind(world):
 				continue
 			var pos := game.camera.unproject_position(world)
 			if not Rect2(33, 125, size.x - 66, size.y - 240).has_point(pos):
@@ -515,11 +516,17 @@ func _objectives(mid: Vector2) -> void:
 			_label("%d m" % roundi(distance), pos + Vector2(0, 32), 16, LIGHT, SwUI.NUM)
 	if game.phase != MatchController.Phase.PLAYING or game.player.hp <= 0 or game.player.weapon.busy():
 		return
-	var zone := layout.zone_index(game.player.position)
+	var zone := rules.interaction_zone(layout, game.player.position)
 	if not rules.eligible(game.team, zone):
+		if rules.site >= 0 and game.team == Tuning.CT:
+			var gap := game.player.position.distance_to(rules.device_position)
+			if gap <= Tuning.PLANT_RADIUS * 2.0:
+				var guide := "靠近裝置　%.1f m" % gap if gap > Tuning.DISARM_RADIUS else "繞過掩體接近裝置"
+				draw_rect(Rect2(mid.x - 121, 101, 242, 37), SHADOW)
+				_label(guide, Vector2(mid.x, 126), 18, SwUI.GOLD)
 		return
 	var key := Preferences.key_name(game.prefs.data.keys.use)
-	var verb := "啟動" if rules.site == -1 else "解除"
+	var verb := "原地安裝" if rules.site == -1 else "解除"
 	var label: String = layout.source.zones[zone]
 	var progress := rules.progress[0]
 	var detail := "停下並按住 %s   ·   %s %s" % [key, verb, label]

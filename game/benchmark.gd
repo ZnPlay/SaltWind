@@ -241,6 +241,7 @@ func _complete() -> void:
 	var driver := " ".join(OS.get_video_adapter_driver_info()).strip_edges()
 	var scale_3d := get_viewport().scaling_3d_scale
 	var resolution := Vector2i(Vector2(_dimensions) * scale_3d)
+	var sun := _game.light.sun
 	report.merge({
 		"game": ProjectSettings.get_setting("application/config/version"),
 		"engine": Engine.get_version_info().string, "release": not OS.is_debug_build(),
@@ -270,6 +271,9 @@ func _complete() -> void:
 		"auto_scale": _game.prefs.data.auto_scale, "msaa_3d": get_viewport().msaa_3d,
 		"screen_aa": get_viewport().screen_space_aa, "occlusion": get_viewport().use_occlusion_culling,
 		"lod_threshold": get_viewport().mesh_lod_threshold,
+		"shadow_mode": sun.directional_shadow_mode if sun.shadow_enabled else -1,
+		"shadow_distance_m": sun.directional_shadow_max_distance if sun.shadow_enabled else 0.0,
+		"shadow_blend": sun.directional_shadow_blend_splits,
 		"window_px": [_dimensions.x, _dimensions.y], "internal_px": [resolution.x, resolution.y],
 		"utc": Time.get_datetime_string_from_system(true), "completed": valid,
 	})

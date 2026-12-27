@@ -56,11 +56,13 @@ func apply_quality(quality: int) -> void:
 	var dynamic := quality != Preferences.Quality.LOW
 	var high := quality == Preferences.Quality.HIGH
 	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if high
+	# The compatibility path renders casters once and avoids sampling two
+	# shadow maps across the split. Keep the full 2048 atlas and 2x MSAA.
+	var cascades := high and not compat
+	sun.directional_shadow_mode = (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if cascades
 		else DirectionalLight3D.SHADOW_ORTHOGONAL)
-	sun.directional_shadow_max_distance = 52.0 if high else 28.0
-	# Blending the cascades leaves a dark band across the skyline on Mobile.
-	sun.directional_shadow_blend_splits = high and compat
+	sun.directional_shadow_max_distance = (38.0 if compat else 52.0) if high else 28.0
+	sun.directional_shadow_blend_splits = false
 	sun.shadow_enabled = dynamic
 	RenderingServer.directional_shadow_atlas_set_size([512, 1024, 2048][quality], false)
 	var viewport := get_viewport()
