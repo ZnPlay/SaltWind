@@ -20,17 +20,25 @@
 
 ## 下載與啟動
 
+### 1.2.0-dev 開發測試版
+
+[Windows x64 · 64.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/Saltwind-Windows-x64.zip) · [macOS Universal 2 · 85.7 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/Saltwind-macOS-Universal.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/SHA256SUMS.txt)
+
+完整解壓到新資料夾，依下表對應平台啟動。首頁左下角會顯示 1.2.0-dev。若瀏覽器無法直接下載，可到 [GitHub 測試包目錄](https://github.com/ZnPlay/SaltWind/tree/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev) 選擇 ZIP，再按「Download raw file」。Windows 未簽署，macOS 為 ad hoc 簽章、未公證。詳見[測試與限制](docs/PROGRESS.md)。
+
+### v1.1.1 正式版
+
 | 下載 | 系統 | 解壓後 |
 |---|---|---|
 | [**Windows x64 · 64.4 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
 | [**macOS Universal 2 · 85.7 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**開發用原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**v1.1.1 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/tags/v1.1.1.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
 [1.1.1 發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.1) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/SHA256SUMS.txt) · [1.1.0 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.0)
 
 玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。完整解壓至新資料夾即可離線遊玩，無需安裝 Godot。也可以從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1) 選擇對應的 ZIP，再按「Download raw file」。
 
-開發者可選上表的原始碼 ZIP，取得 `main`，或下載 [v1.1.1 對應原始碼](https://github.com/ZnPlay/SaltWind/archive/refs/tags/v1.1.1.zip)。
+開發者可下載 [main 最新原始碼](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) 或 [1.2.0-dev 測試包對應的程式碼](https://github.com/ZnPlay/SaltWind/archive/91786275771dc1de4e570bf25af0187d57c131f7.zip)。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
