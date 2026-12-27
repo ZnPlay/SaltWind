@@ -15,6 +15,7 @@ class Feature:
 	var height: float
 	var run: int
 	var base := 0.0
+	var terrace_planes: Array[Plane] = []
 	# Both the mesh baker and the runtime impact selector use this finish.
 	var masonry := false
 	var fabric := false
@@ -24,6 +25,15 @@ class Feature:
 		rect = Rect2i(raw[0], raw[1], raw[2], raw[3])
 		height = raw[4]
 		run = int(raw[5]) if raw.size() == 6 else 0
+		if run > 0:
+			# Same convex profile as build_map._terrace. Cache the planes so
+			# the HUD and the simulation can test the same line off the physics tick.
+			terrace_planes = [
+				Plane(Vector3.DOWN, 0.0), Plane(Vector3.UP, height),
+				Plane(Vector3.FORWARD, -rect.position.y), Plane(Vector3.BACK, rect.end.y),
+				Plane(Vector3(-height, run, 0).normalized(), Vector3(rect.position.x, 0, 0)),
+				Plane(Vector3(height, run, 0).normalized(), Vector3(rect.end.x, 0, 0)),
+			]
 
 	func center() -> Vector3:
 		var mid := Vector2(rect.position) + Vector2(rect.size) * 0.5
@@ -319,9 +329,15 @@ func can_reach_device(feet: Vector3, device: Vector3) -> bool:
 		return false
 	var hand := feet + Vector3.UP * 0.85
 	var panel := device + Vector3.UP * 0.09
+	var location_xz := Vector2(device.x, device.z)
+	for terrace in terraces:
+		if not Rect2(terrace.rect).grow(Tuning.DISARM_RADIUS).has_point(location_xz):
+			continue
+		if not Geometry3D.segment_intersects_convex(hand, panel, terrace.terrace_planes).is_empty():
+			return false
 	for piece in cover:
 		var r := piece.rect
-		if not Rect2(r).grow(Tuning.DISARM_RADIUS).has_point(Vector2(device.x, device.z)):
+		if not Rect2(r).grow(Tuning.DISARM_RADIUS).has_point(location_xz):
 			continue
 		var box := AABB(Vector3(r.position.x, piece.base, r.position.y),
 			Vector3(r.size.x, piece.height, r.size.y))

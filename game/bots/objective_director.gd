@@ -27,6 +27,7 @@ var _spread := true
 var public_site := -2
 var public_device := Vector3.INF
 var _approach := Vector3.INF
+var _jumps := PackedVector3Array()
 var assigned: BotController
 var handoffs := 0
 var expired_tasks := 0
@@ -63,7 +64,11 @@ func update(site: int, now: int, device := Vector3.INF) -> void:
 	if changed:
 		public_site = site
 		public_device = device
-		_approach = _disarm_approach(device) if site >= 0 else Vector3.INF
+		_jumps = PackedVector3Array()
+		_approach = Vector3.INF
+		if site >= 0:
+			_jumps = RetakeRoute.for_panel(layout, device)
+			_approach = _disarm_approach(device) if _jumps.is_empty() else _jumps[0]
 	var target := layout.zone_center(chosen) if site < 0 else _approach
 	if changed:
 		assigned = null
@@ -149,7 +154,7 @@ func _position_team(side: int) -> void:
 		if bot.actor.hp <= 0:
 			continue
 		if public_site >= 0 and bot == assigned:
-			bot.assign_device(layout, public_device, _approach)
+			bot.assign_device(layout, public_device, _approach, _jumps)
 			row += 1
 			continue
 		if bot.radio:

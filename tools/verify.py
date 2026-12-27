@@ -159,6 +159,7 @@ def check_pack(content, platform):
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc", "game/visual/blood_spray.gdc",
                 "game/visual/tracer.gdshader", "game/visual/feedback.gdc",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
+                "game/bots/retake_route.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
                 "game/visual/operator_rig.gdc", "game/visual/office_scale.gdc", "game/visual/rifle_bolt.gdc",
                 "game/visual/carried.gdshader", "game/visual/runner_model.gdc",

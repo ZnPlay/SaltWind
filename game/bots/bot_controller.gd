@@ -14,6 +14,7 @@ var objective := Vector3.INF
 var radius_squared := 0.0
 var operator := false
 var _device_layout: MarketLayout
+var _retake: RetakeRoute
 var radio: SquadRadio
 var via := Vector3.INF
 var watch := Vector3.INF
@@ -39,6 +40,7 @@ func reset() -> void:
 	objective = Vector3.INF
 	operator = false
 	_device_layout = null
+	_retake = null
 	via = Vector3.INF
 	watch = Vector3.INF
 	_last_chase = Vector3.INF
@@ -69,6 +71,7 @@ func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
 	radius_squared = radius * radius
 	operator = execute
 	_device_layout = null
+	_retake = null
 	post = center if execute and not radio and actor.team == Tuning.T else guard
 	watch = watch_point
 	via = route
@@ -76,9 +79,11 @@ func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
 	navigator.intend(via if via.is_finite() else post)
 
 
-func assign_device(layout: MarketLayout, device: Vector3, approach: Vector3) -> void:
+func assign_device(layout: MarketLayout, device: Vector3, approach: Vector3, jumps := PackedVector3Array()) -> void:
 	assign_post(device, approach, Tuning.DISARM_RADIUS, true)
 	_device_layout = layout
+	if not jumps.is_empty():
+		_retake = RetakeRoute.new(jumps)
 
 
 func sample(tick: int) -> ActorCommand:
@@ -86,13 +91,16 @@ func sample(tick: int) -> ActorCommand:
 	brain.advance(tick)
 	if post.is_finite():
 		_objective_step(tick)
-		if cmd.interact:
+		if cmd.interact or cmd.slot >= 0:
 			return cmd
 	elif brain.state == BotBrain.State.ENGAGE:
 		_engage(tick)
 	else:
 		_roam(tick)
 	var gear := actor.weapon
+	if not operator and gear.slot == Weapons.Slot.BLADE and gear.magazines[gear.primary] > 0:
+		cmd.slot = Weapons.Slot.PRIMARY
+		return cmd
 	if radio and not operator and not gear.busy():
 		# A sidearm only helps if there are rounds left and a confirmed
 		# close contact. Return to the primary once clear of immediate fire.
@@ -123,7 +131,7 @@ func _objective_step(tick: int) -> void:
 	var ready := false
 	if operator:
 		if _device_layout:
-			ready = _device_layout.can_reach_device(actor.position, objective)
+			ready = actor.is_on_floor() and _device_layout.can_reach_device(actor.position, objective)
 		else:
 			var offset := actor.position - objective
 			offset.y = 0.0
@@ -136,6 +144,8 @@ func _objective_step(tick: int) -> void:
 			navigator.stop()
 		cmd.crouch = true
 		cmd.interact = not actor.weapon.busy()
+		return
+	if _retake and _retake.advance(actor, navigator, cmd, objective):
 		return
 	if _device_layout and navigator.finished and distance <= 1.44:
 		# The one-metre navigation inset omits narrow gaps between crates.

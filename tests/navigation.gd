@@ -39,6 +39,7 @@ func run() -> bool:
 	_geometry()
 	await _terrain()
 	await _retake_gaps()
+	await _retake_cover()
 	await _flanks()
 	await _replanning()
 	var longest := 0
@@ -63,7 +64,8 @@ func _retake_gaps() -> void:
 	var bot := BotController.new(actor, layout.goals, seed_value)
 	var squad: Array[BotController] = [bot]
 	var director := ObjectiveDirector.new(layout, squad, seed_value)
-	for device: Vector3 in [Vector3(71, 0, 16), Vector3(71, 0, 10.45), Vector3(60, 0, 68.55)]:
+	for device: Vector3 in [Vector3(71, 0, 16), Vector3(71, 0, 10.45), Vector3(60, 0, 68.55),
+			Vector3(63.25, 0.002, 10.5), Vector3(72.75, 0.002, 10.5)]:
 		var edge := director._disarm_approach(device)
 		actor.spawn(edge + Vector3.UP * 0.002, 0)
 		bot.reset()
@@ -78,6 +80,43 @@ func _retake_gaps() -> void:
 				reached = actor.is_on_floor() and layout.can_reach_device(actor.position, device)
 				break
 		check(reached, "Walk beyond the navigation inset to reach %s" % device)
+	actor.queue_free()
+	await tree.process_frame
+
+
+func _retake_cover() -> void:
+	var actor := SaltActor.new()
+	actor.configure(0, Tuning.CT, "Climb", false)
+	market.add_child(actor)
+	var bot := BotController.new(actor, layout.goals, seed_value)
+	var squad: Array[BotController] = [bot]
+	var director := ObjectiveDirector.new(layout, squad, seed_value)
+	for piece in layout.cover:
+		var device := piece.center() + Vector3.UP * 0.002
+		var site := layout.zone_index(device)
+		if site < 0:
+			continue
+		actor.weapon.primary = Weapons.Kind.SNIPER if site == 0 else Weapons.Kind.RIFLE
+		actor.spawn(layout.starts[Tuning.CT][0], PI * 0.5)
+		bot.reset()
+		director.start(0)
+		director.update(site, 0, device)
+		var held := 0
+		var jumped := false
+		for tick in Tuning.ACTIVE_TICKS:
+			await tree.physics_frame
+			var command := bot.sample(tick)
+			jumped = jumped or command.jump
+			actor.simulate(command, 1.0 / Tuning.HZ, true)
+			director.update(site, tick, device)
+			if command.interact and actor.is_on_floor() and layout.can_reach_device(actor.position, device):
+				held += 1
+				if held == Tuning.DISARM:
+					break
+			else:
+				held = 0
+		check(jumped and held == Tuning.DISARM and director.expired_tasks == 0,
+			"Jump onto cover and hold at %s before the deadline" % device)
 	actor.queue_free()
 	await tree.process_frame
 
@@ -104,6 +143,17 @@ func _geometry() -> void:
 			if not space.intersect_ray(ray).is_empty():
 				blocked += 1
 	check(blocked == 25, "Actual 1.6 m eye rays blocked %d/25" % blocked)
+	# Both ends of A's terrace have a vertical lip beside a sloping surface.
+	# The device is within reach from either side, but only one path is clear.
+	for x: float in [63.25, 72.75]:
+		var device := Vector3(x, 0.002, 10.5)
+		var ramp := Vector3(x, layout.elevation(x, 9.25) + 0.034, 9.25)
+		for feet: Vector3 in [ramp, Vector3(x, 0.002, 11.5)]:
+			var reach := PhysicsRayQueryParameters3D.create(
+				feet + Vector3.UP * 0.85, device + Vector3.UP * 0.09, Tuning.WORLD)
+			var open := space.intersect_ray(reach).is_empty()
+			check(feet.distance_to(device) < Tuning.DISARM_RADIUS and open == (feet != ramp)
+				and layout.can_reach_device(feet, device) == open, "Device reach agrees with terrain from %s" % feet)
 	var well := layout.center("M")
 	var probe := PhysicsRayQueryParameters3D.create(well + Vector3.UP * 6, well, Tuning.WORLD)
 	var hit := space.intersect_ray(probe)
