@@ -57,8 +57,8 @@ def verify(rows, seed):
                     f"Inconsistent shooting totals at {i}")
         if i < 48:
             side = i // 12 % 2
-            levels = [1, 1]
-            levels[1-side] = i // 3 % 4
+            level = i // 3 % 4
+            levels = [level, level]
             mode = i // 24
             value = seed + i % 3
         else:
