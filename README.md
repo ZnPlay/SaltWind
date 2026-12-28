@@ -6,45 +6,37 @@
 
 **Windows 與 macOS　｜　繁體中文　｜　單機離線**
 
-**版本選擇**　最新正式版為 **v1.1.1**。`main` 的 **1.2.0-dev** 加入隊友開關、原地安裝和新動作，已通過 Godot 4.8 自動測試並匯出兩個平台的玩家包。原生 Windows 和 macOS 效能仍待實機驗收，詳見[開發版測試結果](docs/PROGRESS.md)。
+**[下載 v1.2.0](#下載與啟動)**　可關閉 AI 隊友挑戰 1 對 5，或與同難度的隊友合作。爆破改為在腳下安裝，解除時要找到裝置。詳見[版本與測試紀錄](docs/PROGRESS.md)。
 
-白井市集的北面是藍釉水塔 A 點，南面是陶窯廣場 B 點。選擇反恐方 CT 或恐怖方 T，進行團隊死鬥或爆破。預設有 4 位 AI 隊友和 5 位對手。開發版可在「對戰設定」關閉「AI 隊友」，改成 **1 對 5**。
+白井市集的北面是藍釉水塔 A 點，南面是陶窯廣場 B 點。選擇反恐方 CT 或恐怖方 T，進行團隊死鬥或爆破。預設有 4 位 AI 隊友和 5 位對手。在「對戰設定」可開關「AI 隊友」。
 
 **步槍命中頭部，一發就能擊敗滿血對手。** 蹲下能穩住步槍，狙擊槍適合停步開鏡。困難、專家會分路進攻並依隊友通報增援。文書機建議保留首次啟動的「低」和「自動」，3D 負載會隨實際幀時間調整。
 
-**開發版操作**　倒數換主武器時會先收槍再抬槍。蹲下和站起各約 0.17 秒，放開或再按 C 可以從當下高度反向。角色在急停、轉彎和落地時會轉移重心。中、高畫質在敵人受傷時顯示短暫血花。
+**角色動作**　倒數換主武器時會先收槍再抬槍。蹲下和站起各約 0.17 秒，放開或再按 C 可以從當下高度反向。角色在急停、轉彎和落地時會轉移重心。中、高畫質在敵人受傷時顯示短暫血花。
 
-**1.1.1 更新**　SR-5 配備 10× 狙擊鏡，射擊後會退鏡拉栓、拋殼再回鏡。三種槍聲、著彈音和彈道已更新，移動速度依手持武器調整。完成裝填、裝置倒數與解除成功都有獨立音效。T 方戴上沙色頭盔，雙方傷害規則不變。
+**武器與音效**　SR-5 配備 10× 狙擊鏡，射擊後會退鏡拉栓、拋殼再回鏡。三種槍聲、著彈音和彈道已更新，移動速度依手持武器調整。完成裝填、裝置倒數與解除成功都有獨立音效。T 方戴上沙色頭盔，雙方傷害規則不變。
 
 **對戰要點**　倒數時按 1 或 2 選主武器，按住 Shift 向前衝刺。試著從織坊露臺掩護隊友去 A 點，或沿染坊貨場的矮牆切向 B 點。接近倒下的隊友或敵人時，停下按住 F 換槍或補充備彈。
 
 ## 下載與啟動
 
-### 1.2.0-dev 開發測試版
+### v1.2.0 玩家包
 
-[Windows x64 · 64.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/Saltwind-Windows-x64.zip) · [macOS Universal 2 · 85.7 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/Saltwind-macOS-Universal.zip) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev/SHA256SUMS.txt)
-
-完整解壓到新資料夾，依下表對應平台啟動。首頁左下角會顯示 1.2.0-dev。若瀏覽器無法直接下載，可到 [GitHub 測試包目錄](https://github.com/ZnPlay/SaltWind/tree/a2e5b8894b5f7bdfe966611aca0d7655ac9cec2f/players/v1.2.0-dev) 選擇 ZIP，再按「Download raw file」。Windows 未簽署，macOS 為 ad hoc 簽章、未公證。詳見[測試與限制](docs/PROGRESS.md)。
-
-### v1.1.1 正式版
+完整解壓至新資料夾後即可離線遊玩，無需安裝 Godot。主選單左下角會顯示 `v1.2.0`。
 
 | 下載 | 系統 | 解壓後 |
 |---|---|---|
-| [**Windows x64 · 64.4 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
-| [**macOS Universal 2 · 85.7 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**v1.1.1 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/tags/v1.1.1.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**Windows x64 · 64.4 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
+| [**macOS Universal 2 · 85.7 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
+| [**main 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[1.1.1 發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.1) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1/SHA256SUMS.txt) · [1.1.0 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.0)
+[1.2.0 驗證紀錄](docs/QA.md) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/SHA256SUMS.txt) · [1.1.1 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.1)
 
-玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。完整解壓至新資料夾即可離線遊玩，無需安裝 Godot。也可以從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/a36ec67310dfebb8546fc0f24104cbf5e3d54744/players/v1.1.1) 選擇對應的 ZIP，再按「Download raw file」。
-
-開發者可下載 [main 最新原始碼](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) 或 [1.2.0-dev 測試包對應的程式碼](https://github.com/ZnPlay/SaltWind/archive/91786275771dc1de4e570bf25af0187d57c131f7.zip)。
+若連結無法直接下載，可從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0) 選擇對應的 ZIP，再按「Download raw file」。玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
 ## 3 分鐘上手
-
-以下操作以 `main` 為準。v1.1.1 固定 5 對 5，隊友為中等，拆除範圍仍是原本的據點圓圈。
 
 1. 點「開始對戰」，選模式、陣營、AI 難度、隊友開關和主武器，再按「開始」。建議先試「團隊死鬥、反恐方、簡單、AR-30」。載入後有 3 秒倒數，可按 1 選 AR-30 或按 2 選 SR-5。
 2. WASD 移動，滑鼠轉向。雷達上的金色箭頭是你，圓點和畫面中的藍色小箭頭是隊友。中間的白井必須繞行。
@@ -144,7 +136,7 @@
 
 - 「設定 → 操作與畫面」可在主選單或暫停時切換畫質，選好後按「套用設定」。三檔的遊戲規則、Bot 人數、命中判定完全相同。選擇建議尚待原生 Windows 和 Mac 顯示卡驗收。
 - 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。低檔自動在持續掉幀時可降至約 864 × 486、768 × 432。幀時間穩定且有餘裕後逐級恢復。中、高檔自動只在設定或視窗變動時調整。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
-- 開發版的高畫質 OpenGL 使用單區 38 m 動態陰影。Vulkan、Metal 保留 52 m 雙區陰影。實際幀時間需在對應硬體上量測。
+- 高畫質 OpenGL 使用單區 38 m 動態陰影。Vulkan、Metal 保留 52 m 雙區陰影。實際幀時間需在對應硬體上量測。
 - 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
 - Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
 - 效能量測工具放在原始碼的 `tools/`。請依[實機量測指引](docs/PERFORMANCE.md)執行。一般遊玩不需要安裝這些工具。
