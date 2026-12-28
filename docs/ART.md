@@ -25,10 +25,13 @@ godot --headless --path . --script res://tools/build_surfaces.gd -- ../saltwind-
 godot --headless --path . --import
 ```
 
+[02B Seabreeze](02B-Seabreeze.svg) 和 [應用程式圖示](../assets/ui/icon.svg) 須維持相同。遊戲選單、載入、暫停、結算與匯出圖示都引用同一份 SVG。啟動畫面和裝備圖集的點陣圖需用以下指令重新輸出。
+
 如需更新招牌和臂章，請使用 Inkscape 及 SVG 指定的 DejaVu Sans、DejaVu Sans Mono、DejaVu Sans Condensed 和 Noto Kufi Arabic 字型。原始 SVG 放在帶有 `.gdignore` 的 `tools/art/`，遊戲使用輸出的點陣圖。不同字型或 Inkscape 版本可能改變字距。
 
 ```sh
 inkscape tools/art/storefronts.svg --export-filename=assets/materials/signs.png
+inkscape assets/ui/icon.svg --export-width=300 --export-filename=assets/ui/splash.png
 inkscape tools/art/field_print.svg --export-filename=assets/materials/field_print.png
 godot --headless --path . --import
 ```
@@ -70,7 +73,7 @@ python3 tools/art/field_audio.py ../saltwind-audio
 godot --headless --path . --script res://tools/build_audio.gd -- --recordings=../saltwind-audio/mix
 ```
 
-第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 26 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 40 個 44.1 kHz 單聲道 WAV，遊戲只讀取匯入的 `assets/audio/*.res`。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
+第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 26 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 40 個 44.1 kHz 單聲道 WAV，遊戲讀取匯入的 `assets/audio/*.res`。另有一段使用 Sound 原創的 `assets/audio/detonation.wav`，取代舊的結束和弦，由 Godot 直接匯入，不必另外產生。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
 
 ## 中、高畫質的間接光
 
