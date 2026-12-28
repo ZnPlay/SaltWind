@@ -314,7 +314,10 @@ func _particles(market: MarketMap) -> void:
 		fx.clear()
 		check(not fx.visible and not fx.is_processing(), "Burst goes idle between rounds %d" % quality)
 	fx.free()
+	var prefs := Preferences.new()
+	prefs.apply(tree.root, false)
 	var session := MatchController.new()
+	session.setup(prefs, Tuning.T, 1)
 	session.camera = Camera3D.new()
 	session.add_child(session.camera)
 	for quality in [0, 1, 2, 1, 0]:
@@ -322,7 +325,6 @@ func _particles(market: MarketMap) -> void:
 		check(session._dust == null if quality == 0 else
 			session._dust.multimesh.instance_count == MarketParticles.DUST_COUNT[quality],
 			"Wind resets cleanly when switching quality %d" % quality)
-	session.controls = PlayerController.new(Preferences.new())
 	session._configure_dust(1)
 	session._blast = MarketParticles.new(true, 1)
 	session.add_child(session._blast)
