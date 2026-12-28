@@ -16,7 +16,7 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.2.0-dev", engine="4.8-stable (official)", map="whitewell_v3", seed=42001,
+            game="1.2.0", engine="4.8-stable (official)", map="whitewell_v3", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
@@ -54,6 +54,7 @@ class FrameChecks(unittest.TestCase):
             ("cpu", "CPU"), ("ram_bytes", 8 * 2**30), ("os_version", "10.0.19043"),
             ("wine_environment", True), ("device_type", 4), ("auto_scale", True),
             ("game", "0.10.0"), ("game", "1.0.0"), ("game", "1.0.1"), ("game", "1.1.1"),
+            ("game", "1.2.0-dev"),
             ("power", "battery"), ("scale", 0.5), ("recoveries", 1),
             ("shadow_mode", 0), ("shadow_distance_m", 28), ("shadow_blend", True),
             ("screen_aa", 1), ("occlusion", False), ("seed", 123), ("backend", "opengl3"),
@@ -120,11 +121,12 @@ class FrameChecks(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 checker["verify"](path)
         path.write_text(json.dumps(record), encoding="utf-8")
-        # The comparison release must still reject synthetic clock timings.
-        previous = dict(record, game="1.1.0", clock_varies=False)
-        path.write_text(json.dumps(previous), encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "Constant engine step"):
-            checker["verify"](path)
+        # Historical samples must still reject synthetic clock timings.
+        for version in ("1.1.0", "1.1.1", "1.2.0-dev"):
+            previous = dict(record, game=version, clock_varies=False)
+            path.write_text(json.dumps(previous), encoding="utf-8")
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, "Constant engine step"):
+                checker["verify"](path)
         path.write_text(json.dumps(record), encoding="utf-8")
         path.with_suffix(".csv").write_text(raw.replace("2,50000,", "2,51000,"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Invalid interval"):
