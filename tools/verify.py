@@ -149,7 +149,8 @@ def check_pack(content, platform):
                 f"Unexpected development file in PCK: {name}")
         data = entries[base+offset:base+offset+size]
         require(len(data) == size and hashlib.md5(data).digest() == digest, f"Corrupt {platform} entry: {name}")
-        if name == "data/maps/whitewell.json" or name == "assets/SOURCES.csv" or name.startswith(("assets/licenses/", "assets/audio/")):
+        if (name in {"data/maps/whitewell.json", "assets/SOURCES.csv", "assets/ui/icon.svg", "assets/ui/splash.png"}
+                or name.startswith("assets/licenses/") or (name.startswith("assets/audio/") and name.endswith(".res"))):
             require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
         names.add(name)
     require("default_bus_layout.tres" in names or "default_bus_layout.tres.remap" in names,
@@ -157,7 +158,10 @@ def check_pack(content, platform):
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
                 "game/match/demolition_rules.gdc", "game/match/field_drops.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc", "game/visual/blood_spray.gdc",
-                "game/visual/tracer.gdshader", "game/visual/feedback.gdc",
+                "game/visual/tracer.gdshader", "game/visual/feedback.gdc", "game/visual/site_device.gdc",
+                "game/visual/zone_beacon.gdc", "game/visual/market_particles.gdc",
+                "game/visual/detonation.gdshader", "game/visual/wind_dust.gdshader",
+                "assets/audio/detonation.wav.import", "assets/ui/icon.svg", "assets/ui/splash.png",
                 "game/actors/hit_zones.gdc", "game/actors/stride.gdc", "game/bots/squad_radio.gdc",
                 "game/bots/retake_route.gdc",
                 "game/visual/field_hand.gdc", "game/visual/glove.gdshader", "game/visual/operator_gait.gdc",
@@ -175,6 +179,8 @@ def check_pack(content, platform):
             suffix = ".s3tc.ctex" if folder == "assets/materials" else ".ctex"
             require(any(n.startswith(".godot/imported/" + base_name + "-") and n.endswith(suffix) for n in names),
                     f"Missing {platform} compressed texture for {base_name}")
+    require(any(n.startswith(".godot/imported/detonation.wav-") and n.endswith(".sample") for n in names),
+            f"Missing {platform} detonation sound")
     require(not required - names, f"Missing {platform} resources: {sorted(required - names)}")
     require(any("whitewell.exr-" in n and n.endswith(".ctexarray") for n in names), "Missing baked lighting")
     print(f"{platform} PCK verified {count} files, SHA-256 {hashlib.sha256(content).hexdigest()}")

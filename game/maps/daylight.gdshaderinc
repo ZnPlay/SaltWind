@@ -8,7 +8,7 @@ vec3 display_to_scene(vec3 c) {
 }
 
 float sunlight(vec3 p) {
-	vec2 spot = (p.xz + vec2(8.0) - p.y * vec2(-0.52925, 0.72845)) / vec2(128.0, 96.0);
+	vec2 spot = (p.xz + vec2(8.0, 24.0) - p.y * vec2(-0.52925, 0.72845)) / 128.0;
 	float depth = texture(sun_map, spot).r * 20.4;
 	return 1.0 - smoothstep(0.08, 0.21, depth - p.y);
 }

@@ -143,6 +143,10 @@ func _precision() -> void:
 				cmd.trigger = true
 				cmd.fire = true
 				count += int(gear.advance(cmd, 0, false, true))
+				if i == 0:
+					var expected: float = [0.69, 2.25, 0.96][kind] * (0.65 if aimed else 1.0)
+					check(is_equal_approx(rad_to_deg(gear.recoil.y), expected),
+						"Opening climb %s ADS=%s" % [Weapons.CODES[kind], aimed])
 				var angle := rad_to_deg(cmd.forward().angle_to(gear.shot_direction))
 				if aimed:
 					ads += angle

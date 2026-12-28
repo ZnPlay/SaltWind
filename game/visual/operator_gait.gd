@@ -223,7 +223,9 @@ func _place(foot: Foot, side: float, normal: Vector3) -> void:
 	var local := pelvis.transposed() * (foot.floor_point - Vector3(hips.x, 0, hips.z))
 	local.x = side * maxf(0.079, local.x * side)
 	local.z = minf(local.z, lerpf(0.53, 0.117, drop))
-	local = local.limit_length(0.592)
+	# Beyond this reach the trailing ankle would pull the pelvis down
+	# while the jacket is still following the head through a sharp turn.
+	local = local.limit_length(0.435)
 	foot.floor_point = pelvis * local + Vector3(hips.x, 0, hips.z)
 	var terrain := Basis(Quaternion(Vector3.UP, normal))
 	var forward := terrain * Basis(Vector3.UP, foot.heading)

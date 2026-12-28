@@ -153,6 +153,11 @@ func _player_round(main: Node) -> void:
 		return
 	var first_site := game.director.chosen
 	var opening := _defensive_orders(game)
+	var sites := game.market.layout.active_sites.duplicate()
+	game.director.chosen = 1 - first_site
+	game.director._position_team(Tuning.CT)
+	check(_defensive_orders(game) == opening, "CT cannot see the secret T choice on the same public sites")
+	game.director.chosen = first_site
 	var posts := {}
 	for bot: BotController in game.director.squads[Tuning.CT]:
 		if game.market.layout.fits(bot.post) and bot.watch.is_finite():
@@ -226,6 +231,8 @@ func _player_round(main: Node) -> void:
 	check(game.watching == -1 and game.phase == MatchController.Phase.PLAYING, "No allied survivor uses site camera")
 	r.deadline = game.tick + 1
 	await frames(1)
+	check(game.blast_position == marker and not game.market.get_node("Zones").visible,
+		"The blast uses the exact offset plant and clears the device")
 	check(game.phase == MatchController.Phase.ROUND_END and game.round_left == 240, "Round break starts with four seconds")
 	check(main.hud._objective_caption() == r.reason_text() and main.hud._zone_color(0) != SwUI.GOLD,
 		"Expired site replaces the T instruction with the result")
@@ -237,7 +244,12 @@ func _player_round(main: Node) -> void:
 		and game.player.hp == 100 and game.player.weapon.ammo == 30 and game.actors.size() == 10 and game.player.life == 2
 		and game.player.position == game.market.layout.starts[Tuning.T][0] and r.deaths[0] == 1 and r.score[1] == 1,
 		"Eliminated player returns next round, persistent score and stats")
-	check(_defensive_orders(game) == opening, "Changing the hidden site leaves defending posts, routes and sight lines unchanged")
+	check(_defensive_orders(game) != opening, "Defenders respond to the new public draw")
+	for i in 2:
+		var flag := game.market.get_node("Zones").get_child(i) as Node3D
+		check(layout.active_sites[i] != sites[i] and layout.zone_center(i) == flag.position
+			and layout.zone_index(layout.center(sites[i])) == -1,
+			"Marker and activation move together on the next round %d" % i)
 	await frames(180)
 	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 6300, "Fresh 105s")
 	check(main.hud._objective_caption().contains("啟動目標") and main.hud._zone_color(0) == SwUI.SEA,
@@ -328,6 +340,7 @@ func _solo_retake(main: Node) -> void:
 	game.player.position = outside
 	await frames(Tuning.DISARM + 5)
 	Input.action_release("sw_use")
+	check(not game.blast_position.is_finite(), "A successful CT retake prevents the explosion")
 	check(ruleset.disarmed_by == 0 and ruleset.reason == DemolitionRules.Reason.DISARMED,
 		"Solo CT can complete a five-second disarm")
 	main.show_menu()

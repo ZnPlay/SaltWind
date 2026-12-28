@@ -24,7 +24,7 @@ void fragment() {
 	vec3 paint;
 	float lit;
 	if (surface.x > 0.99) {
-		vec2 spot = world.xz / vec2(112.0, 80.0);
+		vec2 spot = (world.xz + vec2(0.0, 20.0)) / vec2(112.0, 120.0);
 		vec4 wear = texture(district, spot);
 		lit = wear.a;
 		vec2 uv = UV / 3.42;

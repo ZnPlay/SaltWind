@@ -2,11 +2,17 @@ class_name MarketLayout
 extends RefCounted
 
 const PATH := "res://data/maps/whitewell.json"
+# Keep the original courtyard and all old routes in world space. Grid
+# row zero is now 20 metres north of the original map boundary.
+const NORTH := -20
+const ORIGIN := Vector2i(0, NORTH)
 const LABELS := {
 	"T": "西側起點", "W": "西廊", "M": "白井中庭", "E": "東廊", "CT": "東側起點",
 	"NW": "香料街", "A": "藍釉水塔", "NE": "北拱廊", "SW": "鹽車巷",
 	"B": "陶窯廣場", "SE": "曬鹽場",
 	"L": "織坊露臺", "D": "染坊貨場", "N": "北秤房", "S": "南窯廊",
+	"A2": "藍帆棚市", "A3": "風車磨坊", "B2": "鹽倉拱院", "B3": "赤銅水槽",
+	"NX": "北望臺", "SX": "南望臺",
 }
 # New features are measured from their north-west corner. The two slopes
 # of each terrace share one rise and run. A low wall can sit on its flat top.
@@ -53,6 +59,7 @@ var terraces: Array[Feature] = []
 var cover: Array[Feature] = []
 var starts: Array[PackedVector3Array] = []
 var candidates := PackedVector3Array()
+var active_sites: Array[String] = ["A", "B"]
 var goals := PackedVector3Array()
 var error := ""
 
@@ -73,15 +80,16 @@ func parse(document: Dictionary) -> bool:
 	starts.clear()
 	candidates.clear()
 	goals.clear()
+	active_sites = ["A", "B"]
 	if not document.has_all(["id", "rooms", "paths", "size_xz", "corridor_width", "solid",
 			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors", "terraces", "cover"]):
 		return _fail("Incomplete map")
-	if not source.id is String or source.id != "whitewell_v3" or not source.rooms is Dictionary:
+	if not source.id is String or source.id != "whitewell_v4" or not source.rooms is Dictionary:
 		return _fail("Unknown map ID or missing rooms")
 	if not _coordinates(source.size_xz, 2):
 		return _fail("Invalid size")
 	size = Vector2i(source.size_xz[0], source.size_xz[1])
-	if size.x <= 0 or size.y <= 0 or size.x > 512 or size.y > 512:
+	if size != Vector2i(112, 120):
 		return _fail("Invalid size")
 	if not _whole(source.corridor_width) or int(source.corridor_width) % 2 != 0 or source.corridor_width <= 0:
 		return _fail("Invalid corridor width")
@@ -90,7 +98,7 @@ func parse(document: Dictionary) -> bool:
 			return _fail("Invalid list " + key)
 	rooms = source.rooms
 	if (not rooms.has_all(LABELS.keys()) or rooms.size() != LABELS.size()
-			or source.paths.size() != 28 or source.solid.size() != 1):
+			or source.paths.size() != 38 or source.solid.size() != 1):
 		return _fail("Invalid room ID or topology")
 	ground.resize(size.x * size.y)
 	ground.fill(0)
@@ -121,20 +129,20 @@ func parse(document: Dictionary) -> bool:
 		if not _paint_rect(raw, false):
 			return _fail("Invalid solid")
 	_inset()
-	if (not _whole(source.zone_radius) or source.zone_radius <= 0
-			or source.zones != ["A", "B"]):
+	if (not _whole(source.zone_radius) or source.zone_radius != Tuning.PLANT_RADIUS
+			or source.zones != ["A", "B"]
+			or source.get("site_pools") != [["A", "A2", "A3"], ["B", "B2", "B3"]]):
 		return _fail("Invalid zones")
-	for zone: String in source.zones:
-		# The serialized radius describes the existing painted mesh. The
-		# active game rule also needs enough space inside the street walls.
-		if not fits(center(zone), maxf(source.zone_radius, Tuning.PLANT_RADIUS)):
-			return _fail("Zone intersects obstacle " + zone)
+	for pool: Array in source.site_pools:
+		for zone: String in pool:
+			if not fits(center(zone), Tuning.PLANT_RADIUS):
+				return _fail("Zone intersects obstacle " + zone)
 	if not _features():
 		return false
 	if source.team_spawn_offsets.size() != 5 or source.tdm_anchors.size() != 8:
 		return _fail("Invalid spawn count")
 	for anchor: Variant in source.tdm_anchors:
-		if not anchor is String or not rooms.has(anchor) or anchor in ["A","B","M"]:
+		if not anchor is String or not rooms.has(anchor) or anchor in ["M", "A", "B", "A2", "A3", "B2", "B3"]:
 			return _fail("Invalid respawn room " + str(anchor))
 		for offset: Variant in source.team_spawn_offsets:
 			if not _coordinates(offset, 2):
@@ -202,11 +210,11 @@ func _paint_rect(raw: Variant, walkable: bool) -> bool:
 
 
 func _paint(rect: Rect2i, value: int) -> bool:
-	if not rect.has_area() or not Rect2i(Vector2i.ZERO, size).encloses(rect):
+	if not rect.has_area() or not Rect2i(ORIGIN, size).encloses(rect):
 		return false
 	for z in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
-			ground[z * size.x + x] = value
+			ground[(z - NORTH) * size.x + x] = value
 	return true
 
 
@@ -233,7 +241,7 @@ func _valid_feature(raw: Variant, length: int) -> bool:
 			or raw[4] <= 0 or raw[4] > 2.5):
 		return false
 	var area := Rect2i(raw[0], raw[1], raw[2], raw[3])
-	if not area.has_area() or not Rect2i(Vector2i.ZERO, size).encloses(area):
+	if not area.has_area() or not Rect2i(ORIGIN, size).encloses(area):
 		return false
 	for z in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
@@ -243,8 +251,8 @@ func _valid_feature(raw: Variant, length: int) -> bool:
 
 
 func _features() -> bool:
-	if source.terraces.size() != 4 or source.cover.size() != 20:
-		return _fail("Expected four terraces and twenty cover pieces")
+	if source.terraces.size() != 6 or source.cover.size() != 36:
+		return _fail("Expected six terraces and thirty-six cover pieces")
 	for raw: Variant in source.terraces:
 		if not _valid_feature(raw, 6) or not _whole(raw[5]) or raw[5] < 1:
 			return _fail("Invalid terrace")
@@ -256,8 +264,8 @@ func _features() -> bool:
 				return _fail("Overlapping terraces")
 		# Only the two ramps connect to ground. Leave an inset on both
 		# sides of the vertical drop, even where there is no parapet.
-		var rear := t.rect.position.y if t.center().z < size.y * 0.5 else t.rect.end.y - 1
-		var front := t.rect.end.y if t.center().z < size.y * 0.5 else t.rect.position.y
+		var rear := t.rect.position.y if t.center().z < 40.0 else t.rect.end.y - 1
+		var front := t.rect.end.y if t.center().z < 40.0 else t.rect.position.y
 		var beyond := rear - 1 if rear < front else rear + 1
 		for x in range(t.rect.position.x, t.rect.end.x):
 			if walkable(x, beyond):
@@ -277,9 +285,9 @@ func _features() -> bool:
 					return _fail("Cover straddles a ramp or is too tall")
 				c.base = t.height
 		var district := location(c.center())
-		c.masonry = c.base > 0.0 or c.center().z >= 40
-		c.fabric = district in [LABELS.L, LABELS.D]
-		c.salt = district == LABELS.M
+		c.masonry = c.base > 0.0 or (c.center().z >= 40 and district != LABELS.B2)
+		c.fabric = district in [LABELS.L, LABELS.D, LABELS.A2]
+		c.salt = district in [LABELS.M, LABELS.B2]
 		_exclude(c.rect.grow(1))
 		cover.append(c)
 	if not source.get("arcades") is Dictionary or not source.arcades.has_all(["N", "S"]) or source.arcades.size() != 2:
@@ -300,10 +308,10 @@ func _features() -> bool:
 
 
 func _exclude(area: Rect2i) -> void:
-	var clipped := area.intersection(Rect2i(Vector2i.ZERO, size))
+	var clipped := area.intersection(Rect2i(ORIGIN, size))
 	for z in range(clipped.position.y, clipped.end.y):
 		for x in range(clipped.position.x, clipped.end.x):
-			safe[z * size.x + x] = 0
+			safe[(z - NORTH) * size.x + x] = 0
 
 
 func elevation(x: float, z: float) -> float:
@@ -318,8 +326,41 @@ func center(id: String) -> Vector3:
 	return Vector3(rooms[id][0], 0, rooms[id][1])
 
 
+# Draw the full nine-round schedule from a private stream. Replaying a
+# round from its seed never consumes combat or bot randomness.
+func select_sites(match_seed: int, round_id: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = match_seed ^ 0x57A1
+	var schedule: Array[Vector2i] = []
+	_draw_pairs(rng, schedule)
+	var pair := schedule[(round_id - 1) % schedule.size()]
+	for side in 2:
+		active_sites[side] = source.site_pools[side][pair[side]]
+
+
+# Draw without replacement. If a late pick leaves only sites from the
+# preceding round, retry that pick instead of forcing a predictable cycle.
+func _draw_pairs(rng: RandomNumberGenerator, schedule: Array[Vector2i]) -> bool:
+	if schedule.size() == 9:
+		return true
+	var last := schedule[-1] if not schedule.is_empty() else Vector2i(-1, -1)
+	var options: Array[Vector2i] = []
+	for a in 3:
+		for b in 3:
+			var pair := Vector2i(a, b)
+			if a != last.x and b != last.y and not schedule.has(pair):
+				options.append(pair)
+	while not options.is_empty():
+		schedule.append(options.pop_at(rng.randi_range(0, options.size() - 1)))
+		if _draw_pairs(rng, schedule):
+			return true
+		schedule.pop_back()
+	return false
+
+
 func in_zone(point: Vector3, id: String) -> bool:
-	return id in source.zones and Vector3(point.x, 0, point.z).distance_squared_to(center(id)) <= Tuning.PLANT_RADIUS ** 2
+	var index: int = source.zones.find(id)
+	return index >= 0 and Vector3(point.x, 0, point.z).distance_squared_to(zone_center(index)) <= Tuning.PLANT_RADIUS ** 2
 
 
 # Unlike the site circle, device reach includes elevation. A crate corner
@@ -347,7 +388,7 @@ func can_reach_device(feet: Vector3, device: Vector3) -> bool:
 
 
 func walkable(x: int, z: int) -> bool:
-	return x >= 0 and z >= 0 and x < size.x and z < size.y and ground[z * size.x + x] != 0
+	return x >= 0 and z >= NORTH and x < size.x and z < NORTH + size.y and ground[(z - NORTH) * size.x + x] != 0
 
 
 func fits(point: Vector3, radius: float = Tuning.RADIUS) -> bool:
@@ -383,7 +424,7 @@ func rectangles() -> Array[Rect2i]:
 	# Merge equal runs in successive rows. Used by both the mesh and radar.
 	var output: Array[Rect2i] = []
 	var last := {}
-	for z in size.y:
+	for z in range(NORTH, NORTH + size.y):
 		var next := {}
 		var x := 0
 		while x < size.x:
@@ -413,4 +454,4 @@ func zone_index(point: Vector3) -> int:
 
 
 func zone_center(index: int) -> Vector3:
-	return center(source.zones[index])
+	return center(active_sites[index])

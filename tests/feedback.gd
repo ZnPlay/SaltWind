@@ -41,8 +41,8 @@ func _surfaces() -> void:
 	var sand := false
 	for y in fx.layout.size.y:
 		for x in fx.layout.size.x:
-			if MatchFeedback.FOOTING.get_bit(x, y) and fx.layout.walkable(x, y):
-				sand = fx._surface(Vector3(x + 0.5, 0, y + 0.5), Vector3.UP) == Surface.SAND
+			if MatchFeedback.FOOTING.get_bit(x, y) and fx.layout.walkable(x, y + MarketLayout.NORTH):
+				sand = fx._surface(Vector3(x + 0.5, 0, y + 0.5 + MarketLayout.NORTH), Vector3.UP) == Surface.SAND
 				break
 		if sand:
 			break
@@ -149,7 +149,7 @@ func _device(defuse: bool) -> void:
 	for quarter in range(12, 0, -1):
 		schedule.append(quarter * Tuning.HZ / 4)
 	check(pulses == schedule, "Countdown follows the live clock from plant to final quarter second")
-	var final: AudioStream = MatchFeedback.REST if defuse else MatchFeedback.EXPIRE
+	var final: AudioStream = MatchFeedback.REST if defuse else MatchFeedback.DETONATION
 	check(fx._device.stream == final and is_equal_approx(fx._device.pitch_scale, 1.0),
 		"Only the resolved device event plays at normal pitch %s" % defuse)
 	if defuse:

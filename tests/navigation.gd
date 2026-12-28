@@ -15,8 +15,8 @@ func run() -> bool:
 		market.queue_free()
 		await tree.process_frame
 		return false
-	check(layout.ground.count(1) == 5153 and layout.safe.count(1) == 3546, "Grid baseline and scene hash")
-	check(layout.rooms.size() == 15 and layout.source.paths.size() == 28, "15 rooms and 28 paths")
+	check(layout.ground.count(1) == 7755 and layout.safe.count(1) == 5265, "Grid baseline and scene hash")
+	check(layout.rooms.size() == 21 and layout.source.paths.size() == 38, "21 rooms and 38 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
 	check(layout.in_zone(layout.center("B") + Vector3(Tuning.PLANT_RADIUS, 2, 0), "B")
@@ -28,6 +28,7 @@ func run() -> bool:
 		"Retake requires access around the corner of the site crate")
 	check(not layout.fits(layout.center("M")), "Well solid")
 	_bad_maps()
+	_site_draws()
 	for i in 120:
 		await tree.physics_frame
 		if market.navigation_ready():
@@ -45,16 +46,52 @@ func run() -> bool:
 	var longest := 0
 	for side in 2:
 		for i in 5:
-			for zone: String in layout.source.zones:
-				var label := "%s%d to %s" % [Tuning.TEAM_CODES[side], i, zone]
-				last_event = label
-				var duration: int = await _route(layout.starts[side][i], layout.center(zone), side)
-				longest = maxi(duration, longest)
-				check(duration > 0 and duration <= 35 * Tuning.HZ, "%s %.3fs" % [label, duration / 60.0])
-	print("NAVIGATION runs=20 slowest=%.3fs" % (longest / 60.0))
+			for pool: Array in layout.source.site_pools:
+				for zone: String in pool:
+					var label := "%s%d to %s" % [Tuning.TEAM_CODES[side], i, zone]
+					last_event = label
+					var duration: int = await _route(layout.starts[side][i], layout.center(zone), side)
+					longest = maxi(duration, longest)
+					check(duration > 0 and duration <= 35 * Tuning.HZ, "%s %.3fs" % [label, duration / 60.0])
+	print("NAVIGATION runs=60 slowest=%.3fs" % (longest / 60.0))
 	market.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _site_draws() -> void:
+	var original := layout.active_sites.duplicate()
+	var repeated := true
+	var accessible := true
+	var unique := true
+	var openings := {}
+	var schedules := {}
+	for match_seed in 100:
+		var seen := {}
+		var last: Array[String] = []
+		for round_id in range(1, 10):
+			layout.select_sites(match_seed, round_id)
+			var current := layout.active_sites.duplicate()
+			var pair := "/".join(current)
+			if round_id == 1:
+				openings[pair] = true
+			if not last.is_empty():
+				unique = unique and current[0] != last[0] and current[1] != last[1]
+			last = current
+			seen[pair] = true
+			for i in 2:
+				for id: String in layout.source.site_pools[i]:
+					var index := layout.zone_index(layout.center(id))
+					accessible = accessible and index == (i if id == current[i] else -1)
+			layout.select_sites(match_seed, round_id)
+			repeated = repeated and current == layout.active_sites
+		unique = unique and seen.size() == 9
+		schedules[",".join(seen.keys())] = true
+	check(unique and openings.size() == 9, "Both locations rotate, all nine distinct pairs are possible")
+	check(schedules.size() > 60, "A new seed changes the order beyond a fixed three-site rotation")
+	check(repeated, "Replays select the same sites from the match seed and round")
+	check(accessible, "Inactive courtyards cannot accept an installation")
+	layout.active_sites = original
 
 
 func _retake_gaps() -> void:
@@ -159,7 +196,7 @@ func _geometry() -> void:
 	var hit := space.intersect_ray(probe)
 	check(not hit.is_empty() and absf(hit.position.y - 2.5) < 0.001, "2.5 m well collision")
 	var hits := 0
-	for z in layout.size.y:
+	for z in range(MarketLayout.NORTH, MarketLayout.NORTH + layout.size.y):
 		for x in layout.size.x:
 			var point := Vector3(x + 0.5, 0, z + 0.5)
 			var expected := layout.elevation(point.x, point.z)
@@ -170,7 +207,7 @@ func _geometry() -> void:
 			var floor_hit := space.intersect_ray(floor_ray)
 			if not floor_hit.is_empty() and absf(floor_hit.position.y - expected) < 0.005 and layout.walkable(x, z):
 				hits += 1
-	check(hits == 5153, "3D floor coverage %d/5153" % hits)
+	check(hits == 7755, "3D floor coverage %d/7755" % hits)
 
 
 func _bad_maps() -> void:
@@ -185,7 +222,7 @@ func _bad_maps() -> void:
 	broken.paths[0][1][0] += 1
 	check(not check_layout.parse(broken), "Reject diagonal segment")
 	broken = layout.source.duplicate(true)
-	broken.rooms.A[1] = 0
+	broken.rooms.A[1] = MarketLayout.NORTH
 	check(not check_layout.parse(broken), "Reject out-of-range room")
 	broken = layout.source.duplicate(true)
 	broken.team_spawn_offsets[1] = [0, 0]
@@ -202,6 +239,9 @@ func _bad_maps() -> void:
 	broken = layout.source.duplicate(true)
 	broken.terraces[0][5] = 2
 	check(not check_layout.parse(broken), "Reject unwalkable grades")
+	broken = layout.source.duplicate(true)
+	broken.site_pools[0][2] = "A2"
+	check(not check_layout.parse(broken), "Reject duplicate candidate sites")
 	broken = layout.source.duplicate(true)
 	broken.arcades.N[0] = -1
 	check(not check_layout.parse(broken), "Reject invalid window location")

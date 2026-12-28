@@ -23,10 +23,11 @@ func run() -> bool:
 		check(texture != null and texture.get_size() == Vector2(1024, 1024), "1K material " + id)
 	var sun := load("res://assets/materials/sun.res") as Texture2D
 	var shade := load("res://assets/materials/district.res") as Texture2D
-	check(sun.get_size() == Vector2(4096, 3072) and shade.get_size() == Vector2(896, 640),
+	check(sun.get_size() == Vector2(3072, 3072) and shade.get_size() == Vector2(896, 960),
 		"Daylight and ground masks cover all of Whitewell")
 	_streets(market)
 	_plant_markers(market)
+	_particles(market)
 	var geometry: int = market.get_node("Environment").get_child_count()
 	market.apply_quality(Preferences.Quality.LOW)
 	var trim: MeshInstance3D = market.get_node("Fittings").get_child(0)
@@ -118,6 +119,7 @@ func run() -> bool:
 		_stride(model, side, Vector3.BACK, Tuning.SPEED, false)
 		_stride(model, side, Vector3.RIGHT, Tuning.SPEED, false)
 		_stride(model, side, Vector3.FORWARD, Tuning.LOW_SPEED, true)
+		_neck_limits(model)
 		_pivot(model, side)
 		model.pose(0, false, PI, 0, true, 0.0, 0, true)
 		check(model.shield_marker.visible and not model.shade.visible, "Airborne protected pose side %d" % side)
@@ -299,6 +301,38 @@ func _squad_bolt(actor: SaltActor) -> void:
 	actor.spawn(start, 0)
 
 
+func _particles(market: MarketMap) -> void:
+	var fx := MarketParticles.new(true, 0)
+	market.add_child(fx)
+	var spot := Vector3(65.5, 1.68, 8.0)
+	for quality in 3:
+		fx.apply_quality(quality)
+		fx.detonate(spot)
+		check(fx.visible and fx.global_position == spot and fx.is_processing()
+			and fx.multimesh.instance_count == MarketParticles.BLAST_COUNT[quality],
+			"Fixed burst budget and placement %d" % quality)
+		fx.clear()
+		check(not fx.visible and not fx.is_processing(), "Burst goes idle between rounds %d" % quality)
+	fx.free()
+	var session := MatchController.new()
+	session.camera = Camera3D.new()
+	session.add_child(session.camera)
+	for quality in [0, 1, 2, 1, 0]:
+		session._configure_dust(quality)
+		check(session._dust == null if quality == 0 else
+			session._dust.multimesh.instance_count == MarketParticles.DUST_COUNT[quality],
+			"Wind resets cleanly when switching quality %d" % quality)
+	session.controls = PlayerController.new(Preferences.new())
+	session._configure_dust(1)
+	session._blast = MarketParticles.new(true, 1)
+	session.add_child(session._blast)
+	session._blast.set_process(true)
+	session._finish()
+	check(not session._dust.is_processing() and not session._blast.is_processing(),
+		"Results stop both particle clocks")
+	session.free()
+
+
 func _plant_markers(market: MarketMap) -> void:
 	for index in 2:
 		var marker := market.get_node("Zones").get_child(index) as Node3D
@@ -307,6 +341,16 @@ func _plant_markers(market: MarketMap) -> void:
 		var ring := marker.get_child(0) as MeshInstance3D
 		check(not beacon.visible and is_equal_approx(ring.get_aabb().size.x * ring.scale.x, Tuning.PLANT_RADIUS * 2.0)
 			and marker.has_node("TerraceRing"), "Expanded site ring reaches the terrace %d" % index)
+		var triangles := 0
+		for quality in 3:
+			beacon.apply_quality(quality)
+			var mesh := beacon._shell.mesh as ArrayMesh
+			var count := mesh.surface_get_array_index_len(0) / 3
+			var box := mesh.get_aabb()
+			check(count > triangles and mesh.get_surface_count() == 1 and box.size.x > 0.8
+				and box.size.y > 0.35 and box.position.y > -0.001,
+				"Sealed capsule preserves its silhouette in one draw %d/%d" % [index, quality])
+			triangles = count
 		var center := market.layout.zone_center(index)
 		var point := center + Vector3(3.5, 0, -4.6 if index == 0 else 4.6)
 		point.y = market.layout.elevation(point.x, point.z)
@@ -315,6 +359,15 @@ func _plant_markers(market: MarketMap) -> void:
 			"Plate follows the position and elevation of the installation %d" % index)
 		beacon.refresh(-1, 2)
 		check(not beacon.visible, "Plate is hidden during the next opening %d" % index)
+		for id: String in market.layout.source.site_pools[index]:
+			market.layout.active_sites[index] = id
+			marker.position = market.layout.zone_center(index)
+			beacon.reset_site()
+			check(marker.get_node("TerraceRing").visible == (id == market.layout.source.zones[index]),
+				"Paint follows the active terrain at " + id)
+		market.layout.active_sites[index] = market.layout.source.zones[index]
+		marker.position = center
+		beacon.reset_site()
 
 
 func _weight_transfer() -> void:
@@ -444,6 +497,7 @@ func _stride(model: RunnerModel, side: int, heading: Vector3, speed: float, low:
 	var clearance := INF
 	var kneepad := INF
 	var head_error := 0.0
+	var neck_gap := 0.0
 	var flight := 0
 	var longest := 0
 	var sides := 0.0
@@ -472,10 +526,12 @@ func _stride(model: RunnerModel, side: int, heading: Vector3, speed: float, low:
 		if tick >= 5:
 			var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
 			head_error = maxf(head_error, head.origin.distance_to(HitZones.center(model.gait.drop)))
+			neck_gap = maxf(neck_gap, _neck_gap(model))
 	print("GAIT ", label, " flat=", steady, " slip=", worst, " flight=", longest,
 		" low=", clearance, " knee=", kneepad, " head=", head_error)
 	check(steady >= 20 and worst < 0.002, "Stable contact " + label)
 	check(clearance > -0.002 and kneepad > 0.145, "Boots and knees clear floor " + label)
+	check(neck_gap < 0.001, "Neck follows jacket within 1 mm " + label)
 	check(head_error < 0.047, "Visible head follows hit zone " + label)
 	if speed == Tuning.SPEED:
 		check(height > 0.24 and longest in range(3, 9), "Bounded running flight " + label)
@@ -483,6 +539,33 @@ func _stride(model: RunnerModel, side: int, heading: Vector3, speed: float, low:
 		check(height > 0.15 and longest == 0, "No hovering during walk " + label)
 	if heading == Vector3.RIGHT:
 		check(sides > 0.25, "Lateral step " + label)
+
+
+func _neck_limits(model: RunnerModel) -> void:
+	model.respawn(0)
+	var drift := 0.0
+	var miss := 0.0
+	for tick in 240:
+		var yaw := 0.9 * sin(tick * 0.11)
+		var travel := Vector3.FORWARD.rotated(Vector3.UP, yaw + 0.79) * Tuning.SPRINT_SPEED / Tuning.HZ
+		if tick % 75 > 30:
+			travel = Vector3.ZERO
+		if tick % 20 == 0:
+			model.react()
+		model.pose(travel.length(), tick % 100 < 50, yaw, tick % 8, false,
+			1.4 * sin(tick * 0.042), 0, tick < 40, travel)
+		var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
+		drift = maxf(drift, _neck_gap(model))
+		miss = maxf(miss, head.origin.distance_to(HitZones.center(model.gait.drop)))
+	check(drift < 0.001 and miss < 0.09, "Neck and hit zone survive sprint, stop, pitch and flinch")
+	model.respawn(0)
+
+
+func _neck_gap(model: RunnerModel) -> float:
+	var spine := model.get_bone_global_pose(OperatorRig.Joint.SPINE)
+	var head := model.get_bone_global_pose(OperatorRig.Joint.HEAD)
+	var collar: Vector3 = OperatorRig.REST[OperatorRig.Joint.HEAD] + RunnerModel.NECK
+	return (head * RunnerModel.NECK).distance_to(spine * collar)
 
 
 func _pivot(model: RunnerModel, side: int) -> void:
@@ -493,6 +576,7 @@ func _pivot(model: RunnerModel, side: int) -> void:
 			yaw += Tuning.TURN_PER_TICK
 		var step := Vector3.FORWARD * Tuning.SPEED / Tuning.HZ if tick < 32 else Vector3.ZERO
 		model.pose(step.length(), tick >= 49 and tick <= 96, yaw, 0, false, 0, 0, false, step)
+		valid = valid and _neck_gap(model) < 0.001
 		for i in 2:
 			var knee := model.get_bone_global_pose(OperatorRig.Joint.KNEE_L + i)
 			var boot := model.get_bone_global_pose(OperatorRig.Joint.FOOT_L + i)
@@ -517,7 +601,7 @@ func _field_sound(market: MarketMap, actor: SaltActor) -> WeakRef:
 	check(AudioServer.get_bus_effect_count(0) == 1 and AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter,
 		"Peak limiter active on Master")
 	var sounds := [MatchFeedback.HANDLING[Loadout.Cue.SLASH], MatchFeedback.AWAKEN, MatchFeedback.HOLD,
-		MatchFeedback.COUNTDOWN, MatchFeedback.EXPIRE, MatchFeedback.REST, MatchFeedback.DIAL]
+		MatchFeedback.COUNTDOWN, MatchFeedback.DETONATION, MatchFeedback.REST, MatchFeedback.DIAL]
 	for sample: AudioStreamWAV in sounds:
 		check(sample.get_length() > 0.08 and sample.mix_rate == 22050, "Cue " + sample.resource_path.get_file())
 	var fx := MatchFeedback.new()
@@ -530,8 +614,8 @@ func _field_sound(market: MarketMap, actor: SaltActor) -> WeakRef:
 	for y in mask.get_size().y:
 		for x in mask.get_size().x:
 			var surface := int(mask.get_bit(x, y))
-			if not materials[surface] and market.layout.walkable(x, y):
-				actor.position = Vector3(x + 0.5, 0.01, y + 0.5)
+			if not materials[surface] and market.layout.walkable(x, y + MarketLayout.NORTH):
+				actor.position = Vector3(x + 0.5, 0.01, y + 0.5 + MarketLayout.NORTH)
 				materials[surface] = fx._step(actor, 20) in MatchFeedback.STEPS[surface]
 		if materials[0] and materials[1]:
 			break

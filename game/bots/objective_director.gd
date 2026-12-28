@@ -9,11 +9,20 @@ const POSTS := [Vector2(-5.5, -2.3), Vector2(5.5, 2.7), Vector2(-5.4, 2.8),
 	Vector2(5.6, -2.8), Vector2(0.0, 5.6)]
 # Whitewell sightlines. West and east are reversed for a defender and a
 # retaker. Ground positions are deliberately outside the solid boxes.
-const PLANT := [Vector3(69.0, 0, 13.8), Vector3(64.0, 0, 64.7)]
-const GUARDS := [
-	[Vector3(73.0, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12.0), Vector3(68.8, 0, 11.4)],
-	[Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60.0), Vector3(58.0, 0, 63.2), Vector3(62.8, 0, 68.0)]
-]
+const PLANT := {
+	"A": Vector3(69, 0, 13.8), "B": Vector3(64, 0, 64.7),
+	"A2": Vector3(37, 0, -11), "A3": Vector3(83, 0, -8),
+	"B2": Vector3(39, 0, 86), "B3": Vector3(81, 0, 91)
+}
+# In order: eastern approach, cross-lane, western approach, close cover.
+const GUARDS := {
+	"A": [Vector3(73, 0, 15.9), Vector3(67.6, 0, 18.7), Vector3(62.8, 0, 12), Vector3(68.8, 0, 11.4)],
+	"B": [Vector3(68.1, 0, 66.7), Vector3(63.1, 0, 60), Vector3(58, 0, 63.2), Vector3(62.8, 0, 68)],
+	"A2": [Vector3(42, 0, -9), Vector3(36, 0, -3), Vector3(31, 0, -10), Vector3(36, 0, -12)],
+	"A3": [Vector3(87, 0, -9), Vector3(83, 0, -3), Vector3(77, 0, -8), Vector3(82, 0, -12)],
+	"B2": [Vector3(43, 0, 86), Vector3(38, 0, 83), Vector3(33, 0, 89), Vector3(38, 0, 90)],
+	"B3": [Vector3(86, 0, 89), Vector3(80, 0, 83), Vector3(75, 0, 88), Vector3(79, 0, 92)]
+}
 var reserve: BotController
 var rotations := 0
 var _reinforcing := -1
@@ -147,6 +156,13 @@ func _assign(side: int, target: Vector3, now: int) -> void:
 	_position_team(side)
 
 
+func _overwatch(site: int) -> Vector3:
+	var id := layout.active_sites[site]
+	if id == layout.source.zones[site]:
+		return layout.terraces[site].center()
+	return GUARDS[id][3]
+
+
 func _position_team(side: int) -> void:
 	var row := 0
 	var support := 0
@@ -176,20 +192,23 @@ func _position_team(side: int) -> void:
 				site = 1 - chosen if other else chosen
 				support += 1
 		var center := layout.zone_center(site)
+		var id := layout.active_sites[site]
 		var guard: Vector3
 		var watch := Vector3.INF
 		if side == Tuning.CT and public_site < 0:
 			# Defend both outer lanes and both inner passages regardless
 			# of the hidden target. A fifth defender covers the high ground.
 			if row < 2:
-				guard = GUARDS[site][0]
+				guard = GUARDS[id][0]
 			elif row < 4:
-				guard = layout.center("N" if site == 0 else "S")
+				guard = GUARDS[id][1] if id != layout.source.zones[site] else layout.center("N" if site == 0 else "S")
 			else:
-				guard = layout.terraces[site].center()
+				guard = _overwatch(site)
 			watch = guard + Vector3(-11, 0, 0)
+		elif id != layout.source.zones[site]:
+			guard = GUARDS[id][row % 4]
 		elif row == site:
-			guard = layout.terraces[site].center()
+			guard = _overwatch(site)
 		else:
 			var offset: Vector2 = POSTS[row % POSTS.size()]
 			guard = center + Vector3(offset.x, 0, offset.y if site == 0 else -offset.y)
@@ -209,7 +228,10 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 			# teammate draws attention on the opposite lane if available.
 			site = chosen if bot == assigned or support < 3 else 1 - chosen
 			if support == 2 and bot != assigned and not bot.post.is_finite():
-				route = layout.center("L" if site == 0 else "D")
+				if layout.active_sites[site] == layout.source.zones[site]:
+					route = layout.center("L" if site == 0 else "D")
+				else:
+					route = layout.center("NX" if site == 0 else "SX")
 		else:
 			# The CT opening is identical regardless of the hidden T plan.
 			site = row % 2
@@ -221,12 +243,13 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 				return
 	var center := layout.zone_center(site)
 	var watch := center + Vector3(13 if attacking else -13, 0, 0)
-	var guard := layout.terraces[site].center()
+	var id := layout.active_sites[site]
+	var guard := _overwatch(site)
 	if bot == assigned:
-		guard = PLANT[site]
+		guard = PLANT[id]
 	elif slot > 0:
 		var point := (slot + 1) % 4 if attacking else (slot - 1) % 4
-		guard = GUARDS[site][point]
+		guard = GUARDS[id][point]
 		if point == 1:
 			watch = center + Vector3(0, 0, 11 if site == 0 else -11)
 	bot.assign_post(center, guard, Tuning.PLANT_RADIUS, bot == assigned, watch, route)
@@ -241,7 +264,7 @@ func _reinforce(now: int) -> void:
 	for site in 2:
 		var center := layout.zone_center(site)
 		if site != _reinforcing and center.distance_squared_to(signal_point) < 18.0 * 18.0:
-			reserve.assign_post(center, GUARDS[site][1], Tuning.PLANT_RADIUS, false, signal_point)
+			reserve.assign_post(center, GUARDS[layout.active_sites[site]][1], Tuning.PLANT_RADIUS, false, signal_point)
 			_reinforcing = site
 			_rotate_after = now + Tuning.HZ * 5
 			rotations += 1

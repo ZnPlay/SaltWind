@@ -132,14 +132,14 @@ func _objectives(main: Node, level: int) -> void:
 	await frames(9)
 	var director := game.director
 	var nav := game.get_world_3d().navigation_map
-	for site in 2:
+	for site: String in ObjectiveDirector.GUARDS:
 		var points: Array = ObjectiveDirector.GUARDS[site].duplicate()
 		points.append(ObjectiveDirector.PLANT[site])
 		var valid := true
 		for point: Vector3 in points:
 			var snapped := NavigationServer3D.map_get_closest_point(nav, point)
 			valid = valid and snapped.distance_to(point) < 0.01
-		check(valid, "Guards and operators stand on the navmesh %d/%d" % [level, site])
+		check(valid, "Guards and operators stand on the navmesh %d/%s" % [level, site])
 	var saved := PackedVector3Array()
 	for agent: BotController in director.squads[Tuning.CT]:
 		saved.append(agent.post)
@@ -153,7 +153,7 @@ func _objectives(main: Node, level: int) -> void:
 	var via := 0
 	for agent: BotController in director.squads[Tuning.T]:
 		via += int(agent.via.is_finite())
-	check(director.assigned.post == ObjectiveDirector.PLANT[director.chosen] and via == 1,
+	check(director.assigned.post == ObjectiveDirector.PLANT[director.layout.active_sites[director.chosen]] and via == 1,
 		"One screened operator and a split route %d" % level)
 	var scout: BotController = director.squads[Tuning.CT][0]
 	var contact := {"id": 8, "point": game.market.layout.zone_center(1), "tick": 0}

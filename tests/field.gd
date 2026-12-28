@@ -81,12 +81,32 @@ func _rounds() -> void:
 		"Ready selection never changes the active slot to sidearm")
 	game.ready_left = 1
 	await frames(5)
+	# A hold cannot keep a pile alive or finish on its last tick.
+	var field := game.drops
+	field.leave(game.actors[9], game.tick, true)
+	var drop := field.piles[0]
+	check(drop.expires == game.tick + 3600, "Demolition drops last exactly one active minute")
+	field.expire(drop.expires - 1)
+	check(field.piles.size() == 1, "One tick before expiry the weapon remains")
+	field.target = drop
+	field.progress = FieldDrops.SWAP_TICKS - 1
+	drop.expires = game.tick + 1
+	Input.action_press("sw_loot")
+	await frames(1)
+	check(field.piles.is_empty() and field.target == null and field.progress == 0
+		and not field._released and game.player.weapon.kind == Weapons.Kind.SNIPER,
+		"Expiry cancels a held pickup on its last tick")
+	Input.action_release("sw_loot")
 	for id in range(5, 10):
 		_kill(id, 0)
 	await frames(1)
 	check(game.phase == MatchController.Phase.ROUND_END and game.drops.piles.size() == 5, "Five distinct enemy drops")
+	check(game.blast_position == game.market.layout.zone_center(game.director.chosen)
+		and game.demolition.activations == 0 and game.demolition.site == -1,
+		"Pre-plant elimination uses the T destination without a phantom activation")
 	game.round_left = 1
 	await frames(1)
+	check(not game.blast_position.is_finite() and game.market.get_node("Zones").visible, "Next round clears the detonation")
 	check(game.drops.piles.is_empty() and game.choosing_primary() and game.player.weapon.kind == Weapons.Kind.SNIPER,
 		"Fresh round keeps choice and clears old piles")
 	_key(KEY_1)
@@ -205,6 +225,7 @@ func _interruptions() -> void:
 	var gear := player.weapon
 	check(gear.kind == Weapons.Kind.SNIPER and gear.slot == Weapons.Slot.PRIMARY
 		and gear.ammo == 0 and gear.reserve == 4, "Enemy drop keeps an empty magazine even from a knife")
+	check(empty.expires == game.tick + FieldDrops.KEEP_TICKS, "The replacement weapon has its own lifetime")
 	check(empty.primary == Weapons.Kind.RIFLE and empty.loaded == Weapons.CAPACITY[0],
 		"Knife does not replace the old primary on the ground")
 	Input.action_release("sw_loot")
@@ -217,6 +238,9 @@ func _interruptions() -> void:
 	check(player.hp == 0 and field.progress == 0 and gear.primary == Weapons.Kind.SNIPER
 		and empty.primary == Weapons.Kind.RIFLE, "Lethal hit on the last tick cancels the swap")
 	Input.action_release("sw_loot")
+	empty.expires = game.tick + 1
+	await frames(1)
+	check(field.piles.is_empty() and player.hp == 0, "Drops expire while waiting to respawn")
 
 
 func _movement() -> void:
@@ -230,7 +254,7 @@ func _movement() -> void:
 	player.spawn(Vector3(-6, 0.02, 0.82), 0)
 	other.spawn(Vector3(-6, 0.02, -0.82), PI)
 	await frames(6)
-	field.leave(other, 0, true, true)
+	field.leave(other, 0, true)
 	check(field.piles.size() == 1 and field.piles[0].model.mesh != null, "Ground equipment uses a shared gun mesh")
 	var cmd := ActorCommand.new()
 	cmd.loot = true
@@ -241,9 +265,9 @@ func _movement() -> void:
 	field.advance(player, cmd, 2)
 	check(field.target == null, "No pickup at a distance")
 	for i in FieldDrops.LIMIT + 5:
-		field.leave(other, i, false, true)
+		field.leave(other, i, false)
 	check(field.piles.size() == FieldDrops.LIMIT, "Bounded pile count")
-	field.advance(player, cmd, FieldDrops.KEEP_TICKS + 100)
+	field.expire(FieldDrops.KEEP_TICKS + 100)
 	check(field.piles.is_empty(), "Old deathmatch piles expire")
 	Input.action_press("sw_forward")
 	Input.action_press("sw_sprint")

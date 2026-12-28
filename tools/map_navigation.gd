@@ -30,7 +30,8 @@ static func bake(data: MarketLayout) -> NavigationMesh:
 	var vertices := PackedVector3Array()
 	for z in rows:
 		for x in cols:
-			vertices.append(Vector3(x, data.elevation(x, z), z))
+			var world_z := z + MarketLayout.NORTH
+			vertices.append(Vector3(x, data.elevation(x, world_z), world_z))
 	nav.vertices = vertices
 	var breadth := cols.size()
 	for j in rows.size() - 1:

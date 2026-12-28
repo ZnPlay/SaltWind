@@ -77,6 +77,12 @@ func eligible(side: int, zone: int) -> bool:
 	return side == Tuning.T if site == NONE else side == Tuning.CT and zone == site
 
 
+static func pulse_interval(left: int) -> int:
+	if left <= 3 * Tuning.HZ:
+		return Tuning.HZ / 4
+	return Tuning.HZ / 2 if left <= 10 * Tuning.HZ else Tuning.HZ
+
+
 func duration() -> int:
 	return Tuning.ACTIVATE if site == NONE else Tuning.DISARM
 

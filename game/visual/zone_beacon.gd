@@ -3,48 +3,52 @@ extends Node3D
 
 # The painted ring stays at the site. Its sibling device only appears
 # where an installation completed and never adds a physics collider.
-const METAL := Color("61615a")
-const SEAL := Color("292f31")
-const DUST := Color("b6a790")
 const WHITE := Color("eee7ca")
 var _state := -2
+var _shell := MeshInstance3D.new()
+var _quality := -1
 var _index: int
 var _layout: MarketLayout
+var _terrace_ring: MeshInstance3D
 var _lamp := StandardMaterial3D.new()
 var _paint := StandardMaterial3D.new()
 
 
-func build(marker: Node3D, index: int, layout: MarketLayout) -> void:
+func build(marker: Node3D, index: int, layout: MarketLayout, quality := Preferences.Quality.LOW) -> void:
 	_index = index
 	_layout = layout
-	scale = Vector3.ONE * 0.72
 	marker.add_child(self)
 	var rim := marker.get_child(0) as MeshInstance3D
-	var factor := Tuning.PLANT_RADIUS / float(layout.source.zone_radius)
-	rim.scale = Vector3(factor, 1.0, factor)
 	rim.material_override = _paint
 	_paint_terrace(marker)
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_paint.roughness = 1.0
-	var cover := MeshBatch.new()
-	cover.column(Vector3.UP * 0.011, 0.022, 0.513, 0.489, SEAL, 24)
-	cover.column(Vector3.UP * 0.026, 0.013, 0.488, 0.476, METAL, 24)
-	cover.column(Vector3.UP * 0.036, 0.009, 0.397, 0.391, SEAL, 24)
-	cover.box(Vector3.UP * 0.043, Vector3(0.381, 0.036, 0.283), DUST)
-	cover.box(Vector3.UP * 0.064, Vector3(0.354, 0.015, 0.257), METAL)
-	for i in 12:
-		var b := Basis(Vector3.UP, i * TAU / 12.0)
-		cover.column(b * Vector3(0, 0.034, 0.443), 0.019, 0.024, 0.021, SEAL, 6)
-		cover.box(b * Vector3(0, 0.041, 0.330), Vector3(0.092, 0.01, 0.049), WHITE, b)
-	var indicators := MeshBatch.new()
-	for i in 5:
-		var stripe := Vector3((i - 2) * 0.062, 0.073, 0)
-		cover.box(stripe, Vector3(0.052, 0.013, 0.173), SEAL)
-		indicators.box(stripe + Vector3.UP * 0.009, Vector3(0.035, 0.009, 0.152), WHITE)
-	cover.attach(self, "ServicePlate").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shell.name = "Capsule"
+	add_child(_shell)
+	_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lamp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	indicators.attach(self, "Status", _lamp).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	refresh(-1, 0)
+	var indicators := MeshInstance3D.new()
+	indicators.name = "Status"
+	indicators.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	indicators.mesh = SiteDevice.lights(_lamp)
+	add_child(indicators)
+	# Keep the cradle grounded on ramps and on Low without a shadow map.
+	var patch := MeshBatch.new()
+	patch.face(Vector3.UP * 0.009, Vector3.RIGHT * 0.415, Vector3.FORWARD * 0.415, Color.WHITE)
+	var contact := ShaderMaterial.new()
+	contact.shader = preload("res://game/visual/contact.gdshader")
+	contact.set_shader_parameter("district", preload("res://assets/materials/district.res"))
+	var shade := patch.attach(self, "Contact", contact)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shade.scale.x = 1.22
+	apply_quality(quality)
+	reset_site()
+
+
+func apply_quality(quality: int) -> void:
+	if _quality != quality:
+		_quality = quality
+		_shell.mesh = SiteDevice.casing(quality)
 
 
 # Only the front of the site's terrace crosses the circle. Build the
@@ -52,7 +56,7 @@ func build(marker: Node3D, index: int, layout: MarketLayout) -> void:
 # instead of floating or disappearing under it between horizontal slices.
 func _paint_terrace(marker: Node3D) -> void:
 	var arc := MeshBatch.new()
-	var center := _layout.zone_center(_index)
+	var center := _layout.center(_layout.source.zones[_index])
 	var terrace := _layout.terraces[_index]
 	var direction := signf(terrace.center().z - center.z)
 	var edge := terrace.rect.position.y if direction > 0.0 else terrace.rect.end.y
@@ -78,11 +82,16 @@ func _paint_terrace(marker: Node3D) -> void:
 			arc.quad(previous_inner, inner, outer, previous_outer, WHITE)
 		previous_inner = inner
 		previous_outer = outer
-	var stripe := arc.attach(marker, "TerraceRing", _paint)
-	stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_terrace_ring = arc.attach(marker, "TerraceRing", _paint)
+	_terrace_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func refresh(site: int, tick: int, device := Vector3.INF) -> void:
+func reset_site() -> void:
+	_terrace_ring.visible = _layout.active_sites[_index] == _layout.source.zones[_index]
+	refresh(-1, 0)
+
+
+func refresh(site: int, tick: int, device := Vector3.INF, left := 0) -> void:
 	if _state != site:
 		_state = site
 		visible = _state == _index and device.is_finite()
@@ -96,5 +105,7 @@ func refresh(site: int, tick: int, device := Vector3.INF) -> void:
 			_paint.albedo_color = Color("e8b459") if _index == site else Color("938877")
 		_lamp.albedo_color = _paint.albedo_color
 	if _state == _index:
-		var blink := pow(1.0 - (tick % Tuning.HZ) / float(Tuning.HZ), 3.0)
+		var interval := DemolitionRules.pulse_interval(left)
+		var elapsed := posmod(-left, interval) if left > 0 else tick % interval
+		var blink := pow(1.0 - elapsed / float(interval), 3.0)
 		_lamp.albedo_color = Color("d35a22").lerp(Color("fff7ca"), blink)

@@ -13,7 +13,7 @@ void vertex() {
 	vec2 origin = MODEL_MATRIX[3].xz;
 	offset = VERTEX.xz;
 	height = length(MODEL_MATRIX[2].xyz);
-	exposure = textureLod(district, origin / vec2(112.0,80.0), 1.0).a * projection;
+	exposure = textureLod(district, (origin + vec2(0.0, 20.0)) / vec2(112.0, 120.0), 1.0).a * projection;
 }
 
 void fragment() {

@@ -22,7 +22,9 @@ func window(p: Vector3, b: Basis, width: float, trim: Color) -> void:
 	if (p.z < 14 and absf(p.x - 68) < 11) or (p.z > 64 and absf(p.x - 63) < 12):
 		return
 	_sequence += 1
-	var key := Vector2i(floori(p.x / 24.0), floori(p.z / 24.0))
+	# Partition the full north-south span into four rows. Negative Z
+	# streets would otherwise create an extra row of tiny batches.
+	var key := Vector2i(floori(p.x / 24.0), floori((p.z - MarketLayout.NORTH) / 30.0))
 	var choice := (_sequence*7 + roundi(p.x) + roundi(p.z)*3) % 12
 	if choice > 8:
 		return

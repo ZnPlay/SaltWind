@@ -319,6 +319,18 @@ func _awning(p: Vector3, b: Basis, width: float, dye: Color, height: float) -> v
 
 
 func _litter(p: Vector3, b: Basis, width: float) -> void:
+	# Sand banks feather out along sheltered wall edges. Fold them into
+	# local trim so distant banks disappear with the other small debris.
+	var lee := sin(p.x * 2.31 + p.z * 1.28)
+	if width > 2.0 and lee > -0.22:
+		var peak := p + b * Vector3(-width * 0.16, 0.06 + 0.055 * lee, 0.086)
+		var base := p + b.y * 0.002
+		var a := base - b.x * width * 0.46
+		var edge := base + b.z * (0.37 + 0.31 * lee)
+		var end := base + b.x * width * 0.47
+		detail.triangle(a, edge, peak, Color("cfaf7e"))
+		detail.triangle(peak, edge, end, Color("d9bd90"))
+		detail.triangle(a, peak, end, Color("b69466"))
 	for i in floori(width * 2.25):
 		var c := p + b * Vector3(rng.randf_range(-0.46, 0.46) * width, 0.006, rng.randf_range(0.10, 0.58))
 		var r := rng.randf_range(0.018, 0.091)

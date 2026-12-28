@@ -44,7 +44,7 @@ const HOLD := preload("res://assets/audio/hold.res")
 const COUNTDOWN := preload("res://assets/audio/countdown.res")
 const AWAKEN := preload("res://assets/audio/awaken.res")
 const REST := preload("res://assets/audio/rest.res")
-const EXPIRE := preload("res://assets/audio/expire.res")
+const DETONATION := preload("res://assets/audio/detonation.wav")
 const TRAIL_TIME := 0.112
 
 var layout: MarketLayout
@@ -196,7 +196,7 @@ func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: flo
 
 
 func _loose(point: Vector3) -> bool:
-	var cell := Vector2i(floori(point.x), floori(point.z))
+	var cell := Vector2i(floori(point.x), floori(point.z)) - MarketLayout.ORIGIN
 	return layout != null and point.y < 0.1 and Rect2i(Vector2i.ZERO, FOOTING.get_size()).has_point(cell) \
 		and FOOTING.get_bitv(cell)
 
@@ -313,10 +313,12 @@ func _signal_device(sample: AudioStream, gain: float, pitch := 1.0) -> void:
 func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> void:
 	if rules.reason != DemolitionRules.Reason.NONE:
 		_device.stop()
-		match rules.reason:
-			DemolitionRules.Reason.DISARMED: _signal_device(REST, -4.5)
-			DemolitionRules.Reason.EXPIRED: _signal_device(EXPIRE, -5.0)
-			_: cue(VICTORY if rules.winner == side else DEFEAT)
+		if rules.winner == Tuning.T:
+			_signal_device(DETONATION, -2.5)
+		elif rules.reason == DemolitionRules.Reason.DISARMED:
+			_signal_device(REST, -4.5)
+		else:
+			cue(VICTORY if rules.winner == side else DEFEAT)
 		return
 	var held := rules.progress[0]
 	if held > 0 and (held == 1 or held % Tuning.HZ == 0):
@@ -328,7 +330,7 @@ func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> vo
 		cue(AWAKEN, -7.0)
 	var urgent := left <= 3 * Tuning.HZ
 	var fast := left <= 10 * Tuning.HZ
-	var interval := Tuning.HZ / (4 if urgent else (2 if fast else 1))
+	var interval := DemolitionRules.pulse_interval(left)
 	if left % interval == 0:
 		_signal_device(COUNTDOWN, -7.0 if fast else -9.0, 1.26 if urgent else (1.12 if fast else 1.0))
 

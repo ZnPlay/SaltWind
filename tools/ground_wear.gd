@@ -14,13 +14,13 @@ static func build(layout: MarketLayout, sun: SunBake) -> Error:
 	field.resize(w * h)
 	for row in h:
 		for col in w:
-			if layout.walkable(col / STEP, row / STEP):
+			if layout.walkable(col / STEP, row / STEP + MarketLayout.NORTH):
 				field[row * w + col] = 1000
 	# Contact darkening at the foot of cover and loading platforms.
 	for feature: MarketLayout.Feature in layout.terraces + layout.cover:
 		for row in range(feature.rect.position.y * STEP, feature.rect.end.y * STEP):
 			for col in range(feature.rect.position.x * STEP, feature.rect.end.x * STEP):
-				field[row * w + col] = 0
+				field[(row - MarketLayout.NORTH * STEP) * w + col] = 0
 	# Two-pass chamfer distance on the exact gameplay floor, including the well.
 	for pass_index in 2:
 		var d := 1 if pass_index == 0 else -1
@@ -42,9 +42,13 @@ static func build(layout: MarketLayout, sun: SunBake) -> Error:
 			var r := field[y * w + x] / STEP
 			var drift := noise.get_noise_2d(x, y)
 			var island := noise.get_noise_2d(y * 0.37, -x * 0.48)
-			var cover := 0.34 + drift * 0.64 + island * 0.35 + 0.38 * (1.0 - smoothstep(0, 1.4, r))
+			# Long trails blow across paving and settle in the shelter
+			# of walls and parcels. Leave the central running lanes legible.
+			var streak := noise.get_noise_2d(x * 0.21, y * 2.1 - x * 0.6)
+			var edge := 1.0 - smoothstep(0.2, 2.4, r)
+			var cover := 0.41 + drift * 0.48 + island * 0.27 + 0.40 * edge + streak * 0.22
 			var ambient := 0.07 + 0.62 * smoothstep(0, 0.48, r) + 0.31 * smoothstep(0, 1.65, r)
-			var lit := sun.ground_light(x, y, STEP)
+			var lit := sun.ground_light(x, y + MarketLayout.NORTH * STEP, STEP)
 			image.set_pixel(
 				x, y, Color(clampf(cover, 0, 1), ambient, 0.5 + 0.42 * island - 0.20 * drift, lit)
 			)

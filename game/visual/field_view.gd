@@ -228,7 +228,7 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		var loose := FieldHand.DEVICE.lerp(FieldHand.RELAX, 0.32 - 0.16 * cut)
 		support.pose(Transform3D(cover, guard), loose)
 		return
-	var power := kick * (1.34 if sniper else 1.0)
+	var power := kick * (1.53 if sniper else (1.0 if pistol else 1.15))
 	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
 	lens.rotation += Vector3(0.090 * power * (1.0 - 0.87 * raised), 0, -0.019 * power)
 	flash.visible = kick >= 0.94

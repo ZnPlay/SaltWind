@@ -39,7 +39,7 @@ var receipt_ticks := 0
 var _released := true
 
 
-func leave(actor: SaltActor, now: int, render: bool, deathmatch: bool) -> void:
+func leave(actor: SaltActor, now: int, render: bool) -> void:
 	var from := actor.global_position + Vector3.UP * 0.35
 	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.5, Tuning.WORLD)
 	var floor_hit := actor.get_world_3d().direct_space_state.intersect_ray(ray)
@@ -52,7 +52,7 @@ func leave(actor: SaltActor, now: int, render: bool, deathmatch: bool) -> void:
 	drop.loaded = gear.magazines[gear.primary]
 	drop.spare = gear.reserves[gear.primary]
 	drop.pistol_rounds = gear.magazines[Weapons.Kind.PISTOL] + gear.reserves[Weapons.Kind.PISTOL]
-	drop.expires = now + KEEP_TICKS if deathmatch else 0
+	drop.expires = now + KEEP_TICKS
 	if piles.size() >= LIMIT:
 		_discard(1 if piles[0] == target and progress > 0 else 0)
 	piles.append(drop)
@@ -116,12 +116,18 @@ func _nearest(actor: SaltActor) -> Drop:
 	return result
 
 
+# World time advances even if the player is spectating. A held key must
+# not transfer the interrupted pickup to another weapon under the player.
+func expire(now: int) -> void:
+	for i in range(piles.size() - 1, -1, -1):
+		if now >= piles[i].expires:
+			if target == piles[i] and progress > 0:
+				_released = false
+			_discard(i)
+
+
 # Advance after simultaneous damage so a lethal hit on the final tick cancels.
 func advance(actor: SaltActor, cmd: ActorCommand, now: int) -> bool:
-	for i in range(piles.size() - 1, -1, -1):
-		var expiry := piles[i].expires
-		if expiry > 0 and now >= expiry and not (piles[i] == target and progress > 0):
-			_discard(i)
 	receipt_ticks = maxi(0, receipt_ticks - 1)
 	if not cmd.loot:
 		_released = true
@@ -161,6 +167,7 @@ func advance(actor: SaltActor, cmd: ActorCommand, now: int) -> bool:
 		target.primary = old
 		target.loaded = loaded
 		target.spare = spare
+		target.expires = now + KEEP_TICKS
 		target.show_gun()
 		receipt = "已換上 %s    %d / %d" % [Weapons.CODES[kind], gear.ammo, gear.reserve]
 	else:

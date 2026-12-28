@@ -21,6 +21,9 @@ var tdm: DeathmatchRules
 var demolition: DemolitionRules
 var director: ObjectiveDirector
 var round_left := 0
+var blast_position := Vector3.INF
+var _blast: MarketParticles
+var _dust: MarketParticles
 var watching := -1
 var _beacons: Array[ZoneBeacon] = []
 var _site_intents := PackedInt32Array()
@@ -106,6 +109,7 @@ func _load_arena() -> void:
 	market = MARKET.instantiate()
 	add_child(market)
 	market.apply_quality(prefs.data.quality)
+	_configure_dust(prefs.data.quality)
 	if feedback:
 		feedback.layout = market.layout
 	if not market.valid:
@@ -148,13 +152,14 @@ func _begin() -> void:
 		rules = demolition
 		_site_intents.resize(actors.size())
 		director = ObjectiveDirector.new(layout, _controllers, seed_value)
-		director.start(tick)
-		market.get_node("Zones").visible = true
 		if not simulation_only:
+			_blast = MarketParticles.new(true, prefs.data.quality)
+			add_child(_blast)
 			for index in 2:
 				var beacon := ZoneBeacon.new()
-				beacon.build(market.get_node("Zones").get_child(index), index, layout)
+				beacon.build(market.get_node("Zones").get_child(index), index, layout, prefs.data.quality)
 				_beacons.append(beacon)
+		_start_sites()
 	else:
 		tdm = DeathmatchRules.new(match_id, teams)
 		rules = tdm
@@ -184,13 +189,32 @@ func apply_quality(quality: int) -> void:
 		light.apply_quality(quality)
 	if market:
 		market.apply_quality(quality)
+		_configure_dust(quality)
+	if _blast:
+		_blast.apply_quality(quality)
 	if equipment:
 		equipment.apply_quality(quality)
 	if feedback:
 		feedback.apply_quality(quality)
+	for beacon in _beacons:
+		beacon.apply_quality(quality)
 	for actor in actors:
 		if actor.model:
 			actor.model.apply_quality(quality)
+
+
+func _configure_dust(quality: int) -> void:
+	if not camera:
+		return
+	if quality == Preferences.Quality.LOW:
+		if _dust:
+			_dust.free()
+			_dust = null
+	elif _dust:
+		_dust.apply_quality(quality)
+	else:
+		_dust = MarketParticles.new(false, quality)
+		camera.add_child(_dust)
 
 
 func _configure_scale(quality: int) -> void:
@@ -276,6 +300,9 @@ func _process(delta: float) -> void:
 		feedback.cue(MatchFeedback.DIAL, -10.0)
 	if not camera:
 		return
+	if phase == Phase.ROUND_END and blast_position.is_finite():
+		_present_runners()
+		return
 	if demolition and player.hp == 0:
 		_spectator_camera()
 		_present_runners()
@@ -340,6 +367,8 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.PLAYING:
 		return
 	tick += 1
+	if not drops.piles.is_empty():
+		drops.expire(tick)
 	if tdm and not tdm.pending.is_empty():
 		_respawn()
 	if not feed.is_empty() and tick >= feed[0].expires:
@@ -481,7 +510,7 @@ func _record_exit(target: SaltActor, source: SaltActor, headshot := false) -> vo
 		return
 	if id > 0:
 		if source and not automated_player:
-			drops.leave(target, tick, not simulation_only, tdm != null)
+			drops.leave(target, tick, not simulation_only)
 		bots[id - 1].eliminated()
 	else:
 		if automated_player:
@@ -562,21 +591,66 @@ func _resolve_objective() -> void:
 	if feedback:
 		feedback.objective(demolition, previous, tick, team)
 	for beacon in _beacons:
-		beacon.refresh(demolition.site, tick, demolition.device_position)
+		beacon.refresh(demolition.site, tick, demolition.device_position, demolition.deadline - tick)
 	if player.hp == 0 and ((watching < 0 and demolition.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
 		switch_view(1)
 	if ended_round and benchmarking:
+		drops.clear()
 		demolition.next_round()
-		for beacon in _beacons:
-			beacon.refresh(-1, tick)
-		director.start(tick)
+		_start_sites()
 		return
 	if ended_round:
 		phase = Phase.ROUND_END
 		round_left = Tuning.ROUND_BREAK
 		clear_input()
+		if demolition.winner == Tuning.T:
+			_detonate()
 		return
 	director.update(demolition.site, tick, demolition.device_position)
+
+
+func _detonate() -> void:
+	# The score and history are final. A pre-plant elimination gets a
+	# cinematic at the attacking objective without inventing a plant.
+	blast_position = demolition.device_position
+	if not blast_position.is_finite():
+		blast_position = market.layout.zone_center(director.chosen)
+	market.get_node("Zones").hide()
+	if not _blast:
+		return
+	_blast.detonate(blast_position)
+	equipment.hide()
+	# A fixed shot keeps the explosion visible even from the other wing.
+	# Probe only once at round end. Avoid clipping through cover or walls.
+	var focus := blast_position + Vector3.UP * 0.38
+	var eye := focus + Vector3.UP * 6.0 + Vector3.BACK * 0.6
+	for i in 8:
+		var away := Vector3.BACK.rotated(Vector3.UP, TAU * (i + 0.5) / 8.0)
+		var candidate := focus + away * 6.8 + Vector3.UP * 3.8
+		var ray := PhysicsRayQueryParameters3D.create(focus, candidate, Tuning.WORLD)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			eye = candidate
+			break
+	camera.global_position = eye
+	camera.look_at(focus + Vector3.UP * 0.78)
+	camera.reset_physics_interpolation()
+
+
+func _start_sites() -> void:
+	# All consumers see the same public draw before the first bot order.
+	blast_position = Vector3.INF
+	if _blast:
+		_blast.clear()
+	market.get_node("Zones").show()
+	var layout := market.layout
+	layout.select_sites(seed_value, demolition.round_id)
+	for index in 2:
+		var marker := market.get_node("Zones").get_child(index) as Node3D
+		marker.position = layout.zone_center(index)
+		marker.reset_physics_interpolation()
+		if not simulation_only:
+			_beacons[index].reset_site()
+	director.start(tick)
 
 
 func _next_round() -> void:
@@ -593,9 +667,7 @@ func _next_round() -> void:
 		bot.reset()
 	for radio in _radios:
 		radio.clear()
-	director.start(tick)
-	for beacon in _beacons:
-		beacon.refresh(-1, tick)
+	_start_sites()
 	ready_left = Tuning.READY_TICKS
 	phase = Phase.READY
 	controls.reset(player.yaw)
@@ -613,6 +685,11 @@ func _next_round() -> void:
 
 func _finish() -> void:
 	drops.clear()
+	# Stop shader updates before the results panel enters idle rendering.
+	if _dust:
+		_dust.clear()
+	if _blast:
+		_blast.clear()
 	phase = Phase.RESULTS
 	clear_input()
 	if feedback:

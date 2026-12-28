@@ -50,6 +50,7 @@ func cistern(basin: Batch, p: Vector3, size: Vector2) -> void:
 
 func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow: MeshBatch) -> void:
 	rng.seed = 840
+	_outer_market(town, data)
 	_tower(town, data.center("A") + Vector3(0, 0, -11.3))
 	_kilns(town, data.center("B") + Vector3(0, 0, 12.05))
 	_arch(town, Vector3(20.74, 0, 40))
@@ -68,8 +69,8 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 		Vector3(30, 4.3, 7.5),
 		Vector3(15, 4.24, 30.6),
 		Vector3(111, 3.9, 46.5),
-		Vector3(98.1, 4.1, 70.5),
-		Vector3(19.1, 4.0, 72.3),
+		Vector3(99.3, 4.1, 70.5),
+		Vector3(18.4, 4.0, 72.3),
 		Vector3(73, 4.1, 74.8)
 	]:
 		_palm(town, point, foliage, shadow)
@@ -109,6 +110,63 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 		var c := Vector3(56, 0, 40) + Vector3(cos(angle) * 103, 0, sin(angle) * 89)
 		var h := rng.randf_range(6.8, 14.0)
 		town.column(c, h * 2, 22.0, rng.randf_range(0.9, 4.3), Color("b8a398"), 7)
+
+
+# Distinct silhouettes for the four outer courtyards. All towers sit
+# behind solid walls. The hanging fabric starts above the jump envelope.
+func _outer_market(town: Batch, data: MarketLayout) -> void:
+	var up := Vector3.UP
+	var p := data.center("A2")
+	for i in 3:
+		var x := -6.1 + 4.65 * i
+		var left := p + Vector3(x, 5.23, -9.05)
+		var right := left + Vector3(3.84, -0.26, 0)
+		var tip := p + Vector3(x + 4.71, 5.42, 9.03)
+		var low := (left + right + tip) / 3.0 - up * 0.77
+		var cloth := BLUE if i != 1 else Color("c69557")
+		for edge in [[left, right], [right, tip], [tip, left]]:
+			town.triangle(edge[0], edge[1], low, cloth.darkened(0.10))
+			town.triangle(edge[1], edge[0], low, cloth)
+			_beam(town, edge[0], edge[1], 0.035, WHITE)
+		for end: Vector3 in [left, right, tip]:
+			_beam(town, end - up * 0.96, end + up * 0.17, 0.09, DARK)
+
+	p = data.center("A3") + Vector3(0, 0, -11.4)
+	town.column(p + up * 6.4, 9.2, 2.74, 1.85, WALL, 16)
+	town.column(p + up * 11.82, 1.8, 2.36, 0.22, BLUE, 16)
+	town.column(p + up * 9.25, 0.48, 2.15, 2.15, MORTAR, 16)
+	var hub := p + Vector3(0, 10.38, 2.52)
+	for i in 4:
+		var b := Basis(Vector3.BACK, i * PI * 0.5 + 0.43)
+		town.box(hub + b.y * 2.16, Vector3(0.18, 4.5, 0.17), DARK, b)
+		town.box(hub + b * Vector3(0.56, 2.72, 0.08), Vector3(1.03, 3.22, 0.07), WHITE, b)
+		for j in 6:
+			town.box(hub + b * Vector3(0.54, 1.22 + j * 0.6, 0.13), Vector3(1.1, 0.06, 0.06), RUST, b)
+	town.column(hub + Vector3.FORWARD * 0.49, 1.62, 0.44, 0.32, METAL, 14, Basis(Vector3.RIGHT, PI * 0.5))
+
+	p = data.center("B2") + Vector3(0, 7.6, 9.74)
+	for i in range(-2, 3):
+		var pillar := p + Vector3(i * 4.2, 0, 0)
+		town.box(pillar - up * 2.33, Vector3(1.1, 4.75, 1.87), LIMESTONE)
+		town.box(pillar, Vector3(1.43, 0.37, 2.1), MORTAR)
+		if i == 2:
+			break
+		var mid := pillar + Vector3.RIGHT * 2.1
+		for j in 12:
+			var arch := Basis(Vector3.BACK, (j - 5.5) * PI / 12.0)
+			town.box(mid + arch.y * 1.82, Vector3(0.51, 0.62, 1.74), WHITE if j % 2 else WALL, arch)
+	town.box(p + up * 2.25, Vector3(18.1, 0.48, 2.05), MORTAR)
+	town.box(p + up * 2.72, Vector3(18.3, 0.46, 2.22), LIMESTONE)
+
+	p = data.center("B3") + Vector3(0, 0, 11.25)
+	for side: int in [-1, 1]:
+		var vat := p + Vector3.RIGHT * (side * 3.3)
+		town.column(vat + up * 6.08, 5.9, 2.5, 2.51, Color("b56437"), 20)
+		town.column(vat + up * 9.48, 0.9, 2.65, 0.56, Color("54847b"), 20)
+		for j in 4:
+			town.column(vat + up * (5.48 + j * 1.15), 0.12, 2.55, 2.55, DARK, 20)
+		town.column(vat + up * 10.82, 1.9, 0.26, 0.26, METAL)
+	town.column(p + up * 11.68, 7.12, 0.26, 0.26, METAL, 10, Basis(Vector3.BACK, PI * 0.5))
 
 
 func _arch(town: Batch, p: Vector3) -> void:

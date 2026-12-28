@@ -57,11 +57,11 @@ func run() -> bool:
 	await frames(3)
 	check(not cmd.focus, "Cannot open during reload")
 	main.prefs.data.mode = Tuning.DEMOLITION
-	main.start_match(Tuning.T)
+	main.start_match(Tuning.T, false, seed_value)
 	await frames(8)
 	game = main.arena
 	game.ready_left = 1
-	game.player.spawn(Vector3(68, 0.01, 17), 0.0)
+	game.player.spawn(game.market.layout.zone_center(0) + Vector3.UP * 0.01, 0.0)
 	game.controls.reset(0.0)
 	await frames(5)
 	game.handle(_right())

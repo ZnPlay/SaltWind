@@ -7,6 +7,9 @@ const J := OperatorRig.Joint
 const HIP := OperatorRig.HIP
 const SEGMENT := OperatorRig.SEGMENT
 const EXIT_TIME := 0.61
+# Pivot under the skull in head-local space. Neck weights bridge this
+# point to the jacket, so it must stay at the same point on the spine.
+const NECK := Vector3(0, -0.105, 0.012)
 var body := MeshInstance3D.new()
 var carried := MeshInstance3D.new()
 var hand := Marker3D.new()
@@ -186,7 +189,8 @@ func pose(
 	var ready := 0.0 if focused else 0.30 + 0.70 * moving
 	_carry = 0.0 if impulse > 0 else move_toward(_carry, ready, 0.134)
 	var eye := Vector3(pitch * 0.74 - 0.137 - 0.195 * reload_pose, -0.031, -0.206 + 0.136 * _carry)
-	_aim = Vector3(clampf(pitch, -0.76, 0.57) + 0.060 * impulse - 0.34 * reload_pose,
+	var kick := 0.069 if kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER else 0.060
+	_aim = Vector3(clampf(pitch, -0.76, 0.57) + kick * impulse - 0.34 * reload_pose,
 		0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.024)
 	_aim += Vector3(-0.302 + 0.058 * sweep, 0.089 + 0.046 * sweep, 0.122 * sweep) * _carry
 	_aim += Vector3(-0.074 * gait.landing, -0.065 * gait.turn, -0.48 * gait.lean.x) * _carry
@@ -255,22 +259,35 @@ func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0) -> void
 	if not _falling:
 		sink -= clampf((HIP - OperatorGait.LOWER * gait.drop - at.y) * 0.455, 0.0, 0.043)
 	var upper := Basis.from_euler(_spine)
-	var to_spine := upper.transposed()
+	# Let the eyes track the remaining angle at the pitch stops.
+	eye.x = clampf(eye.x, -0.76, 0.57)
+	var look := Basis.from_euler(eye)
+	var settle := (1.0 - _carry) * (1.0 - reach)
 	var shift := -upper.y * sink
+	var collar: Vector3 = OperatorRig.REST[J.HEAD] + NECK
+	if _falling:
+		look = upper * look
+	else:
+		# Fit the jacket to the neck, preserving a small amount of stride
+		# motion inside the head hit zone. Turn the spine about the waist
+		# first, then absorb the remaining vertical travel at the belt.
+		var target := HitZones.center(gait.drop) - at + look * NECK
+		var relaxed := upper * collar + shift
+		var stride := (relaxed - target) * Vector3(0.22, 0.56, 0.22)
+		stride += Vector3(0.018, -0.014, -0.003) * settle
+		target += stride.limit_length(0.043)
+		upper = Basis(Quaternion(relaxed.normalized(), target.normalized())) * upper
+		shift = target - upper * collar
+		# Limit extension to the same travel as the crouching jacket.
+		shift.y = minf(shift.y, 0.094)
+	var to_spine := upper.transposed()
 	var to_hips := gait.pelvis.transposed()
 	_spine_pose = Transform3D(to_hips * upper, to_hips * shift)
 	at += shift
-	var skull: Vector3 = upper * OperatorRig.REST[J.HEAD]
-	var look := Basis.from_euler(eye)
+	var skull := upper * collar - look * NECK
 	var axis := Basis.from_euler(_aim)
 	var pivot: Vector3 = upper * OperatorRig.REST[J.ARMS]
-	if _falling:
-		look = Basis.from_euler(_spine) * look
-	else:
-		# Lean into the stock without moving the query-only head capsule.
-		var settle := (1.0 - _carry) * (1.0 - reach)
-		var target := HitZones.center(gait.drop) - at
-		skull = skull.lerp(target, 0.90) + Vector3(0.018, -0.014, -0.003) * settle
+	if not _falling:
 		if kind == Weapons.Kind.PISTOL:
 			pivot += axis * Vector3(0, 0.013, -0.104)
 		if kind != Weapons.Kind.KNIFE and settle > 0:

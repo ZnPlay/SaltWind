@@ -188,12 +188,23 @@ func _slide_body(motion: Vector3) -> void:
 	var last := get_position_delta()
 	var starting := not is_on_floor() or Vector2(last.x, last.z).length_squared() < safe_margin * safe_margin
 	move_and_slide()
-	if motion.is_zero_approx() or not is_on_floor() or get_floor_normal().y < 0.999:
+	if motion.is_zero_approx():
+		return
+	# A grazing crate can consume every slide before the floor contact is
+	# reported. Recover support only on a stalled, downward step.
+	var stalled := position.distance_squared_to(before) < 0.0001 ** 2
+	if stalled and velocity.y < 0.0 and not is_on_floor() and is_on_wall() \
+			and get_slide_collision_count() == max_slides:
+		apply_floor_snap()
+		if is_on_floor():
+			before.y = position.y
+			velocity.y = 0.0
+	if not is_on_floor() or get_floor_normal().y < 0.999:
 		return
 	# The floor and a near-tangent box can resolve to sub-0.1 mm jitter with no
 	# travel. Separate by at most the contact margin before retrying the
 	# sweep. Never recover into a wall, another actor or up a slope.
-	if position.distance_squared_to(before) < 0.0001 ** 2 and (is_on_wall() or get_slide_collision_count() == max_slides):
+	if stalled and (is_on_wall() or get_slide_collision_count() == max_slides):
 		var offset := Vector3.ZERO
 		if is_on_wall():
 			var normal := get_wall_normal()

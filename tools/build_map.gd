@@ -114,7 +114,7 @@ func _initialize() -> void:
 	var status := packed.pack(world)
 	if status == OK:
 		status = ResourceSaver.save(packed, SCENE)
-	print("Whitewell v3 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
+	print("Whitewell v4 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
 		" floor_rects=", data.rectangles().size(), " collision_shapes=", body.get_child_count(),
 		" nav_polygons=", region.navigation_mesh.get_polygon_count(), " triangles(with debug)=", faces,
 		" source=", world.source_hash)
@@ -200,10 +200,11 @@ func _edge(fixed: int, offset: int, vertical: bool) -> int:
 
 
 func _walls(vertical: bool) -> void:
-	var lines := data.size.x if vertical else data.size.y
-	var length := data.size.y if vertical else data.size.x
-	for line in lines + 1:
-		var i := 0
+	var bounds := Rect2i(MarketLayout.ORIGIN, data.size)
+	var lines := bounds.end.x if vertical else bounds.end.y
+	var length := bounds.end.y if vertical else bounds.end.x
+	for line in range(bounds.position.x if vertical else bounds.position.y, lines + 1):
+		var i := bounds.position.y if vertical else bounds.position.x
 		while i < length:
 			var signum := _edge(line, i, vertical)
 			if not signum:
@@ -234,7 +235,7 @@ func _zones() -> void:
 		_child(zones, marker, id)
 		var line := MeshBatch.new()
 		var radius: float = data.source.zone_radius
-		var inner := radius - 0.19
+		var inner := radius - 0.25
 		for i in 64:
 			var a := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 64.0)
 			var b := Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + 1) / 64.0)

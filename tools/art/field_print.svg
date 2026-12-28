@@ -1,21 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
  <pattern id="thread" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M0 1L4 5M5 0l2 2" stroke="#efe7c6" stroke-width="1" opacity=".18"/></pattern>
  <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0l64 64M64 0L0 64M32 0l32 32-32 32L0 32z" stroke="#65513f" stroke-width="6" fill="none"/><rect x="21" y="21" width="22" height="22" fill="#584239" transform="rotate(45,32,32)"/></pattern>
  <pattern id="bars" width="37" height="40" patternUnits="userSpaceOnUse"><path d="M0 0v40m8 0V0m3 0v40m12 0V0m10 0v40" stroke="#191e1d" stroke-width="4"/><path d="M16 0v40m4 0V0m8 0v40" stroke="#191e1d" stroke-width="1"/></pattern>
  <pattern id="stripe" width="58" height="40" patternUnits="userSpaceOnUse"><path d="M-20 40L20 0m18 40L78 0" stroke="#e0a84b" stroke-width="19"/></pattern>
- <!-- One salt crystal and a single gust, as on the application icon. -->
- <g id="saltwind" transform="translate(-8 -14)">
-  <path fill="#708f99" d="M19 31 49 14 79 31V38Q74 49 49 51Q32 52 19 60Z M24 72Q34 68 49 67Q69 66 79 59V69L49 86Z"/>
-  <path fill="#9bc6bd" d="M19 31 49 48V51Q32 52 19 60Z M24 72Q34 68 49 67V86Z"/>
-  <path fill="#f0e6d0" d="M49 14 79 31 49 48 19 31Z"/>
-  <path fill="#ecb552" d="M8 77C26 47 74 65 84 39Q90 24 73 19Q92 19 92 35C92 73 36 54 8 77Z"/>
- </g>
+ <image id="saltwind" xlink:href="../../assets/ui/icon.svg" width="84" height="84"/>
 </defs>
 <rect width="1024" height="1024" fill="#2a2e2c"/>
 <g fill="#dad6bf" font-family="DejaVu Sans" font-weight="bold">
  <rect x="9" y="9" width="1006" height="186" rx="15" stroke="#7e8075" stroke-width="4" fill="#292e2e"/>
- <use href="#saltwind" x="46" y="39"/>
+ <use xlink:href="#saltwind" x="46" y="34"/>
  <text x="149" y="109" font-size="96" letter-spacing="-3">AR–30</text>
  <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">REFLEX 01</text>
  <path d="M548 32v139" stroke="#85877c" stroke-width="3"/>
@@ -47,7 +41,7 @@
   <circle r="217" fill="#252b2a" stroke="#7b7c6f" stroke-width="5"/>
   <circle r="194" stroke="#cbc0a2" stroke-width="24" stroke-dasharray="5 33" fill="none"/>
   <circle r="151" stroke="#111718" stroke-width="8" fill="none"/>
-  <use href="#saltwind" transform="translate(-90,-76) scale(2.2)"/>
+  <use xlink:href="#saltwind" transform="translate(-92.4,-92.4) scale(2.2)"/>
   <path d="M-18 -218L0 -169l18-49z" fill="#eab153"/>
  </g>
 </g>

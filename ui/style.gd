@@ -1,6 +1,7 @@
 class_name SwUI
 extends RefCounted
 
+const LOGO := preload("res://assets/ui/icon.svg")
 const FONT := preload("res://assets/fonts/NotoSansTC-SemiBold.ttf")
 const NUM := preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
 const TITLE := preload("res://assets/fonts/Saltwind-Title.ttf")
@@ -19,6 +20,15 @@ static func place(parent: Node, node: Control, x: float, y: float, w: float, h: 
 	parent.add_child(node)
 	node.position = Vector2(x, y)
 	node.size = Vector2(w, h)
+
+
+static func logo(parent: Control, x: float, y: float, width: float) -> void:
+	var image := TextureRect.new()
+	image.texture = LOGO
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(parent, image, x, y, width, width)
 
 
 static func fill(parent: Node, node: Control) -> void:

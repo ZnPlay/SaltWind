@@ -3,10 +3,10 @@ extends RefCounted
 # Offline orthographic visibility cache for a fixed afternoon sun. No graphics
 # device is required. The height of the first surface facing the sun fits in R8
 # at 8 cm per step. Preserve this projection in daylight.gdshaderinc.
-const WIDTH := 4096
+const WIDTH := 3072
 const HEIGHT := 3072
-const SCALE := 32.0
-const ORIGIN := Vector2(8, 8)
+const SCALE := 24.0
+const ORIGIN := Vector2(8, 24)
 const PATH := "res://assets/materials/sun.res"
 var slope: Vector2
 var heights := PackedByteArray()

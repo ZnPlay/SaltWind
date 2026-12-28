@@ -77,6 +77,7 @@ func _draw() -> void:
 		var extent := art.get_size() * maxf(size.x / art.get_width(), size.y / art.get_height())
 		draw_texture_rect(art, Rect2(mid - extent * 0.5, extent), false)
 		draw_rect(Rect2(Vector2.ZERO, size), Color("0e141ab5"))
+		draw_texture_rect(SwUI.LOGO, Rect2(mid + Vector2(-40, -194), Vector2(80, 80)), false)
 		_label("W H I T E W E L L    M A R K E T", mid + Vector2(0, -60), 24, SwUI.GOLD, SwUI.NUM)
 		_label("白井市集", mid + Vector2(0, 21), 58)
 		draw_rect(Rect2(mid.x - 65, mid.y + 53, 130, 3), SwUI.GOLD)
@@ -86,8 +87,9 @@ func _draw() -> void:
 	var actor := game.player
 	if game.rules:
 		_top(mid.x)
-		_map()
-		_team_markers()
+		if not game.blast_position.is_finite():
+			_map()
+			_team_markers()
 		_feed()
 	if game.phase == MatchController.Phase.ROUND_END:
 		_round_banner(mid)
@@ -137,6 +139,13 @@ func _ready_count(mid: Vector2) -> void:
 	_label(str(ceili(game.ready_left / 60.0)), at + Vector2(0, 18), 55, SwUI.PAPER, SwUI.NUM)
 	draw_rect(Rect2(at + Vector2(-109, 54), Vector2(218, 38)), SHADOW)
 	_label("準備開始  /  " + Tuning.TEAM_NAMES[game.team], at + Vector2(0, 81), 19)
+	if game.demolition:
+		var ids := game.market.layout.active_sites
+		for i in 2:
+			var spot := at + Vector2(-88 if i == 0 else 88, 121)
+			var text: String = game.market.layout.source.zones[i] + "   " + MarketLayout.LABELS[ids[i]]
+			draw_rect(Rect2(spot - Vector2(85, 18), Vector2(170, 36)), SHADOW)
+			_label(text, spot + Vector2(0, 7), 18, _zone_color(i))
 
 
 func _choose_weapon(mid: Vector2) -> void:
@@ -364,29 +373,30 @@ func _map() -> void:
 		var map := Image.create_empty(layout.size.x * 4, layout.size.y * 4, false, Image.FORMAT_RGBA8)
 		map.fill(Color.TRANSPARENT)
 		for rect in layout.rectangles():
-			map.fill_rect(Rect2i(rect.position * 4, rect.size * 4), Color("869395"))
+			map.fill_rect(Rect2i((rect.position - MarketLayout.ORIGIN) * 4, rect.size * 4), Color("869395"))
 		for t in layout.terraces:
-			map.fill_rect(Rect2i(t.rect.position * 4, t.rect.size * 4), Color("c3bba6"))
+			map.fill_rect(Rect2i((t.rect.position - MarketLayout.ORIGIN) * 4, t.rect.size * 4), Color("c3bba6"))
 		for c in layout.cover:
-			map.fill_rect(Rect2i(c.rect.position * 4, c.rect.size * 4), Color("2a3b42"))
+			map.fill_rect(Rect2i((c.rect.position - MarketLayout.ORIGIN) * 4, c.rect.size * 4), Color("2a3b42"))
 		map.generate_mipmaps()
 		_map_surface = ImageTexture.create_from_image(map)
 	var corner := Vector2(31, 23)
-	var k := 1.64
+	var k := 1.54
+	var origin := corner - Vector2(MarketLayout.ORIGIN) * k
 	var span := Vector2(layout.size) * k
 	draw_rect(Rect2(corner - Vector2(7, 6), span + Vector2(14, 40)), Color("0e1419cb"))
 	draw_texture_rect(_map_surface, Rect2(corner, span), false)
 	if game.demolition:
 		for i in 2:
 			var center := game.demolition.device_position if game.demolition.site == i else layout.zone_center(i)
-			var spot := corner + Vector2(center.x, center.z) * k
+			var spot := origin + Vector2(center.x, center.z) * k
 			var color := _zone_color(i)
 			draw_texture_rect(_map_icons[color], Rect2(spot - Vector2(12, 12), Vector2(24, 24)), false)
 			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
 			continue
-		var pos := corner + Vector2(unit.position.x, unit.position.z) * k
+		var pos := origin + Vector2(unit.position.x, unit.position.z) * k
 		if unit == game.view_actor():
 			var yaw := game.controls.command.yaw if unit == game.player else unit.yaw
 			var ahead := Vector2(-sin(yaw), -cos(yaw))
@@ -399,7 +409,7 @@ func _map() -> void:
 		_last_view = game.watching
 		_cached_zone = layout.location(game.view_actor().position)
 		if game.demolition and game.player.hp == 0 and game.watching == -1 and game.demolition.site >= 0:
-			_cached_zone = MarketLayout.LABELS[layout.source.zones[game.demolition.site]]
+			_cached_zone = MarketLayout.LABELS[layout.active_sites[game.demolition.site]]
 		_zone_tick = game.tick
 	draw_rect(Rect2(corner.x - 7, corner.y + span.y, span.x + 14, 1), SwUI.LINE)
 	_label(_cached_zone, corner + Vector2(6, span.y + 23), 16, LIGHT, SwUI.FONT, false)
@@ -508,6 +518,8 @@ func _objectives(mid: Vector2) -> void:
 			var pos := game.camera.unproject_position(world)
 			if not Rect2(33, 125, size.x - 66, size.y - 240).has_point(pos):
 				continue
+			if game.phase == MatchController.Phase.READY and absf(pos.x - mid.x) < 200.0:
+				continue
 			if pos.distance_squared_to(mid) < 85.0 * 85.0:
 				pos.y = mid.y - 87
 			var color := _zone_color(index)
@@ -560,6 +572,11 @@ func _spectate(mid: Vector2) -> void:
 
 func _round_banner(mid: Vector2) -> void:
 	var rules := game.demolition
+	if game.blast_position.is_finite():
+		mid.y = size.y - 138.0
+		var glow := float(game.round_left - Tuning.ROUND_BREAK + 19) / 19.0
+		if glow > 0.0:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.69, 0.29, 0.35 * glow * glow))
 	draw_rect(Rect2(mid - Vector2(245, 93), Vector2(490, 186)), SwUI.PANEL)
 	draw_rect(Rect2(mid - Vector2(245, 93), Vector2(490, 4)), _color(rules.winner))
 	_label("第 %d 回合   /   %s獲勝" % [rules.round_id, Tuning.TEAM_NAMES[rules.winner]],
