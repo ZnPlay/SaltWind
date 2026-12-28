@@ -6,19 +6,35 @@
 
 以 [b6730bd](https://github.com/ZnPlay/SaltWind/commit/b6730bde7692f2f086dc8dfb022879a3f577e18b) 的遊戲程式乾淨匯入，使用官方 Godot `4.8.stable.official.6b1d9928d` Standard 與同版 Export Templates。後續提交只提供玩家包、校驗檔和說明文件。
 
-- 使用官方 Godot 4.8 Standard，從與匯出相同的 464 份來源檔在 Linux 及 Windows 版編輯器（Wine 10）執行 `python3 tools/verify.py test`。兩邊各通過 22 組、1,252 項正向檢查及 5 項 Python 測試。另檢查刻意失敗、零案例、錯誤參數和逾時，退出碼依序為 1、3、2、124。兩邊套件數、案例數和結果一致。
+- 使用與匯出時相同的 464 個來源檔，分別以 Linux 和 Windows 版 Godot 4.8（Wine 10）執行 `python3 tools/verify.py test`。兩邊各通過 22 組、1,252 項正向檢查及 5 項 Python 測試。另檢查刻意失敗、零案例、錯誤參數和逾時，退出碼依序為 1、3、2、124。兩邊各組案例數、結果與退出碼一致。
 - 直接載入正式包 PCK，讓一名 CT 從 5 個出生點依序前往 8 處掩體頂部。40 次均抵達裝置，連續操作 300 步且沒有任務逾時。從出發至完成最長 1,298 步（21.63 秒）。這項測試未加入交火。
 - 在 Linux 以 PowerShell 7 和 Bash 測試測速工具，兩邊各 7 種情境。使用參數記錄器核對解析度、畫質、兩種模式與錯誤處理。未測原生電源偵測。
 - 兩份相容模式啟動器都能在含中文和空格的路徑傳入 OpenGL 設定。Windows 使用原始 `Compatibility.cmd` 和 Windows 執行檔（Wine）。macOS 的 `Compatibility.command` 副本搭配 Linux 範本和相同遊戲資料，僅檢查腳本與選項。
 - 初次以 Wine 啟動 Windows 編輯器查詢版本時出現 `free(): invalid pointer`，未開始執行遊戲。換用標準暫存目錄重試，完整驗證正常退出。Wine 另有 Windows 介面、SDR 顯示資訊與執行緒親和性警告。
-- 正式包 PCK 的第一人稱動作檢查、蹲站中途反向及版本圖示見[動作與畫面](VISUALS.md)。Windows 程式經 Wine 在封鎖網際網路連線時完成一場 CT 1 對 5 爆破，正常結算、再戰和退出。開場與再戰的記分板均為 1 對 5。
+- 正式包 PCK 的第一人稱動作檢查、蹲站中途反向及版本圖示見[動作與畫面](VISUALS.md)。
 - 在距圓心 5.6 m 處安裝。A 區的 CT 從圈外按住 E 300 步，在剩餘 0.5 秒解除。B 區等待倒數結束。兩種結局各 7 項檢查通過，倒數音分別觸發 49、51 次，結束音與第五分結算正確。Godot Dummy 以 44.1 kHz 雙聲道錄製，解除片段峰值 −6.72 dBFS，十人交火混音峰值 −1.50 dBFS，兩段都未測得滿刻度樣本。實體音訊延遲和方向感待驗。
+- 從公開的 GitHub 連結重新下載兩個 ZIP 與 SHA-256 清單。三者均回應 HTTP 200，與匯出檔逐位元組相同。Windows 內嵌 FileVersion、ProductVersion 均為 `1.2.0.0`。macOS 的兩個 CFBundle 版本均為 `1.2.0`，兩架構最低系統均為 13.0。
+- 以兩平台各自下載的 v1.1.1 和 v1.2.0 PCK 輪流讀寫同一份設定。首次升級預設開啟 AI 隊友，關閉後回舊版調整音量，再次升級仍保留原選擇。按鍵、開鏡、主武器、畫質、陣營和難度均符合預期。兩平台最後寫出的設定檔內容相同。
+
+### 離線操作
+
+封鎖受測程序的 IPv4 與 IPv6 網路連線，使用虛擬桌面搭配鍵盤和滑鼠事件操作。8 組均正常退出，7 組進入對戰，另 1 組驗證重新啟動。9 張開局和再戰記分板的人數都符合隊友選項。7 次失焦暫停前後相隔 10 秒，畫面逐像素相同，恢復後仍可輸入。
+
+| 受測程式 | 模式 | 主要檢查 |
+|---|---|---|
+| Windows x64 經 Wine，OpenGL | 爆破，CT，1 對 5 | 完整對戰、結算、再戰、回首頁 |
+| macOS PCK 搭配 Linux 範本，Vulkan | 團隊死鬥，T，1 對 5 | 完整對戰、結算、再戰、回首頁 |
+| Windows x64 經 Wine，OpenGL | 團隊死鬥，5 對 5 | 倒數時雙向切換主武器、SR-5 射後退鏡及回鏡、步槍、手槍、小刀、換彈與中斷、滾輪與數字鍵、高畫質 |
+| macOS PCK 搭配 Linux 範本，Vulkan | 爆破，5 對 5 | 中畫質、開鏡與失焦後恢復操作 |
+| Windows x64 經 Wine，OpenGL | 爆破與重新啟動 | 改鍵衝突、開鏡偏好、重啟讀取與還原預設 |
+
+操作測試可與其他功能檢查並行，使用 Dummy 音訊。幀時間另用獨立的[效能測試](PERFORMANCE.md)量測。
 
 ### 封裝與完整性
 
 - 核對 ZIP 完整性、目錄、可執行權限、圖示、授權聲明和 PCK 資料。Windows 為 x86_64 PE，macOS 為 arm64 與 x86_64 的 Universal 2。兩個架構的 ad hoc 簽章均已靜態核對。
 - 兩平台 PCK 各含 324 個項目，檔案本身相同。與 1.2.0-dev 相比，`project.binary` 只有版本值改變，兩份 Godot 快取的 83 筆 UID 和 44 筆類別內容相同但順序有別。49 份編譯腳本與所有其他項目逐位元組相同。
-- Windows 未簽署。macOS 未經 Developer ID 簽署或 Apple 公證，首次開啟可能遭 Gatekeeper 阻擋。以下檢查未使用原生 Windows 或 Mac。
+- Windows 未簽署。macOS 未經 Developer ID 簽署或 Apple 公證，首次開啟可能遭 Gatekeeper 阻擋。本次未使用原生 Windows 或 Mac。
 
 | [GitHub 下載](https://github.com/ZnPlay/SaltWind/tree/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0) | [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/SHA256SUMS.txt) |
 |---|---|

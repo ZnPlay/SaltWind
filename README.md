@@ -20,7 +20,7 @@
 
 ## 下載與啟動
 
-### v1.2.0 玩家包
+### v1.2.0 正式版
 
 完整解壓至新資料夾後即可離線遊玩，無需安裝 Godot。主選單左下角會顯示 `v1.2.0`。
 
@@ -28,11 +28,11 @@
 |---|---|---|
 | [**Windows x64 · 64.4 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
 | [**macOS Universal 2 · 85.7 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**main 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [**v1.2.0 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/tags/v1.2.0.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
 
-[1.2.0 驗證紀錄](docs/QA.md) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/SHA256SUMS.txt) · [1.1.1 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.1)
+[1.2.0 發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.0) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0/SHA256SUMS.txt) · [1.1.1 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.1.1)
 
-若連結無法直接下載，可從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0) 選擇對應的 ZIP，再按「Download raw file」。玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。
+若連結無法直接下載，可從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/6eeddc54d0752de9fed211ce9c0dc9e810f5c34b/players/v1.2.0) 選擇對應的 ZIP，再按「Download raw file」。玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。開發者可另下載 [main 最新原始碼](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip)。只需要最新版時，可用 `git clone --depth 1 https://github.com/ZnPlay/SaltWind.git`，減少下載歷史玩家包的流量。
 
 **發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
 
