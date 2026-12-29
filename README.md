@@ -8,16 +8,16 @@ Saltwind is an offline, single-player first-person shooter built by [ZnPlay](htt
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-## Download v1.2.1
+## Download v1.2.2
 
 Extract the entire ZIP into a new folder. The game includes the engine and runs offline.
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 68.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `Saltwind.exe`. Keep `Saltwind.pck` beside it. |
-| [macOS Universal 2 · 89.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `Saltwind.app`. |
+| [Windows x64 · 68.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `Saltwind.exe`. Keep `Saltwind.pck` beside it. |
+| [macOS Universal 2 · 89.6 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `Saltwind.app`. |
 
-[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1) · [Source code](#run-from-source)
+[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.2) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
@@ -34,7 +34,9 @@ The four difficulty buttons run from Easy to Expert, left to right. The button b
 | **Team Deathmatch** | The first team to reach 50 kills wins. If time runs out after eight minutes, the higher score wins. Equal scores mean a draw. You respawn after three seconds. |
 | **Demolition** | Win five rounds. You have one life per round. Check the radar during the countdown. Each round opens one of three A sites in the north and one of three B sites in the south. |
 
-In Demolition, the **attackers (T)** have 105 seconds to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have 35 seconds to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds.
+In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have **30 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
+
+A sharp crack to one side tells you a round passed close by. Check your health to see whether you took damage.
 
 ### Default controls
 
@@ -54,7 +56,7 @@ Drops from either team last **60 seconds** and disappear at the start of the nex
 
 ### Graphics and troubleshooting
 
-For integrated graphics, start with **Low** quality and **Auto** resolution. Low adjusts 3D resolution as frame times change while keeping the interface sharp. Medium adds windblown sand and nearby shadows. High adds more detailed equipment, longer shadows and 2× MSAA. All three presets use the same game rules and hit detection.
+For integrated graphics, start with **Low** quality and **Auto** resolution. Low adjusts 3D resolution as frame times change while keeping the interface sharp. Medium adds light windblown sand at the edges of the screen and nearby shadows. Airborne sand fades out when you aim down sights. High adds more detailed equipment, longer shadows and 2× MSAA. All three presets use the same game rules and hit detection.
 
 - If the default renderer fails, try `Compatibility.cmd` on Windows or `Compatibility.command` on macOS for OpenGL.
 - The second main menu button opens Settings. Its tabs cover graphics, key bindings and aiming. Use the bottom-right button to apply changes.
@@ -93,11 +95,11 @@ Native Windows and macOS performance is still unverified across all three preset
 
 ### Release reports
 
-The reports are in Traditional Chinese. Each link opens the files for that exact release.
+The reports below are in Traditional Chinese. Each link points to the tested release.
 
 | Version | Development and testing | Gameplay and rendering |
 |---|---|---|
+| [v1.2.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.2) | [Changes](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#畫面與音效) |
 | [v1.2.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) | [Changes](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PROGRESS.md) · [QA](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/QA.md) · [Performance](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PERFORMANCE.md) | [Balance](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/BALANCE.md) · [Visuals](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/VISUALS.md) |
-| [v1.2.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.0) | [Changes](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PROGRESS.md) · [QA](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/QA.md) · [Performance](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PERFORMANCE.md) | [Balance](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/BALANCE.md) · [Visuals](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/VISUALS.md) |
 
 [Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)
