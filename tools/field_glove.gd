@@ -10,7 +10,7 @@ const LEATHER := Color(0.241, 0.254, 0.252, Kit.LEATHER)
 const BACK := Color(0.342, 0.333, 0.302, Kit.LEATHER)
 const RUBBER := Color(0.116, 0.129, 0.137, Kit.LEATHER)
 const LINING := Color(0.152, 0.165, 0.171, Kit.LEATHER)
-const LEFT := ["Rail", "Magazine", "Brace", "Relax", "Device"]
+const LEFT := ["Rail", "Magazine", "Brace", "Relax", "Device", "Guard"]
 const RIGHT := ["Trigger", "Press", "Handle", "Cycle", "Point"]
 const WIDTH := [10.7, 11.2, 10.8, 9.4]
 const OFFSET := [34.0, 11.5, -11.0, -31.8]
@@ -68,6 +68,23 @@ const RAIL_WEB := [
 	Vector3(-4,-11,59), Vector3(-33,10,66), Vector3(-33,24,30), Vector3(-6,8,28),
 	Vector3(0,2,58), Vector3(-27,15,61), Vector3(-27,25,28), Vector3(-3,11,30)
 ]
+const GUARD_FINGERS := [
+	[Vector2(-34,-9), Vector2(-35,-24), Vector2(-35,-37), Vector2(-32,-48),
+		Vector2(-26,-60), Vector2(-18,-71), Vector2(-14,-76)],
+	[Vector2(-33,-9), Vector2(-33,-26), Vector2(-31,-41), Vector2(-25,-55),
+		Vector2(-16,-66), Vector2(-5,-74), Vector2(2,-76)],
+	[Vector2(-33,-8), Vector2(-32,-22), Vector2(-29,-36), Vector2(-20,-47),
+		Vector2(-8,-54), Vector2(5,-57), Vector2(13,-57)],
+	[Vector2(-32,-7), Vector2(-30,-20), Vector2(-26,-30), Vector2(-17,-38),
+		Vector2(-7,-42), Vector2(4,-43), Vector2(11,-42)]
+]
+# A low saddle lets the thumb cross the index below the knife guard.
+const HANDLE_WEB := [
+	Vector3(31,24,48), Vector3(-13,42,51), Vector3(-20,45,32), Vector3(17,23,24),
+	Vector3(34,31,45), Vector3(-1,49,48), Vector3(-4,47,30), Vector3(24,24,22),
+	Vector3(37,34,43), Vector3(11,52,45), Vector3(10,48,23), Vector3(29,26,22)
+]
+
 var cage: Cage
 var power_grip := false
 var stance: String
@@ -195,6 +212,12 @@ func _palm(x: float, y: float, z: float, width: float, depth: float, row: int) -
 					p.x -= 3.5
 		if power_grip and row < 6:
 			p = GRIP_PALM[row * 10 + i]
+			if stance == "Handle":
+				# Drop the heel toward the pommel as the fingers close.
+				p.y -= [21.0, 16.0, 10.0, 5.0, 2.0, 0.0][row]
+				p.z -= [12.0, 11.0, 8.0, 5.0, 2.0, 0.0][row]
+				if row == 3 and i >= 7:
+					p.z -= 8.0
 		var dye := LINING if inside else back
 		if k == 0 or k == 4:
 			dye = dye.lerp(LEATHER, 0.52)
@@ -217,7 +240,7 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 		var shorten := 1.0 - float(LENGTH[i])
 		if stance in ["Press", "Trigger", "Handle", "Cycle"]:
 			shorten *= 0.47
-		if i == 0 and stance == "Point":
+		if stance == "Guard" or (i == 0 and stance == "Point"):
 			shorten = 0.0
 		p = p.lerp(path[0], shorten * smoothstep(0, 6, k))
 		var curl := smoothstep(0, 6, k)
@@ -225,6 +248,12 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 			p.x += (i - 1) * curl * 4.1
 			p.y += (i - 1) * curl * 9.0
 			lift += (1.5 - i) * curl * 0.6
+		elif stance == "Guard":
+			lift += [4.8, -1.0, -2.2, -3.5][i] * curl
+		elif stance == "Handle":
+			p.x += [0.0, 0.2, 0.6, 1.95][i] * curl
+			p.y += [0.0, 1.1, 0.45, -1.0][i] * curl
+			lift += [-0.4, -1.5, -1.5, -1.0][i] * curl
 		elif stance == "Rail":
 			p.y += [2.3, 1.9, 0.2, -2.2][i] * curl
 			lift += (1.0 - i) * curl * 0.91
@@ -248,7 +277,11 @@ func _digit(i: int, base: PackedInt32Array) -> void:
 		var width: float = WIDTH[i] * (1.0 - 0.024 * j)
 		var cut := Vector2(-11.0 * j, 33.75 - 22.5 * i)
 		var edge := Vector3.UP
-		if stance == "Rail":
+		if stance == "Guard":
+			edge *= 1.0 + 0.045 * smoothstep(0, 2, j)
+		elif stance == "Handle":
+			edge *= 1.0 + 0.18 * smoothstep(0, 2, j)
+		elif stance == "Rail":
 			# The coarser cage keeps wider knuckles after a single subdivision.
 			edge *= 1.0 + (0.060 if tier == 0 else 0.13) * smoothstep(1, 4, j)
 		# Paired support rings make the grip ridges part of the same
@@ -281,9 +314,13 @@ func _bend(i: int) -> PackedVector2Array:
 		"Cycle":
 			return PackedVector2Array([Vector2(-28,-7), Vector2(-23,-18), Vector2(-11,-23),
 				Vector2(1,-23), Vector2(12,-19), Vector2(17,-9), Vector2(17,0)])
+		"Guard":
+			# A relaxed cascade. The outer fingers flex sooner and the
+			# middle finger reaches a little farther than the index.
+			return PackedVector2Array(GUARD_FINGERS[i])
 		"Handle":
-			return PackedVector2Array([Vector2(-31,-8), Vector2(-26,-20), Vector2(-15,-28),
-				Vector2(1,-31), Vector2(16,-27), Vector2(26,-16), Vector2(30,-2)])
+			return PackedVector2Array([Vector2(-31,-9), Vector2(-26,-22), Vector2(-13,-30),
+				Vector2(3,-33), Vector2(21,-25), Vector2(30,-12), Vector2(31,2)])
 		"Rail":
 			return PackedVector2Array([Vector2(-43,-5), Vector2(-41,-18), Vector2(-34,-31),
 				Vector2(-23,-39), Vector2(-9,-43), Vector2(3,-44), Vector2(9,-43)])
@@ -312,6 +349,8 @@ func _thumb(base: PackedInt32Array) -> void:
 	var origin := (cage.points[base[0]] + cage.points[base[2]]) * 0.5
 	var across := Vector3.RIGHT
 	var web: Array = GRIP_WEB if power_grip else (RAIL_WEB if stance == "Rail" else [])
+	if stance == "Handle":
+		web = HANDLE_WEB
 	for i in path.size():
 		var a := path[i - 1] if i else origin
 		var b := path[mini(path.size() - 1, i + 1)]
@@ -363,10 +402,14 @@ func _section(p: Vector3, across: Vector3, edge: Vector3, r: float, tone: Color,
 
 
 func _thumb_curve() -> PackedVector3Array:
+	if stance == "Guard":
+		return PackedVector3Array([Vector3(-42,43,52), Vector3(-39,52,45), Vector3(-33,59,37),
+			Vector3(-24,64,27), Vector3(-14,66,17), Vector3(-7,65,6), Vector3(-1,63,-4)])
 	if stance == "Handle":
 		# Seat the thumb on the outside of the bent index, below the guard.
-		return PackedVector3Array([Vector3(-7,40,51), Vector3(7,44.4,47), Vector3(19,45.7,39),
-			Vector3(29,44,30), Vector3(36,38,22), Vector3(42,30,11), Vector3(43,23,0)])
+		return PackedVector3Array([Vector3(-7,36,51), Vector3(7,38,47), Vector3(22,40,36),
+			Vector3(32,39,25), Vector3(39,35,14), Vector3(44.5 if tier == 0 else 43,28,1),
+			Vector3(42 if tier == 0 else 41,23,-10)])
 	if power_grip:
 		return PackedVector3Array([Vector3(-7,40,51), Vector3(7,44.4,47), Vector3(19,45.7,39), Vector3(27,51,28),
 			Vector3(30,52.1,15.4), Vector3(31,56,-0.6), Vector3(31,55,-15)])

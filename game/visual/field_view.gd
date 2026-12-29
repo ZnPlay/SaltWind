@@ -6,11 +6,11 @@ extends Node3D
 const FILES := ["unit", "sniper", "pistol", "blade"]
 const HIP := [
 	Vector3(0.124, -0.101, -0.222), Vector3(0.137, -0.108, -0.280),
-	Vector3(0.101, -0.075, -0.364), Vector3(0.116, -0.073, -0.382)
+	Vector3(0.101, -0.075, -0.364), Vector3(0.176, -0.105, -0.427)
 ]
 const ANGLE := [
 	Vector3(0.127, 0.224, -0.022), Vector3(0.137, 0.232, -0.020),
-	Vector3(0.112, 0.204, -0.036), Vector3(-0.40, 0.065, 0.475)
+	Vector3(0.112, 0.204, -0.036), Vector3(-0.35, -0.155, 0.404)
 ]
 const RAISED := [Vector3(0, 0, -0.221), Vector3(0, 0, -0.248), Vector3(0, 0, -0.348), Vector3.ZERO]
 const MUZZLE := [
@@ -45,6 +45,7 @@ var _retrieve := 0.0
 var _kind := -1
 var _life := -1
 var _selection := 0.0
+var _knife_stowed := false
 
 
 func build(team: int, quality := 0) -> void:
@@ -162,6 +163,16 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 	# Smooth the same heel-strike phase as the world model across render frames.
 	_stride = wrapf(lerp_angle(_stride, actor.step_cycle * PI, minf(1.0, dt * 39.0)), 0.0, TAU)
 	var blade := _kind == Weapons.Kind.KNIFE
+	if blade:
+		# A slash uses the melee clock. Discard the shared contact impulse
+		# so it cannot suppress sprint and retrieval after the strike.
+		kick = 0.0
+		# A cancelled slash still has a cooldown. Drawing the knife again
+		# must not replay its follow-through.
+		if gear.cooldown == 0 or gear.slash_left > 0:
+			_knife_stowed = false
+		elif gear.draw_left > 0:
+			_knife_stowed = true
 	var sniper := _kind == Weapons.Kind.SNIPER
 	var pistol := _kind == Weapons.Kind.PISTOL
 	var raised := 0.0 if blade else aim
@@ -184,11 +195,10 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 	var draw: float = float(gear.draw_left) / Weapons.DRAW[_kind]
 	# Catch the gun before presenting a shot. ADS, a reload or a stop
 	# otherwise blend out of the carry while the simulation stays responsive.
-	var attack := kick > 0.0 or (blade and gear.slash_left > 0)
-	var running := actor.sprinting and not (attack or collecting or progress > 0.0 or gear.busy())
+	var running := actor.sprinting and not (kick > 0.0 or collecting or progress > 0.0 or gear.busy())
 	_run = move_toward(_run, float(running), dt * (5.5 if running else 9.5))
 	_retrieve = move_toward(_retrieve, float(collecting), dt * 6.0)
-	if attack:
+	if kick > 0.0:
 		_run = 0.0
 		_retrieve = 0.0
 	var carry := smoothstep(0.0, 1.0, _run) * (1.0 - raised)
@@ -211,22 +221,8 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		_use_device(_entry)
 		return
 	if blade:
-		var cut := _swing(gear)
 		flash.hide()
-		var grip := Transform3D(Basis(Vector3.UP, 1.23), Vector3(0.008, -0.129, 0.029))
-		primary.pose(lens.transform * grip, FieldHand.HANDLE)
-		var guard := Vector3(-0.145, -0.187, -0.355) + step
-		# Opposite arm advances as the knife hand comes back.
-		guard += Vector3(-0.025, -0.023 + 0.036 * cos(_stride), -0.065 * cos(_stride)) * carry
-		guard += Vector3(-0.043, 0, 0.015) * cut
-		guard.y -= 0.072 * sin(PI * gear.cooldown / Weapons.INTERVAL[_kind])
-		# Draw the arm in toward the chest as it lowers. Adding a full
-		# drop on top of a slash or stride pushes the elbow through walls.
-		guard = guard.lerp(Vector3(-0.162, -0.387, -0.264), lower)
-		# Turn the off hand out of the path of the blade, curling it on the cut.
-		var cover := Basis.from_euler(Vector3(0.44 - 0.12 * cut, -0.66, 0.36 - 0.22 * cut))
-		var loose := FieldHand.DEVICE.lerp(FieldHand.RELAX, 0.32 - 0.16 * cut)
-		support.pose(Transform3D(cover, guard), loose)
+		_knife_pose(gear, step, carry, lower)
 		return
 	var power := kick * Weapons.RECOIL_SCALE * (1.53 if sniper else (1.0 if pistol else 1.15))
 	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
@@ -285,8 +281,8 @@ func _carry(weight: float, blade: bool, pistol: bool) -> void:
 	var settle := -cos(_stride * 2.0 - 0.55)
 	var chest := sin(_stride - 0.37)
 	if blade:
-		lens.position += Vector3(0.016, -0.030 - 0.043 * swing, 0.062 * swing) * weight
-		lens.rotation += Vector3(-0.19 * swing, -0.16, 0.16 * chest) * weight
+		lens.position += Vector3(0.006, -0.013 - 0.026 * swing, 0.052 * swing) * weight
+		lens.rotation += Vector3(-0.12 * swing, -0.17, 0.12 * chest) * weight
 		return
 	var tuck := Vector3(0.037, -0.041, -0.054)
 	var turn := Vector3(-0.20, 0.62, -0.37)
@@ -447,12 +443,31 @@ func _key_center(index: int) -> Vector3:
 	return Vector3((index % 3 - 1) * 0.018, -0.012 if index < 3 else -0.032, 0.0221)
 
 
-func _swing(gear: Loadout) -> float:
-	if gear.cooldown == 0:
-		return 0.0
-	var frame: int = Weapons.INTERVAL[_kind] - gear.cooldown
-	var windup := smoothstep(0, 5, frame) - smoothstep(5, 9, frame)
-	var cut := smoothstep(5, 12, frame) - smoothstep(12, 30, frame)
-	lens.position += Vector3(0.059, 0.045, 0.033) * windup + Vector3(-0.233, -0.042, -0.076) * cut
-	lens.rotation += Vector3(0.29, -0.34, -0.43) * windup + Vector3(0.29, -0.32, 0.61) * cut
-	return cut
+func _knife_pose(gear: Loadout, step: Vector3, carry: float, lower: float) -> void:
+	# Keep the handle fixed inside the fist through the draw and follow-through.
+	# The right arm crosses the reticle on the simulation's contact tick.
+	lens.position.y -= 0.145 * lower
+	lens.rotation.x -= 0.09 * lower
+	var tuck := 0.0
+	if gear.cooldown > 0 and not _knife_stowed:
+		var frame: int = Weapons.INTERVAL[_kind] - gear.cooldown
+		var contact := Weapons.SLASH_CONTACT
+		var windup := smoothstep(0, 4, frame) - smoothstep(4, contact, frame)
+		var cut := smoothstep(4, contact + 4, frame) - smoothstep(contact + 4, 30, frame)
+		tuck = smoothstep(0, contact, frame) - smoothstep(14, 31, frame)
+		lens.position += Vector3(0.039, 0.044, 0.017) * windup + Vector3(-0.279, 0.025, -0.087) * cut
+		lens.rotation += Vector3(0.16, 0.07, -0.39) * windup + Vector3(0.14, -0.22, 0.39) * cut
+	var grip := Transform3D(Basis(Vector3.UP, 1.34), Vector3(0.008, -0.131, 0.029))
+	primary.pose(lens.transform * grip, FieldHand.HANDLE)
+
+	# Back of the free hand up. Retract it before the sweep, folding the
+	# fingertips toward the palm. Alternate the arms during the sprint.
+	var swing := cos(_stride) * carry
+	var guard := Vector3(-0.232, -0.216, -0.40) + step
+	guard += Vector3(-0.009, -0.011, 0.005) * carry + Vector3(0.012, 0.031, -0.054) * swing
+	guard += Vector3(-0.035, -0.065, 0.026) * tuck
+	guard = guard.lerp(Vector3(-0.202, -0.377, -0.291), lower)
+	var cover := Vector3(0.30, -0.38, -1.86) + Vector3(0.07, -0.08, 0.18) * swing
+	cover += Vector3(-0.20, 0.18, 0.24) * tuck
+	var curl := 0.20 + 0.24 * tuck + 0.13 * carry
+	support.pose(Transform3D(Basis.from_euler(cover), guard), FieldHand.MAGAZINE * curl, 1.0 - curl)

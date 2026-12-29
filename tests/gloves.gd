@@ -19,7 +19,7 @@ func run() -> bool:
 			var hand := view.primary if i else view.support
 			var glove := hand.mesh as ArrayMesh
 			var label := "%s/%d" % [hand.name, tier]
-			check(glove.get_surface_count() == 1 and glove.get_blend_shape_count() == 4
+			check(glove.get_surface_count() == 1 and glove.get_blend_shape_count() == (5 if hand.left else 4)
 				and glove.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED, label + " shared pattern")
 			check(_matches_bake(hand, tier, glove), label + " baked poses and wrist ring")
 			var count := glove.surface_get_array_index_len(0) / 3
@@ -37,6 +37,9 @@ func run() -> bool:
 					label + " support thumb clears the palm")
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
+			var knife_pose := FieldHand.GUARD if hand.left else 1
+			check(_web_clear(poses[knife_pose][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+				label + " knife thumb clears the fingers")
 		_grip_contacts(view, actor, tier)
 		_sprint(view, actor, tier)
 		_operation(view, actor, tier)
@@ -111,16 +114,20 @@ func _matches_bake(hand: FieldHand, tier: int, glove: ArrayMesh) -> bool:
 		return false
 	var poses := glove.surface_get_blend_shape_arrays(0)
 	var patterns := expected.surface_get_blend_shape_arrays(0)
-	if poses.size() != patterns.size() or poses.size() != 4:
+	if poses.size() != patterns.size():
 		return false
 	for i in range(-1, poses.size()):
 		var weight := Vector4.ZERO
+		var guard := 0.0
 		var actual: PackedVector3Array = loaded[Mesh.ARRAY_VERTEX]
 		var reference: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 		if i >= 0:
 			if glove.get_blend_shape_name(i) != expected.get_blend_shape_name(i):
 				return false
-			weight[i] = 1.0
+			if i == FieldHand.GUARD:
+				guard = 1.0
+			else:
+				weight[i] = 1.0
 			actual = poses[i][Mesh.ARRAY_VERTEX]
 			reference = patterns[i][Mesh.ARRAY_VERTEX]
 		if actual.size() != reference.size() or actual.size() < 20:
@@ -131,7 +138,7 @@ func _matches_bake(hand: FieldHand, tier: int, glove: ArrayMesh) -> bool:
 				return false
 			if j >= 10 and j < 20:
 				center += actual[j]
-		if (center * 0.1).distance_to(hand._cuff(weight)) >= 0.0006:
+		if (center * 0.1).distance_to(hand._cuff(weight, guard)) >= 0.0006:
 			return false
 	return true
 
@@ -416,18 +423,8 @@ func _operation(view: FieldView, actor: SaltActor, tier: int) -> void:
 func _blend_oriented(hand: FieldHand) -> bool:
 	var base := hand.mesh.surface_get_arrays(0)
 	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
-	var weights := Vector4.ZERO
-	for i in 4:
-		weights[i] = hand.get_blend_shape_value(i)
 	for channel: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
-		var values: PackedVector3Array = base[channel]
-		var rest := 1.0 - weights.dot(Vector4.ONE)
-		for i in values.size():
-			values[i] *= rest
-			for j in 4:
-				if weights[j] > 0.0:
-					values[i] += keys[j][channel][i] * weights[j]
-		base[channel] = values
+		base[channel] = _blend(hand, base[channel], keys, channel)
 	return _oriented(base, base[Mesh.ARRAY_INDEX])
 
 
@@ -484,16 +481,82 @@ func _bolt_and_knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	check(valid and ejected == 18 and view.action.transform == Transform3D.IDENTITY,
 		"Bolt unlocks before extraction, ejects one case and locks on tier %d" % tier)
 	gear.delays[gear.kind] = 0
-	gear.kind = Weapons.Kind.KNIFE
-	valid = true
+	_knife(view, actor, tier)
+
+
+func _knife(view: FieldView, actor: SaltActor, tier: int) -> void:
+	var gear := actor.weapon
+	gear.draw(Weapons.Slot.BLADE)
+	var ready := true
+	for frame in range(Weapons.DRAW[gear.kind], -1, -1):
+		gear.draw_left = frame
+		view.update_view(actor, 0.0, DT)
+		ready = ready and _attached(view.primary) and _attached(view.support)
+	check(ready and _touches(view.primary, view.lens, 15), "Four pads around the knife on tier %d" % tier)
+	var off := view.support
+	var grip := view.lens.transform.affine_inverse() * view.primary.transform
+	# Allow the padded fingertips to press on the wrap but keep them out
+	# of the 19 mm core and below the metal guard.
+	var handle: PackedVector3Array = view.primary.mesh.surface_get_blend_shape_arrays(0)[1][Mesh.ARRAY_VERTEX]
+	var outside := true
+	for point in grip * handle:
+		if point.y > -0.079 or (point.y > -0.185 and Vector2(point.x - 0.008, point.z - 0.029).length() < 0.019):
+			outside = false
+			break
+	check(outside, "Fingers clear the shank and guard on tier %d" % tier)
+	var blade := TriangleMesh.new()
+	var valid := blade.create_from_faces(view.lens.mesh.get_faces())
+	var rest := off.transform
+	check(is_equal_approx(off.get_blend_shape_value(FieldHand.GUARD), 0.8) and off.basis.x.y < -0.8,
+		"Free hand faces down at rest on tier %d" % tier)
 	for frame in range(Weapons.INTERVAL[gear.kind] + 1):
 		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - frame
+		gear.slash_left = maxi(Weapons.SLASH_CONTACT - frame, 0)
+		if frame == Weapons.SLASH_CONTACT:
+			view.kick = 1.0
 		view.update_view(actor, 0.0, DT)
-		for hand: FieldHand in [view.primary, view.support]:
+		for hand: FieldHand in [view.primary, off]:
 			valid = valid and _attached(hand) and hand.elbow.y < hand.sleeve.position.y
-	check(valid, "Both elbows stay below the wrists during slash on tier %d" % tier)
-	gear.kind = Weapons.Kind.RIFLE
+		valid = valid and (view.lens.transform * grip).is_equal_approx(view.primary.transform)
+		if frame == Weapons.SLASH_CONTACT:
+			var local := view.lens.transform.affine_inverse()
+			check(not blade.intersect_segment(local * Vector3.ZERO, local * Vector3.FORWARD).is_empty(),
+				"Knife crosses the sight line on contact on tier %d" % tier)
+			check(off.position.y < rest.origin.y - 0.04 and _hands_apart(view) and not view.flash.visible,
+				"Free hand withdraws on tier %d" % tier)
+		if frame in [3, 6, 8, 12, 19]:
+			valid = valid and _blend_oriented(off)
+	check(valid and rest.is_equal_approx(off.transform),
+		"Stable grip, extended wrists and lower elbows throughout the slash on tier %d" % tier)
+	var cmd := ActorCommand.new()
+	cmd.fire = true
+	gear.advance(cmd, 0.0, false, true)
 	view.update_view(actor, 0.0, DT)
+	cmd.fire = false
+	gear.draw(Weapons.Slot.SIDEARM)
+	view.update_view(actor, 0.0, DT)
+	gear.draw(Weapons.Slot.BLADE)
+	for frame in Weapons.DRAW[gear.kind]:
+		view.update_view(actor, 0.0, DT)
+		gear.advance(cmd, 0.0, false, true)
+	view.update_view(actor, 0.0, DT)
+	check(gear.cooldown > 0 and rest.is_equal_approx(off.transform),
+		"Redrawing the knife cancels the interrupted slash on tier %d" % tier)
+	actor.sprinting = true
+	for frame in 12:
+		view.update_view(actor, 0.0, DT)
+	check(view._run == 1.0 and view.kick == 0.0, "Sprint resumes after knife contact on tier %d" % tier)
+	actor.sprinting = false
+	view.update_view(actor, 0.0, DT, 0.0, true)
+	check(view._retrieve > 0.0, "Retrieval resumes after knife contact on tier %d" % tier)
+	view.update_view(actor, 0.0, DT, 0.55)
+	check(off.get_blend_shape_value(FieldHand.GUARD) == 0.0 and off.get_blend_shape_value(3) == 1.0,
+		"Terminal clears the knife guard on tier %d" % tier)
+	view.update_view(actor, 0.0, 0.0)
+	gear.reset(42)
+	view.update_view(actor, 0.0, DT)
+	check(off.get_blend_shape_value(FieldHand.GUARD) == 0.0 and _touches(off, view.lens, 31),
+		"Rifle restores the fore-end grip on tier %d" % tier)
 
 
 # Check every tick of the transfer, not just the extreme poses. Reserve
@@ -607,18 +670,17 @@ func _posed_faces(hand: FieldHand) -> PackedVector3Array:
 
 
 func _posed_points(hand: FieldHand, base: PackedVector3Array, keys: Array) -> PackedVector3Array:
-	var weights := Vector4.ZERO
-	for j in 4:
-		weights[j] = hand.get_blend_shape_value(j)
-	var rest := 1.0 - weights.dot(Vector4.ONE)
-	var points := PackedVector3Array()
-	points.resize(base.size())
-	for i in base.size():
-		var local := base[i] * rest
-		for j in 4:
-			if weights[j] > 0.0:
-				local += keys[j][Mesh.ARRAY_VERTEX][i] * weights[j]
-		points[i] = hand.transform * local
+	return hand.transform * _blend(hand, base, keys, Mesh.ARRAY_VERTEX)
+
+
+func _blend(hand: FieldHand, base: PackedVector3Array, keys: Array, channel: int) -> PackedVector3Array:
+	var points := base.duplicate()
+	for j in keys.size():
+		var weight := hand.get_blend_shape_value(j)
+		if weight > 0.0:
+			var pose: PackedVector3Array = keys[j][channel]
+			for i in points.size():
+				points[i] += (pose[i] - base[i]) * weight
 	return points
 
 

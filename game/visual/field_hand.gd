@@ -7,6 +7,8 @@ const MAGAZINE := Vector4(1, 0, 0, 0)
 const BRACE := Vector4(0, 1, 0, 0)
 const RELAX := Vector4(0, 0, 1, 0)
 const DEVICE := Vector4(0, 0, 0, 1)
+# The support glove has a fifth target for the open knife guard.
+const GUARD := 4
 # Combine the wrap and the narrower terminal pinch for the P-12 floorplate.
 const FLOORPLATE := Vector4(0.37, 0, 0, 0.63)
 const LATCH := Vector4(0.57, 0, 0, 0.43)
@@ -21,6 +23,8 @@ const BOLT_CENTER := Vector3(0.0035, 0.0225, -0.0045)
 const LONG_GRIP := Vector3(0, -0.151, 0.048)
 const SIDEARM_GRIP := Vector3(0, -0.117, 0.043)
 const TRIGGER_WRIST := Vector3(0.007, -0.0155, 0.088)
+const HANDLE_WRIST := Vector3(0.007, -0.0315, 0.077)
+const RELAXED_WRIST := Vector3(-0.052, -0.0195, 0.094)
 const RAIL_ROLL := -0.18
 const RAIL_WRIST := Vector3(-0.0815, -0.0668, 0.0313)
 const FOREARM := 0.300
@@ -32,6 +36,7 @@ var wrist: Vector3
 var elbow: Vector3
 var left: bool
 var _last := Vector4.INF
+var _guard := 0.0
 var _side := 1.0
 var _shoulder: Vector3
 var _pole: Vector3
@@ -54,28 +59,32 @@ func fit(right: bool, key: String, tier: int) -> void:
 	_last = Vector4.INF
 
 
-func pose(at: Transform3D, weights: Vector4) -> void:
-	if weights == _last and transform == at:
+func pose(at: Transform3D, weights: Vector4, guard := 0.0) -> void:
+	if weights == _last and guard == _guard and transform == at:
 		return
 	transform = at
-	if weights != _last:
+	if weights != _last or guard != _guard:
+		if left and (_last == Vector4.INF or guard != _guard):
+			set_blend_shape_value(GUARD, guard)
+			_guard = guard
 		for i in 4:
 			if not is_equal_approx(_last[i], weights[i]):
 				set_blend_shape_value(i, weights[i])
-		wrist = _cuff(weights)
+		wrist = _cuff(weights, guard)
 		_last = weights
 	_pose_sleeve(at)
 
 
 # Centers of the second ring after subdivision, rounded to half a millimeter.
-# The trigger, press, point and knife poses share one grip heel.
-func _cuff(w: Vector4) -> Vector3:
+# Guard and Relax use the same heel. A knife grip seats the wrist lower.
+func _cuff(w: Vector4, guard := 0.0) -> Vector3:
 	if not left:
-		return TRIGGER_WRIST.lerp(Vector3(0.052, -0.0195, 0.094), w.z)
+		return TRIGGER_WRIST + (Vector3(0.052, -0.0195, 0.094) - TRIGGER_WRIST) * w.z \
+			+ (HANDLE_WRIST - TRIGGER_WRIST) * w.y
 	var rail := RAIL_WRIST
 	return rail + (Vector3(-0.062, -0.0285, 0.092) - rail) * w.x \
 		+ (Vector3(-0.0685, -0.032, 0.088) - rail) * w.y \
-		+ (Vector3(-0.052, -0.0195, 0.094) - rail) * w.z \
+		+ (RELAXED_WRIST - rail) * (w.z + guard) \
 		+ (Vector3(-0.0745, -0.0435, 0.084) - rail) * w.w
 
 
@@ -93,7 +102,7 @@ func _pose_sleeve(at: Transform3D) -> void:
 	var axis := (direction * along + down * depth).normalized()
 	var palm := Vector3(-0.040, -0.004, 0.036) if left else Vector3(0.008, 0.029, 0.034)
 	if not left and _last == HANDLE:
-		palm = Vector3(0.040, 0.028, 0.020)
+		palm = Vector3(0.032, 0.002, 0.019)
 	var tangent := at.basis * palm.direction_to(wrist)
 	var bend := tangent.angle_to(axis)
 	if bend > WRIST_LIMIT:
