@@ -1,202 +1,103 @@
-<img src="assets/ui/icon.svg" width="94" height="94" align="right" alt="鹽風 SaltWind · 02B Seabreeze，黑色風紋與紅色鹽晶">
+<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="Saltwind logo">
 
-# 鹽風　Saltwind
+# Saltwind
 
-《鹽風》是一款與 AI 共同開發的單機第一人稱射擊遊戲。
+English · [繁體中文](README.tw.md)
 
-**Windows 與 macOS　｜　繁體中文　｜　單機離線**
+Saltwind is an offline, single-player first-person shooter built by [ZnPlay](https://github.com/ZnPlay) with AI assistance. Fight alongside four bots in Whitewell Market or turn off AI teammates to face five opponents alone. Both teams use the same difficulty setting.
 
-**[下載 v1.2.1](#下載與啟動)**　白井市集向南北延伸，面積增至原來的 1.5 倍。爆破每回合會從六處場地抽出 A、B 各一處。看準備倒數的地名和雷達上的兩個圈，再決定要走哪條路。
+**Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-選擇反恐方 CT 或恐怖方 T，進行團隊死鬥或爆破。預設與四名 AI 隊友迎戰五名對手，雙方 Bot 共用你選的難度。在「對戰設定」關閉「AI 隊友」即可挑戰 1 對 5。全程可離線遊玩。
+## Download v1.2.1
 
-**第一次玩**　倒數時按 1 選步槍或 2 選狙擊槍。AR-30、SR-5 的首發上揚約增加 15%，停步開鏡、短點射會更好控制。靠近掉落的槍按住 F 可交換武器或補充備彈。文書機建議先試「低」和「自動」。
+Extract the entire ZIP into a new folder. The game includes the engine and runs offline.
 
-[新版變更與測試](docs/PROGRESS.md) · [武器與難度](docs/BALANCE.md) · [畫質與啟動問題](#畫質與啟動問題)
-
-## 下載與啟動
-
-### v1.2.1 正式版
-
-完整解壓至新資料夾後即可離線遊玩，無需安裝 Godot。主選單左下角會顯示 `v1.2.1`。
-
-| 下載 | 系統 | 解壓後 |
+| Download | System | Launch |
 |---|---|---|
-| [**Windows x64 · 68.0 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`。保留同目錄的 `Saltwind.pck` |
-| [**macOS Universal 2 · 89.3 MB**](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app` |
-| [**v1.2.1 原始碼 ZIP**](https://github.com/ZnPlay/SaltWind/archive/refs/tags/v1.2.1.zip) | Godot 4.8 stable Standard | 匯入 `project.godot`，等匯入完成後按 F5 |
+| [Windows x64 · 68.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `Saltwind.exe`. Keep `Saltwind.pck` beside it. |
+| [macOS Universal 2 · 89.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `Saltwind.app`. |
 
-[1.2.1 發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) · [SHA-256](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/SHA256SUMS.txt) · [1.2.0 下載與比較](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.0)
+[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1) · [Source code](#run-from-source)
 
-若連結無法直接下載，可從 [GitHub 檔案頁面](https://github.com/ZnPlay/SaltWind/tree/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1) 選擇對應的 ZIP，再按「Download raw file」。玩家包內含引擎、遊戲資源、相容模式啟動器與授權聲明。開發者可另下載 [main 最新原始碼](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip)。只需要最新版時，可用 `git clone --depth 1 https://github.com/ZnPlay/SaltWind.git`，減少下載歷史玩家包的流量。
+The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
-**發行狀態**　Windows 與 macOS 三檔原生實機效能皆待驗。Windows 未簽署。macOS 使用 ad hoc 簽章，尚未用 Developer ID 簽署或經 Apple 公證，Gatekeeper 可能阻擋首次開啟。受阻時可用原始專案在本機執行。
+## Play your first match
 
-## 3 分鐘上手
+1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch (left) or Demolition (right). The next row lets you join CT (left) or T (right). Press the bottom-right button to start.
+2. During the three-second countdown, press **1** for the AR-30 rifle or **2** for the SR-5 sniper rifle with a 10× scope. You can choose again before each round or respawn.
+3. The gold arrow on the radar marks your position. Dots mark your teammates. Stop moving, right-click to aim and fire short bursts to keep recoil under control.
 
-1. 點「開始對戰」，選模式、陣營、AI 難度、隊友開關和主武器，再按「開始」。建議先試「團隊死鬥、反恐方、簡單、AR-30」。載入後有 3 秒倒數，可按 1 選 AR-30 或按 2 選 SR-5。
-2. WASD 移動，滑鼠轉向。雷達上的金色箭頭是你，圓點和畫面中的藍色小箭頭是隊友。中間的白井必須繞行。
-3. 按右鍵開鏡，停步約 0.1 秒讓散布收穩，再用左鍵打 2–3 發短點射。連發會讓槍口上揚，放開後逐漸回穩。移動、跳躍、腰射與長按連發會加大散布。蹲下可降低散布和後座力。打中對手有準星與聲音回饋，受擊會提示方向。
-4. 彈匣未滿時按 R 換彈。切換武器會中斷換彈，完成後才會從備彈扣除實際補入的數量。來不及換彈可按 2 取出手槍。每人 100 HP，牆壁、貨箱、窯牆和隊友都會擋住子彈。友傷關閉。
-5. 按 Tab 看比分和爆頭擊敗數，Esc 暫停。切換視窗會自動暫停，回到遊戲時點「繼續」。結算後可再戰、重新選擇對戰設定或回首頁。模式、陣營、難度、隊友開關和主武器會自動儲存。
+The four difficulty buttons run from Easy to Expert, left to right. The button beside the map name toggles AI teammates.
 
-| 武器 | 彈匣 ＋ 備彈 | 身體 | 頭部 | 換彈 | 操作 |
-|---|---:|---:|---:|---:|---|
-| AR-30 步槍 | 30 ＋ 90 | 25 | 100 | 1.90 秒 | 全自動，右鍵紅點瞄具 |
-| SR-5 狙擊槍 | 5 ＋ 15 | 100 | 200 | 2.50 秒 | 左鍵單發，右鍵 10× 瞄準，射後自動拉栓 |
-| P-12 手槍 | 12 ＋ 48 | 34 | 68 | 1.45 秒 | 左鍵單發，右鍵對齊照門與準星 |
-| K-1 小刀 | — | 55 | 55 | — | 左鍵揮刀，距離 1.85 m 以內，有揮動時間 |
-
-手持 **SR-5** 的水平移速是步槍的 **85%**，**P-12** 為 **108%**，**K-1** 為 **115%**。一般移動、慢走、蹲走與衝刺都受影響。接近轉角前要留出換回主武器的時間。
-
-**橘色圓環**和頭盔撞擊聲代表子彈擊中頭部。擊敗紀錄、Tab 計分板和結算的「爆頭」只算最後一擊。手槍打頭再補一發身體可擊敗滿血對手，這種情況計為一般擊敗。小刀沒有頭部加成。角色的頭部判定會跟隨轉向和蹲姿，三種畫質都相同。
-
-**跟槍時把準星留在目標上。** 玩家開火時，遊戲會用剛顯示的角色位置檢查射線。無須為子彈飛行時間預留距離。射擊仍會受移動散布、後座力、隊友和掩體影響。
-
-### 每局選槍與戰場拾取
-
-爆破每回合倒數、團隊死鬥開場和等待重生時都能重新選槍。倒數結束前可反覆改選。同一場內，沒按鍵就沿用上一次的選擇。另開新場或按「再戰」時，會先套用對戰設定裡的主武器。開戰後，1、2、3 恢復為主武器、手槍和小刀。有 AI 成員的隊伍各有一名 Bot 配備 SR-5。
-
-靠近地上的槍，面向它並停下來，依提示按住 **F**。隊友和對手留下的裝備都能拿。多把槍靠在一起時，轉向要拿的那把，確認金色箭頭、槍名和數量。
-
-| 目前裝備 | 按住 F | 結果 |
-|---|---|---|
-| 主武器或小刀，地上的主武器型號不同 | 3 秒 | 交換主武器。新槍保留原本的彈匣餘量和備彈，你的原槍留在原地 |
-| 主武器或小刀，主武器同型號 | 5 秒 | 取走可用子彈補入備彈，最多補到上限。按 R 才會裝入彈匣 |
-| 手槍 | 5 秒 | 補充 P-12 備彈，主武器不變 |
-
-有效距離約 2 m，隔著牆無法拾取。放開 F、移動、跳躍、開鏡、射擊、換彈、切槍、操作裝置或出局都會中斷。下一次拾取前先放開 F。撿來的槍用到當前生命結束，重生會拿回倒數時選定的武器。
-
-每把掉落武器從落地起保留 **60 秒**，暫停時不計時。時間到會中止尚未完成的拾取。換槍後留在地上的原槍重新計時。場上最多 24 堆，新回合開始時全部清除。
-
-### 勝負與裝設
-
-| 模式 | 如何取勝 |
+| Mode | Objective |
 |---|---|
-| 團隊死鬥 | 每擊敗一人得 1 分。先得 50 分或 8 分鐘到時領先者勝，同分和局。出局 3 秒後重生，保護 1.5 秒，主動攻擊即解除。 |
-| 爆破 | 每回合一命，先贏 5 回合。T 在 105 秒內進入 A 或 B 半徑 6 m 的圈，在想放置的位置站穩，按住 E 3 秒安裝。CT 必須在 35 秒內靠近實際裝置至 1.6 m 內，按住 E 5 秒解除。 |
+| **Team Deathmatch** | The first team to reach 50 kills wins. If time runs out after eight minutes, the higher score wins. Equal scores mean a draw. You respawn after three seconds. |
+| **Demolition** | Win five rounds. You have one life per round. Check the radar during the countdown. Each round opens one of three A sites in the north and one of three B sites in the south. |
 
-裝置啟動時開始每秒響一次。剩 10 秒時每秒兩次，剩 3 秒時每秒四次。解除成功會停下倒數並播放兩短聲與關機聲。
+In Demolition, the **attackers (T)** have 105 seconds to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have 35 seconds to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds.
 
-爆破的互動進度屬於個人。放開 E、離開操作範圍、移動、改做其他動作或出局都會中止。啟動前 T 全員出局或逾時由 CT 勝，只有 CT 全員出局則由 T 勝。啟動後就算 T 全員出局，倒數仍會繼續。CT 成功解除才獲勝，倒數結束或 CT 全員出局由 T 勝。每回合結束後有 4 秒查看勝因。T 獲勝時會轉到爆炸現場。已安裝就從裝置所在位置引爆，安裝前全殲 CT 則在進攻方原定的目標播放演出，比分和個人紀錄不會再變動。
+### Default controls
 
-看清地上有黃黑標誌的小型核彈，燈號會與倒數聲同步。站穩後可以蹲著操作。裝置會留在安裝者腳下，金色標記會移到該處。解除時會計算高度差，箱角和斜坡都能擋住操作。若裝置在圈邊，站在圈外也能靠近解除。若裝置在箱頂，可以沿後方坡道上裝卸平台，再跳到箱頂。CT 隊友也能沿這條路線回防。
-
-### 白井市集的側路
-
-市集範圍為 **112 × 120 m**，保留中央白井及原本街道，南、北各多出 20 m。爆破時以雷達的 A、B 標記和場上的彩色圈為準。相鄰兩回合的兩個據點都會換位置，一場內不會重複同一組配對。
-
-| 區域 | 每回合抽出一處 | 可以怎麼走 |
-|---|---|---|
-| A 北面 | 藍釉水塔、藍帆棚市、風車磨坊 | 西側香料街接藍帆棚市，東側北拱廊通風車磨坊。要在兩個外圍廣場之間換邊，可走北望臺。 |
-| B 南面 | 陶窯廣場、鹽倉拱院、赤銅水槽 | 西側鹽車巷接鹽倉拱院，東側曬鹽場通赤銅水槽。南望臺可觀察橫向通道。 |
-
-- 從西廊進織坊露臺或染坊貨場，有兩側坡道和低處掩體可選。東廊可經北秤房或南窯廊回防。穿越中庭時要繞過白井。
-- 牆根、街角和路面可見積沙。中、高檔另有隨風移動的細沙與沙霧，高倍率瞄準時會淡出。沙塵不改變子彈、命中區或 Bot 視線判定。
-
-### AI 難度
-
-雙方 Bot 共用你選的難度，通報各自獨立。從 v1.2.0 升級時，「AI 隊友」會沿用原本的開關設定。
-
-| 等級 | 可觀察到的行為 |
+| Action | Input |
 |---|---|
-| 簡單 | 索敵後需要較長時間反應，近距離仍有威脅。 |
-| 中等 | 槍法比簡單更穩。 |
-| 困難 | 開局分路，會在掩體旁守點、交替短連射與側移，根據目擊報告轉防。 |
-| 專家 | 反應更快、會更積極跟槍瞄頭，縮短連射間隔，靠隊友的目擊資訊支援。 |
+| Move and look | W A S D and mouse |
+| Sprint, walk, crouch, jump | W + Shift, hold Ctrl, hold C, Space |
+| Fire or use the knife, reload | Left click, R |
+| Aim down sights | Right click to toggle. Hold mode is available in Settings. |
+| Equip primary, pistol or knife during play | 1, 2, 3 or mouse wheel |
+| Swap a weapon or collect ammunition | Face the drop, stand still and hold F |
+| Plant or defuse | Hold E |
+| Spectate a teammate after elimination in Demolition | Left or right arrow |
+| Scoreboard, pause | Hold Tab, Esc |
 
-通報有延遲且會過期。隊友能提示最後位置，Bot 仍須自己看到目標才會進入射擊狀態。四級都使用相同血量、武器傷害和移動上限。
+Drops from either team last **60 seconds** and disappear at the start of the next round. Swapping for a different primary takes **three seconds** and keeps the dropped gun's magazine and reserve. Collecting ammunition for a matching weapon takes **five seconds**. Equip the pistol to collect pistol ammunition.
 
-[同級 Bot 的 168 場爆破測試](docs/QA.md#同級爆破的攻守差距)中，T 贏得 117 場，困難與專家的攻守差距最大。初玩爆破建議先開啟隊友，從簡單或中等開始。
+### Graphics and troubleshooting
 
-### 操作與開鏡
+For integrated graphics, start with **Low** quality and **Auto** resolution. Low adjusts 3D resolution as frame times change while keeping the interface sharp. Medium adds windblown sand and nearby shadows. High adds more detailed equipment, longer shadows and 2× MSAA. All three presets use the same game rules and hit detection.
 
-| 功能 | 預設鍵鼠 |
-|---|---|
-| 移動、轉向 | W A S D、滑鼠 |
-| 向前衝刺、慢走、蹲下、跳躍 | W ＋ 按住 Shift、按住 Ctrl、按住 C、Space |
-| 倒數時選 AR-30、SR-5 | 1、2，以畫面標示的綁定為準 |
-| 換槍或補充備彈 | 靠近裝備，停下按住 F |
-| 射擊或揮刀、換彈 | 左鍵、R |
-| 主武器、手槍、小刀 | 1、2、3，亦可用滾輪輪換 |
-| 開鏡瞄準 | 右鍵切換，可改成按住開鏡 |
-| 爆破互動 | 在目標區內停下，按住 E |
-| 切換觀戰隊友 | 爆破出局後按 ← 或 → |
-| 記分板、暫停 | 按住 Tab、Esc |
+- If the default renderer fails, try `Compatibility.cmd` on Windows or `Compatibility.command` on macOS for OpenGL.
+- The second main menu button opens Settings. Its tabs cover graphics, key bindings and aiming. Use the bottom-right button to apply changes.
+- Find `settings.json` and `logs/godot.log` under `%APPDATA%\Godot\app_userdata\Saltwind\` on Windows or `~/Library/Application Support/Godot/app_userdata/Saltwind/` on macOS.
 
-**衝刺時會放低槍口，步幅變大，敵人也能在更遠處聽到你。** 轉為側移、後退、蹲下或開鏡就會退出衝刺。想安靜靠近目標，可按住 Ctrl 慢走。舊版使用預設 Shift 慢走且 Ctrl 未被佔用時，會自動改成 Ctrl。自訂配置以「設定 → 按鍵配置」為準。
+## Run from source
 
-「設定 → 開鏡瞄準」可調整開鏡方式與滑鼠靈敏度。預設比例為一般視角的 68%，狙擊鏡再乘 0.184，方便微調。腰射 FOV 為 75°，開鏡後步槍 48°、狙擊槍約 8.776°、手槍 56°。SR-5 拉栓時仍按著右鍵，或維持切換式開鏡，就會自動回鏡。拉栓途中按 R 會在閉鎖後開始換彈。換彈、切槍、操作目標、暫停與出局時會退出開鏡。小刀沒有開鏡功能。
-
-「設定 → 按鍵配置」點選欄位後，按新鍵或滑鼠按鈕。Esc 可取消改鍵，完成後按「套用設定」。還可調整垂直反轉、音量、全螢幕、3D 解析度和畫質。恢復預設不會改變上次開局的選擇。
-
-## 畫質與啟動問題
-
-| 畫質 | 適用情境 | 自動 3D 上限，16:9 | 主要差別 |
-|---|---|---:|---|
-| 低　流暢 | 文書機、內顯，建議先試 | 960 × 540 | 基本街景、固定日照、簡化人物與裝置，保留地面積沙和小型爆炸 |
-| 中　均衡 | 一般電腦 | 1600 × 900 | 加細衣袖和裝置、陽台、風沙、血花與近景動態陰影，Mobile 加上 FXAA |
-| 高　精細 | 顯示卡與記憶體有餘裕 | 2560 × 1440 | 更精細的角色裝備與建物、較多風沙與爆炸粒子、動態陰影和 2× MSAA |
-
-- 「設定 → 操作與畫面」可在主選單或暫停時切換畫質，選好後按「套用設定」。三檔的遊戲規則、Bot 人數、命中判定完全相同。選擇建議尚待原生 Windows 和 Mac 顯示卡驗收。
-- 預設視窗為 1280 × 720。自動模式依視窗像素與畫質決定比例，不會放大小視窗，也不會降低文字或準星的解析度。低檔自動在持續掉幀時可降至約 864 × 486、768 × 432。幀時間穩定且有餘裕後逐級恢復。中、高檔自動只在設定或視窗變動時調整。關閉「自動」可自行設定 50–100%。既有玩家的手動比例和自訂按鍵會保留。
-- 高畫質 OpenGL 使用單區 38 m 動態陰影。Vulkan、Metal 保留 52 m 雙區陰影。實際幀時間需在對應硬體上量測。
-- 若移動不順，先選「低」和「自動」。仍不順時可將視窗調為 1280 × 720 並手動選 50%。4K 視窗的手動 50% 仍有 1920 × 1080，比低檔自動比例更吃效能。
-- Windows 預設 Mobile / Vulkan。舊顯示卡可試同目錄的 `Compatibility.cmd`。macOS 預設 Mobile / Metal，Intel Mac 可先試 `Compatibility.command`。兩者均選用 `gl_compatibility`。
-- 效能量測工具放在原始碼的 `tools/`。請依[實機量測指引](docs/PERFORMANCE.md)執行。一般遊玩不需要安裝這些工具。
-
-| 平台 | 設定、日誌與報表根目錄 `user://` |
-|---|---|
-| Windows | `%APPDATA%\Godot\app_userdata\Saltwind\` |
-| macOS | `~/Library/Application Support/Godot/app_userdata/Saltwind/` |
-| Linux 開發機 | `~/.local/share/godot/app_userdata/Saltwind/`，依 XDG_DATA_HOME 調整 |
-
-`settings.json` 儲存偏好。若檔案損壞，會備份為 `settings.json.broken-*` 後載入預設。`logs/godot.log` 為引擎紀錄，`reports/` 放測試摘要、對局 JSONL 及逐幀 CSV 和 JSON。測試與 benchmark 不會覆寫玩家設定。
-
-## 從原始碼啟動與重建
-
-執行專案需要 [Godot 4.8 stable Standard](https://godotengine.org/download/archive/4.8-stable/)。要匯出雙平台玩家包時，另裝同版官方 Export Templates。開發使用 GDScript，建置包裝腳本只需 Python 3.9 以上的標準函式庫。以下命令均在根目錄執行，`godot` 代表編輯器執行檔。
-
-```sh
-godot --version
-godot --headless --path . --import
-godot --path .
-# 強制相容模式
-godot --path . --rendering-method gl_compatibility
-```
-
-```sh
-# macOS 或 Linux
-export GODOT_BIN="/Applications/Godot.app/Contents/MacOS/Godot"
-bash tools/verify.sh all
-bash tools/verify.sh source
-```
-
-```powershell
-# Windows PowerShell
-$env:GODOT_BIN = 'C:\Godot\Godot_v4.8-stable_win64_console.exe'
-.\tools\verify.ps1 all
-.\tools\verify.ps1 source
-```
-
-| 腳本參數 | 工作 |
-|---|---|
-| `test` | 匯入、正負退出碼、操作、選槍、拾取、武器、爆頭、移動與衝刺、地圖、Bot 戰術、規則、觀戰、時鐘、重開、ADS、拉栓、手套、步態、材質、彈道、音效與採樣路徑 |
-| `build` | 匯入、雙平台 Release 匯出、檢查及打包 |
-| `all` | 預設值，依序測試與建置 |
-| `package` | 沿用原始匯出包，加入相容模式啟動器、素材來源及授權聲明 |
-| `source` | 封裝專案、工具、測試、文件和素材 |
-
-長時間的 288 場對局另跑 `python3 tools/matches.py --workers 4 --resume`。測試紀錄在 `build/reports/`，原始匯出在 `build/windows/` 和 `build/macos/Saltwind.zip`。Windows 建置時保留這份 Mac 原始 ZIP。請在 macOS 或 Linux 使用 `package` 封裝最後的 Universal 2 玩家包，以保留 Unix 權限。在 macOS 還會執行 `lipo` 和 `codesign` 檢查。
-
-### 素材與地圖
-
-地圖、LightmapGI、角色網格、材質、音效和字型都已隨專案附上。一般匯出不需下載原始照片或重新烘焙。開發計畫內的原始灰盒尺寸和固定 A、B 點已在本版擴充。修改模型或地圖時，請依[素材重建說明](docs/ART.md)更新對應檔案。地圖座標以 `data/maps/whitewell.json` 為準。
-
-[開發計畫](Saltwind-Plan.md) · [開發進度與最近兩版報告](docs/PROGRESS.md) · [動作與畫面檢查](docs/VISUALS.md) · [武器與 Bot 平衡](docs/BALANCE.md) · [素材來源](assets/SOURCES.csv) · [授權全文](assets/licenses)
-
-由 [ZnPlay](https://github.com/ZnPlay) 維護。只需要最新版本時，可使用淺層複製，避免下載過去的測試附件及玩家包。
+Install [Godot 4.8 stable Standard](https://godotengine.org/download/archive/4.8-stable/). Download the [latest source ZIP](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip) or use a shallow clone to skip historical downloads.
 
 ```sh
 git clone --depth 1 https://github.com/ZnPlay/SaltWind.git
+cd SaltWind
+godot --headless --path . --import
+godot --path .
 ```
+
+You can also import [project.godot](project.godot) in the editor, wait for the initial import and press **F5**. The repository includes the map, baked lighting, models, fonts and audio.
+
+### Test and build
+
+Use Python 3.9 or later and the official Godot 4.8 Standard editor. Install the matching export templates for builds. Run these commands from the repository root. Set `GODOT_BIN` to the editor executable if your shell cannot find `godot`.
+
+| Task | Windows PowerShell | macOS or Linux |
+|---|---|---|
+| Import and run regression tests | `.\tools\verify.ps1 test` | `bash tools/verify.sh test` |
+| Export and package both platforms | `.\tools\verify.ps1 build` | `bash tools/verify.sh build` |
+| Create the source ZIP | `.\tools\verify.ps1 source` | `bash tools/verify.sh source` |
+
+Use `all` to test and build in one run. Outputs go to `build/` and test logs to `build/reports/`. On Windows, the script saves the raw macOS export to `build/macos/Saltwind.zip`. Run the `package` step on macOS or Linux with both raw exports to preserve Unix permissions in the final macOS ZIP.
+
+For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 288 matches and saves the results in `build/reports/matches/`.
+
+### Performance testing
+
+Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs both modes three times per preset and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the hardware targets in the performance report.
+
+### Release reports
+
+The reports are in Traditional Chinese. Each link opens the files for that exact release.
+
+| Version | Development and testing | Gameplay and rendering |
+|---|---|---|
+| [v1.2.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) | [Changes](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PROGRESS.md) · [QA](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/QA.md) · [Performance](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PERFORMANCE.md) | [Balance](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/BALANCE.md) · [Visuals](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/VISUALS.md) |
+| [v1.2.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.0) | [Changes](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PROGRESS.md) · [QA](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/QA.md) · [Performance](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PERFORMANCE.md) | [Balance](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/BALANCE.md) · [Visuals](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/VISUALS.md) |
+
+[Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)

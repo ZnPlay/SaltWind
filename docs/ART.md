@@ -1,6 +1,6 @@
 # 白井市集　美術資源與重建流程
 
-[專案首頁](../README.md) · [人物與武器](VISUALS.md) · [測試紀錄](QA.md)
+[專案首頁](../README.tw.md) · [素材來源](../assets/SOURCES.csv) · [授權聲明](../assets/licenses/)
 
 一般開發、試玩和匯出直接使用版本庫內的資源。只有修改素材時才需要執行下列相應步驟。指令從專案根目錄執行，使用 Godot 4.8 stable Standard。生成器會覆寫對應檔案，請先保留手動修改。
 
@@ -25,7 +25,7 @@ godot --headless --path . --script res://tools/build_surfaces.gd -- ../saltwind-
 godot --headless --path . --import
 ```
 
-[02B Seabreeze](02B-Seabreeze.svg) 和 [應用程式圖示](../assets/ui/icon.svg) 須維持相同。遊戲選單、載入、暫停、結算與匯出圖示都引用同一份 SVG。啟動畫面和裝備圖集的點陣圖需用以下指令重新輸出。
+遊戲選單、載入、暫停、結算與匯出圖示共用 [02B Seabreeze 原始 SVG](../assets/ui/icon.svg)。更新圖示後，請一併檢查裝備圖集的 [SVG](../tools/art/field_print.svg)，並重新輸出啟動畫面和裝備圖集的點陣圖。
 
 如需更新招牌和臂章，請使用 Inkscape 及 SVG 指定的 DejaVu Sans、DejaVu Sans Mono、DejaVu Sans Condensed 和 Noto Kufi Arabic 字型。原始 SVG 放在帶有 `.gdignore` 的 `tools/art/`，遊戲使用輸出的點陣圖。不同字型或 Inkscape 版本可能改變字距。
 
@@ -92,4 +92,4 @@ godot --path . --rendering-method forward_plus --resolution 2560x1440 --script r
 godot --headless --path . --import
 ```
 
-完成修改後，執行 `python3 tools/verify.py test`。若改了模型或光照，另依[視覺檢查指南](VISUALS.md)在固定鏡位比對三檔畫質，再按[效能報告](PERFORMANCE.md)中的實機流程檢查負載。
+完成修改後，執行 `python3 tools/verify.py test`。若改了模型或光照，請在相同位置與視角比對三檔畫質，再依[實機測試步驟](../README.tw.md#效能測試)檢查負載。

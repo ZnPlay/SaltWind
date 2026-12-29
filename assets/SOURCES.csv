@@ -3,10 +3,10 @@ assets/fonts/NotoSansTC-SemiBold.ttf,Adobe,https://github.com/google/fonts/tree/
 assets/fonts/Saltwind-Title.ttf,Google,https://github.com/google/fonts/tree/main/ofl/notoseriftc,SIL OFL 1.1,assets/licenses/NotoSerifTC.txt,僅保留鹽風兩字與 wght 900
 assets/fonts/BarlowCondensed-Bold.ttf,The Barlow Project Authors,https://github.com/google/fonts/tree/main/ofl/barlowcondensed,SIL OFL 1.1,assets/licenses/BarlowCondensed.txt,無
 assets/ui/splash.png,ZnPlay 提供,assets/ui/icon.svg,由專案持有人提供使用,未另附授權檔,以 Inkscape 輸出啟動畫面使用的 PNG
-assets/ui/icon.svg,ZnPlay 提供,docs/02B-Seabreeze.svg,由專案持有人提供使用,未另附授權檔,保留 SVG 原始內容
+assets/ui/icon.svg,ZnPlay 提供,02B Seabreeze 原稿,由專案持有人提供使用,未另附授權檔,保留 SVG 原始內容
 Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godot/tree/4.8-stable,MIT 及各第三方授權,assets/licenses/Godot.txt 和 Godot-Third-Party.txt,官方標準範本
 assets/ui/whitewell.jpg,Saltwind,tools/build_cover.gd,專案自製,白井市集和 CT 角色，引用下列 CC0 貼圖,以遊戲場景離線算圖製作選單背景
-data/maps/whitewell.json,使用者及 Saltwind,Saltwind-Plan.md 第 06 節,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台
+data/maps/whitewell.json,ZnPlay 及 Saltwind,白井市集初版配置圖,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台
 game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
 game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊角色與第一人稱,手套和裝備及動畫
 game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層

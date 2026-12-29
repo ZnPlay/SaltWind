@@ -1,0 +1,103 @@
+<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="鹽風標誌">
+
+# 鹽風 Saltwind
+
+[English](README.md) · 繁體中文
+
+《鹽風》是 [ZnPlay](https://github.com/ZnPlay) 與 AI 共同開發的單機第一人稱射擊遊戲。你可以和四名電腦隊友並肩作戰，也可以在「對戰設定」關閉「AI 隊友」，獨自在白井市集挑戰五名對手。雙方的電腦角色都會採用你選的難度。
+
+**Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
+
+## 下載 v1.2.1
+
+將 ZIP 完整解壓到新資料夾，就能離線遊玩。玩家包已包含遊戲引擎。
+
+| 下載 | 系統 | 啟動方式 |
+|---|---|---|
+| [Windows x64 · 68.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`，讓 `Saltwind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 89.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app`。 |
+
+[SHA-256 校驗碼](https://raw.githubusercontent.com/ZnPlay/SaltWind/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) · [到 GitHub 下載檔案](https://github.com/ZnPlay/SaltWind/tree/0e91f3abdef6fc9bc3568fe06be53915400df12d/players/v1.2.1) · [原始碼](#從原始碼啟動)
+
+Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
+
+## 第一次遊玩
+
+1. 點選「開始對戰」。在「對戰設定」前兩列選擇模式和陣營。初次遊玩建議先試「團隊死鬥」和「反恐方 CT」，按面板右下角的「開始」即可進場。
+2. 在三秒倒數期間按 **1** 選 AR-30 步槍，或按 **2** 選配備 10× 瞄準鏡的 SR-5 狙擊槍。每回合開始或重生前都可以重新選槍。
+3. 雷達上的金色箭頭代表你，圓點代表隊友。停下腳步、按右鍵開鏡，再用短點射控制後座力。
+
+難度由左到右依序是「簡單」、「中等」、「困難」和「專家」。地圖名稱旁的按鈕可以開關「AI 隊友」。
+
+| 模式 | 勝利條件 |
+|---|---|
+| **團隊死鬥** | 先得 50 分或八分鐘結束時領先的隊伍獲勝，同分和局。每擊敗一人得 1 分，出局三秒後重生。 |
+| **爆破模式** | 先贏五回合的隊伍獲勝，每回合一命。每回合從北面三個 A 點和南面三個 B 點各抽一處。倒數時先看雷達確認位置。 |
+
+爆破開始後，**恐怖方（T）** 要在 105 秒內進入任一目標圈，在想放置炸彈的位置站穩，按住 **E** 三秒安裝。裝設完成後，**反恐方（CT）** 有 35 秒解除炸彈。跟著標記找到炸彈，走到距離炸彈 1.6 公尺內，按住 **E** 五秒。
+
+### 預設操作
+
+| 功能 | 按鍵 |
+|---|---|
+| 移動、轉向 | W A S D、滑鼠 |
+| 衝刺、慢走、蹲下、跳躍 | W + Shift、按住 Ctrl、按住 C、Space |
+| 射擊或揮刀、換彈 | 左鍵、R |
+| 開鏡瞄準 | 右鍵切換，可在設定裡改成按住開鏡 |
+| 交戰時切換主武器、手槍、小刀 | 1、2、3 或滑鼠滾輪 |
+| 交換武器或補充備彈 | 靠近並面向裝備，停下來按住 F |
+| 安裝或解除炸彈 | 按住 E |
+| 爆破出局後切換觀戰隊友 | 左、右方向鍵 |
+| 計分板、暫停 | 按住 Tab、Esc |
+
+雙方掉落的武器都會保留 **60 秒**，新回合開始時全部清除。撿不同型號的主武器需要 **三秒**，新槍會保留原本的彈匣餘量和備彈。若地上的槍與自己同型號，按住 **F** 五秒可補充備彈。要補手槍子彈，先切到手槍。
+
+### 畫質與啟動問題
+
+文書機或內顯建議先用「低」畫質和「自動」解析度。低畫質會依流暢度調整 3D 解析度，文字和準星仍維持清晰。中畫質加入風沙和近景動態陰影，高畫質再增加裝備細節、陰影距離與 2× MSAA。三檔的遊戲規則和命中判定都相同。
+
+- 若預設模式無法啟動，Windows 可以試 `Compatibility.cmd`，macOS 可以試 `Compatibility.command`。兩者都會改用 OpenGL。
+- 主選單的「設定」分成「操作與畫面」、「按鍵配置」和「開鏡瞄準」。調整後按右下角的「套用設定」。
+- `settings.json` 和 `logs/godot.log` 在 Windows 的 `%APPDATA%\Godot\app_userdata\Saltwind\` 或 macOS 的 `~/Library/Application Support/Godot/app_userdata/Saltwind/`。
+
+## 從原始碼啟動
+
+安裝 [Godot 4.8 stable Standard](https://godotengine.org/download/archive/4.8-stable/)。可以直接下載[最新原始碼 ZIP](https://github.com/ZnPlay/SaltWind/archive/refs/heads/main.zip)，或使用淺層複製，省去下載歷史玩家包的時間。
+
+```sh
+git clone --depth 1 https://github.com/ZnPlay/SaltWind.git
+cd SaltWind
+godot --headless --path . --import
+godot --path .
+```
+
+也可以用編輯器匯入 [project.godot](project.godot)，等資源匯入完成後按 **F5**。地圖、烘焙光照、模型、字型和音效都已隨專案附上。
+
+### 測試與建置
+
+使用 Python 3.9 以上與官方 Godot 4.8 Standard 編輯器。建置玩家包另需安裝同版 Export Templates。以下指令都在專案根目錄執行。若終端機找不到 `godot`，請先將環境變數 `GODOT_BIN` 設為編輯器執行檔的完整路徑。
+
+| 工作 | Windows PowerShell | macOS 或 Linux |
+|---|---|---|
+| 匯入並執行回歸測試 | `.\tools\verify.ps1 test` | `bash tools/verify.sh test` |
+| 匯出與打包雙平台版本 | `.\tools\verify.ps1 build` | `bash tools/verify.sh build` |
+| 建立原始碼 ZIP | `.\tools\verify.ps1 source` | `bash tools/verify.sh source` |
+
+使用 `all` 可依序測試和建置。輸出位於 `build/`，測試紀錄位於 `build/reports/`。在 Windows 建置時，腳本會保留 `build/macos/Saltwind.zip`。請將兩個平台的原始匯出檔放到 macOS 或 Linux 的相同路徑，再執行 `package`，以保留 macOS 玩家包的 Unix 執行權限。
+
+若要進一步檢查對戰平衡，可執行 `python3 tools/matches.py --workers 4 --resume`。[對戰測試程式](tools/matches.py)會跑完 288 場對局，並將結果存入 `build/reports/matches/`。
+
+### 效能測試
+
+Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時請接上電源，讓遊戲保持在前景。完成建置後，在 Windows 執行 `.\tools\benchmark.ps1 -Matrix`，在 macOS 執行 `bash tools/benchmark.sh matrix`。兩種模式、三檔畫質各跑三次，腳本會列出報表目錄。可用 [check_frames.py](tools/check_frames.py) 依效能報告中的硬體門檻核對結果。
+
+### 最近兩版開發報告
+
+下列連結會開啟對應版本的原始報告。
+
+| 版本 | 開發與驗證 | 遊戲與畫面 |
+|---|---|---|
+| [v1.2.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.1) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PROGRESS.md) · [測試](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/QA.md) · [效能](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/PERFORMANCE.md) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/BALANCE.md) · [畫面](https://github.com/ZnPlay/SaltWind/blob/v1.2.1/docs/VISUALS.md) |
+| [v1.2.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.0) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PROGRESS.md) · [測試](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/QA.md) · [效能](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/PERFORMANCE.md) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/BALANCE.md) · [畫面](https://github.com/ZnPlay/SaltWind/blob/v1.2.0/docs/VISUALS.md) |
+
+[素材重建說明](docs/ART.md) · [素材來源](assets/SOURCES.csv) · [第三方授權](assets/licenses/)
