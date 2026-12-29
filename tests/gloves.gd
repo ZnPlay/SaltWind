@@ -35,6 +35,8 @@ func run() -> bool:
 			if hand.left:
 				check(_web_clear(base[Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " support thumb clears the palm")
+				check(_web_clear(poses[1][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+					label + " bracing thumb clears the index")
 				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
 					label + " device thumb clears the palm")
 			var knife_pose := FieldHand.GUARD if hand.left else 1
@@ -275,6 +277,7 @@ func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
 				label + " coating only on medium and high rifle sights")
 		elif kind == Weapons.Kind.PISTOL:
 			check(_touches(view.support, view.lens, 17), label + " support thumb on frame and index below guard")
+			check(_brace_fit(view), label + " seated support palm and thumb below slide")
 		if kind != Weapons.Kind.KNIFE:
 			actor.weapon.reload_left = roundi(Weapons.RELOAD[kind] * 0.72)
 			view.update_view(actor, 0.0, 0.0)
@@ -295,6 +298,31 @@ func _grip_contacts(view: FieldView, actor: SaltActor, tier: int) -> void:
 	view.update_view(actor, 0.0, 0.0, 0.16)
 	check(_touches(view.support, view.terminal, 17), "Terminal pinch on tier %d" % tier)
 	view.update_view(actor, 0.0, 0.0)
+
+
+# A hooked thumb can touch at its tip while leaving daylight between the
+# palms in ADS. Check the length of the pad along the near side of the grip.
+func _brace_fit(view: FieldView) -> bool:
+	var hand := view.support
+	var base := hand.mesh.surface_get_arrays(0)
+	var uv: PackedVector2Array = base[Mesh.ARRAY_TEX_UV2]
+	var points := _posed_points(hand, base[Mesh.ARRAY_VERTEX], hand.mesh.surface_get_blend_shape_arrays(0))
+	var local := view.lens.transform.affine_inverse()
+	var front := INF
+	var back := -INF
+	for i in points.size():
+		if uv[i].y * 224.0 - 72.0 < 49.0:
+			continue
+		var p := local * points[i] * 1000.0
+		if p.z < 17.0 or p.z > 50.0:
+			continue
+		if p.x > -15.0:
+			return false
+		if p.x >= -22.5:
+			front = minf(front, p.z)
+			back = maxf(back, p.z)
+	var gap := hand.sleeve.position.distance_to(view.primary.sleeve.position)
+	return back - front >= 22.0 and gap <= 0.08 and _outside_slide(hand, view.action)
 
 
 # A single tip touching the underside leaves a gap through the web. Require
@@ -484,6 +512,23 @@ func _bolt_and_knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	_knife(view, actor, tier)
 
 
+# Fingertips fold back toward the palm in glove space. A tilted open
+# hand can look closed in one camera angle while the fingers still point out.
+func _curled_guard(hand: FieldHand) -> bool:
+	var base := hand.mesh.surface_get_arrays(0)
+	var keys := hand.mesh.surface_get_blend_shape_arrays(0)
+	var uv: PackedVector2Array = base[Mesh.ARRAY_TEX_UV2]
+	var points := _blend(hand, base[Mesh.ARRAY_VERTEX], keys, Mesh.ARRAY_VERTEX)
+	var tips := 0
+	for i in points.size():
+		var pattern := uv[i] * 224.0 - Vector2(96, 72)
+		if pattern.x < -68.0 and absf(pattern.y) < 45.0:
+			if points[i].z < 0.004:
+				return false
+			tips |= 1 << floori((45.0 - pattern.y) / 22.5)
+	return tips == 15 and _web_clear(points, base[Mesh.ARRAY_INDEX], uv)
+
+
 func _knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	var gear := actor.weapon
 	gear.draw(Weapons.Slot.BLADE)
@@ -507,8 +552,8 @@ func _knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	var blade := TriangleMesh.new()
 	var valid := blade.create_from_faces(view.lens.mesh.get_faces())
 	var rest := off.transform
-	check(is_equal_approx(off.get_blend_shape_value(FieldHand.GUARD), 0.8) and off.basis.x.y < -0.8,
-		"Free hand faces down at rest on tier %d" % tier)
+	check(_curled_guard(off) and off.basis.y.y > 0.9 and off.basis.x.x > 0.7,
+		"Free hand rests on edge with four curled fingers on tier %d" % tier)
 	for frame in range(Weapons.INTERVAL[gear.kind] + 1):
 		gear.delays[gear.kind] = Weapons.INTERVAL[gear.kind] - frame
 		gear.slash_left = maxi(Weapons.SLASH_CONTACT - frame, 0)
@@ -522,6 +567,7 @@ func _knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 			var local := view.lens.transform.affine_inverse()
 			check(not blade.intersect_segment(local * Vector3.ZERO, local * Vector3.FORWARD).is_empty(),
 				"Knife crosses the sight line on contact on tier %d" % tier)
+			check(_curled_guard(off), "Fingers close before contact on tier %d" % tier)
 			check(off.position.y < rest.origin.y - 0.04 and _hands_apart(view) and not view.flash.visible,
 				"Free hand withdraws on tier %d" % tier)
 		if frame in [3, 6, 8, 12, 19]:
@@ -546,6 +592,7 @@ func _knife(view: FieldView, actor: SaltActor, tier: int) -> void:
 	for frame in 12:
 		view.update_view(actor, 0.0, DT)
 	check(view._run == 1.0 and view.kick == 0.0, "Sprint resumes after knife contact on tier %d" % tier)
+	check(_curled_guard(off), "Fingers stay tucked while sprinting on tier %d" % tier)
 	actor.sprinting = false
 	view.update_view(actor, 0.0, DT, 0.0, true)
 	check(view._retrieve > 0.0, "Retrieval resumes after knife contact on tier %d" % tier)

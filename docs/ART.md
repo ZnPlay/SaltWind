@@ -64,7 +64,9 @@ godot --headless --path . --script res://tools/build_map.gd -- --balconies
 
 先修改 [field_glove.gd](../tools/field_glove.gd) 的掌面與虎口控制點。低、中、高檔每手分別為 1,744、6,976、8,768 個三角形，取用同一組姿勢。修改掌面靠近袖口的第二圈時，要同步更新 [field_hand.gd](../game/visual/field_hand.gd) 的手腕中心。護木尺寸在 [field_equipment.gd](../tools/field_equipment.gd)，握點與換彈路徑在 [field_view.gd](../game/visual/field_view.gd)。這些資料放在不同座標系，應把手套轉回槍身座標後再量距離。
 
-小刀的右手用 `Handle` 固定在刀柄上。左手以 `Guard` 為主，混入 `Magazine` 讓手指依跑步與揮刀進度彎曲。調整握姿後請用 `--hands` 重建，再執行 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=gloves --seed=42001`，核對三檔畫質的虎口、刀柄接觸、手腕與命中時機。
+小刀的右手用 `Handle` 固定在刀柄上。左手以 `Guard` 收起四指，拇指靠在食指外側。待機時混入 9% 的 `Relax`，揮擊或跑步時逐漸握緊。手槍的 `Brace` 讓左拇指靠在右拇指下方，沿槍身前伸。長槍的 `Rail` 在第一人稱烘焙時才調整掌根，袖口中心用 `SUPPORT_WRIST`。制服模型仍使用 `RAIL_WRIST`。
+
+調整握姿後請用 `--hands` 重建，再執行 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=gloves --seed=42001`。檢查三檔畫質下的虎口、手指與握柄接觸、換彈路徑及揮刀時機。
 
 ### 重建射擊、著彈和裝備音效
 

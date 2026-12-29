@@ -316,10 +316,10 @@ func _rest(pistol: bool, sniper: bool) -> Transform3D:
 	if pistol:
 		# Wrap the support palm over the curled fingers of the firing hand.
 		return Transform3D(Basis.from_euler(Vector3(-0.20, -0.15, 0.13)), Vector3(-0.0015, -0.139, 0.0359))
-	# Rotate around the barrel, keeping the thumb alongside the handguard.
+	# Roll the support wrist out, keeping the thumb on the near flat.
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
-	var roll := Basis(Vector3.BACK, FieldHand.RAIL_ROLL)
-	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.207 if sniper else -0.189))
+	var roll := Basis(Vector3.BACK, -0.405)
+	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.197 if sniper else -0.182))
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
@@ -398,8 +398,8 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 				# Lead with the support thumb outside the firing thumb.
 				pose.origin += Vector3(-0.062, 0, -0.108) * back * back * release
 			else:
-				# Clear the trigger hand before reaching back for the handle.
-				pose.origin.z -= lift * 0.068 + release * 0.017
+				# Clear the trigger hand on the way back and the magazine on return.
+				pose.origin.z -= lift * 0.068 + release * 0.030
 	pose.origin += Vector3(-0.120 if pistol else -0.073, -0.028, 0.015) * arc
 	if not pistol:
 		# Unhook the fingertips vertically before moving sideways. Reverse
@@ -460,14 +460,14 @@ func _knife_pose(gear: Loadout, step: Vector3, carry: float, lower: float) -> vo
 	var grip := Transform3D(Basis(Vector3.UP, 1.34), Vector3(0.008, -0.131, 0.029))
 	primary.pose(lens.transform * grip, FieldHand.HANDLE)
 
-	# Back of the free hand up. Retract it before the sweep, folding the
-	# fingertips toward the palm. Alternate the arms during the sprint.
+	# Lead with the knuckles, wrist in line with the forearm. The fingers
+	# close before the strike and stay folded while pumping the arm.
 	var swing := cos(_stride) * carry
-	var guard := Vector3(-0.232, -0.216, -0.40) + step
-	guard += Vector3(-0.009, -0.011, 0.005) * carry + Vector3(0.012, 0.031, -0.054) * swing
-	guard += Vector3(-0.035, -0.065, 0.026) * tuck
+	var guard := Vector3(-0.222, -0.198, -0.414) + step
+	guard += Vector3(0.006, -0.006, 0.012) * carry + Vector3(0.018, 0.029, -0.052) * swing
+	guard += Vector3(-0.036, -0.049, 0.033) * tuck
 	guard = guard.lerp(Vector3(-0.202, -0.377, -0.291), lower)
-	var cover := Vector3(0.30, -0.38, -1.86) + Vector3(0.07, -0.08, 0.18) * swing
-	cover += Vector3(-0.20, 0.18, 0.24) * tuck
-	var curl := 0.20 + 0.24 * tuck + 0.13 * carry
-	support.pose(Transform3D(Basis.from_euler(cover), guard), FieldHand.MAGAZINE * curl, 1.0 - curl)
+	var cover := Vector3(0.28, -0.608, 0.062) + Vector3(0.087, -0.06, 0.038) * swing
+	cover += Vector3(0.085, 0.04, -0.073) * tuck
+	var loosen := 0.09 * (1.0 - tuck) * (1.0 - carry)
+	support.pose(Transform3D(Basis.from_euler(cover), guard), FieldHand.RELAX * loosen, 1.0 - loosen)
