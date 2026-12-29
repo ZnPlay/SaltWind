@@ -16,15 +16,15 @@ void vertex() {
 	p.y += sin(seed.x * 13.7 + elapsed * 1.5) * 0.19;
 	vec3 rel = mod(p - CAMERA_POSITION_WORLD + 0.5 * cell, cell) - 0.5 * cell;
 	if (veil) {
-		rel.y = 0.38 + seed.y * 1.29 - CAMERA_POSITION_WORLD.y;
+		rel.y = 0.16 + seed.y * 0.47 - CAMERA_POSITION_WORLD.y;
 	}
 	float r = length(rel);
-	float visibility = smoothstep(0.85, 2.4, r) * (1.0 - smoothstep(5.4, 7.45, r));
+	float visibility = smoothstep(1.6, 3.2, r) * (1.0 - smoothstep(5.4, 7.45, r));
 	visibility *= 1.0 - smoothstep(1.45, 2.49, abs(rel.y));
-	// Let a magnified optic look past nearby airborne sand.
-	visibility *= 1.0 - smoothstep(1.6, 3.0, abs(PROJECTION_MATRIX[1][1]));
+	// Fade out before the widest ADS view (56 degrees), including the pistol.
+	visibility *= 1.0 - smoothstep(1.32, 1.78, abs(PROJECTION_MATRIX[1][1]));
 	vec3 view = mat3(VIEW_MATRIX) * rel;
-	vec2 size = veil ? vec2(5.5, 1.45) : vec2(0.018, 0.012);
+	vec2 size = veil ? vec2(3.2, 0.74) : vec2(0.013, 0.008);
 	size *= (0.76 + seed.w * 0.85) * step(0.001, visibility);
 	VERTEX = view + vec3(VERTEX.xy * size, 0.0);
 	mote = vec4(seed.xz, veil ? 1.0 : 0.0, visibility);
@@ -33,12 +33,14 @@ void vertex() {
 void fragment() {
 	vec2 local = UV * 2.0 - 1.0;
 	float falloff = 1.0 - smoothstep(0.03, 1.0, dot(local, local));
-	float coverage = 0.58;
+	float coverage = 0.26;
 	if (mote.z > 0.5) {
 		vec2 uv = UV * vec2(0.73, 0.45) + mote.xy + vec2(-0.08, 0.03) * elapsed;
-		coverage = smoothstep(0.18, 0.84, texture(turbulence, uv).r) * 0.22;
+		coverage = smoothstep(0.18, 0.84, texture(turbulence, uv).r) * 0.075;
 	}
 	vec3 tint = mix(vec3(0.98, 0.84, 0.61), vec3(0.86, 0.69, 0.45), mote.z);
 	ALBEDO = OUTPUT_IS_SRGB ? tint : tint * tint;
-	ALPHA = coverage * falloff * mote.w;
+	// Mask the entire central sight picture, including the edges of large wisps.
+	vec2 offset = SCREEN_UV - vec2(0.5);
+	ALPHA = coverage * falloff * mote.w * smoothstep(0.0225, 0.1024, dot(offset, offset));
 }

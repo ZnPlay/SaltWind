@@ -10,10 +10,12 @@ func run() -> bool:
 	check(fx.layout.read(), "Impact surface map")
 	_surfaces()
 	_shots()
+	await _passes()
 	_blood()
+	_eliminations()
 	_device(false)
 	_device(true)
-	# The real mixer runs on its own clock while the test simulates 70 s
+	# The real mixer runs on its own clock while the test simulates two rounds
 	# in a fraction of a second. Track the last two active voices through exit.
 	var signal_end: WeakRef = weakref(fx._device.get_stream_playback())
 	var report_end: WeakRef = weakref(fx._local[fx._local_index - 1].get_stream_playback())
@@ -86,6 +88,66 @@ func _shots() -> void:
 	player.free()
 
 
+func _passes() -> void:
+	var listener := SaltActor.new()
+	var shooter := SaltActor.new()
+	listener.configure(0, Tuning.CT, "Listener", false)
+	shooter.configure(1, Tuning.T, "Shooter", false)
+	tree.root.add_child(listener)
+	tree.root.add_child(shooter)
+	listener.spawn(Vector3.ZERO, 0.0)
+	shooter.spawn(Vector3(1, 0, -8), PI)
+	var i := fx._world_index
+	fx.movement(shooter, listener, true, 0)
+	check(fx._world[i].stream in MatchFeedback.REPORTS[0], "Nearby rifle retains the action")
+	shooter.position.z = -16
+	fx.movement(shooter, listener, true, 1)
+	check(fx._world[i + 1].stream == MatchFeedback.DISTANT_REPORTS[0], "Far rifle uses the outdoor report")
+	var closest := listener.eye() + Vector3.RIGHT
+	var shot := {"source": shooter, "origin": shooter.eye(), "point": closest + Vector3.BACK * 10, "target": null}
+	i = fx._world_index
+	fx.flyby(shot, shooter, 2)
+	shot.target = listener
+	fx.flyby(shot, listener, 3)
+	shot.target = null
+	shot.point = closest + Vector3.FORWARD
+	fx.flyby(shot, listener, 4)
+	shot.point = closest + Vector3.BACK * 10
+	listener.position.x = -3.0
+	fx.flyby(shot, listener, 5)
+	listener.position = Vector3.ZERO
+	shot.origin = closest + Vector3.BACK
+	fx.flyby(shot, listener, 5)
+	shot.origin = shooter.eye()
+	check(fx._world_index == i, "No flyby for own fire, direct hits, short or distant paths")
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(0.1, 3.0, 2.0)
+	shape.shape = slab
+	wall.add_child(shape)
+	wall.position = listener.eye() + Vector3.RIGHT * 0.5
+	tree.root.add_child(wall)
+	await frames(2)
+	fx.flyby(shot, listener, 6)
+	check(fx._world_index == i, "A parallel wall masks the passing bullet")
+	wall.free()
+	await frames(2)
+	fx.flyby(shot, listener, 7)
+	fx.flyby(shot, listener, 8)
+	check(fx._world_index == i + 1 and fx._world[i].stream in MatchFeedback.FLYBYS
+		and fx._world[i].position.is_equal_approx(closest), "One spatial crack at the nearest point of a volley")
+	fx.flyby(shot, listener, 7 + Weapons.INTERVAL[0])
+	check(fx._world_index == i + 2 and fx._world.size() == 20, "Next round of fire reuses the fixed pool")
+	for n in fx._world.size():
+		fx._at(MatchFeedback.LAND, closest, listener, 8.0, -12.0, 1.0)
+	check(is_equal_approx(fx._world[i].unit_size, 3.4) and fx._world[i].max_db == -6.0,
+		"Footsteps restore their falloff and ceiling when reusing a flyby voice")
+	fx.finish(Tuning.CT, Tuning.CT)
+	listener.free()
+	shooter.free()
+
+
 func _blood() -> void:
 	var player := SaltActor.new()
 	var foe := SaltActor.new()
@@ -124,6 +186,21 @@ func _blood() -> void:
 	player.free()
 
 
+func _eliminations() -> void:
+	for planted in [false, true]:
+		var rules := DemolitionRules.new(42, PackedInt32Array([Tuning.CT, Tuning.T]))
+		var intent := PackedInt32Array([-1, 1 if planted else -1])
+		for tick in range(1, Tuning.ACTIVATE + 1):
+			rules.finish_tick(42, 1, tick, intent)
+		var now := Tuning.ACTIVATE + 1
+		rules.record_exit(42, 1, now, 0, 1, 1)
+		rules.finish_tick(42, 1, now, intent)
+		fx.objective(rules, rules.site, now, Tuning.T)
+		check(rules.reason == DemolitionRules.Reason.ELIMINATION and not fx._device.playing
+			and fx._local[fx._local_index - 1].stream == MatchFeedback.VICTORY,
+			"Elimination plays the result without a detonation, planted=%s" % planted)
+
+
 func _device(defuse: bool) -> void:
 	var rules := DemolitionRules.new(42, PackedInt32Array([Tuning.CT, Tuning.T]))
 	var input := PackedInt32Array([-1, 0])
@@ -142,7 +219,7 @@ func _device(defuse: bool) -> void:
 		if ended:
 			break
 	var schedule := PackedInt32Array()
-	for seconds in range(35, 10, -1):
+	for seconds in range(30, 10, -1):
 		schedule.append(seconds * Tuning.HZ)
 	for half in range(20, 6, -1):
 		schedule.append(half * Tuning.HZ / 2)

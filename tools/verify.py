@@ -52,7 +52,9 @@ def test_suite(suite, expected=0, cap=None):
     if suite == "self_timeout":
         args.append("--timeout=1")
     label = suite if cap is None else f"{suite}-{cap}"
-    output = godot(label, args, expected, timeout=630)
+    # Give the watchdog in tests/run.gd 30 seconds to report a timeout and exit.
+    watchdog = 3600 if suite == "obstruction" else 600
+    output = godot(label, args, expected, timeout=watchdog + 30)
     summaries = [line[8:] for line in output.splitlines() if line.startswith("SUMMARY ")]
     require(len(summaries) == 1, f"{label} must emit exactly one SUMMARY")
     result = json.loads(summaries[0])

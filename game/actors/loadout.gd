@@ -20,7 +20,11 @@ var reload_left := 0
 var draw_left := 0
 var slash_left := 0
 var cue := Cue.NONE
-var recoil := Vector2.ZERO
+# Keep recovery and clamping in the original units, including the near-zero
+# threshold. Camera, shots and bot compensation all read the scaled angle.
+var recoil: Vector2:
+	get: return _kick * Weapons.RECOIL_SCALE
+var _kick := Vector2.ZERO
 var spread := 0.0
 var shot_direction := Vector3.FORWARD
 var _sight := 0.0
@@ -45,8 +49,7 @@ func reset(random_seed: int) -> void:
 	draw_left = 0
 	slash_left = 0
 	cue = Cue.NONE
-	recoil = Vector2.ZERO
-	_recovery_tick = 0
+	clear_recoil()
 	_pace = 0.0
 	_sight = 0.0
 	_bloom = 0.0
@@ -71,8 +74,13 @@ func equip_drop(new_primary: Weapons.Kind, loaded: int, spare: int) -> void:
 	_reload_after_bolt = false
 	cancel_aim()
 	_bloom = 0.0
-	recoil = Vector2.ZERO
+	clear_recoil()
 	cue = Cue.DRAW
+
+
+func clear_recoil() -> void:
+	_kick = Vector2.ZERO
+	_recovery_tick = 0
 
 
 func can_aim() -> bool:
@@ -160,11 +168,11 @@ func advance(cmd: ActorCommand, movement: float, low: bool, grounded: bool) -> b
 	# affects this shot immediately. No movement or mouse input is delayed.
 	_pace = maxf(movement, _pace - 1.0 / Weapons.SETTLE_TICKS) if grounded else 1.0
 	spread = _cone(blend, _pace, low, grounded)
-	if not recoil.is_zero_approx():
+	if not _kick.is_zero_approx():
 		_recovery_tick += 1
 		if _recovery_tick > Weapons.KICK_HOLD:
 			var speed := minf(0.18, 0.025 * (_recovery_tick - Weapons.KICK_HOLD))
-			recoil = recoil.move_toward(Vector2.ZERO, deg_to_rad(speed))
+			_kick = _kick.move_toward(Vector2.ZERO, deg_to_rad(speed))
 	if draw_left or reload_left:
 		return false
 	if kind == Weapons.Kind.KNIFE:
@@ -244,7 +252,7 @@ func _fire(cmd: ActorCommand, blend: float, low: bool) -> void:
 	var sustained := smoothstep(0.38, 1.58, _bloom) if kind == Weapons.Kind.RIFLE else 0.0
 	lift *= 1.0 + 0.17 * sustained
 	var side := 0.145 + 0.16 * sustained
-	recoil.y = minf(deg_to_rad(2.8 - blend), recoil.y + deg_to_rad(lift))
-	recoil.x = clampf(recoil.x + deg_to_rad(lift * _rng.randf_range(-side, side)), -0.012, 0.012)
+	_kick.y = minf(deg_to_rad(2.8 - blend), _kick.y + deg_to_rad(lift))
+	_kick.x = clampf(_kick.x + deg_to_rad(lift * _rng.randf_range(-side, side)), -0.012, 0.012)
 	_recovery_tick = 0
 	_bloom = minf(_bloom + 0.62, 2.1)

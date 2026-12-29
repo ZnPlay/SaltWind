@@ -273,7 +273,7 @@ func eliminate() -> void:
 	weapon.reload_left = 0
 	weapon.draw_left = 0
 	weapon.slash_left = 0
-	weapon.recoil = Vector2.ZERO
+	weapon.clear_recoil()
 	protection = 0
 	collision_layer = 0
 	collision_mask = 0

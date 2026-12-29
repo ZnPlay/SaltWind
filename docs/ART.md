@@ -66,14 +66,18 @@ godot --headless --path . --script res://tools/build_map.gd -- --balconies
 
 ### 重建射擊、著彈和裝備音效
 
-上面的 `build_audio.gd` 無參數時只更新風聲、提示音和揮刀等合成音效。槍聲、機械音和撞擊音使用[素材清單](../assets/SOURCES.csv)所列的授權錄音與原創音效。腳步和落地沿用授權錄音。需要重新混音時，另裝 Python 3.9 以上、NumPy、SciPy 和 FFmpeg，確定終端機能執行 `ffmpeg`。請在專案外保留來源和暫存 WAV，避免 Godot 重複匯入。
+上面的 `build_audio.gd` 無參數時只更新風聲、提示音和揮刀等合成音效。槍聲、彈道破空聲、機械音和撞擊音使用[素材清單](../assets/SOURCES.csv)所列的授權錄音與原創音效。腳步和落地沿用授權錄音。需要重新混音時，另裝 Python 3.9 以上、NumPy、SciPy 和 FFmpeg，確定終端機能執行 `ffmpeg`。請在專案外保留來源和暫存 WAV，避免 Godot 重複匯入。
 
 ```sh
 python3 tools/art/field_audio.py ../saltwind-audio
 godot --headless --path . --script res://tools/build_audio.gd -- --recordings=../saltwind-audio/mix
 ```
 
-第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 26 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 40 個 44.1 kHz 單聲道 WAV，遊戲讀取匯入的 `assets/audio/*.res`。另有一段使用 Sound 原創的 `assets/audio/detonation.wav`，取代舊的結束和弦，由 Godot 直接匯入，不必另外產生。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
+第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 23 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 46 個 44.1 kHz 單聲道 WAV，遊戲讀取匯入的 `assets/audio/*.res`。
+
+每種槍有三個近距離版本和一個遠距離版本。近距離混音包含槍口爆音、空氣撕裂聲與反射。遠距離版減少高頻及機械聲。狙擊槍拉栓由武器狀態另行觸發。三個 `flyby` 版本用於掠過玩家或觀戰對象的子彈，音源放在實際射線最接近耳朵的位置。穿不過掩體的子彈不會在牆後產生破空聲。
+
+另有一段使用 Sound 原創的 `assets/audio/detonation.wav`，取代舊的結束和弦，由 Godot 直接匯入，不必另外產生。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
 
 ## 中、高畫質的間接光
 

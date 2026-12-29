@@ -97,14 +97,14 @@ def courtyard(bus, source, kind, take):
     time = np.arange(len(bus)) / RATE
     scatter = random.standard_normal(len(bus))
     tail = (band(scatter, 145, 1350) + 0.33 * band(scatter, 1350, 5100) * np.exp(-time / 0.052))
-    tail *= np.minimum(time / 0.045, 1.0) * np.exp(-time / (0.084, 0.128, 0.060)[kind])
+    tail *= np.minimum(time / 0.045, 1.0) * np.exp(-time / (0.107, 0.147, 0.080)[kind])
     report = fftconvolve(source[:samples(0.060)], tail)
-    layer(bus, normalized(report), (0.123, 0.148, 0.068)[kind], 0.035)
+    layer(bus, normalized(report), (0.145, 0.182, 0.093)[kind], 0.035)
 
 
 def firing(directory, out, foley, layers):
-    # Keep the snap of individual range shots. Blend a much wider, longer
-    # pressure wave and the matching outdoor decay without repeating the snap.
+    # Combine three different recorded attacks with a weapon-specific body.
+    # Store the action in the near mix only. All reflections are baked offline.
     starts = [[0.235, 0.935, 1.66], [0.265, 2.33, 3.71],
               [0.14, 0.595, 1.39], [0.145, 0.84, 1.555]]
     takes = []
@@ -112,28 +112,63 @@ def firing(directory, out, foley, layers):
         rate, audio = wavfile.read(directory / name)
         mono = resample_poly(audio.mean(axis=1), RATE, rate)
         takes.append([mono[samples(t - 0.04):samples(t + 0.76)] for t in offsets])
-    for kind, (name, duration, speed, body) in enumerate([
-            ("rifle", 0.70, 0.96, 0.48), ("sniper", 1.23, 0.83, 0.56),
-            ("pistol", 0.59, 1.05, 0.31)]):
+    flybys(out, layers, takes[0])
+    for kind, (name, core, duration, speed) in enumerate([
+            ("rifle", "carbine", 0.73, 0.94), ("sniper", "marksman", 1.34, 0.81),
+            ("pistol", "pistol", 0.58, 1.04)]):
         for i, raw in enumerate(takes[kind]):
             bus = np.zeros(samples(duration))
             direct = trim(raw, speed)
-            chest = trim(takes[3][i], (0.79, 0.69, 0.97)[kind])
-            layer(bus, direct, (0.38, 0.44, 0.54)[kind], decay=0.051)
-            layer(bus, normalized(band(chest, 65, 390)), body, 0.002, 0.088)
-            outdoor = layers[("reports" + str(i % 2), "magnum0", "sidearm" + str(i))[kind]]
-            layer(bus, resample_poly(outdoor, 100, (95, 101, 107)[i]), 0.54 if kind == 2 else 1.0, 0.001)
-            if kind == 2:
-                layer(bus, layers[f"service{i % 2}"], 0.88, 0.002)
-            if kind != 1:
-                # A short low report under the action; no artificial bolt in the SR-5 tail.
-                layer(bus, band(layers["magnum0"], 72, 910), (0.41, 0, 0.29)[kind], 0.003, 0.054)
-                layer(bus, layers["cycle3"], 0.16, 0.027, 0.033)
-                layer(bus, clip(foley, "metal_02", 0.89), 0.08, 0.042, 0.04)
-            reflection = band(direct, 230, 6100)
-            layer(bus, reflection, 0.20, 0.061 + i * 0.002, 0.09)
-            courtyard(bus, direct, kind, i)
-            write(out, name + ("", "_b", "_c")[i], bus, (1.40, 1.13, 1.67)[kind])
+            chest = trim(takes[3][i], (0.79, 0.67, 0.97)[kind])
+            body = resample_poly(layers[core], 100, (99, 102, 96)[i])
+            layer(bus, body, (0.73, 0.71, 0.77)[kind])
+            layer(bus, direct, (0.81, 0.91, 0.87)[kind], decay=0.074)
+            layer(bus, normalized(band(chest, 68, 370)), (0.42, 0.63, 0.42)[kind], 0.002, 0.078)
+            # Secondary pressure wave under the first few milliseconds of the report.
+            thump = resample_poly(layers["carbine"], 100, (85, 58, 105)[kind])
+            layer(bus, normalized(band(thump, 64, 660)), (0.18, 0.51, 0.35)[kind], 0.005, 0.062)
+            reflection = band(bus, 200, 5800)
+            for delay, gain in [(0.024, 0.15), (0.049, -0.11), (0.083, 0.076)]:
+                layer(bus, reflection, gain, delay + i * 0.001, 0.048)
+            courtyard(bus, reflection, kind, i)
+            if i == 0:
+                # The far field carries more reflected energy and less treble.
+                far = band(bus, 104, 3100)
+                layer(far, band(reflection, 155, 1950), 0.49, 0.028, 0.19)
+                layer(far, band(body, 160, 1010), 0.35, 0.093, 0.17)
+                # Allow the crack of a passing round to lead a distant muzzle
+                # report by roughly one courtyard of sound travel.
+                write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.90)
+            # A short, receding air tear, distinct from an incoming near miss.
+            air = resample_poly(layers["rush"][samples(0.105):], 100, 106 + 7 * i)
+            layer(bus, normalized(band(air, 1570, 13300)), 0.16, 0.023)
+            layer(bus, band(layers["snap"], 2400, 14100), 0.22, 0.015)
+            if kind != 1:  # The SR-5 bolt is driven separately by the weapon state.
+                layer(bus, layers["cycle3"], 0.14, 0.023, 0.029)
+                layer(bus, clip(foley, "metal_02", 0.91), 0.090, 0.047, 0.039)
+            write(out, name + ("", "_b", "_c")[i], bus, (0.81, 0.79, 0.99)[kind])
+
+
+def flybys(out, layers, attacks):
+    # A fast pressure crack followed by a falling rush. Move the crack
+    # against the swell so a rapid burst has three different envelopes.
+    for i, suffix in enumerate(("", "_b", "_c")):
+        bus = np.zeros(samples(0.31))
+        rush = resample_poly(layers["rush"][samples(0.110):], 100, (112, 99, 123)[i])
+        rush[:samples(0.009)] *= np.linspace(0, 1, samples(0.009))
+        snap = resample_poly(layers["snap"][samples(0.032):], 100, (100, 125, 108)[i])
+        crack = trim(attacks[i], 1.12 + 0.09 * i)
+        layer(bus, band(crack, 160, 14100), 0.89, 0.002, 0.018)
+        layer(bus, band(rush, 720, 12100), 0.18, 0.003 * i)
+        layer(bus, normalized(band(rush, 1830, 13000)), 0.23)
+        layer(bus, snap, 0.54)
+        # Scatter a little of the turbulent tail after the initial shock.
+        time = np.arange(samples(0.13)) / RATE
+        scatter = np.random.default_rng(324 + i).standard_normal(len(time))
+        scatter *= np.exp(-time / 0.043)
+        wake = fftconvolve(band(rush, 1820, 9300), scatter)
+        layer(bus, normalized(wake), 0.42, 0.011)
+        write(out, "flyby" + suffix, bus)
 
 
 def contacts(out, foley, layers):

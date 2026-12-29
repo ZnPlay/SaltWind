@@ -101,12 +101,12 @@ func _rounds() -> void:
 		_kill(id, 0)
 	await frames(1)
 	check(game.phase == MatchController.Phase.ROUND_END and game.drops.piles.size() == 5, "Five distinct enemy drops")
-	check(game.blast_position == game.market.layout.zone_center(game.director.chosen)
-		and game.demolition.activations == 0 and game.demolition.site == -1,
-		"Pre-plant elimination uses the T destination without a phantom activation")
+	check(not game.blast_position.is_finite() and game.market.get_node("Zones").visible
+		and game.demolition.winner == Tuning.T and game.demolition.activations == 0,
+		"Eliminating CT before a plant never cuts to a blast")
 	game.round_left = 1
 	await frames(1)
-	check(not game.blast_position.is_finite() and game.market.get_node("Zones").visible, "Next round clears the detonation")
+	check(not game.blast_position.is_finite() and game.market.get_node("Zones").visible, "No blast carried into the next round")
 	check(game.drops.piles.is_empty() and game.choosing_primary() and game.player.weapon.kind == Weapons.Kind.SNIPER,
 		"Fresh round keeps choice and clears old piles")
 	_key(KEY_1)
@@ -116,6 +116,18 @@ func _rounds() -> void:
 	_key(KEY_2)
 	await frames(1)
 	check(game.player.weapon.kind == Weapons.Kind.PISTOL and not game.choosing_primary(), "Live hotkeys still switch slots")
+	game.player.position = game.market.layout.zone_center(0)
+	await frames(Weapons.DRAW[Weapons.Kind.PISTOL])
+	Input.action_press("sw_use")
+	await frames(Tuning.ACTIVATE)
+	Input.action_release("sw_use")
+	check(game.demolition.activated_by == 0, "Second round has a live plant")
+	for id in range(5, 10):
+		_kill(id, 0)
+	await frames(1)
+	check(game.phase == MatchController.Phase.ROUND_END and game.demolition.winner == Tuning.T
+		and game.demolition.deadline > game.tick and not game.blast_position.is_finite()
+		and game.market.get_node("Zones").visible, "Post-plant CT elimination does not detonate early")
 
 
 func _field() -> void:

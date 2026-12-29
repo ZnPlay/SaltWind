@@ -190,6 +190,8 @@ func pose(
 	_carry = 0.0 if impulse > 0 else move_toward(_carry, ready, 0.134)
 	var eye := Vector3(pitch * 0.74 - 0.137 - 0.195 * reload_pose, -0.031, -0.206 + 0.136 * _carry)
 	var kick := 0.069 if kind == Weapons.Kind.RIFLE or kind == Weapons.Kind.SNIPER else 0.060
+	if not blade:
+		kick *= Weapons.RECOIL_SCALE
 	_aim = Vector3(clampf(pitch, -0.76, 0.57) + kick * impulse - 0.34 * reload_pose,
 		0.022 * sweep + 0.60 * slash, 0.36 * reload_pose - 0.024)
 	_aim += Vector3(-0.302 + 0.058 * sweep, 0.089 + 0.046 * sweep, 0.122 * sweep) * _carry

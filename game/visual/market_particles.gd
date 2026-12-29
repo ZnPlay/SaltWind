@@ -6,7 +6,7 @@ extends MultiMeshInstance3D
 const WIND := preload("res://game/visual/wind_dust.gdshader")
 const BLAST := preload("res://game/visual/detonation.gdshader")
 const NOISE := preload("res://game/visual/wind_noise.tres")
-const DUST_COUNT := [0, 144, 288]
+const DUST_COUNT := [0, 72, 144]
 const BLAST_COUNT := [16, 36, 64]
 var _surface := ShaderMaterial.new()
 var _elapsed := 0.0

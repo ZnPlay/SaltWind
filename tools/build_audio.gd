@@ -52,8 +52,9 @@ func _wind() -> void:
 
 
 func _recordings(folder: String) -> void:
-	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "land", "bolt_open", "bolt_close", "loaded"]
-	for family: String in ["rifle", "sniper", "pistol", "step", "grit", "impact", "timber", "sand", "body", "helmet"]:
+	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "land", "bolt_open", "bolt_close", "loaded",
+		"rifle_far", "sniper_far", "pistol_far"]
+	for family: String in ["rifle", "sniper", "pistol", "flyby", "step", "grit", "impact", "timber", "sand", "body", "helmet"]:
 		for variant: String in ["", "_b", "_c"]:
 			names.append(family + variant)
 	for label: String in names:

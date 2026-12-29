@@ -52,7 +52,7 @@ func run() -> bool:
 					last_event = label
 					var duration: int = await _route(layout.starts[side][i], layout.center(zone), side)
 					longest = maxi(duration, longest)
-					check(duration > 0 and duration <= 35 * Tuning.HZ, "%s %.3fs" % [label, duration / 60.0])
+					check(duration > 0 and duration <= Tuning.ACTIVE_TICKS - Tuning.DISARM, "%s %.3fs" % [label, duration / 60.0])
 	print("NAVIGATION runs=60 slowest=%.3fs" % (longest / 60.0))
 	market.queue_free()
 	await tree.process_frame
@@ -365,7 +365,7 @@ func _route(from: Vector3, to: Vector3, side: int) -> int:
 	nav.intend(to)
 	var cmd := ActorCommand.new()
 	var duration := -1
-	for i in 35 * Tuning.HZ:
+	for i in Tuning.ACTIVE_TICKS - Tuning.DISARM:
 		await tree.physics_frame
 		cmd.move = nav.next_direction()
 		actor.simulate(cmd, 1.0 / Tuning.HZ)

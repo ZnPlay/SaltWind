@@ -34,7 +34,7 @@ func build(quality: int) -> void:
 	env.tonemap_exposure = 0.88
 	env.fog_enabled = true
 	env.fog_light_color = Color("e7dfd2")
-	env.fog_density = 0.0032
+	env.fog_density = 0.0016
 	env.fog_sky_affect = 0.08
 	var world := WorldEnvironment.new()
 	world.environment = env

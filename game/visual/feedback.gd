@@ -14,6 +14,17 @@ const REPORTS := [
 	[preload("res://assets/audio/sniper.res"), preload("res://assets/audio/sniper_b.res"), preload("res://assets/audio/sniper_c.res")],
 	[preload("res://assets/audio/pistol.res"), preload("res://assets/audio/pistol_b.res"), preload("res://assets/audio/pistol_c.res")],
 ]
+const DISTANT_REPORTS := [
+	preload("res://assets/audio/rifle_far.res"),
+	preload("res://assets/audio/sniper_far.res"),
+	preload("res://assets/audio/pistol_far.res"),
+]
+const FLYBYS := [
+	preload("res://assets/audio/flyby.res"),
+	preload("res://assets/audio/flyby_b.res"),
+	preload("res://assets/audio/flyby_c.res"),
+]
+const FLYBY_RADIUS := 3.0
 const HANDLING := [
 	null, preload("res://assets/audio/equip.res"), preload("res://assets/audio/mag_out.res"),
 	preload("res://assets/audio/mag_in.res"), preload("res://assets/audio/rack.res"),
@@ -22,6 +33,8 @@ const HANDLING := [
 	preload("res://assets/audio/loaded.res")
 ]
 enum Surface { STONE, WOOD, SAND, VEST, HELMET }
+enum Sound { STANDARD, GUNSHOT, FLYBY }
+const UNIT_SIZE := [3.4, 8.5, 1.3]
 const CONTACTS := [
 	[preload("res://assets/audio/impact.res"), preload("res://assets/audio/impact_b.res"), preload("res://assets/audio/impact_c.res")],
 	[preload("res://assets/audio/timber.res"), preload("res://assets/audio/timber_b.res"), preload("res://assets/audio/timber_c.res")],
@@ -64,6 +77,7 @@ var _ribbons: Array[ShaderMaterial] = []
 var _sound_path := PhysicsRayQueryParameters3D.new()
 var _local_index := 0
 var _world_index := 0
+var _next_flyby := 0
 var _trail_index := 0
 
 
@@ -80,7 +94,7 @@ func _ready() -> void:
 		_returns.append(voice)
 		_arrival.append(0)
 	_wind.stream = WIND
-	_wind.volume_db = -18
+	_wind.volume_db = -22
 	_wind.play()
 	for i in 8:
 		var local := AudioStreamPlayer.new()
@@ -88,8 +102,6 @@ func _ready() -> void:
 		_local.append(local)
 	for i in 20:
 		var emitter := AudioStreamPlayer3D.new()
-		emitter.unit_size = 3.4
-		emitter.max_db = -6.0
 		add_child(emitter)
 		_world.append(emitter)
 	# Ten shooters. A tracer expires before the shortest firing interval.
@@ -126,6 +138,7 @@ func apply_quality(quality: int) -> void:
 
 
 func clear_impacts() -> void:
+	_next_flyby = 0
 	impacts.clear()
 	if spray:
 		spray.clear()
@@ -159,7 +172,9 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 		if here:
 			cue(report, -4.0, pitch)
 		else:
-			_at(report, actor.eye(), listener, Tuning.HEARING, -8.0, pitch)
+			if actor.position.distance_squared_to(listener.position) >= 12.0 * 12.0:
+				report = DISTANT_REPORTS[gear.kind]
+			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT)
 	if here and gear.cue != Loadout.Cue.NONE:
 		var gain := -5.0 if gear.cue == Loadout.Cue.LOADED else -8.0
 		cue(HANDLING[gear.cue], gain, 1.12 if gear.kind == Weapons.Kind.PISTOL else 1.0)
@@ -175,24 +190,31 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 
 
 func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: float,
-		level: float, pitch: float) -> void:
-	if point.distance_squared_to(listener.position) > distance * distance:
-		return
+		level: float, pitch: float, kind := Sound.STANDARD) -> bool:
+	var ear := listener.eye()
+	if point.distance_squared_to(ear) > distance * distance:
+		return false
+	# One world-only ray per audible event. A wall damps gunfire but
+	# completely masks an air crack on its far side.
+	_sound_path.from = ear
+	_sound_path.to = point
+	var blocked := not get_world_3d().direct_space_state.intersect_ray(_sound_path).is_empty()
+	if blocked and kind == Sound.FLYBY:
+		return false
 	var emitter := _world[_world_index]
 	_world_index = (_world_index + 1) % _world.size()
 	emitter.stream = sample
 	emitter.position = point
-	# At most one world-only ray per audible event. A wall damps the
-	# transient without changing the AI hearing rules or adding more voices.
-	_sound_path.from = listener.eye()
-	_sound_path.to = point
-	var blocked := not get_world_3d().direct_space_state.intersect_ray(_sound_path).is_empty()
+	# A shared voice may have just played a quiet footstep or a near miss.
+	emitter.unit_size = UNIT_SIZE[kind]
+	emitter.max_db = -10.0 if kind == Sound.FLYBY else -6.0
 	emitter.attenuation_filter_cutoff_hz = 1700.0 if blocked else 7500.0
 	emitter.attenuation_filter_db = -26.0 if blocked else -11.0
 	emitter.volume_db = level - (7.0 if blocked else 0.0)
 	emitter.max_distance = distance
 	emitter.pitch_scale = pitch
 	emitter.play()
+	return true
 
 
 func _loose(point: Vector3) -> bool:
@@ -215,6 +237,27 @@ func _surface(point: Vector3, normal: Vector3) -> Surface:
 				return Surface.STONE
 			return Surface.WOOD if feature.fabric or not feature.masonry else Surface.STONE
 	return Surface.STONE
+
+
+func flyby(shot: Dictionary, listener: SaltActor, tick: int) -> void:
+	if tick < _next_flyby or shot.source == listener or shot.target == listener or listener.hp <= 0:
+		return
+	var ear := listener.eye()
+	var origin: Vector3 = shot.origin
+	var end: Vector3 = shot.point
+	var closest := Geometry3D.get_closest_point_to_segment(ear, origin, end)
+	var distance := closest.distance_to(ear)
+	# Only the actual swept segment can pass the ear. A shot that hits
+	# cover first, ends short or travels away from us has no flyby.
+	if distance >= FLYBY_RADIUS or closest.distance_squared_to(origin) < 2.0 * 2.0 \
+			or closest.distance_squared_to(end) < 0.4 * 0.4:
+		return
+	var source: SaltActor = shot.source
+	var take := (source.actor_id + source.weapon.ammo) % FLYBYS.size()
+	var pitch := 1.06 - 0.06 * distance
+	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -9.0, pitch, Sound.FLYBY):
+		# Bound a volley to one pass per 83 ms. The next AR shot remains audible.
+		_next_flyby = tick + 5
 
 
 func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
@@ -313,7 +356,7 @@ func _signal_device(sample: AudioStream, gain: float, pitch := 1.0) -> void:
 func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> void:
 	if rules.reason != DemolitionRules.Reason.NONE:
 		_device.stop()
-		if rules.winner == Tuning.T:
+		if rules.detonated():
 			_signal_device(DETONATION, -2.5)
 		elif rules.reason == DemolitionRules.Reason.DISARMED:
 			_signal_device(REST, -4.5)

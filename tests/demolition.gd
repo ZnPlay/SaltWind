@@ -48,12 +48,21 @@ func _activate() -> void:
 
 func _cutoffs() -> void:
 	_reset()
+	check(rules.deadline == 10800 and Tuning.HZ == 60, "Round timer starts at three minutes")
+	now = Tuning.ROUND_TICKS - 1
+	check(_step() and rules.reason == DemolitionRules.Reason.TIME and not rules.detonated(),
+		"No plant means no explosion at the round deadline")
+	_reset()
+	rules._activate(-1, 0, 0)
+	now = Tuning.ACTIVE_TICKS - 1
+	check(_step() and not rules.detonated(), "Synthetic benchmark site has no planter or explosion")
+	_reset()
 	now = Tuning.ROUND_TICKS - Tuning.ACTIVATE
 	_hold(180, [0, -1, -1, -1])
-	check(rules.site == 0 and rules.deadline - now == 2100 and rules.reason == DemolitionRules.Reason.NONE,
-		"R03 activation on tick 6300 receives all 2100 ticks")
+	check(rules.site == 0 and rules.deadline - now == 1800 and rules.reason == DemolitionRules.Reason.NONE,
+		"R03 activation on tick 10800 receives all 1800 ticks")
 	_step()
-	check(rules.deadline - now == 2099, "R03 deduct only on next step")
+	check(rules.deadline - now == 1799, "R03 deduct only on next step")
 	_reset()
 	now = Tuning.ROUND_TICKS - Tuning.ACTIVATE + 1
 	_hold(179, [1, -1, -1, -1])
@@ -62,7 +71,8 @@ func _cutoffs() -> void:
 		_activate()
 		now = rules.deadline - Tuning.DISARM + late
 		_hold(300, [-1, -1, 1, -1])
-		check(rules.winner == late and rules.disarms == 1 - late, "R04 disarm deadline + %d" % late)
+		check(rules.winner == late and rules.disarms == 1 - late and rules.detonated() == (late == 1),
+			"R04 disarm deadline + %d" % late)
 	_activate()
 	now = rules.deadline - Tuning.DISARM
 	_hold(299, [-1, -1, 1, -1])
@@ -79,7 +89,7 @@ func _elimination() -> void:
 			_reset()
 		for i in 4:
 			_exit(i)
-		check(_step() and rules.winner == active, "R05 double elimination active=%d" % active)
+		check(_step() and rules.winner == active and not rules.detonated(), "R05 double elimination active=%d" % active)
 	_activate()
 	_exit(0)
 	_exit(1)
@@ -91,7 +101,7 @@ func _elimination() -> void:
 	_exit(2)
 	_exit(3)
 	check(_step() and rules.winner == Tuning.T and rules.reason == DemolitionRules.Reason.ELIMINATION,
-		"R11 CT eliminated at 105s before expiry")
+		"R11 CT eliminated at 180s before expiry")
 
 
 func _interactions() -> void:
@@ -190,7 +200,8 @@ func _player_round(main: Node) -> void:
 	check(r.progress[0] == 0, "R06 another action cancels hold")
 	Input.action_release("sw_fire")
 	await frames(180)
-	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 2100 and game.director.assigned.actor.team == 0,
+	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 1800
+		and game.clock_text() == "00:30" and game.director.assigned.actor.team == 0,
 		"Player activation switches Bot task on same step")
 	var marker := r.device_position
 	check(marker.is_equal_approx(game.player.position) and game.director.assigned.objective == marker,
@@ -231,7 +242,7 @@ func _player_round(main: Node) -> void:
 	check(game.watching == -1 and game.phase == MatchController.Phase.PLAYING, "No allied survivor uses site camera")
 	r.deadline = game.tick + 1
 	await frames(1)
-	check(game.blast_position == marker and not game.market.get_node("Zones").visible,
+	check(r.detonated() and game.blast_position == marker and not game.market.get_node("Zones").visible,
 		"The blast uses the exact offset plant and clears the device")
 	check(game.phase == MatchController.Phase.ROUND_END and game.round_left == 240, "Round break starts with four seconds")
 	check(main.hud._objective_caption() == r.reason_text() and main.hud._zone_color(0) != SwUI.GOLD,
@@ -240,7 +251,7 @@ func _player_round(main: Node) -> void:
 	check(game.round_left == 1 and game.player.hp == 0, "No early respawn")
 	await frames(1)
 	check(game.phase == MatchController.Phase.READY and game.ready_left == 180 and game.watching == -1 and r.site == -1
-		and not r.device_position.is_finite()
+		and not r.device_position.is_finite() and not game.blast_position.is_finite()
 		and game.player.hp == 100 and game.player.weapon.ammo == 30 and game.actors.size() == 10 and game.player.life == 2
 		and game.player.position == game.market.layout.starts[Tuning.T][0] and r.deaths[0] == 1 and r.score[1] == 1,
 		"Eliminated player returns next round, persistent score and stats")
@@ -251,7 +262,8 @@ func _player_round(main: Node) -> void:
 			and layout.zone_index(layout.center(sites[i])) == -1,
 			"Marker and activation move together on the next round %d" % i)
 	await frames(180)
-	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 6300, "Fresh 105s")
+	check(game.phase == MatchController.Phase.PLAYING and r.deadline - game.tick == 10800
+		and game.clock_text() == "03:00", "Fresh three-minute clock")
 	check(main.hud._objective_caption().contains("啟動目標") and main.hud._zone_color(0) == SwUI.SEA,
 		"Next round restores the T objective and inactive site colours")
 	check(game.director.chosen == 1 - first_site, "Both scheduled sites in a round pair")

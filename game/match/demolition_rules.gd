@@ -54,6 +54,12 @@ func match_over() -> bool:
 	return score[0] >= Tuning.ROUND_LIMIT or score[1] >= Tuning.ROUND_LIMIT
 
 
+# The benchmark can activate a site without a carrier. Only a real plant
+# that reaches expiry should trigger the camera cut, blast and sound.
+func detonated() -> bool:
+	return reason == Reason.EXPIRED and activated_by >= 0 and site != NONE
+
+
 func _can_exit(id: int) -> bool:
 	return alive[id] != 0
 

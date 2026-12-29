@@ -465,6 +465,7 @@ func _queue_contact(source: SaltActor, contact: Dictionary) -> void:
 	if feedback and source.weapon.kind != Weapons.Kind.KNIFE:
 		var start := equipment.emitter.global_position if source == player else source.model.hand.global_position
 		feedback.streak(start, contact.point)
+		feedback.flyby(contact, view_actor(), tick)
 
 
 func resolve_attacks() -> void:
@@ -603,18 +604,14 @@ func _resolve_objective() -> void:
 		phase = Phase.ROUND_END
 		round_left = Tuning.ROUND_BREAK
 		clear_input()
-		if demolition.winner == Tuning.T:
+		if demolition.detonated():
 			_detonate()
 		return
 	director.update(demolition.site, tick, demolition.device_position)
 
 
 func _detonate() -> void:
-	# The score and history are final. A pre-plant elimination gets a
-	# cinematic at the attacking objective without inventing a plant.
 	blast_position = demolition.device_position
-	if not blast_position.is_finite():
-		blast_position = market.layout.zone_center(director.chosen)
 	market.get_node("Zones").hide()
 	if not _blast:
 		return
