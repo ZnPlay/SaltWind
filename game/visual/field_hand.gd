@@ -28,7 +28,7 @@ const RELAXED_WRIST := Vector3(-0.052, -0.0195, 0.094)
 # The uniform uses the narrower, unmodified third-person cuff.
 const RAIL_ROLL := -0.18
 const RAIL_WRIST := Vector3(-0.0815, -0.0668, 0.0313)
-const SUPPORT_WRIST := Vector3(-0.080, -0.067, 0.0395)
+const SUPPORT_WRIST := Vector3(-0.0525, -0.0785, 0.0410)
 const FOREARM := 0.300
 const UPPER_ARM := 0.325
 const WRIST_LIMIT := PI / 6.0
@@ -103,7 +103,12 @@ func _pose_sleeve(at: Transform3D) -> void:
 	var depth := sqrt(maxf(0.0, FOREARM * FOREARM - along * along))
 	var axis := (direction * along + down * depth).normalized()
 	var palm := Vector3(-0.040, -0.004, 0.036) if left else Vector3(0.008, 0.029, 0.034)
-	if not left and _last == HANDLE:
+	if left:
+		# The base pose carries the rifle. Follow the knuckles as its
+		# remaining weight fades during a magazine exchange.
+		var rail := 1.0 - _last.dot(Vector4.ONE) - _guard
+		palm = palm.lerp(Vector3(-0.040, 0.0, 0.003), rail)
+	elif _last == HANDLE:
 		palm = Vector3(0.032, 0.002, 0.019)
 	var tangent := at.basis * palm.direction_to(wrist)
 	var bend := tangent.angle_to(axis)

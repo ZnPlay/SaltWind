@@ -33,11 +33,15 @@ func run() -> bool:
 			for k in poses.size():
 				check(_oriented(poses[k], indices), label + " " + str(glove.get_blend_shape_name(k)))
 			if hand.left:
-				check(_web_clear(base[Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+				var uv: PackedVector2Array = base[Mesh.ARRAY_TEX_UV2]
+				check(_thumb_span(base[Mesh.ARRAY_VERTEX], uv), label + " support thumb length")
+				check(_thumb_span(poses[1][Mesh.ARRAY_VERTEX], uv), label + " bracing thumb length")
+				check(_brace_fingers(poses[1][Mesh.ARRAY_VERTEX], tier), label + " pistol finger lengths")
+				check(_web_clear(base[Mesh.ARRAY_VERTEX], indices, uv),
 					label + " support thumb clears the palm")
-				check(_web_clear(poses[1][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+				check(_web_clear(poses[1][Mesh.ARRAY_VERTEX], indices, uv),
 					label + " bracing thumb clears the index")
-				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
+				check(_web_clear(poses[3][Mesh.ARRAY_VERTEX], indices, uv),
 					label + " device thumb clears the palm")
 			var knife_pose := FieldHand.GUARD if hand.left else 1
 			check(_web_clear(poses[knife_pose][Mesh.ARRAY_VERTEX], indices, base[Mesh.ARRAY_TEX_UV2]),
@@ -141,6 +145,47 @@ func _matches_bake(hand: FieldHand, tier: int, glove: ArrayMesh) -> bool:
 			if j >= 10 and j < 20:
 				center += actual[j]
 		if (center * 0.1).distance_to(hand._cuff(weight, guard)) >= 0.0006:
+			return false
+	return true
+
+
+# UV2 preserves the unfolded glove pattern. Sample the thumb root and
+# tip across subdivisions so a stretched thumb cannot pass on contact alone.
+func _thumb_span(points: PackedVector3Array, uv: PackedVector2Array) -> bool:
+	var root := Vector3.ZERO
+	var tip := Vector3.ZERO
+	var roots := 0
+	var tips := 0
+	for i in points.size():
+		var length := uv[i].y * 224.0 - 72.0
+		if absf(length - 49.0) < 1.5:
+			root += points[i]
+			roots += 1
+		elif length >= 110.0:
+			tip += points[i]
+			tips += 1
+	if roots == 0 or tips == 0:
+		return false
+	var span := (root / roots).distance_to(tip / tips)
+	return span >= 0.053 and span <= 0.075
+
+
+# The original cage survives subdivision at the start of the vertex array.
+# Trace each curled finger from the last palm ring to its tip in millimetres.
+func _brace_fingers(points: PackedVector3Array, tier: int) -> bool:
+	var rings := 10 if tier == 2 else 7
+	var offset := 80
+	for i in 4:
+		var prior := (points[70+i] + points[71+i] + points[79-i] + points[78-i]) * 0.25
+		var length := 0.0
+		for j in rings:
+			var center := Vector3.ZERO
+			for k in 4:
+				center += points[offset + k] * 0.25
+			length += prior.distance_to(center) * 1000.0
+			prior = center
+			offset += 4
+		if absf(length - [74.0, 84.0, 80.0, 65.0][i]) > 5.0:
 			return false
 	return true
 
@@ -322,7 +367,7 @@ func _brace_fit(view: FieldView) -> bool:
 			front = minf(front, p.z)
 			back = maxf(back, p.z)
 	var gap := hand.sleeve.position.distance_to(view.primary.sleeve.position)
-	return back - front >= 22.0 and gap <= 0.08 and _outside_slide(hand, view.action)
+	return back - front >= 26.0 and gap <= 0.08 and _outside_slide(hand, view.action)
 
 
 # A single tip touching the underside leaves a gap through the web. Require
@@ -332,9 +377,12 @@ func _rail_fit(view: FieldView) -> bool:
 	var tex: PackedVector2Array = glove[Mesh.ARRAY_TEX_UV2]
 	var vertices: PackedVector3Array = glove[Mesh.ARRAY_VERTEX]
 	var local := view.lens.transform.affine_inverse() * view.support.transform
-	# The heel belongs below the tube, not in line with the thumb.
+	# Keep the heel near the handguard with room for the palm to turn.
 	var wrist := local * view.support.wrist
-	if wrist.y > -0.12 or wrist.x < -0.070 or wrist.x > -0.025:
+	if wrist.y < -0.112 or wrist.y > -0.095 or wrist.x < -0.066 or wrist.x > -0.050:
+		return false
+	var reach := wrist.z - local.origin.z
+	if reach < 0.070 or reach > 0.090:
 		return false
 	var front := INF
 	var back := -INF
@@ -354,7 +402,7 @@ func _rail_fit(view: FieldView) -> bool:
 			front = minf(front, p.z)
 			back = maxf(back, p.z)
 	# A pinched web can still pass the pad-contact check.
-	return back - front >= 14.0 and inner - outer >= 22.0
+	return back - front >= 32.0 and inner - outer >= 26.0
 
 
 func _receiver_clear(view: FieldView) -> bool:

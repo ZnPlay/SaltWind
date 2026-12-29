@@ -64,7 +64,9 @@ godot --headless --path . --script res://tools/build_map.gd -- --balconies
 
 先修改 [field_glove.gd](../tools/field_glove.gd) 的掌面與虎口控制點。低、中、高檔每手分別為 1,744、6,976、8,768 個三角形，取用同一組姿勢。修改掌面靠近袖口的第二圈時，要同步更新 [field_hand.gd](../game/visual/field_hand.gd) 的手腕中心。護木尺寸在 [field_equipment.gd](../tools/field_equipment.gd)，握點與換彈路徑在 [field_view.gd](../game/visual/field_view.gd)。這些資料放在不同座標系，應把手套轉回槍身座標後再量距離。
 
-小刀的右手用 `Handle` 固定在刀柄上。左手以 `Guard` 收起四指，拇指靠在食指外側。待機時混入 9% 的 `Relax`，揮擊或跑步時逐漸握緊。手槍的 `Brace` 讓左拇指靠在右拇指下方，沿槍身前伸。長槍的 `Rail` 在第一人稱烘焙時才調整掌根，袖口中心用 `SUPPORT_WRIST`。制服模型仍使用 `RAIL_WRIST`。
+小刀的右手用 `Handle` 固定在刀柄上。左手以 `Guard` 收起四指，拇指靠在食指外側。待機時混入 9% 的 `Relax`，揮擊或跑步時逐漸握緊。
+
+手槍的 `Brace` 讓左拇指收在右拇指下方，四指沿握把向下逐漸收攏。長槍的 `Rail` 用 `SUPPORT_PALM` 和 `SUPPORT_WEB` 控制第一人稱的掌根與虎口，四指仍扣住護木。調整腕部時，讓 `SUPPORT_WRIST` 對準第二圈頂點的中心，並用 `gloves` 檢查拇指跨度、指長和護木接觸面。第三人稱制服仍使用 `RAIL_PALM`、`RAIL_WEB` 與 `RAIL_WRIST`。
 
 調整握姿後請用 `--hands` 重建，再執行 `godot --headless --fixed-fps 60 --path . --script res://tests/run.gd -- --suite=gloves --seed=42001`。檢查三檔畫質下的虎口、手指與握柄接觸、換彈路徑及揮刀時機。
 

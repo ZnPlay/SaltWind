@@ -319,7 +319,7 @@ func _rest(pistol: bool, sniper: bool) -> Transform3D:
 	# Roll the support wrist out, keeping the thumb on the near flat.
 	var wrap := Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
 	var roll := Basis(Vector3.BACK, -0.405)
-	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.197 if sniper else -0.182))
+	return Transform3D(roll * wrap, Vector3(0, -0.068, -0.176 if sniper else -0.161))
 
 
 func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
@@ -407,9 +407,9 @@ func _reload_pose(t: float, pistol: bool, sniper: bool) -> void:
 		var clear := sin(PI * rail_release) * (1.0 - rail_release)
 		pose.origin += Vector3(0.065, -0.095, -0.025) * clear
 		if sniper or t <= 0.64:
-			# Roll the opening onto the back edge before closing the thumb.
+			# Allow less travel past the wider rifle magazine.
 			var seat := rail_release * rail_release * arc
-			pose.origin.z += 0.026 * seat
+			pose.origin.z += (0.026 if sniper else 0.021) * seat
 			pose.basis = pose.basis.rotated(Vector3.RIGHT, 0.48 * seat)
 	shape = shape.lerp(FieldHand.RELAX, 0.84 * arc)
 	support.pose(lens.transform * pose, shape)
