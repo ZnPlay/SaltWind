@@ -52,7 +52,7 @@ func set_stance(amount: float) -> void:
 
 
 func ray(start: Vector3, end: Vector3) -> PhysicsRayQueryParameters3D:
-	var query := PhysicsRayQueryParameters3D.create(start, end, Tuning.WORLD | Tuning.HIT, [get_rid()])
+	var query := PhysicsRayQueryParameters3D.create(start, end, Tuning.WORLD | Tuning.HIT | Tuning.HOSTAGE_HIT, [get_rid()])
 	query.collide_with_areas = true
 	return query
 

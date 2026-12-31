@@ -47,9 +47,8 @@ func build(exit: Vector3) -> void:
 func place(rules: HostageRules) -> void:
 	_carrier = -1
 	_worker.mesh = _waiting
-	_worker.position = rules.captive
+	_worker.transform = HostageZones.seated_pose(rules)
 	_worker.visible = true
-	_worker.look_at(rules.captive + rules.shelter.along)
 	_shadow.position = _worker.position
 	_shadow.show()
 	_worker.reset_physics_interpolation()
@@ -63,13 +62,11 @@ func follow(actor: SaltActor, viewer: SaltActor) -> void:
 		_worker.mesh = _carried
 		_shadow.hide()
 	_worker.visible = actor != viewer
-	_worker.rotation.y = actor.yaw
-	# The carried pose is modelled relative to the carrier's standing pelvis.
-	# Use the same gait for turns, crouch and landing. Keep both feet clear.
-	var offset := Vector3.DOWN * OperatorGait.LOWER * actor.zones.stance
-	if actor.model:
-		offset = actor.model.gait.hips - Vector3(0, OperatorRig.HIP, 0.054)
-		offset.y = maxf(offset.y, -0.455)
-	_worker.position = actor.position + _worker.basis * offset
+	_worker.transform = HostageZones.carried_pose(actor)
 	if change:
 		_worker.reset_physics_interpolation()
+
+
+func retire() -> void:
+	_worker.hide()
+	_shadow.hide()

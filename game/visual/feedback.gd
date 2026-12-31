@@ -265,12 +265,13 @@ func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	var blade := source.weapon.kind == Weapons.Kind.KNIFE
 	var pitch := 0.94 + float(tick % 7) * 0.02
 	var distance := listener.eye().distance_to(shot.point)
-	if not shot.target:
+	var civilian: bool = shot.get("hostage", false)
+	if not shot.target and not civilian:
 		if shot.normal.is_zero_approx():
 			return
 		if source == listener or distance <= 44.0:
 			impacts.strike(shot.point, shot.normal, not blade)
-	elif spray and shot.target.team != listener.team and (source == listener or distance <= 32.0):
+	elif shot.target and spray and shot.target.team != listener.team and (source == listener or distance <= 32.0):
 		# Only confirmed damage reaches this branch. Walls, friendly actors
 		# and protected spawns never reveal a hit.
 		spray.splash(shot.point, shot.normal, tick)
@@ -280,7 +281,9 @@ func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	if source != listener and distance > 18.0:
 		return
 	var surface: Surface
-	if shot.target:
+	if civilian:
+		surface = Surface.VEST
+	elif shot.target:
 		surface = Surface.HELMET if shot.headshot else Surface.VEST
 	else:
 		surface = _surface(shot.point, shot.normal)
@@ -292,7 +295,7 @@ func contact(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 		_next_return = (i + 1) % _returns.size()
 		_returns[i].stream = sound
 		_returns[i].pitch_scale = pitch
-		_returns[i].volume_db = (-3.0 if shot.target else -4.5) - minf(distance * 0.16, 12.0)
+		_returns[i].volume_db = (-3.0 if shot.target or civilian else -4.5) - minf(distance * 0.16, 12.0)
 		_arrival[i] = clampi(2 + roundi(distance * Tuning.HZ / 343.0), 3, 11)
 		set_physics_process(true)
 	else:

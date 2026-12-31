@@ -9,11 +9,13 @@ func run() -> bool:
 	tree.root.add_child(market)
 	await frames(4)
 	_schedule(market)
+	_casualty(market.layout)
 	await _movement(market)
 	await _handoff(market)
 	await _escort(market)
 	market.queue_free()
 	await tree.process_frame
+	await _damage()
 	await _play()
 	return true
 
@@ -48,6 +50,33 @@ func _schedule(market: MarketMap) -> void:
 				valid = valid and rules.next_round() == (i < 8)
 	check(valid and rooms.size() == 23 and first.size() >= 16, "All 23 seeded rescue positions have a roof and a clear floor")
 	check(rooms.has(layout.buildings[0].room(true)), "Upper floor included in the draw")
+
+
+func _casualty(layout: MarketLayout) -> void:
+	var sides := PackedInt32Array([Tuning.CT, Tuning.T])
+	var idle := PackedInt32Array([-1, -1])
+	var actors: Array[SaltActor] = [null, null]
+	for killer in 2:
+		var r := HostageRules.new(ID, sides, layout, seed_value)
+		check(not r.take_hit(ID + 1, 1, 1, killer, 100) and not r.take_hit(ID, 1, 0, killer, 100)
+			and not r.take_hit(ID, 1, 1, -1, 100) and not r.take_hit(ID, 1, 1, killer, -10)
+			and r.hp == Tuning.HP, "Reject stale or invalid hostage damage")
+		r.take_hit(ID, 1, 1, 1 - killer, 75)
+		check(not r.finish_tick(ID, 1, 1, idle, actors) and r.hp == 25 and r.killed_by < 0,
+			"Nonlethal hit does not award a round")
+		r.record_exit(ID, 1, r.deadline, 1 - killer, 1, killer)
+		check(r.take_hit(ID, 1, r.deadline, killer, 200)
+			and not r.take_hit(ID, 1, r.deadline, 1 - killer, 100) and r.hp == 0,
+			"First lethal contact owns the casualty, even with overkill")
+		check(r.finish_tick(ID, 1, r.deadline, idle, actors) and r.winner == 1 - killer
+			and r.reason == HostageRules.Reason.KILLED and r.history[0].killer_team == killer
+			and r.reason_text().begins_with(Tuning.TEAM_NAMES[killer]),
+			"Hostage death overrides a simultaneous wipe and timeout for side %d" % killer)
+		check(not r.finish_tick(ID, 1, r.deadline, idle, actors)
+			and not r.take_hit(ID, 1, r.deadline + 1, 1 - killer, 100)
+			and r.history.size() == 1 and r.score[1 - killer] == 1, "One loss per casualty")
+		check(r.next_round() and r.hp == Tuning.HP and r.killed_by == -1
+			and not r.take_hit(ID, 1, r.last_tick + 1, killer, 100), "Reset HP and reject a previous round's shot")
 
 
 func _movement(market: MarketMap) -> void:
@@ -139,11 +168,12 @@ func _handoff(market: MarketMap) -> void:
 		and worker.position.y + worker.mesh.get_aabb().position.y >= actors[0].position.y,
 		"The carried pose clears the floor when crouching")
 	actors[0].position = r.extraction
+	r.take_hit(ID, 1, Tuning.SECURE + 1, 2, 34)
 	actors[0].eliminate()
 	r.record_exit(ID, 1, Tuning.SECURE + 1, 0, 1, 2)
 	r.finish_tick(ID, 1, Tuning.SECURE + 1, holds, actors)
-	check(r.carrier == -1 and r.reason == 0 and r.captive == home and r.progress[1] == 1,
-		"Carrier death before extraction restores the same indoor hostage")
+	check(r.carrier == -1 and r.reason == 0 and r.captive == home and r.progress[1] == 1 and r.hp == 66,
+		"Carrier death restores the same indoor hostage without healing")
 	view.place(r)
 	check(worker.visible and worker.position == home, "Restored hostage returns to the room")
 	view.queue_free()
@@ -204,6 +234,104 @@ func _escort(market: MarketMap) -> void:
 	check(visited.size() == 23, "AI visits every floor")
 	actor.queue_free()
 	await tree.process_frame
+
+
+func _damage() -> void:
+	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
+	tree.root.add_child(main)
+	main.prefs.data.mode = Tuning.HOSTAGE
+	main.start_match(Tuning.CT, false, seed_value)
+	var game: MatchController = main.arena
+	await frames(6)
+	game.set_physics_process(false)
+	var r := game.hostage
+	var zones := game._hostage_zones
+	var ct := game.player
+	var guard := game.bots[-1].actor
+	var view := RescueView.new()
+	game.market.add_child(view)
+	view.build(r.extraction)
+	game._rescue_view = view
+	view.place(r)
+	var mesh := view.get_node("MarketWorker") as MeshInstance3D
+	var fx := MatchFeedback.new()
+	game.add_child(fx)
+	var pose := HostageZones.Pose.new(false)
+	var head := zones.to_global(pose.head)
+	var chest := zones.to_global(pose.hip + pose.lean.y * 0.39)
+	ct.spawn(r.captive + r.shelter.along * 1.05, 0)
+	var cmd := ActorCommand.new()
+	cmd.face(chest - ct.eye())
+	check(guard.team == Tuning.T and mesh.transform == zones.transform and ct.trace(cmd.forward()).hostage
+		and BotPerception.hostage_in_line(ct, cmd), "Visible civilian blocks an AI firing line")
+	var ceiling := ct.trace_from(head + Vector3.UP * 3.8, Vector3.DOWN)
+	check(not ceiling.hostage and not ceiling.target and not ceiling.normal.is_zero_approx(),
+		"Ceiling above the captive stops fire")
+	game.tick = 1
+	game.emit_attack(ct, cmd.forward())
+	game.resolve_attacks()
+	game._resolve_objective()
+	check(r.hp == 75 and r.reason == 0 and r.hits[0] == 0 and game.hit_ticks == 0,
+		"Rifle hit removes 25 HP without combat credit")
+	game.tick += 1
+	ct.weapon.kind = Weapons.Kind.KNIFE
+	game.emit_attack(ct, cmd.forward())
+	game.resolve_attacks()
+	check(r.hp == 20, "An in-range blade inflicts its normal damage")
+	ct.weapon.kind = Weapons.Kind.PISTOL
+	var head_contact := ct.trace(ct.eye().direction_to(head))
+	check(head_contact.hostage and head_contact.headshot and head_contact.damage == 68,
+		"The seated head uses the weapon's head damage")
+	game._queue_contact(ct, head_contact)
+	game.feedback = fx
+	game.resolve_attacks()
+	game._resolve_objective()
+	check(r.hp == 0 and game.phase == MatchController.Phase.ROUND_END and r.winner == Tuning.T
+		and r.eliminations[0] == 0 and r.headshots[0] == 0 and game.feed.is_empty()
+		and not mesh.visible and zones.collision_layer == 0, "Player casualty loses the round without a kill or a drop")
+	check(fx._local[0].stream == MatchFeedback.DEFEAT and fx._device.stream == null,
+		"Hostage loss has no defusal confirmation")
+	game._next_round()
+	game.feedback = null
+	check(r.hp == 100 and zones.collision_layer == Tuning.HOSTAGE_HIT and mesh.visible,
+		"Fresh objective restores collision and mesh")
+
+	# Fire down the escort's back from the extraction zone. The worker
+	# shields the carrier, but never obstructs the carrier's own view.
+	ct.spawn(r.extraction, 0.0)
+	for n in 4:
+		await tree.physics_frame
+		ct.simulate(ActorCommand.new(), DT)
+	ct.carrying_hostage = true
+	r.carrier = ct.actor_id
+	zones.follow(ct)
+	view.follow(ct, guard)
+	guard.spawn(ct.position + Vector3.BACK * 2.6, 0.0)
+	var back := zones.to_global(HostageZones.Pose.new(true).hip + Vector3.UP * 0.25)
+	var aim := guard.eye().direction_to(back)
+	check(ct.is_on_floor() and mesh.visible and mesh.transform == zones.transform
+		and not ct.trace(ct.eye().direction_to(back)).hostage and guard.trace(aim).hostage,
+		"Carried collision matches the worker and ignores the escort's own attack")
+	game.tick += 1
+	guard.weapon.kind = Weapons.Kind.SNIPER
+	game.emit_attack(guard, aim)
+	game.resolve_attacks()
+	game.feedback = fx
+	var voice := fx._local_index
+	game._resolve_objective()
+	check(r.winner == Tuning.CT and r.killed_by == guard.actor_id and r.rescues == 0
+		and r.reason == HostageRules.Reason.KILLED and ct.hp == Tuning.HP and not ct.carrying_hostage,
+		"A guard killing a carried hostage loses before extraction")
+	check(fx._local[voice].stream == MatchFeedback.VICTORY and fx._device.stream == null,
+		"CT victory plays the round cue, never a defusal")
+	# Fixed FPS advances faster than the audio thread can drain new voices.
+	var playback: WeakRef = weakref(fx._local[voice].get_stream_playback())
+	main.queue_free()
+	await tree.process_frame
+	var deadline := Time.get_ticks_msec() + 2000
+	while playback.get_ref() and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	check(not playback.get_ref(), "Rescue result playback released")
 
 
 func _play() -> void:

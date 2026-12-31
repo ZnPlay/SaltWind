@@ -1,11 +1,13 @@
 class_name HostageRules
 extends RoundRules
 
-enum Reason { NONE, ELIMINATION, TIME, RESCUED }
+enum Reason { NONE, ELIMINATION, TIME, RESCUED, KILLED }
 var shelter: MarketBuilding
 var captive := Vector3.INF
 var extraction := Vector3.INF
 var carrier := NONE
+var hp := Tuning.HP
+var killed_by := NONE
 var rescues := 0
 var _rooms: Array[MarketBuilding] = []
 var _first_upper := false
@@ -26,6 +28,8 @@ func _init(serial: int, teams: PackedInt32Array, layout: MarketLayout, match_see
 
 
 func _place() -> void:
+	hp = Tuning.HP
+	killed_by = NONE
 	carrier = NONE
 	var slot := (round_id - 1) % _rooms.size()
 	shelter = _rooms[slot]
@@ -50,8 +54,21 @@ func _on_exit(now: int, victim: int, source: int) -> void:
 		progress.fill(0)
 
 
+# Contacts are collected before damage is resolved. A shooter who died on
+# this tick still owns their shot. Only the first lethal contact counts.
+func take_hit(session: int, event_round: int, now: int, source: int, damage: int) -> bool:
+	if session != match_id or event_round != round_id or now <= last_tick or reason != Reason.NONE \
+			or hp == 0 or damage <= 0 or source < 0 or source >= sides.size():
+		return false
+	hp = maxi(0, hp - damage)
+	if hp == 0:
+		killed_by = source
+		progress.fill(0)
+	return true
+
+
 func can_secure(actor: SaltActor) -> bool:
-	if reason != Reason.NONE or carrier != NONE or actor.team != Tuning.CT or actor.hp <= 0 \
+	if hp <= 0 or reason != Reason.NONE or carrier != NONE or actor.team != Tuning.CT or actor.hp <= 0 \
 			or not actor.is_on_floor() or actor.position.distance_squared_to(captive) > Tuning.RESCUE_RADIUS ** 2:
 		return false
 	var query := PhysicsRayQueryParameters3D.create(actor.eye(), captive + Vector3.UP * 0.86, Tuning.WORLD)
@@ -63,6 +80,9 @@ func finish_tick(session: int, event_round: int, now: int, intents: PackedInt32A
 	if not _accept_tick(session, event_round, now):
 		return false
 	assert(intents.size() == sides.size() and actors.size() == sides.size())
+	# Resolve a casualty before extraction, the clock or a simultaneous wipe.
+	if killed_by != NONE:
+		return _end(1 - sides[killed_by], Reason.KILLED)
 	if remaining[Tuning.CT] == 0:
 		return _end(Tuning.T, Reason.ELIMINATION)
 	if remaining[Tuning.T] == 0:
@@ -89,11 +109,13 @@ func finish_tick(session: int, event_round: int, now: int, intents: PackedInt32A
 
 
 func _end(side: int, why: Reason) -> bool:
-	return _award(side, why, {"location": shelter.title, "upper": captive.y > 0, "carrier": carrier})
+	return _award(side, why, {"location": shelter.title, "upper": captive.y > 0, "carrier": carrier,
+		"hostage_hp": hp, "killed_by": killed_by, "killer_team": sides[killed_by] if killed_by >= 0 else NONE})
 
 
 func reason_text() -> String:
 	match reason:
+		Reason.KILLED: return Tuning.TEAM_NAMES[sides[killed_by]] + "殺害人質"
 		Reason.RESCUED: return "人質已安全撤離"
 		Reason.TIME: return "時間到，人質未撤離"
 		Reason.ELIMINATION: return Tuning.TEAM_NAMES[1 - winner] + "全員出局"

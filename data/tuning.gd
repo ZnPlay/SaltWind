@@ -51,6 +51,7 @@ const MAP_LIMIT := 160.0
 const WORLD := 1
 const BODY := 2
 const HIT := 4
+const HOSTAGE_HIT := 8
 
 # Physical movement, vision cone and turn rate are shared by every level.
 # Millisecond ranges are rounded up once by BotBrain.

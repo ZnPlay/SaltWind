@@ -81,6 +81,16 @@ def verify(rows, seed):
                 rooms = {(x["location"], x["upper"]) for x in r["rounds"]}
                 require(len(rooms) == len(r["rounds"]) and 0 <= r["rescues"] <= r["score"][0],
                         f"Incorrect hostage locations or extractions at {i}")
+                for entry in r["rounds"]:
+                    hp = entry["hostage_hp"]
+                    team = entry["killer_team"]
+                    shooter = entry["killed_by"]
+                    if hp == 0:
+                        require(0 <= shooter < 10 and team == (side if shooter < 5 else 1 - side)
+                                and entry["team"] == 1 - team,
+                                f"Incorrect hostage death ruling at {i}")
+                    else:
+                        require(0 < hp <= 100 and team == shooter == -1, f"Invalid hostage state at {i}")
         else:
             require((max(r["score"]) >= 50 or r["tick"] == 28800) and r["score"] == r["kills"],
                     f"Incorrect deathmatch at {i}")

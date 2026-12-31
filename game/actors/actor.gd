@@ -259,6 +259,9 @@ func trace_from(origin: Vector3, direction: Vector3) -> Dictionary:
 	var length := Weapons.REACH if blade else Tuning.MAP_LIMIT
 	var end := origin + direction * length
 	var query := zones.ray(origin, end)
+	if carrying_hostage:
+		# The carried worker is behind the eye, with arms around our neck.
+		query.collision_mask &= ~Tuning.HOSTAGE_HIT
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(query)
 	# A short arc helps at arm's length. A blocked centre ray cannot hit
@@ -270,9 +273,11 @@ func trace_from(origin: Vector3, direction: Vector3) -> Dictionary:
 			if not hit.is_empty():
 				break
 	var zone := hit.get("collider") as HitZones
-	var headshot := zone != null and not blade and zone.is_head(hit.shape)
+	var civilian := hit.get("collider") as HostageZones
+	var headshot := not blade and ((zone != null and zone.is_head(hit.shape))
+		or (civilian != null and civilian.is_head(hit.shape)))
 	return {"origin": origin, "point": hit.get("position", end), "normal": hit.get("normal", Vector3.ZERO),
-		"target": zone.get_parent() if zone else null, "headshot": headshot,
+		"target": zone.get_parent() if zone else null, "hostage": civilian != null, "headshot": headshot,
 		"damage": Weapons.HEAD_DAMAGE[weapon.kind] if headshot else Weapons.DAMAGE[weapon.kind]}
 
 

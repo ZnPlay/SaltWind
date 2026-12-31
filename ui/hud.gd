@@ -146,6 +146,8 @@ func _ready_count(mid: Vector2) -> void:
 		var room := game.market.layout.location(game.hostage.captive)
 		draw_rect(Rect2(at + Vector2(-160, 103), Vector2(320, 36)), SHADOW)
 		_label("人質位置    /    " + room, at + Vector2(0, 128), 18, SwUI.GOLD)
+		draw_rect(Rect2(at + Vector2(-160, 139), Vector2(320, 32)), SHADOW)
+		_label("殺害人質的一方輸掉本回合", at + Vector2(0, 161), 16)
 	elif game.demolition:
 		var ids := game.market.layout.active_sites
 		for i in 2:
@@ -430,7 +432,7 @@ func _map() -> void:
 		draw_circle(exit, 10, SwUI.INK)
 		draw_circle(exit, 9, SwUI.SEA, false, 2)
 		_label("+", exit + Vector2(0, 6), 17, SwUI.SEA, SwUI.NUM)
-		if rescue.carrier < 0 or game.team == Tuning.CT:
+		if rescue.hp > 0 and (rescue.carrier < 0 or game.team == Tuning.CT):
 			var person := rescue.captive if rescue.carrier < 0 else game.actors[rescue.carrier].position
 			var pos := origin + Vector2(person.x, person.z) * k
 			draw_circle(pos, 10, SwUI.INK)
@@ -610,6 +612,9 @@ func _objectives(mid: Vector2) -> void:
 
 func _rescue(mid: Vector2) -> void:
 	var rescue := game.hostage
+	var hp_color := LIGHT if rescue.hp > Tuning.HP / 2 else Color("ff8a60")
+	draw_rect(Rect2(mid.x - 53, 157, 106, 27), SHADOW)
+	_label("人質  %d HP" % rescue.hp, Vector2(mid.x, 176), 16, hp_color)
 	var waiting := rescue.carrier < 0
 	var location := rescue.captive if waiting else rescue.extraction
 	var district := game.market.layout.location(location)

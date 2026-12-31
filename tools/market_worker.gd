@@ -14,9 +14,10 @@ const HAIR := Color("352720", Kit.CANVAS)
 
 static func pose(carried: bool) -> Kit:
 	var m := Kit.new()
-	var hip := Vector3(0, 0.86, 0.327) if carried else Vector3(0, 0.32, 0.142)
-	var lean := Basis(Vector3.RIGHT, -0.28 if carried else -0.16)
-	var head := hip + lean * Vector3(-0.105 if carried else 0.0, 0.746, -0.035)
+	var pose_data := HostageZones.Pose.new(carried)
+	var hip := pose_data.hip
+	var lean := pose_data.lean
+	var head := pose_data.head
 	var tilt := lean * Basis(Vector3.UP, 0.75 if carried else 0.26) * Basis(Vector3.RIGHT, -0.17)
 	var face := Uniform.new(Tuning.T, 1)
 	face._face(m)
@@ -62,12 +63,9 @@ static func pose(carried: bool) -> Kit:
 		for z: float in [-1, 1]:
 			m.link(hip + lean * Vector3(s * 0.111, 0.224, z * 0.116),
 				hip + lean * Vector3(s * 0.121, 0.556, z * 0.092), 0.025, 0.024, BAND, 8, 0.001, 0.46)
-		var shoulder := hip + lean * Vector3(0.17 * s, 0.492, 0)
-		var elbow := hip + Vector3(0.225 * s, 0.21, -0.13)
-		var wrist := hip + Vector3(0.043 * s, 0.14, -0.329)
-		if carried:
-			elbow = hip + Vector3(0.266 * s, 0.55, -0.396)
-			wrist = hip + Vector3(0.123 * s, 0.423, -0.57)
+		var shoulder := pose_data.shoulder(s)
+		var elbow := pose_data.elbow(s)
+		var wrist := pose_data.wrist(s)
 		m.link(shoulder, elbow, 0.083, 0.063, CLOTH, 12, 0.003)
 		m.link(shoulder.lerp(elbow, 0.36), shoulder.lerp(elbow, 0.46), 0.081, 0.079, BAND)
 		m.link(elbow, wrist, 0.069, 0.042, CLOTH, 12, 0.004)
@@ -77,11 +75,8 @@ static func pose(carried: bool) -> Kit:
 			m.link(hand + Vector3((j - 1.5) * 0.016, 0, -0.021),
 				hand + Vector3((j - 1.5) * 0.014, -0.046, -0.019), 0.012, 0.009, SKIN, 6)
 		m.link(hand + Vector3(-s * 0.029, 0.012, 0), hand + Vector3(-s * 0.031, -0.013, -0.03), 0.016, 0.011, SKIN)
-		var knee := Vector3(0.154 * s, 0.103, -0.194)
-		var ankle := Vector3(0.135 * s, 0.098, 0.198)
-		if carried:
-			knee = Vector3(0.289 * s, 0.758, 0.016)
-			ankle = Vector3(0.256 * s, 0.562, 0.334)
+		var knee := pose_data.knee(s)
+		var ankle := pose_data.ankle(s)
 		m.link(hip + Vector3.RIGHT * s * 0.098, knee, 0.108, 0.093, CLOTH, 14, 0.004)
 		m.link(knee, ankle, 0.092, 0.061, CLOTH, 12, 0.005)
 		var shoe := ankle + Vector3(0, -0.026, -0.056 if carried else 0.07)

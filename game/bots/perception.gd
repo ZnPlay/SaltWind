@@ -5,6 +5,20 @@ static func scheduled(actor_id: int, tick: int) -> bool:
 	return (tick + actor_id) % Tuning.THINK_EVERY == 0
 
 
+# Watch the intended line, including recoil but never the random spread.
+# No extra queries between shots or outside Hostage Rescue.
+static func hostage_in_line(observer: SaltActor, cmd: ActorCommand) -> bool:
+	if observer.carrying_hostage:
+		return false
+	var start := observer.eye()
+	var blade := observer.weapon.kind == Weapons.Kind.KNIFE
+	var reach := Weapons.REACH if blade else Tuning.MAP_LIMIT
+	var kick := Vector2.ZERO if blade else observer.weapon.recoil
+	var axis := Basis.from_euler(Vector3(cmd.pitch + kick.y, cmd.yaw + kick.x, 0))
+	var query := observer.zones.ray(start, start - axis.z * reach)
+	return observer.get_world_3d().direct_space_state.intersect_ray(query).get("collider") is HostageZones
+
+
 # Only this sensor sees other bodies. A contact is a snapshot, never a live node.
 static func observe(observer: SaltActor, actors: Array[SaltActor], now: int, detailed := false) -> Dictionary:
 	var eye := observer.eye()

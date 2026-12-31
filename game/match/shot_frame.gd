@@ -6,11 +6,16 @@ var tick := -1
 var eye := Vector3.ZERO
 var _poses: Array[Transform3D] = []
 var _lives := PackedInt32Array()
+var _hostage: HostageZones
+var _worker_pose := Transform3D.IDENTITY
 
 
-func capture(actors: Array[SaltActor], origin: Vector3, at: int) -> void:
+func capture(actors: Array[SaltActor], origin: Vector3, at: int, worker: HostageZones = null) -> void:
 	tick = at
 	eye = origin
+	_hostage = worker
+	if _hostage:
+		_worker_pose = _hostage.get_global_transform_interpolated()
 	if actors.size() != _poses.size():
 		_poses.resize(actors.size())
 		_lives.resize(actors.size())
@@ -32,7 +37,11 @@ func trace(player: SaltActor, actors: Array[SaltActor], direction: Vector3) -> D
 	for actor in actors:
 		if actor != player and actor.hp > 0 and actor.life == _lives[actor.actor_id]:
 			PhysicsServer3D.area_set_transform(actor.zones.get_rid(), _poses[actor.actor_id])
+	if _hostage:
+		PhysicsServer3D.area_set_transform(_hostage.get_rid(), _worker_pose)
 	var result := player.trace_from(eye, direction)
+	if _hostage:
+		PhysicsServer3D.area_set_transform(_hostage.get_rid(), _hostage.global_transform)
 	for actor in actors:
 		if actor != player and actor.hp > 0 and actor.life == _lives[actor.actor_id]:
 			PhysicsServer3D.area_set_transform(actor.zones.get_rid(), actor.zones.global_transform)

@@ -23,6 +23,7 @@ var demolition: DemolitionRules
 var hostage: HostageRules
 var rescue: RescueDirector
 var _rescue_view: RescueView
+var _hostage_zones: HostageZones
 var _last_carrier := RoundRules.NONE
 var director: ObjectiveDirector
 var round_left := 0
@@ -172,6 +173,8 @@ func _begin() -> void:
 		rules = rounds
 		_site_intents.resize(actors.size())
 		rescue = RescueDirector.new(layout, hostage, _controllers)
+		_hostage_zones = HostageZones.new()
+		market.add_child(_hostage_zones)
 		if not simulation_only:
 			_rescue_view = RescueView.new()
 			market.add_child(_rescue_view)
@@ -328,7 +331,8 @@ func _process(delta: float) -> void:
 		return
 	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.rendered_eye_height()
 	if phase == Phase.PLAYING and player.hp > 0 and not automated_player:
-		_shot_frame.capture(actors, camera.global_position, tick)
+		var moving_worker := _hostage_zones if hostage and hostage.carrier >= 0 else null
+		_shot_frame.capture(actors, camera.global_position, tick, moving_worker)
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
 		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
 	# Keep the scope housing out of the way as the eye approaches the optic.
@@ -414,7 +418,11 @@ func _physics_process(delta: float) -> void:
 				BotPerception.listen(bot.actor, sounds, tick, bot.brain.level), tick)
 			if bot.radio:
 				bot.radio.report(bot.brain, tick)
-		if _move(bot.actor, bot.sample(tick), delta):
+		var cmd := bot.sample(tick)
+		if hostage and cmd.fire and bot.actor.weapon.cooldown <= 1 and BotPerception.hostage_in_line(bot.actor, cmd):
+			cmd.fire = false
+			cmd.trigger = false
+		if _move(bot.actor, cmd, delta):
 			bot.brain.fired(bot.actor.weapon.kind, tick)
 	for i in _emitters.size():
 		emit_attack(_emitters[i], _directions[i])
@@ -437,6 +445,8 @@ func _physics_process(delta: float) -> void:
 
 func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 	var fired := actor.simulate(cmd, delta, actor != player or automated_player)
+	if _hostage_zones and actor.carrying_hostage:
+		_hostage_zones.follow(actor)
 	if actor == player:
 		controls.weapon = actor.weapon.kind
 		controls.selected_slot = actor.weapon.slot
@@ -487,7 +497,7 @@ func emit_attack(source: SaltActor, direction: Vector3) -> void:
 func _queue_contact(source: SaltActor, contact: Dictionary) -> void:
 	contact.source = source
 	_pending.append(contact)
-	if feedback and not contact.target:
+	if feedback and not contact.target and not contact.get("hostage", false):
 		feedback.contact(contact, view_actor(), tick)
 	if source == player and equipment:
 		equipment.kick = 1.0
@@ -501,6 +511,10 @@ func resolve_attacks() -> void:
 	for shot in _pending:
 		var target: SaltActor = shot.target
 		var source: SaltActor = shot.source
+		if shot.get("hostage", false):
+			if hostage.take_hit(match_id, rounds.round_id, tick, source.actor_id, shot.damage) and feedback:
+				feedback.contact(shot, view_actor(), tick)
+			continue
 		# Keep the scripted camera alive. In single-life modes also keep
 		# all nine bots in play instead of sending them to spectate.
 		if benchmarking and target and (target == player or rounds) and target.hp <= shot.damage:
@@ -614,6 +628,7 @@ func clock_text() -> String:
 func _start_rescue() -> void:
 	_last_carrier = RoundRules.NONE
 	rescue.deploy(tick)
+	_hostage_zones.place(hostage)
 	if _rescue_view:
 		_rescue_view.place(hostage)
 
@@ -650,8 +665,22 @@ func _resolve_rescue() -> bool:
 	if hostage.progress[0] > 0 or (changed and hostage.carrier == 0):
 		controls.command.focus = false
 		player.weapon.cancel_aim()
-	if changed and feedback:
-		feedback.cue(MatchFeedback.SPAWN if hostage.carrier >= 0 else MatchFeedback.OUT)
+	if ended_round:
+		_hostage_zones.collision_layer = 0
+		if hostage.carrier >= 0:
+			actors[hostage.carrier].carrying_hostage = false
+		if _rescue_view and hostage.hp == 0:
+			_rescue_view.retire()
+		if feedback:
+			feedback.cue(MatchFeedback.VICTORY if hostage.winner == team else MatchFeedback.DEFEAT)
+		return true
+	if changed:
+		if hostage.carrier >= 0:
+			_hostage_zones.follow(actors[hostage.carrier])
+		else:
+			_hostage_zones.place(hostage)
+		if feedback:
+			feedback.cue(MatchFeedback.SPAWN if hostage.carrier >= 0 else MatchFeedback.OUT)
 	elif feedback and hostage.progress[0] == 1:
 		feedback.cue(MatchFeedback.HOLD)
 	if _rescue_view:
@@ -660,14 +689,8 @@ func _resolve_rescue() -> bool:
 		elif changed:
 			_rescue_view.place(hostage)
 	_last_carrier = hostage.carrier
-	if ended_round:
-		if hostage.carrier >= 0:
-			actors[hostage.carrier].carrying_hostage = false
-		if feedback:
-			feedback.cue(MatchFeedback.REST if hostage.winner == team else MatchFeedback.OUT)
-	else:
-		rescue.update(tick, changed)
-	return ended_round
+	rescue.update(tick, changed)
+	return false
 
 
 func _resolve_demolition() -> bool:
@@ -794,7 +817,7 @@ func _set_watch(id: int) -> void:
 	watching = id
 	if id >= 0 and actors[id].model:
 		actors[id].model.visible = false
-	if _rescue_view and hostage.carrier >= 0:
+	if _rescue_view and hostage.hp > 0 and hostage.carrier >= 0:
 		_rescue_view.follow(actors[hostage.carrier], view_actor())
 
 

@@ -28,6 +28,7 @@ window/dpi/allow_hidpi=true
 3d_physics/layer_1="World"
 3d_physics/layer_2="Actor"
 3d_physics/layer_3="Hit zones"
+3d_physics/layer_4="Hostage"
 
 [navigation]
 
