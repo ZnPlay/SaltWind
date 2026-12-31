@@ -7,7 +7,9 @@ func run() -> bool:
 	check(Engine.physics_ticks_per_second == 60, "physics 60 Hz")
 	for glyph in "團隊死鬥設定開始對戰離開白井市集":
 		check(SwUI.FONT.has_char(glyph.unicode_at(0)), "Bundled glyph " + glyph)
-	check(SwUI.TITLE.has_char("鹽".unicode_at(0)) and SwUI.TITLE.has_char("風".unicode_at(0)), "Title glyphs")
+	check(ProjectSettings.get_setting("application/config/name") == "SaltWind", "Game title")
+	for glyph in "SaltWind":
+		check(SwUI.NUM.has_char(glyph.unicode_at(0)), "Title glyph " + glyph)
 	var scene := load("res://game/main.tscn") as PackedScene
 	var main := scene.instantiate()
 	tree.root.add_child(main)

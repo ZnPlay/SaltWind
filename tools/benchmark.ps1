@@ -12,9 +12,9 @@ param(
     [switch]$Quick
 )
 $ErrorActionPreference = "Stop"
-$exe = Join-Path $PSScriptRoot "Saltwind.exe"
+$exe = Join-Path $PSScriptRoot "SaltWind.exe"
 if (-not (Test-Path -LiteralPath $exe)) {
-    $exe = Join-Path $PSScriptRoot "..\build\windows\Saltwind.exe"
+    $exe = Join-Path $PSScriptRoot "..\build\windows\SaltWind.exe"
 }
 if (-not (Test-Path -LiteralPath $exe)) { throw "Build or extract the Windows Release first." }
 if ($Matrix -and ($AutoScale -or $Scale -ne 1 -or $PSBoundParameters.ContainsKey("Resolution") -or
@@ -41,7 +41,7 @@ if ($BothModes) { $modes = @("tdm","demolition") }
 if ($Matrix) { $modes = @("tdm","demolition","hostage") }
 if ($Quick) { $Runs = 1 }
 $batch = "sw-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$PID"
-Write-Host "Reports: $env:APPDATA\Godot\app_userdata\Saltwind\reports\$batch"
+Write-Host "Reports: $env:APPDATA\Godot\app_userdata\SaltWind\reports\$batch"
 foreach ($tier in $tiers) {
     $size = $Resolution
     if ($Matrix -and $tier -ne "low") { $size = "1920x1080" }
@@ -52,7 +52,7 @@ foreach ($tier in $tiers) {
                 "--","--benchmark","--mode=$test","--seed=$Seed","--quality=$tier","--scale=$ratio",
                 "--power=$power","--batch=$batch")
             if ($Quick) { $options += "--quick" }
-            Write-Host "$tier $size $test $i/$Runs ($power). Keep Saltwind focused. Esc cancels."
+            Write-Host "$tier $size $test $i/$Runs ($power). Keep SaltWind focused. Esc cancels."
             $process = Start-Process -FilePath $exe -ArgumentList $options -Wait -PassThru
             if ($process.ExitCode -ne 0) { exit $process.ExitCode }
         }

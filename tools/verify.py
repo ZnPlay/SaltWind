@@ -17,12 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 REPORTS = BUILD / "reports"
 GODOT = os.environ.get("GODOT_BIN", "godot")
-MAC_RAW = BUILD / "macos" / "Saltwind.zip"
-MAC_MAIN = "Saltwind.app/Contents/MacOS/Saltwind"
+MAC_RAW = BUILD / "macos" / "SaltWind.zip"
+MAC_MAIN = "SaltWind.app/Contents/MacOS/SaltWind"
 WIN = BUILD / "windows"
-WIN_ZIP = BUILD / "Saltwind-Windows-x64.zip"
-MAC_ZIP = BUILD / "Saltwind-macOS-Universal.zip"
-SOURCE_ZIP = BUILD / "Saltwind-Source.zip"
+WIN_ZIP = BUILD / "SaltWind-Windows-x64.zip"
+MAC_ZIP = BUILD / "SaltWind-macOS-Universal.zip"
+SOURCE_ZIP = BUILD / "SaltWind-Source.zip"
 
 
 def require(condition, message):
@@ -120,10 +120,10 @@ def check_zip(path):
             require(archive.read(name) == (ROOT / name).read_bytes(), f"Stale notice: {name}")
         if path in (WIN_ZIP, MAC_ZIP):
             if path == WIN_ZIP:
-                expected = notices | {"Saltwind.exe", "Saltwind.pck", "Compatibility.cmd"}
+                expected = notices | {"SaltWind.exe", "SaltWind.pck", "Compatibility.cmd"}
             else:
                 with zipfile.ZipFile(MAC_RAW) as original:
-                    bundle = {name for name in original.namelist() if name.startswith("Saltwind.app/")}
+                    bundle = {name for name in original.namelist() if name.startswith("SaltWind.app/")}
                 expected = notices | bundle | {"Compatibility.command"}
             require(files == expected, f"Unexpected or missing entries in {path.name}: {sorted(files ^ expected)}")
     print(f"{path.name}  SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
@@ -192,8 +192,8 @@ def check_pack(content, platform):
 
 
 def pack_windows():
-    exe = WIN / "Saltwind.exe"
-    pck = WIN / "Saltwind.pck"
+    exe = WIN / "SaltWind.exe"
+    pck = WIN / "SaltWind.pck"
     with exe.open("rb") as stream:
         require(stream.read(2) == b"MZ", "Missing Windows PE header")
         stream.seek(60)
@@ -211,7 +211,7 @@ def pack_windows():
 def pack_mac():
     # Append outside the bundle. Preserve original executable modes, signature and PCK.
     with zipfile.ZipFile(MAC_RAW) as archive:
-        check_pack(archive.read("Saltwind.app/Contents/Resources/Saltwind.pck"), "macOS")
+        check_pack(archive.read("SaltWind.app/Contents/Resources/SaltWind.pck"), "macOS")
     if os.name == "nt":
         print(f"Preserved the original Mac export at {MAC_RAW}. Run 'package' on macOS or Linux.")
         return
@@ -227,9 +227,11 @@ def pack_mac():
             require(magic == 0xCAFEBABE and count == 2, "Missing Universal 2 header")
             types = {struct.unpack(">IIIII", stream.read(20))[0] for _ in range(count)}
             require(types == {0x01000007, 0x0100000C}, "Expected arm64 and x86_64")
-        plist = plistlib.loads(archive.read("Saltwind.app/Contents/Info.plist"))
+        plist = plistlib.loads(archive.read("SaltWind.app/Contents/Info.plist"))
+        require(plist["CFBundleName"] == "SaltWind" and plist["CFBundleExecutable"] == "SaltWind",
+                "Unexpected macOS game name")
         require(plist["CFBundleIdentifier"] == "games.saltwind.whitewell", "Unexpected Mac identifier")
-        require("Saltwind.app/Contents/_CodeSignature/CodeResources" in archive.namelist(),
+        require("SaltWind.app/Contents/_CodeSignature/CodeResources" in archive.namelist(),
                 "Missing ad-hoc signing metadata")
         if sys.platform == "darwin":
             with tempfile.TemporaryDirectory() as directory:
@@ -238,7 +240,7 @@ def pack_mac():
                 arches = subprocess.check_output(["lipo", "-archs", binary], text=True).split()
                 require(set(arches) == {"arm64", "x86_64"}, "lipo architecture mismatch")
                 subprocess.run(["codesign", "--verify", "--deep", "--strict",
-                                Path(directory) / "Saltwind.app"], check=True)
+                                Path(directory) / "SaltWind.app"], check=True)
     check_zip(MAC_ZIP)
 
 
@@ -276,7 +278,7 @@ def main():
     if action in ("test", "all"):
         test()
     if action in ("build", "all"):
-        for preset, target in (("Windows Desktop", WIN / "Saltwind.exe"), ("macOS", MAC_RAW)):
+        for preset, target in (("Windows Desktop", WIN / "SaltWind.exe"), ("macOS", MAC_RAW)):
             target.parent.mkdir(parents=True, exist_ok=True)
             godot("export-" + target.parent.name,
                   ["--headless", "--path", ".", "--export-release", preset, str(target.relative_to(ROOT))])

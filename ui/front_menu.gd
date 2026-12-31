@@ -56,9 +56,8 @@ func _fade(direction: Vector2, first: Color, last: Color, extent: float) -> void
 func show_home() -> void:
 	SwUI.clear(page)
 	setting_up = false
-	SwUI.logo(page, 76, 128, 80)
-	SwUI.text(page, "鹽風", 166, 118, 210, 98, 67, SwUI.PAPER, SwUI.TITLE)
-	SwUI.text(page, "SALTWIND", 74, 192, 500, 148, 116, SwUI.PAPER, SwUI.NUM)
+	SwUI.logo(page, 73, 110, 96)
+	SwUI.text(page, ProjectSettings.get_setting("application/config/name"), 75, 184, 510, 156, 124, SwUI.PAPER, SwUI.NUM)
 	SwUI.box(page, 80, 349, 61, 4, SwUI.GOLD)
 	var begin := SwUI.button(page, "開始對戰", 79, 410, 298, 66, show_setup, true, 24)
 	MenuGlyph.add(begin, MenuGlyph.Kind.START, 25, 19, 28, SwUI.INK)

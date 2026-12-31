@@ -13,7 +13,7 @@
  <text x="149" y="109" font-size="96" letter-spacing="-3">AR–30</text>
  <text x="47" y="161" font-size="33" letter-spacing="6" fill="#aaa898">REFLEX 01</text>
  <path d="M548 32v139" stroke="#85877c" stroke-width="3"/>
- <text x="589" y="75" font-size="42" letter-spacing="5">SALTWIND</text>
+ <text x="589" y="75" font-size="42" letter-spacing="5">SaltWind</text>
  <text x="594" y="117" font-family="DejaVu Sans Mono" font-size="26" letter-spacing="4" fill="#afb1a8">S   18-042 / 078</text>
  <rect x="596" y="141" width="376" height="21" fill="url(#stripe)"/>
  <rect x="4" y="211" width="504" height="146" rx="6" fill="#aca891"/>

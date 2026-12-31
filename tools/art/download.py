@@ -21,7 +21,7 @@ def main():
             raw = path.read_bytes()
         else:
             request = urllib.request.Request(info["url"], headers={
-                "User-Agent": "Saltwind/0.8 (art rebuild, github.com/ZnPlay/saltwind)"
+                "User-Agent": "SaltWind/0.8 (art rebuild, github.com/ZnPlay/SaltWind)"
             })
             with urllib.request.urlopen(request, timeout=90) as response:
                 raw = response.read()

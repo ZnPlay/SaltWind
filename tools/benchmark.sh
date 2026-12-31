@@ -2,15 +2,15 @@
 # macOS source tree and extracted package share this script.
 set -eu
 cd "$(dirname "$0")"
-app="./Saltwind.app"
+app="./SaltWind.app"
 if [[ ! -d "$app" ]]; then
-    zip="../build/macos/Saltwind.zip"
+    zip="../build/macos/SaltWind.zip"
     [[ -f "$zip" ]] || { echo 'Build or extract the macOS Release first.' >&2; exit 2; }
     ditto -x -k "$zip" ../build/macos
-    app="../build/macos/Saltwind.app"
+    app="../build/macos/SaltWind.app"
 fi
-game="$app/Contents/MacOS/Saltwind"
-[[ -x "$game" ]] || { echo 'Missing or non-executable Saltwind binary.' >&2; exit 2; }
+game="$app/Contents/MacOS/SaltWind"
+[[ -x "$game" ]] || { echo 'Missing or non-executable SaltWind binary.' >&2; exit 2; }
 runs="${RUNS:-3}"
 renderer="${RENDERER:-mobile}"
 size="${RESOLUTION:-1600x900}"
@@ -35,7 +35,7 @@ case "${1:-}" in
 esac
 if [[ "${1:-}" == --quick ]]; then runs=1; fi
 batch="sw-$(date +%Y%m%d-%H%M%S)-$$"
-echo "Reports: $HOME/Library/Application Support/Godot/app_userdata/Saltwind/reports/$batch"
+echo "Reports: $HOME/Library/Application Support/Godot/app_userdata/SaltWind/reports/$batch"
 for tier in "${tiers[@]}"; do
     if [[ "${#tiers[@]}" -gt 1 && $tier != low ]]; then size=1920x1080; fi
     for ((i=1; i<=runs; i++)); do
@@ -45,7 +45,7 @@ for tier in "${tiers[@]}"; do
                 *"AC Power"*) power=ac ;;
                 *"Battery Power"*) power=battery ;;
             esac
-            echo "$tier $size $mode $i/$runs ($power). Keep Saltwind focused. Esc cancels."
+            echo "$tier $size $mode $i/$runs ($power). Keep SaltWind focused. Esc cancels."
             "$game" --disable-vsync --resolution "$size" --rendering-method "$renderer" \
                 -- --benchmark "--mode=$mode" "--seed=${SEED:-42001}" "--quality=$tier" \
                 "--scale=${SCALE:-1}" "--power=$power" "--batch=$batch" "$@"

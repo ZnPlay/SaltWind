@@ -35,8 +35,18 @@ var error_message := ""
 
 func load_file(path: String = PATH) -> void:
 	data = DEFAULTS.duplicate(true)
-	if transient or not FileAccess.file_exists(path):
+	if transient:
 		return
+	if not FileAccess.file_exists(path):
+		if path != PATH:
+			return
+		# A case-sensitive volume keeps the pre-1.3.1 preferences in a sibling directory.
+		var previous := OS.get_user_data_dir().get_base_dir().path_join("Saltwind/settings.json")
+		if not FileAccess.file_exists(previous):
+			return
+		if DirAccess.copy_absolute(previous, ProjectSettings.globalize_path(PATH)) != OK:
+			error_message = "無法匯入舊版設定，舊檔已保留"
+			return
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		error_message = "無法開啟設定檔，已使用預設值"

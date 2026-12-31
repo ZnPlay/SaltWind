@@ -1,19 +1,18 @@
 檔案,作者,來源,授權,署名與授權檔,修改
 assets/fonts/NotoSansTC-SemiBold.ttf,Adobe,https://github.com/google/fonts/tree/main/ofl/notosanstc,SIL OFL 1.1,assets/licenses/NotoSansTC.txt,使用 fontTools 將可變字型固定在 wght 600
-assets/fonts/Saltwind-Title.ttf,Google,https://github.com/google/fonts/tree/main/ofl/notoseriftc,SIL OFL 1.1,assets/licenses/NotoSerifTC.txt,僅保留鹽風兩字與 wght 900
 assets/fonts/BarlowCondensed-Bold.ttf,The Barlow Project Authors,https://github.com/google/fonts/tree/main/ofl/barlowcondensed,SIL OFL 1.1,assets/licenses/BarlowCondensed.txt,無
 assets/ui/splash.png,ZnPlay 提供,assets/ui/icon.svg,由專案持有人提供使用,未另附授權檔,以 Inkscape 輸出啟動畫面使用的 PNG
 assets/ui/icon.svg,ZnPlay 提供,02B Seabreeze 原稿,由專案持有人提供使用,未另附授權檔,保留 SVG 原始內容
 Godot 4.8 Standard,Godot Engine contributors,https://github.com/godotengine/godot/tree/4.8-stable,MIT 及各第三方授權,assets/licenses/Godot.txt 和 Godot-Third-Party.txt,官方標準範本
-assets/ui/whitewell.jpg,Saltwind,tools/build_cover.gd,專案自製,白井市集和 CT 角色，引用下列 CC0 貼圖,以遊戲場景離線算圖製作選單背景
-data/maps/whitewell.json,ZnPlay 及 Saltwind,白井市集初版配置圖,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台
-game/maps/whitewell.tscn 與 baked/*.res,Saltwind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
-game/visual/*.gd 及 game/visual/*.gdshader,Saltwind,專案內程式化建模,專案自製,兩隊角色與第一人稱,手套和裝備及動畫
-game/maps/*.gdshader,Saltwind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
-game/maps/whitewell.exr 及 whitewell.lmbake,Saltwind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
-assets/audio/風聲及提示音,Saltwind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
-assets/audio/detonation.wav,Saltwind,Sound 原創音效,專案自製,AI 協作製作的場景爆炸聲,去除起始空白及次聲頻率並混為 22.05 kHz 單聲道，淡出尾音
-tools/art/field_layers.npz,Saltwind,Sound 原創音效與 tools/art/field_audio.py,專案自製,AI 協作製作的槍聲、彈道破空聲、機械與撞擊聲,剪取單聲道瞬態與殘響並濾波重採樣，和下列錄音混製為遊戲音效
+assets/ui/whitewell.jpg,SaltWind,tools/build_cover.gd,專案自製,白井市集和 CT 角色，引用下列 CC0 貼圖,以遊戲場景離線算圖製作選單背景
+data/maps/whitewell.json,ZnPlay 及 SaltWind,白井市集初版配置圖,使用者提供與原創,白井市集原始配置,增加戰術側路、掩體、窗口與高台
+game/maps/whitewell.tscn 與 baked/*.res,SaltWind,tools/build_map.gd 與 market_art.gd,專案自製,原創白井市集,保留碰撞與導航並重製建築及街景
+game/visual/*.gd 及 game/visual/*.gdshader,SaltWind,專案內程式化建模,專案自製,兩隊角色與第一人稱,手套和裝備及動畫
+game/maps/*.gdshader,SaltWind,專案內編寫,專案自製,灰泥石板與天空,距離染色與雲層
+game/maps/whitewell.exr 及 whitewell.lmbake,SaltWind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
+assets/audio/風聲及提示音,SaltWind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
+assets/audio/detonation.wav,SaltWind,Sound 原創音效,專案自製,AI 協作製作的場景爆炸聲,去除起始空白及次聲頻率並混為 22.05 kHz 單聲道，淡出尾音
+tools/art/field_layers.npz,SaltWind,Sound 原創音效與 tools/art/field_audio.py,專案自製,AI 協作製作的槍聲、彈道破空聲、機械與撞擊聲,剪取單聲道瞬態與殘響並濾波重採樣，和下列錄音混製為遊戲音效
 assets/audio/rifle*、sniper*、pistol*、flyby*,kurt,https://opengameart.org/content/gunshots,CC0 1.0,assets/licenses/CC0-1.0.txt,取自 22 Magnum、Unkown、22 Pistol、Black Powder，剪輯、變速、混音與加上早期反射
 assets/audio/槍聲、裝備、腳步與撞擊,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/licenses/CC0-1.0.txt,金屬、開關、彈簧與工具錄音，濾波、剪輯及混音
 assets/audio/step*、grit*、land,congusbongus,https://opengameart.org/content/footsteps-on-different-surfaces,CC BY 3.0,assets/licenses/CC-BY-3.0.txt,Footsteps on different surfaces 的 boots 與 gravel，重採樣、變速與混音
@@ -39,9 +38,9 @@ setts / sett_normal,Rob Tuytel,https://polyhaven.com/a/cobblestone_floor_05,CC0 
 dust,Dimitrios Savva,https://polyhaven.com/a/concrete_floor_worn_02,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
 render,Dimitrios Savva,https://polyhaven.com/a/worn_plaster_wall,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
 high_sun,Greg Zaal、Jarod Guest,https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky,CC0 1.0,assets/licenses/CC0-1.0.txt,裁切、縮小、色階與圖集整併，詳見 tools/build_surfaces.gd
-assets/materials/signs.png,Saltwind,tools/art/storefronts.svg,專案自製,法文和阿拉伯文店面,使用 Inkscape 轉成點陣圖
-assets/materials/sun.res 和 district.res,Saltwind,tools/sun_bake.gd 和 ground_wear.gd,專案自製,日照及地面遮罩,從地圖離線烘焙
-assets/kit/*.res,Saltwind,tools/build_kit.gd,專案自製,原創 CT 和 T、武器、手套與任務控制器,13 骨架關節、共用頂點手型、四組變形、原創縫線圖、烘焙遮蔽及網格 LOD
-assets/materials/field_print.png,Saltwind,tools/art/field_print.svg,專案自製,設備印字及布章,使用 ZnPlay 提供的 02B Seabreeze 標誌與自製設備文字。以 Inkscape 轉為點陣圖
-assets/materials/palm.png 和 shops.jpg 局部,Saltwind,tools/trim_details.gd,專案自製,葉片及立面細節,離線繪製葉片和窗框及格柵
-game/maps/baked/balconies.scn 和 carpentry.scn,Saltwind,tools/market_balconies.gd,專案自製,白井市集二樓結構,沿窗框離線建立陽台、遮陽架、百葉窗、掛毯及盆栽並分區合併
+assets/materials/signs.png,SaltWind,tools/art/storefronts.svg,專案自製,法文和阿拉伯文店面,使用 Inkscape 轉成點陣圖
+assets/materials/sun.res 和 district.res,SaltWind,tools/sun_bake.gd 和 ground_wear.gd,專案自製,日照及地面遮罩,從地圖離線烘焙
+assets/kit/*.res,SaltWind,tools/build_kit.gd,專案自製,原創 CT 和 T、武器、手套與任務控制器,13 骨架關節、共用頂點手型、四組變形、原創縫線圖、烘焙遮蔽及網格 LOD
+assets/materials/field_print.png,SaltWind,tools/art/field_print.svg,專案自製,設備印字及布章,使用 ZnPlay 提供的 02B Seabreeze 標誌與自製設備文字。以 Inkscape 轉為點陣圖
+assets/materials/palm.png 和 shops.jpg 局部,SaltWind,tools/trim_details.gd,專案自製,葉片及立面細節,離線繪製葉片和窗框及格柵
+game/maps/baked/balconies.scn 和 carpentry.scn,SaltWind,tools/market_balconies.gd,專案自製,白井市集二樓結構,沿窗框離線建立陽台、遮陽架、百葉窗、掛毯及盆栽並分區合併

@@ -1,4 +1,4 @@
-"""Independently verify the raw intervals of completed Saltwind Release runs."""
+"""Independently verify the raw intervals of completed SaltWind Release runs."""
 import argparse
 import csv
 import hashlib
@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", "1.2.0-dev", "1.2.0", "1.2.1", "1.2.2", VERSION)
 
 

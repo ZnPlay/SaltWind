@@ -4,7 +4,6 @@ extends RefCounted
 const LOGO := preload("res://assets/ui/icon.svg")
 const FONT := preload("res://assets/fonts/NotoSansTC-SemiBold.ttf")
 const NUM := preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
-const TITLE := preload("res://assets/fonts/Saltwind-Title.ttf")
 const INK := Color("101419")
 const PAPER := Color("f2f3ed")
 const GOLD := Color("f0b14b")
