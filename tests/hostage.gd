@@ -46,7 +46,7 @@ func _schedule(market: MarketMap) -> void:
 					rules.record_exit(ID, i + 1, rules.last_tick + 1, 1, i + 1, 0)
 				rules.finish_tick(ID, i + 1, rules.deadline, idle, inactive)
 				valid = valid and rules.next_round() == (i < 8)
-	check(valid and rooms.size() == 12 and first.size() >= 9, "All twelve seeded rescue positions have a roof and a clear floor")
+	check(valid and rooms.size() == 23 and first.size() >= 16, "All 23 seeded rescue positions have a roof and a clear floor")
 	check(rooms.has(layout.buildings[0].room(true)), "Upper floor included in the draw")
 
 
@@ -174,7 +174,7 @@ func _escort(market: MarketMap) -> void:
 	var bot := BotController.new(actor, layout.goals, seed_value)
 	var team: Array[BotController] = [bot]
 	var visited := {}
-	for seed_index in 100:
+	for seed_index in 400:
 		var r := HostageRules.new(ID, PackedInt32Array([Tuning.CT, Tuning.T]), layout, seed_value + seed_index)
 		if visited.has(r.captive):
 			continue
@@ -199,9 +199,9 @@ func _escort(market: MarketMap) -> void:
 			director.update(tick, previous != r.carrier)
 		print("ESCORT ", layout.location(r.captive), " ticks=", r.last_tick, " pickup=", secured, " final=", actor.position)
 		check(secured > Tuning.SECURE and r.reason == HostageRules.Reason.RESCUED, "AI extraction from " + layout.location(r.captive))
-		if visited.size() == 12:
+		if visited.size() == 23:
 			break
-	check(visited.size() == 12, "AI visits every floor")
+	check(visited.size() == 23, "AI visits every floor")
 	actor.queue_free()
 	await tree.process_frame
 
@@ -211,7 +211,13 @@ func _play() -> void:
 	tree.root.add_child(main)
 	main.prefs.data.mode = Tuning.HOSTAGE
 	main.prefs.data.allies = false
-	main.start_match(Tuning.CT, false, seed_value)
+	# Choose a two-storey draw for the separation check below.
+	var draw := seed_value
+	var layout := MarketLayout.new()
+	layout.read()
+	while not HostageRules.new(ID, PackedInt32Array([Tuning.CT, Tuning.T]), layout, draw).shelter.upstairs:
+		draw += 1
+	main.start_match(Tuning.CT, false, draw)
 	var game: MatchController = main.arena
 	await frames(6)
 	var r := game.hostage

@@ -51,25 +51,25 @@ func cistern(basin: Batch, p: Vector3, size: Vector2) -> void:
 func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow: MeshBatch) -> void:
 	rng.seed = 840
 	_outer_market(town, data)
-	_tower(town, data.center("A") + Vector3(0, 0, -11.3))
-	_kilns(town, data.center("B") + Vector3(0, 0, 12.05))
+	_tower(town, data.landmarks["藍釉水塔"])
+	_kilns(town, data)
 	_arch(town, Vector3(20.74, 0, 40))
 	_arch(town, Vector3(90.44, 0, 40))
-	_water_house(town, Vector3(82.40, 0, 23.0), 10.46)
+	_water_house(town, Vector3(73.5, 0, 25.0), 10.46)
 	_water_house(town, Vector3(39.10, 0, 45.5), 9.57)
 	for point: Vector3 in [
 		Vector3(48, 4.16, 29.66),
 		Vector3(59, 4.05, 50.64),
 		Vector3(71.7, 4.15, 36.5),
-		Vector3(41.5, 4.1, 47),
-		Vector3(18.1, 4.11, 35.64),
-		Vector3(92.6, 4.45, 44.46),
+		Vector3(42, 4.1, 50),
+		Vector3(15.2, 4.11, 30.64),
+		Vector3(90.6, 4.45, 50.46),
 		Vector3(63.1, 4.42, 4.6),
 		Vector3(70.7, 4.5, 74.2),
-		Vector3(30, 4.3, 7.5),
-		Vector3(15, 4.24, 30.6),
+		Vector3(31, 4.3, 8.5),
+		Vector3(15, 4.24, 50.6),
 		Vector3(111, 3.9, 46.5),
-		Vector3(99.3, 6.39, 76.5),
+		Vector3(101.3, 6.39, 76.5),
 		Vector3(13.4, 6.39, 72.3),
 		Vector3(73, 4.1, 74.8)
 	]:
@@ -78,11 +78,11 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 		[Vector3(40.37, 6.48, 30.76), Vector3(41.43, 6.84, 47.13)],
 		[Vector3(62.19, 6.33, 30.82), Vector3(63.22, 6.87, 49.24)],
 		[Vector3(35.14, 5.52, 32.8), Vector3(39.97, 6.71, 43.33)],
-		[Vector3(82.55, 5.72, 32.86), Vector3(83.28, 5.70, 47.15)]
+		[Vector3(85.55, 5.72, 32.86), Vector3(86.28, 5.70, 47.15)]
 	]:
 		for point: Vector3 in pair:
-			assert(not data.walkable(floori(point.x), floori(point.z)))
-			var base := Vector3(point.x, 4.13, point.z)
+			assert(not data.walkable(floori(point.x), floori(point.z)) or data.building_at(point))
+			var base := Vector3(point.x, 3.18 if data.building_at(point) else 4.13, point.z)
 			_beam(lines, base, point + Vector3.UP * 0.24, 0.099, METAL)
 			lines.box(point, Vector3(0.24, 0.33, 0.143), DARK)
 		_wires(lines, pair[0], pair[1], 3)
@@ -131,7 +131,7 @@ func _outer_market(town: Batch, data: MarketLayout) -> void:
 		for end: Vector3 in [left, right, tip]:
 			_beam(town, end - up * 0.96, end + up * 0.17, 0.09, DARK)
 
-	p = data.center("A3") + Vector3(0, 0, -11.4)
+	p = data.landmarks["風車磨坊"]
 	town.column(p + up * 6.4, 9.2, 2.74, 1.85, WALL, 16)
 	town.column(p + up * 11.82, 1.8, 2.36, 0.22, BLUE, 16)
 	town.column(p + up * 9.25, 0.48, 2.15, 2.15, MORTAR, 16)
@@ -144,7 +144,7 @@ func _outer_market(town: Batch, data: MarketLayout) -> void:
 			town.box(hub + b * Vector3(0.54, 1.22 + j * 0.6, 0.13), Vector3(1.1, 0.06, 0.06), RUST, b)
 	town.column(hub + Vector3.FORWARD * 0.49, 1.62, 0.44, 0.32, METAL, 14, Basis(Vector3.RIGHT, PI * 0.5))
 
-	p = data.center("B2") + Vector3(0, 7.6, 9.74)
+	p = data.landmarks["鹽倉拱廊"] + up * 7.6
 	for i in range(-2, 3):
 		var pillar := p + Vector3(i * 4.2, 0, 0)
 		town.box(pillar - up * 2.33, Vector3(1.1, 4.75, 1.87), LIMESTONE)
@@ -158,7 +158,7 @@ func _outer_market(town: Batch, data: MarketLayout) -> void:
 	town.box(p + up * 2.25, Vector3(18.1, 0.48, 2.05), MORTAR)
 	town.box(p + up * 2.72, Vector3(18.3, 0.46, 2.22), LIMESTONE)
 
-	p = data.center("B3") + Vector3(0, 0, 11.25)
+	p = (data.landmarks["西銅槽"] + data.landmarks["東銅槽"]) * 0.5
 	for side: int in [-1, 1]:
 		var vat := p + Vector3.RIGHT * (side * 3.3)
 		town.column(vat + up * 6.08, 5.9, 2.5, 2.51, Color("b56437"), 20)
@@ -222,12 +222,14 @@ func _tower(town: Batch, p: Vector3) -> void:
 	town.box(aerial + up * 0.97, Vector3(0.886, 0.03, 0.05), DARK)
 
 
-func _kilns(town: Batch, p: Vector3) -> void:
+func _kilns(town: Batch, data: MarketLayout) -> void:
 	for i: int in [-1, 0, 1]:
-		var c := p + Vector3.RIGHT * 5.4 * i
+		var c := data.landmarks[["西陶窯", "中陶窯", "東陶窯"][i + 1]]
 		var h := 11.78 if i == 0 else 8.92
 		var clay := Color("ac6652").darkened(absf(i) * 0.12)
-		town.column(c + Vector3.UP * 5.25, 5.54, 3.17, 1.31, clay, 18)
+		# The western two chimney bases sit on the kiln office roof.
+		var base := MarketBuilding.RISE * 2 if i <= 0 else 2.48
+		town.column(c + Vector3.UP * (base + 8.02) * 0.5, 8.02 - base, 2.25 if i <= 0 else 3.17, 1.31, clay, 18)
 		town.column(c + Vector3.UP * (7.15 + (h - 7.15) / 2), h - 7.15, 1.67, 0.99, clay, 18)
 		for y in [0.0, 0.47, 1.82]:
 			var radius: float = 1.107 + y * 0.154

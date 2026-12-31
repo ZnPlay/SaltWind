@@ -14,12 +14,12 @@ var _first_upper := false
 func _init(serial: int, teams: PackedInt32Array, layout: MarketLayout, match_seed: int) -> void:
 	super(serial, teams)
 	extraction = layout.center("CT")
-	# Visit all six shops before repeating one. The next visit uses its
-	# other floor. The private draw never changes firing or AI randomness.
+	# Choose a different shop, residence or public building each round.
+	# Small transit shops near the spawn exits stay available for flanking.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = match_seed ^ 0x51C0
 	_first_upper = rng.randi_range(0, 1) == 1
-	var pool := layout.buildings.duplicate()
+	var pool := layout.shelters.duplicate()
 	while not pool.is_empty():
 		_rooms.append(pool.pop_at(rng.randi_range(0, pool.size() - 1)))
 	_place()

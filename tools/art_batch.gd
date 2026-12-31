@@ -35,10 +35,15 @@ func panel(
 
 func signboard(center: Vector3, x: Vector3, y: Vector3, number: int) -> void:
 	var rect := Rect2((number % 2) * 512, (number / 2) * 160, 512, 160)
-	if number >= 10:
+	if number >= 26:
+		rect = Rect2((number - 26) * 256, 1536, 256, 184)
+	elif number >= 14:
+		rect = Rect2(((number - 14) % 3) * 340, 1024 + ((number - 14) / 3) * 128, 340, 128)
+	elif number >= 10:
 		rect = Rect2((number - 10) * 256, 800, 256, 224)
 	panels[vertices.size()] = Rect2(
-		(rect.position + Vector2.ONE * 3.0) / 1024.0, (rect.size - Vector2.ONE * 6.0) / 1024.0
+		(rect.position + Vector2.ONE * 3.0) / Vector2(1024, 1720),
+		(rect.size - Vector2.ONE * 6.0) / Vector2(1024, 1720)
 	)
 	face(center, x, y, Color(1, 1, 1, 0.25))
 

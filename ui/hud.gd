@@ -26,6 +26,7 @@ var _ally_arrow: DPITexture
 var _loading_image: Texture2D
 var _map_surface: ImageTexture
 var _cached_zone := ""
+var _zone_font_size := 16
 var _zone_tick := -1
 var _last_view := -1
 
@@ -388,10 +389,19 @@ func _map() -> void:
 			var area := Rect2i((house.bounds.position - MarketLayout.ORIGIN) * 4, house.bounds.size * 4)
 			map.fill_rect(area, Color("29373a"))
 			map.fill_rect(area.grow(-3), Color("c1aa80"))
-			for side in [false, true]:
-				var p := house.entrance(side) - (house.across if side else house.along) * 1.5
-				var center := (Vector2i(p.x, p.z) - MarketLayout.ORIGIN) * 4
-				map.fill_rect(Rect2i(center - Vector2i(7, 7), Vector2i(14, 14)), Color("c1aa80"))
+			for door in house.doors:
+				var center := Vector2i((Vector2(door.center.x, door.center.z) - Vector2(MarketLayout.ORIGIN)) * 4)
+				var half := Vector2i.ONE * (door.width * 2 - 1)
+				map.fill_rect(Rect2i(center - half, half * 2), Color("c1aa80"))
+			for fixture in house.furniture:
+				if fixture.item != "wall" or fixture.box.position.y > 0:
+					continue
+				var rect := fixture.box
+				var start := Vector2(rect.position.x, rect.position.z) - Vector2(MarketLayout.ORIGIN)
+				var span := Vector2i(Vector2(rect.size.x, rect.size.z) * 4).max(Vector2i(2, 2))
+				map.fill_rect(Rect2i(Vector2i(start * 4), span), Color("564937"))
+			if not house.upstairs:
+				continue
 			var stairs := house.at(MarketBuilding.STAIR_TOP, 1)
 			for i in 4:
 				var p := stairs + house.along * (1.6 * i + 0.8) + house.across
@@ -441,12 +451,20 @@ func _map() -> void:
 			draw_texture_rect(_ally_dot, Rect2(pos - Vector2(6, 6), Vector2(12, 12)), false)
 	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6 or _last_view != game.watching:
 		_last_view = game.watching
-		_cached_zone = layout.location(game.view_actor().position)
+		var feet := game.view_actor().position
+		_cached_zone = layout.location(feet)
+		var building := layout.building_at(feet)
+		if building:
+			_cached_zone += " " + building.area_name(feet)
 		if game.demolition and game.player.hp == 0 and game.watching == -1 and game.demolition.site >= 0:
 			_cached_zone = MarketLayout.LABELS[layout.active_sites[game.demolition.site]]
+		_zone_font_size = 16
+		while _zone_font_size > 12 and SwUI.FONT.get_string_size(_cached_zone,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, _zone_font_size).x > span.x - 34:
+			_zone_font_size -= 1
 		_zone_tick = game.tick
 	draw_rect(Rect2(corner.x - 7, corner.y + span.y, span.x + 14, 1), SwUI.LINE)
-	_label(_cached_zone, corner + Vector2(6, span.y + 23), 16, LIGHT, SwUI.FONT, false)
+	_label(_cached_zone, corner + Vector2(6, span.y + 23), _zone_font_size, LIGHT, SwUI.FONT, false)
 	_label(Tuning.TEAM_CODES[game.team], corner + Vector2(span.x - 12, span.y + 24), 20, _color(game.team), SwUI.NUM)
 
 

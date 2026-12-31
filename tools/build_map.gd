@@ -49,9 +49,10 @@ func _initialize() -> void:
 	_walls(false)
 	_walls(true)
 	for house in data.buildings:
-		_stairs(house)
-		var shop := art.street_batch(house.at(7.5, 5))
-		InteriorArt.new().build(house, art.shell, shop, art.detail, _box)
+		if house.upstairs:
+			_stairs(house)
+		var shop := art.street_batch(house.at(house.width * 0.5, house.depth * 0.5))
+		InteriorArt.new(data).build(house, art.shell, shop, art.detail, _box, art.balconies)
 	art.group_sites()
 	DirAccess.make_dir_recursive_absolute(BAKED)
 	var decor := art.balconies.save()
@@ -119,7 +120,7 @@ func _initialize() -> void:
 	var status := packed.pack(world)
 	if status == OK:
 		status = ResourceSaver.save(packed, SCENE)
-	print("Whitewell v5 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
+	print("Whitewell v6 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
 		" floor_rects=", data.rectangles().size(), " collision_shapes=", body.get_child_count(),
 		" nav_polygons=", region.navigation_mesh.get_polygon_count(), " triangles(with debug)=", faces,
 		" source=", world.source_hash)
@@ -233,15 +234,18 @@ func _walls(vertical: bool) -> void:
 				i += 1
 				continue
 			var first := i
-			while i < length and _edge(line, i, vertical) == signum:
+			var normal := (Vector3.RIGHT if vertical else Vector3.BACK) * signum
+			var step := Vector3.BACK if vertical else Vector3.RIGHT
+			var start := (Vector3(line, 0, i) if vertical else Vector3(i, 0, line)) - normal * 0.5
+			var lot := art.lot_at(start + step * 0.5)
+			while i < length and _edge(line, i, vertical) == signum and art.lot_at(start + step * (i - first + 0.5)) == lot:
 				i += 1
 			var width := float(i - first)
 			var mid := (first + i) * 0.5
 			var center := Vector3(line, 0, mid) if vertical else Vector3(mid, 0, line)
-			var normal := (Vector3.RIGHT if vertical else Vector3.BACK) * signum
 			var depth := Vector3(0.5, 5, width) if vertical else Vector3(width, 5, 0.5)
 			_box(center + Vector3.UP * 2.5 - normal * 0.25, depth)
-			art.facade(center, normal, width)
+			art.facade(center, normal, width, lot)
 			debug.box(center + Vector3.UP * 0.09, Vector3(0.1, 0.18, width) if vertical
 				else Vector3(width, 0.18, 0.1), Color("ff7f49"))
 
@@ -301,6 +305,11 @@ func _lightmap() -> void:
 		var fixtures := Node3D.new()
 		_child(world, fixtures, "BakeFixtures")
 		for house in data.buildings:
+			if not house.upstairs:
+				var count := maxi(1, roundi(house.width / 5.5))
+				for i in count:
+					_fixture(fixtures, house.at(house.width * (i + 0.5) / count, house.depth * 0.5, 2.58))
+				continue
 			for level in [0.0, MarketBuilding.RISE]:
 				for x in [3.6, 11.6]:
 					_fixture(fixtures, house.at(x, 6.55, level + 2.58))

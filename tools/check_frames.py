@@ -149,7 +149,7 @@ def compare_target(name, runs):
     errors = []
     for path, report in runs:
         require(report["game"] == VERSION and report["engine"] == "4.8-stable (official)"
-                and report["map"] == "whitewell_v5" and report["seed"] == 42001, "Unexpected build or route")
+                and report["map"] == "whitewell_v6" and report["seed"] == 42001, "Unexpected build or route")
         require(all(report[key] == reference[key] for key in fixed), f"Mixed test conditions at {path}")
         require(report["platform"] == platform and report["quality"] == quality
                 and report["internal_px"] == size and report["window_px"] == size

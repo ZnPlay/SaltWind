@@ -32,6 +32,7 @@ var leaf_shadow := MeshBatch.new()
 var rng := RandomNumberGenerator.new()
 var front: Batch
 var detail: Batch
+var _addressed: Dictionary[String, bool] = {}
 
 
 func _init(data: MarketLayout) -> void:
@@ -55,6 +56,7 @@ static func _bounds(piece: Batch) -> AABB:
 # Put whole pieces in existing spatial batches. Never grow a facade's bounds,
 # which would delay its LOD transitions and draw it through more doorways.
 func group_sites() -> void:
+	_roofs()
 	var regions: Dictionary[Batch, AABB] = {}
 	for batch: Batch in facades.values():
 		regions[batch] = _bounds(batch)
@@ -102,86 +104,101 @@ func street_batch(p: Vector3) -> Batch:
 	return facades[cell]
 
 
-func facade(p: Vector3, outward: Vector3, width: float) -> void:
+# Each block has one address and a single locked entrance. Other street
+# boundaries are garden, quay or retaining walls, without pretend doorways.
+func lot_at(p: Vector3) -> String:
+	var cell := Vector2i(floori(p.x), floori(p.z))
+	for label: String in layout.closed:
+		if layout.closed[label].has_point(cell):
+			return label
+	return ""
+
+
+func facade(p: Vector3, outward: Vector3, width: float, lot: String) -> void:
 	front = street_batch(p)
 	var b := Basis(Vector3.UP.cross(outward), Vector3.UP, outward)
 	var a := p - b.x * width * 0.5
-	var bays := maxi(1, roundi(width / 4.36))
-	var step := width / bays
-	var plaster: Color = [CREAM, LIME, SAND, SALT][rng.randi_range(0, 3)]
-	if p.z < 29:
-		plaster = plaster.lerp(Color("f5f6ed"), 0.56)
-	elif p.z > 51:
-		plaster = plaster.lerp(ROSE, 0.52)
-	var trim: Color = SHUTTERS[rng.randi_range(0, 3)]
+	var plaster := CREAM.lerp(SALT if p.z < 40 else ROSE, 0.54)
+	var trim: Color = SHUTTERS[abs(lot.hash()) % SHUTTERS.size()] if lot else (Color("52777d") if p.z < 40 else Color("a45f46"))
 	var end := a + b.x * width
+	plaster = plaster.darkened(rng.randf_range(0.01, 0.12))
 	shell.quad(a, end, end + Vector3.UP * 5, a + Vector3.UP * 5, plaster.darkened(0.10), plaster)
-	# Close the parapet from above, without introducing a second collision surface.
-	var lip := rng.randf_range(0.08, 0.20)
-	front.box(p + b * Vector3(0, 4.93, -0.16), Vector3(width + 0.06, lip, 0.59), plaster, b)
-	if rng.randf() < 0.60:
-		front.face(p + b * Vector3(0, 4.82, 0.008), b.x * width * 0.5, b.y * 0.032, STONE.darkened(0.28))
+	front.box(p + b * Vector3(0, 4.93, -0.16), Vector3(width + 0.06, 0.18, 0.59), plaster, b)
 	if width > 3:
 		_service_line(a, b, width)
-	# Loading bays replace street-level shutters which would otherwise be
-	# buried in the new decks. Keep thresholds level and both ramps clear.
-	for terrace in layout.terraces:
-		var foot := p + outward * 0.5
-		if terrace.rect.has_point(Vector2i(floori(foot.x), floori(foot.z))):
-			_loading_dock(p, b, width, terrace)
-			for i in bays:
-				_roof(a + b.x * (step * (i + 0.5)), b, step, plaster, trim)
-			return
+	var bays := maxi(1, roundi(width / 4.36))
+	var step := width / bays
+	var terrace: MarketLayout.Feature
+	var foot := p + outward * 0.5
+	for t in layout.terraces:
+		if t.rect.has_point(Vector2i(floori(foot.x), floori(foot.z))):
+			terrace = t
+			break
+	if terrace:
+		var center := Vector3(terrace.center().x, terrace.height, p.z)
+		front.signboard(center + b * Vector3(0, 1.79, 0.067), b.x * 0.86, b.y * 0.75, 10 if p.z < 40 else 11)
+		for signum: int in [-1, 1]:
+			front.face(center + b * Vector3(signum * 1.51, 1.52, 0.016), b.x * 0.19, b.y * 1.52, trim)
+			_meter(center + b.x * signum * 2.2, b)
 	for i in bays:
 		var mid := a + b.x * (step * (i + 0.5))
-		var kind := rng.randi_range(0, 9)
-		var lower := mid + b * Vector3(0, 0.191, 0.008)
-		front.panel(
-			lower, b.x * step * 0.5, b.y * 0.191, Batch.BLOCK, Color("c5bbbb"), Rect2(0, 0.3, 1, 0.18)
-		)
-		if step >= 2.7:
-			if kind in [0, 1, 2, 3]:
-				_shop(mid, b, step, trim, kind)
-			elif kind in [4, 5, 6]:
-				_entrance(mid, b, plaster, kind == 6)
-			elif kind in [7, 8]:
-				_window(mid + b.y * 1.66, b, 1.43, 1.34, trim, true)
-			else:
-				_patch(mid, b, step)
-			if rng.randf() < 0.48:
-				_service(mid + b.x * (step * 0.5 - 0.21), b)
-			if rng.randf() < 0.42:
-				_aircon(mid + b * Vector3(-step * 0.34, 3.59, 0), b)
-			if rng.randf() < 0.18:
-				_meter(mid + b.x * (step * 0.5 - 0.58), b)
-		if step > 1.55 and rng.randf() < 0.85:
-			var shift := 0.42 if step > 3.2 else 0.0
-			_window(mid + b * Vector3(shift, 4.01, 0), b, minf(1.45, step * 0.39), 1.21, trim, false)
-		if step > 2.2:
-			_roof(mid, b, step, plaster, trim)
+		var lower := mid + b * Vector3(0, 0.195, 0.008)
+		front.panel(lower, b.x * step * 0.5, b.y * 0.19, Batch.BLOCK, STONE, Rect2(0, 0.3, 1, 0.18))
+		if lot:
+			if step > 2.3 and not terrace:
+				if not _addressed.has(lot) and i == bays / 2:
+					_addressed[lot] = true
+					if lot in ["西站", "東站", "舊茶棧", "港務局", "南織廠"]:
+						_entrance(mid, b, plaster, p.z < 40)
+					else:
+						_shop(mid, b, step, trim, 0)
+					_meter(mid + b.x * (step * 0.43), b)
+				else:
+					_window(mid + b.y * 1.62, b, 1.51, 1.31, trim, true)
+				if i % 2:
+					_service(mid + b.x * (step * 0.44), b)
+				if i % 3 == 1:
+					_aircon(mid + b * Vector3(-step * 0.34, 3.39, 0), b)
+			if step >= 1.8 and not terrace:
+				_window(mid + b.y * 4.02, b, minf(1.45, step * 0.42), 1.21, trim, false)
+		elif not terrace:
+			_screen(mid, b, step, trim, i)
 		_litter(mid, b, step)
 
 
-func _loading_dock(p: Vector3, b: Basis, width: float, t: MarketLayout.Feature) -> void:
-	var north := b.z.z > 0
-	var dye := Color("476e75") if north else Color("975643")
-	var door := Vector3(t.center().x, t.height, p.z)
-	_shop(door, b, 3.91, dye, 0)
-	var sign := door + b * Vector3(2.37, 1.71, 0.073)
-	front.box(sign, Vector3(0.94, 0.83, 0.084), ZINC, b)
-	front.signboard(sign + b.z * 0.046, b.x * 0.444, b.y * 0.385, 10 if north else 11)
-	_meter(door - b.x * 2.16, b)
-	for s: float in [-1, 1]:
-		var wing := door + b.x * s * (width * 0.32)
-		_window(wing + b.y * 1.70, b, 1.87, 1.37, dye, true)
-		_service(wing + b.x * 1.33, b)
-		var edge := p + b.x * s * (width * 0.5 - 1.12)
-		front.face(edge + b * Vector3(0, 2.4, 0.016), b.x * 0.28, b.y * 2.4, dye)
-		front.panel(edge + b * Vector3(0, 1.21, 0.039), b.x * 0.83, b.y * 1.21, Batch.BRICK)
-		for x: float in [2.3, 3.5]:
-			var abutment := door + b * Vector3(s * x, 2.82, 0.056)
-			detail.box(abutment, Vector3(0.76, 0.17, 0.091), ZINC, b)
-			detail.face(abutment + b.z * 0.050, b.x * 0.337, b.y * 0.045, LIME)
+func _screen(p: Vector3, b: Basis, span: float, dye: Color, index: int) -> void:
+	# Masonry piers, alternating tile friezes, timber screens and public
+	# route plaques keep a closed garden edge recognisable at a distance.
+	front.face(p + b * Vector3(0, 3.67, 0.019), b.x * span * 0.5, b.y * 0.093, dye)
+	if span < 1.4:
+		return
+	var post := p + b * Vector3(-span * 0.5 + 0.122, 2.48, 0.023)
+	front.box(post, Vector3(0.24, 4.96, 0.184), STONE, b)
+	for y in [0.43, 4.46, 4.74]:
+		front.box(post + b.y * (y - 2.48), Vector3(0.31, 0.156, 0.26), CREAM, b)
+	var field := p + b.x * 0.11
+	var panel := field + b * Vector3(0, 4.22, 0.02)
+	front.panel(panel, b.x * (span * 0.5 - 0.19), b.y * 0.36, Batch.SLATS, dye.lightened(0.44))
+	if span < 2.15:
+		return
+	var pattern := posmod(roundi(p.x * 0.35 + p.z * 1.22) + index, 5)
+	if pattern == 0:
+		_patch(field, b, span - 0.4)
+	elif pattern == 1:
+		front.panel(field + b * Vector3(0, 1.12, 0.014), b.x * (span * 0.5 - 0.19), b.y * 0.76, Batch.QUARRY, dye.lightened(0.5))
+		front.signboard(field + b * Vector3(0, 2.43, 0.04), b.x * 0.49, b.y * 0.42, 13)
+	elif pattern == 2:
+		_service(field - b.x * span * 0.36, b)
+		_meter(field + b.x * span * 0.13, b)
+		for j in 2:
+			front.panel(field + b * Vector3(0.36, 0.64 + j * 0.59, 0.03), b.x * 0.41, b.y * 0.18, Batch.AIRCON)
+	else:
+		var axis := b.x * (span * 0.5 - 0.19)
+		front.panel(field + b * Vector3(0, 0.86, 0.016), axis, b.y * 0.48, Batch.BLOCK)
+		front.face(field + b * Vector3(0, 1.39, 0.017), axis, b.y * 0.063, dye)
+		if pattern == 4 and span > 3.0:
+			_awning(field, b, span - 0.49, dye, 3.52)
+			front.signboard(field + b * Vector3(0, 2.35, 0.024), b.x * 1.04, b.y * 0.33, 9 if p.z < 40 else 7)
 
 
 func _service_line(p: Vector3, b: Basis, width: float) -> void:
@@ -359,81 +376,39 @@ func _litter(p: Vector3, b: Basis, width: float) -> void:
 			detail.triangle(k, a, tip, leaf)
 
 
-# A thin block may border another street one or two metres behind this
-# facade. Check every touched grid cell before placing a second storey.
-func _block_depth(mid: Vector3, b: Basis, width: float, inset: float) -> float:
-	var edge := mid - b.x * (width * 0.5 - 0.02)
-	var last := mid + b.x * (width * 0.5 - 0.02)
-	for row in range(1, 5):
-		var first := edge - b.z * (row + 0.5)
-		var end := last - b.z * (row + 0.5)
-		for z in range(floori(minf(first.z, end.z)), floori(maxf(first.z, end.z)) + 1):
-			for x in range(floori(minf(first.x, end.x)), floori(maxf(first.x, end.x)) + 1):
-				if layout.walkable(x, z):
-					return minf(width * 0.5, (row - inset - 0.14) * 0.5)
-	return width * 0.5
-
-
-func _roof(mid: Vector3, b: Basis, width: float, plaster: Color, trim: Color) -> void:
-	var style := rng.randi_range(0, 8)
-	if style == 0:
-		return
-	var levels := 2 if style == 2 else 1
-	var height := 0.45 if style == 1 else 2.17 * levels + rng.randf_range(0.10, 1.09)
-	# Pull the upper storey back by different amounts. Avoid coplanar walls on
-	# the outside of the block, where two independent stretches may overlap.
-	var inset := rng.randf_range(0.21, 0.68) if style != 1 else 0.13
-	var coat := plaster.darkened(rng.randf_range(0.03, 0.18))
-	# Keep the approaches to the two landmarks readable from player height.
-	var toward_kilns := b.z.z < -0.9 and absf(mid.z - 73.0) < 0.01
-	var toward_tower := b.z.z > 0.9 and absf(mid.z - 6.0) < 0.01
-	if (toward_kilns and absf(mid.x - 63) < 10.9) or (toward_tower and absf(mid.x - 68) < 3.5):
-		var band := Color("b45b3d") if toward_kilns else Color("4b7c84")
-		front.face(mid + b * Vector3(0, 4.81, 0.017), b.x * width * 0.5, b.y * 0.068, band)
-		return
-	var depth := minf(_block_depth(mid, b, width, inset), 1.75)
-	if depth < 0.71:
-		return
-	var lower := mid - b.z * (depth + inset) + b.y * 4.743
-	var roof := lower + b.y * height
-	front.box(lower + b.y * height * 0.5, Vector3(width - 0.053, height, depth * 2), coat, b)
-	front.box(roof, Vector3(width + 0.081, 0.164, depth * 2 + 0.24), plaster, b)
-	var face := roof + b.z * (depth + 0.008)
-	if style != 1:
-		for level in levels:
-			var c := face - b.y * (1.07 + level * 2.17)
-			var count := 1 if width < 3.5 else 2
-			for i in count:
-				var at := c + b.x * width * ((i + 0.5) / count - 0.5)
-				front.face(at, b.x * 0.442, b.y * 0.683, coat.darkened(0.31))
-				var panel := Batch.SLATS if (i + level + style) % 3 == 1 else Batch.WINDOW
-				front.panel(at + b.z * 0.013, b.x * 0.391, b.y * 0.614, panel, Color.WHITE.lerp(trim, 0.24))
-				front.face(at + b.z * 0.017, b.x * 0.021, b.y * 0.602, trim)
-				front.face(at + b.z * 0.023 + b.y * 0.18, b.x * 0.376, b.y * 0.021, trim)
-				front.face(at + b.z * 0.023 - b.y * 0.647, b.x * 0.519, b.y * 0.051, STONE)
-	if style in [3, 5]:
-		var tank := roof + b.x * width * 0.16
-		var tin := Color("5d6560") if style == 3 else Color("c4b596")
-		front.column(tank + b.y * 0.705, 1.25, 0.585, 0.562, tin, 12)
-		front.column(tank + b.y * 1.381, 0.12, 0.571, 0.21, tin, 12)
+func _roofs() -> void:
+	for label: String in layout.closed:
+		var area := layout.closed[label]
+		var mid := Vector2(area.position) + Vector2(area.size) * 0.5
+		var p := Vector3(mid.x, 0, mid.y)
+		var trim: Color = SHUTTERS[abs(label.hash()) % SHUTTERS.size()]
+		var material := (CREAM if p.z < 40 else ROSE).darkened(0.06)
+		# Both pumping houses have their own skyline meshes.
+		if label in ["東汲水房", "西汲水房"]:
+			continue
+		var tall := area.size.x < area.size.y
+		var b := Basis(Vector3.UP, PI * 0.5 if (tall and p.x < 56) else (-PI * 0.5 if tall else (PI if p.z > 40 else 0.0)))
+		var span := maxf(area.size.x, area.size.y) - 0.59
+		var thickness := minf(area.size.x, area.size.y) - 0.57
+		var h := rng.randf_range(1.92, 3.03)
+		var top := p + b.y * (5.0 + h)
+		front = street_batch(p)
+		front.box(top - b.y * (h * 0.5 + 0.14), Vector3(span, h + 0.28, thickness), material, b)
+		front.box(top, Vector3(span + 0.24, 0.16, thickness + 0.24), CREAM, b)
+		var count := maxi(2, roundi(span / 3.1))
+		for i in count:
+			var at := top + b * Vector3(((i + 0.5) / count - 0.5) * span, -h * 0.51, thickness * 0.5 + 0.014)
+			_window(at, b, 1.24, 1.26, trim, false)
+		var tank := top + b.x * span * 0.28
+		front.column(tank + b.y * 0.705, 1.25, 0.585, 0.562, Color("726f65"), 12)
+		front.column(tank + b.y * 1.381, 0.12, 0.571, 0.21, ZINC, 12)
 		for y in [0.31, 0.98]:
-			front.column(tank + b.y * y, 0.039, 0.587, 0.587, tin.darkened(0.31), 12)
-	elif style == 6:
-		var dish := roof + b.x * 0.65
-		front.column(dish + b.y * 0.51, 0.99, 0.046, 0.039, ZINC, 6)
-		var axis := b * Basis(Vector3.UP, 0.7) * Basis(Vector3.RIGHT, 0.9)
-		front.column(dish + b.y * 0.952, 0.135, 0.16, 0.421, Color("bebab3"), 11, axis)
-	elif style == 4:
-		var pole := roof + b.x * 0.54
+			front.column(tank + b.y * y, 0.039, 0.587, 0.587, SHADE, 12)
+		var pole := top - b.x * span * 0.27
 		front.box(pole + b.y * 1.147, Vector3(0.041, 2.24, 0.041), ZINC)
 		front.box(pole + b.y * 2.13, Vector3(1.234, 0.023, 0.029), ZINC, b)
 		for i in 5:
-			front.box(
-				pole + b * Vector3((i - 2) * 0.253, 2.136, 0),
-				Vector3(0.018, 0.025, 0.734 - i * 0.062),
-				ZINC,
-				b
-			)
+			front.box(pole + b * Vector3((i - 2) * 0.253, 2.136, 0), Vector3(0.018, 0.025, 0.734 - i * 0.062), ZINC, b)
 
 
 func well(p: Vector3, size: Vector2) -> void:

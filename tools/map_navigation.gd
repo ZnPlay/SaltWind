@@ -23,6 +23,8 @@ static func bake(data: MarketLayout) -> NavigationMesh:
 			if not cols.has(x):
 				cols.append(x)
 	for house in data.buildings:
+		if not house.upstairs:
+			continue
 		for offset in [MarketBuilding.STAIR_TOP, MarketBuilding.STAIR_FOOT]:
 			var landing := house.at(offset, 0)
 			if house.along.x != 0 and not cols.has(int(landing.x)):

@@ -40,6 +40,7 @@ func run() -> bool:
 				start = Vector3(x + shift, 0.001893, 40 + z * 7.59991)
 				goal = Vector3(x, 0, 65 if z > 0 else 15)
 				await _corner(start, goal, Vector3.BACK * z)
+	check(attempted == 1833, "All valid street and indoor placements around the six exits")
 	print("OBSTRUCTION trials=%d slowest=%d ticks stall_retries=%d" % [attempted, longest, retries])
 	market.queue_free()
 	await tree.process_frame
@@ -65,7 +66,9 @@ func _corner(start: Vector3, goal: Vector3, axis: Vector3) -> void:
 			attempted += 1
 			if await _pass_blocker(start, point, goal, axis):
 				passed += 1
-	check(attempted - before == 152 and passed == 152,
+	# New walkable shops adjoin a few exits. Keep the original coverage
+	# minimum and require every additional legal placement to pass too.
+	check(attempted - before >= 152 and passed == attempted - before,
 		"R09 spawn exit %s passed %d/%d in six seconds" % [start, passed, attempted - before])
 
 

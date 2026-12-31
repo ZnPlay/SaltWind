@@ -9,7 +9,7 @@
 | 修改內容 | 生成器 | 主要輸出 |
 |---|---|---|
 | 市集牆面、石板路、織物、天空 | [build_surfaces.gd](../tools/build_surfaces.gd) | `assets/materials/` 下的材質貼圖 |
-| 道路、掩體、平台、出生點、光照 | [build_map.gd](../tools/build_map.gd) | `game/maps/whitewell.tscn`、`game/maps/baked/`、日照與地面資料 |
+| 建築、室內陳設、道路、掩體、平台、出生點、光照 | [build_map.gd](../tools/build_map.gd) | `game/maps/whitewell.tscn`、`game/maps/baked/`、日照與地面資料 |
 | 手套、袖子、兩隊角色、人質、武器 | [build_kit.gd](../tools/build_kit.gd) | `assets/kit/` 下的模型與材質 |
 | 腳步、射擊、裝置提示與風聲 | [field_audio.py](../tools/art/field_audio.py) 與 [build_audio.gd](../tools/build_audio.gd) | `assets/audio/` 下的音效 |
 | 主選單背景 | [build_cover.gd](../tools/build_cover.gd) | `assets/ui/whitewell.jpg` |
@@ -40,7 +40,13 @@ godot --headless --path . --import
 
 白井市集的座標來自 [whitewell.json](../data/maps/whitewell.json)。`cover`、`terraces`、`arcades` 與 `buildings` 同時影響美術、碰撞和導航。地圖場景會記錄 JSON 的 SHA-256。若修改了 JSON，請完整重建地圖，再確認出生點、白井、A／B 區及坡道可通行範圍。
 
-[雙層店舖](../game/maps/market_building.gd)共用本地座標。兩個對角點決定旋轉和鏡射方向，`room()` 指定各樓層的人質位置。[室內模型](../tools/interior_art.gd)和[導航網格](../tools/map_navigation.gd)共用家具與樓梯範圍。調整配置時請執行 `navigation` 及 `hostage` 測試，確認兩個入口、上下樓和撤離路線都暢通。
+### 室內與街道
+
+地圖把可進入的建築、封閉建築和獨立地標分別列在 `buildings`、`closed`、`landmarks`。白井市集有 24 棟可進入建築、12 棟封閉建築與 8 座地標。即使把水塔、風車、拱廊、三座陶窯和兩座銅槽全計入封閉側，仍有 24／44 可進入。店面招牌、沿街矮牆與遮陽棚不另算一棟。
+
+[建築平面圖](../game/maps/market_building.gd)以兩個對角點及 `rotate` 決定本地座標。先在 `_home()`、`_storefront()` 或 `_storeys()` 定義隔間、家具與區域名稱。`room()` 指定樓層內的安全位置，供導航和人質配置共用。[建築外殼](../tools/interior_art.gd)、[室內陳設](../tools/room_fittings.gd)與[導航網格](../tools/map_navigation.gd)讀取相同的家具範圍。需要阻擋射擊或移動的家具應先加入平面圖，再補上外觀。調整入口與射擊窗時，同時檢查雷達、樓層指示及[炸彈點守備位置](../game/bots/objective_director.gd)。
+
+完整重建後執行 `navigation`、`obstruction`、`tactics` 和 `hostage` 測試。逐一確認入口可雙向通行，二樓與撤離區相通，守備位站立時能看見炸彈區、蹲下時有窗台遮蔽。最後在不同畫質下確認招牌、室內陳設與掩體輪廓。
 
 [地圖生成器](../tools/market_art.gd)會將完整落在店面分區邊界內的掩體與窗廊併入該區的網格。跨界物件留在市集共用網格。調整遠景細節時，請把 [LOD 篩選](../tools/art_batch.gd)限制在店面原有的索引範圍，保留所有掩體的外形。
 

@@ -15,7 +15,7 @@ func run() -> bool:
 		market.queue_free()
 		await tree.process_frame
 		return false
-	check(layout.ground.count(1) == 8655 and layout.safe.count(1) == 5671 and layout.upper.count(1) == 428, "Grid baseline and scene hash")
+	check(layout.ground.count(1) == 10148 and layout.safe.count(1) == 6123 and layout.upper.count(1) == 524, "Grid baseline and scene hash")
 	check(layout.rooms.size() == 21 and layout.source.paths.size() == 38, "21 rooms and 38 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
@@ -27,6 +27,8 @@ func run() -> bool:
 		and layout.can_reach_device(Vector3(69.55, 0, 12.6), Vector3(69.55, 0, 11.55)),
 		"Retake requires access around the corner of the site crate")
 	check(not layout.fits(layout.center("M")), "Well solid")
+	check(not layout.fits(Vector3(16.8, 0, 35.1)) and layout.fits(Vector3(21.5, 0, 37.2)),
+		"A street-side capsule can overlap a doorway but not a shop wall")
 	_bad_maps()
 	_site_draws()
 	for i in 120:
@@ -215,20 +217,30 @@ func _geometry() -> void:
 
 func _buildings() -> void:
 	var space := market.get_world_3d().direct_space_state
-	check(layout.buildings.size() == 6, "Six two-storey shops")
+	var closed := layout.closed.size() + layout.landmarks.size()
+	check(layout.buildings.size() == 24 and closed == 20 and layout.buildings.size() >= closed,
+		"At least half the district opens, counting the tower, each kiln and vat as closed")
 	check(not market.has_node("BakeFixtures") and market.get_node("Lightmap").light_data == null,
 		"The common scene has neither bake-only lamps nor a direct lightmap dependency")
+	var door_count := 0
+	var window_count := 0
+	var upper_count := 0
+	var floors := 0
 	for house in layout.buildings:
 		var up := Vector3.UP
 		var lower := house.room(false)
 		var upper := house.room(true)
-		check(not layout.fits(house.at(7, 2)) and not layout.fits(house.at(11.07, 2, MarketBuilding.RISE))
-			and layout.fits(house.at(11.07, 2)), "Closed wedge and upper guard wall in " + house.title)
+		var rooms := [lower]
+		if house.upstairs:
+			rooms.append(upper)
+			upper_count += 1
+			check(not layout.fits(house.at(7, 2)) and not layout.fits(house.at(11.07, 2, MarketBuilding.RISE))
+				and layout.fits(house.at(11.07, 2)), "Closed wedge and upper guard wall in " + house.title)
 		var clear := 0
 		var total := 0
 		for second in [false, true]:
-			for x in MarketBuilding.WIDTH:
-				for z in MarketBuilding.DEPTH:
+			for x in house.width:
+				for z in house.depth:
 					var p := Vector2(x + 0.5, z + 0.5)
 					if not house.navigable(p, second):
 						continue
@@ -239,8 +251,10 @@ func _buildings() -> void:
 					var floor_hit := space.intersect_ray(ray)
 					if not floor_hit.is_empty() and absf(floor_hit.position.y - target.y) < 0.005 and layout.fits(target):
 						clear += 1
-		check(clear == total and total > 120, "Indoor floors and stair profiles at %s %d/%d" % [house.title, clear, total])
-		for room in [lower, upper]:
+		floors += clear
+		check(clear == total and total >= (92 if house.upstairs else 8),
+			"Indoor floors and stair profiles at %s %d/%d" % [house.title, clear, total])
+		for room: Vector3 in rooms:
 			var floor_ray := PhysicsRayQueryParameters3D.create(room + up, room - up * 0.2, Tuning.WORLD)
 			var ceiling := PhysicsRayQueryParameters3D.create(room + up, room + up * 3.5, Tuning.WORLD)
 			var hit := space.intersect_ray(floor_ray)
@@ -248,20 +262,33 @@ func _buildings() -> void:
 			check(not hit.is_empty() and absf(hit.position.y - room.y) < 0.004
 				and not roof.is_empty() and absf(roof.position.y - room.y - 3) < 0.01,
 				"Floor and ceiling at " + layout.location(room))
-		for side in [true, false]:
-			var entry := house.entrance(side)
-			var inward := -house.across if side else -house.along
-			var passage := []
-			for height in [1.6, 2.85, 4.05, 4.8, 5.98]:
-				var ray := PhysicsRayQueryParameters3D.create(entry + up * height,
-					entry + up * height + inward * 2.5, Tuning.WORLD)
-				passage.append(space.intersect_ray(ray).is_empty())
-			check(passage == [true, false, false, true, false], "Door and window at %s %s" % [house.title, side])
-			check(await _route(entry, lower, Tuning.T) > 0, "Enter %s %s" % [house.title, side])
-			check(await _route(upper, entry, Tuning.CT) > 0, "Descend and exit %s %s" % [house.title, side])
-		check(await _route(lower, upper, Tuning.CT) > 0, "Climb between aligned rooms in " + house.title)
-		check(await _route(layout.center("CT"), upper, Tuning.CT) > 0, "Reach upper room from CT in " + house.title)
-		check(await _route(upper, layout.center("CT"), Tuning.CT) > 0, "Return from upper room in " + house.title)
+		for window in house.windows:
+			window_count += 1
+			check(_passage(window, [1.0, 1.6, 2.8]) == [false, true, false],
+				"Firing window, sill and header at %s %s" % [house.title, window.wall])
+		for door in house.doors:
+			door_count += 1
+			var entry := door.street()
+			check(_passage(door, [1.6, 2.85]) == [true, false], "Open doorway at %s %s" % [house.title, door.wall])
+			check(await _route(entry, lower, Tuning.T) > 0, "Enter %s %s" % [house.title, door.wall])
+			check(await _route(upper, entry, Tuning.CT) > 0, "Exit %s %s" % [house.title, door.wall])
+		if house.upstairs:
+			check(await _route(lower, upper, Tuning.CT) > 0, "Climb between aligned rooms in " + house.title)
+		check(await _route(layout.center("CT"), upper, Tuning.CT) > 0, "Reach from CT in " + house.title)
+		check(await _route(upper, layout.center("CT"), Tuning.CT) > 0, "Return to CT in " + house.title)
+		check(await _route(house.doors[0].street(), house.doors[1].street(), Tuning.T, house) > 0,
+			"Covered route crosses " + house.title)
+	print("INTERIORS floors=", floors, " stairs=", upper_count, " doors=", door_count, " windows=", window_count)
+	check(upper_count == 9 and door_count == 49 and window_count == 45, "Whitewell entrance and window inventory")
+
+
+func _passage(cut: MarketBuilding.Opening, heights: Array) -> Array:
+	var passage := []
+	for height: float in heights:
+		var origin := cut.street() + Vector3.UP * height
+		var ray := PhysicsRayQueryParameters3D.create(origin, origin - cut.normal * 2.06, Tuning.WORLD)
+		passage.append(market.get_world_3d().direct_space_state.intersect_ray(ray).is_empty())
+	return passage
 
 
 func _bad_maps() -> void:
@@ -269,8 +296,17 @@ func _bad_maps() -> void:
 	check(check_layout.parse(layout.source) and check_layout.parse(layout.source),
 		"Reloading an unchanged layout does not retain old room footprints")
 	var broken := layout.source.duplicate(true)
-	broken.buildings["香料商行"] = [10, 35, 25, 45]
+	broken.buildings["香料商行"].corners = [10, 35, 25, 45]
 	check(not check_layout.parse(broken), "Reject building over a spawn or street")
+	broken = layout.source.duplicate(true)
+	broken.buildings["藍帆公寓"].doors[0] = ["W", 2]
+	check(not check_layout.parse(broken), "Reject overlapping windows and doors")
+	broken = layout.source.duplicate(true)
+	broken.buildings["藍帆公寓"].corners = [25, 1, 41, 7]
+	check(not check_layout.parse(broken), "Reject a home too small for its plan")
+	broken = layout.source.duplicate(true)
+	broken.closed["西站"] = [5, 4, 12, 9]
+	check(not check_layout.parse(broken), "Reject closed frontage over accessible rooms")
 	broken = layout.source.duplicate(true)
 	broken.cover[0] = [6, 5, 2, 1, 1.3]
 	check(not check_layout.parse(broken), "Reject outdoor cover overlapping a hostage room")
@@ -417,26 +453,32 @@ func _screened_site(i: int) -> void:
 	await tree.process_frame
 
 
-func _route(from: Vector3, to: Vector3, side: int) -> int:
+func _route(from: Vector3, to: Vector3, side: int, via: MarketBuilding = null) -> int:
 	var actor := SaltActor.new()
 	actor.configure(0, side, "Route", false)
 	market.add_child(actor)
 	actor.spawn(from, 0)
 	var nav := SaltNavigator.new(actor)
 	await frames(2)
-	nav.intend(to)
+	# Some door pairs are also connected by a shorter exterior lane.
+	# Use a covered waypoint when testing an intentional indoor flank.
+	nav.intend(via.doors[0].inside() if via else to)
 	var cmd := ActorCommand.new()
 	var duration := -1
+	var entered := not via
 	for i in Tuning.ROUND_TICKS / 3:
 		await tree.physics_frame
 		cmd.move = nav.next_direction()
 		actor.simulate(cmd, 1.0 / Tuning.HZ)
 		var house := layout.building_at(actor.position)
+		if not entered and house == via and actor.position.distance_to(nav.goal) < 0.56:
+			entered = true
+			nav.intend(to)
 		var height := house.floor_height(actor.position) if house else layout.elevation(actor.position.x, actor.position.z)
 		if not layout.fits(actor.position, 0.385) or absf(actor.position.y - height) > 0.065:
 			printerr("Invalid route position ", actor.position, " at ", i)
 			break
-		if actor.position.distance_to(to) < 0.57:
+		if entered and actor.position.distance_to(to) < 0.57:
 			duration = i + 1
 			break
 		if nav.finished:
