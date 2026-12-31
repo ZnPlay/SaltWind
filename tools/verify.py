@@ -81,7 +81,7 @@ def test():
         require(movement, f"Missing movement report for {cap} FPS")
         distances.append(float(movement[1]))
     require(min(distances) > 0 and max(distances) / min(distances) <= 1.02, "Movement differs by >2%")
-    for suite in ("navigation", "obstruction", "bots", "tactics", "rules", "demolition", "clock", "rounds", "transitions", "ads", "gloves", "presentation", "feedback", "benchmark"):
+    for suite in ("navigation", "obstruction", "bots", "tactics", "rules", "demolition", "hostage", "clock", "rounds", "transitions", "ads", "gloves", "presentation", "feedback", "benchmark"):
         test_suite(suite)
 
 
@@ -158,6 +158,9 @@ def check_pack(content, platform):
     require("default_bus_layout.tres" in names or "default_bus_layout.tres.remap" in names,
             f"{platform} is missing the master limiter")
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
+                "game/match/round_rules.gdc", "game/match/hostage_rules.gdc", "game/bots/rescue_director.gdc",
+                "game/maps/market_building.gdc", "game/visual/rescue_view.gdc",
+                "assets/kit/worker_seated.res", "assets/kit/worker_carried.res",
                 "game/match/demolition_rules.gdc", "game/match/field_drops.gdc", "game/benchmark.gdc", "game/visual/field_view.gdc",
                 "data/weapons.gdc", "game/actors/loadout.gdc", "game/visual/impacts.gdc", "game/visual/blood_spray.gdc",
                 "game/visual/tracer.gdshader", "game/visual/feedback.gdc", "game/visual/site_device.gdc",

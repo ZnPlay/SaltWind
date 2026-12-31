@@ -16,16 +16,16 @@ func configure(start: int, count: int, continue_batch: bool) -> void:
 	resume = continue_batch
 
 
-# First 48: both squads use the selected level. Final 240: hold each seed and
+# First 72: both squads use the selected level. Final 360: hold each seed and
 # actor index fixed while swapping the two adjacent skill profiles.
 func _spec(index: int) -> Dictionary:
-	if index < 48:
+	if index < 72:
 		var side := (index / 12) % 2
 		var level := (index / 3) % 4
 		var levels := [level, level]
 		return {"index": index, "group": "play", "mode": index / 24, "side": side,
 			"levels": levels, "seed": seed_value + index % 3}
-	var slot := index - 48
+	var slot := index - 72
 	var lower := (slot / 40) % 3
 	var high_side := slot % 2
 	return {"index": index, "group": "pair", "mode": slot / 120, "side": Tuning.CT,
@@ -161,16 +161,19 @@ func _play(main: Node, spec: Dictionary) -> Dictionary:
 	spec.headshots = heads
 	spec.head_hits = head_hits
 	var valid_result := false
-	if game.demolition:
-		var r := game.demolition
+	if game.rounds:
+		var r := game.rounds
 		valid_result = (r.match_over() and r.round_id == r.history.size() and r.round_id <= 9
-			and r.score[0] + r.score[1] == r.round_id and r.score[r.winner] == 5)
+			and r.score[0] + r.score[1] == r.round_id and r.score[r.winner] == Tuning.ROUND_LIMIT)
 		spec.rounds = r.history
-		spec.activations = r.activations
-		spec.disarms = r.disarms
-		spec.handoffs = game.director.handoffs
-		spec.expired_tasks = game.director.expired_tasks
-		spec.rotations = game.director.rotations
+		if game.demolition:
+			spec.activations = game.demolition.activations
+			spec.disarms = game.demolition.disarms
+			spec.handoffs = game.director.handoffs
+			spec.expired_tasks = game.director.expired_tasks
+			spec.rotations = game.director.rotations
+		elif game.hostage:
+			spec.rescues = game.hostage.rescues
 	else:
 		valid_result = (Array(result.score) == kills and game.tdm.pending.is_empty()
 			and game.tick <= Tuning.GAME_TICKS and (game.tick == Tuning.GAME_TICKS

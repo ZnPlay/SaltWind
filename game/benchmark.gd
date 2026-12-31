@@ -6,9 +6,12 @@ extends Node
 signal finished(code: int)
 
 const ROOMS := ["W", "M", "A", "B"]
+const INDOOR_ROUTE := ["W", "NW", "1F", "2F"]
+const MODES := {"tdm": Tuning.TDM, "demolition": Tuning.DEMOLITION, "hostage": Tuning.HOSTAGE}
 const DIRECTORY := "user://reports/"
 var seed_value := 42001
 var mode := "tdm"
+var route := ROOMS
 var menu_us := 0
 var start_us := 0
 var _quick := false
@@ -60,10 +63,11 @@ func configure(args: PackedStringArray, prefs: Preferences) -> String:
 				_warmup_duration = 1_000_000
 				_sample_duration = 4_000_000
 			"--mode":
-				if option not in ["--mode=tdm", "--mode=demolition"]:
-					return "Use --mode=tdm or --mode=demolition."
 				mode = option.trim_prefix("--mode=")
-				prefs.data.mode = Tuning.DEMOLITION if mode == "demolition" else Tuning.TDM
+				if not MODES.has(mode):
+					return "Use --mode=tdm, --mode=demolition or --mode=hostage."
+				prefs.data.mode = MODES[mode]
+				route = INDOOR_ROUTE if mode == "hostage" else ROOMS
 			"--seed":
 				var value := option.trim_prefix("--seed=")
 				if not value.is_valid_int() or value.length() > 12 or int(value) < 0:
@@ -122,15 +126,18 @@ func _drive(game: MatchController) -> ActorCommand:
 		_nav = SaltNavigator.new(game.player)
 		var layout := game.market.layout
 		var corner := Vector2(layout.solids[0].size) * 0.5 + Vector2(2, 2)
-		for room: String in ROOMS:
+		for room: String in route:
+			if room in ["1F", "2F"]:
+				_points.append(layout.buildings[0].room(room == "2F"))
+				continue
 			var p := layout.center(room)
 			if room == "M":
 				p -= Vector3(corner.x, 0, corner.y)
 			_points.append(p)
 	if _nav.finished:
 		if game.player.position.distance_squared_to(_points[_waypoint]) < 2.25:
-			_visited.append({"room": ROOMS[_waypoint], "tick": game.tick})
-			_waypoint = (_waypoint + 1) % ROOMS.size()
+			_visited.append({"room": route[_waypoint], "tick": game.tick})
+			_waypoint = (_waypoint + 1) % route.size()
 		_nav.intend(_points[_waypoint])
 	var cmd := game.controls.command
 	cmd.move = _nav.next_direction()
@@ -231,10 +238,12 @@ func _complete() -> void:
 	if not is_instance_valid(_game):
 		return
 	var report := statistics(_frames)
-	var route_ok := _visited.size() - _sample_route_start >= ROOMS.size()
+	var route_ok := _visited.size() - _sample_route_start >= route.size()
 	var loaded := _game.bots.size() == 9 and _game.phase == MatchController.Phase.PLAYING
 	if mode == "demolition":
 		loaded = loaded and _game.demolition != null and (_quick or _game.demolition.activations > 0)
+	elif mode == "hostage":
+		loaded = loaded and _game.hostage != null
 	if not _clock_varies:
 		printerr("No variation in the game clock. Repeat without --fixed-fps or movie recording.")
 	var valid := loaded and _clock_varies and (route_ok or _quick) and not report.is_empty()
@@ -285,6 +294,9 @@ func _complete() -> void:
 	if _game.demolition:
 		report["activations"] = _game.demolition.activations
 		report["objective_cycles"] = _game.demolition.history.size()
+	if _game.hostage:
+		report["rescues"] = _game.hostage.rescues
+		report["objective_cycles"] = _game.hostage.history.size()
 	var prefix := ("quick-" if _quick else "") + mode
 	var folder: String = DIRECTORY if _batch.is_empty() else DIRECTORY + _batch + "/" + report.quality + "/"
 	var base := folder + "%s-%d-%d-%d" % [prefix, seed_value, int(Time.get_unix_time_from_system()), OS.get_process_id()]

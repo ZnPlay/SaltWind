@@ -16,7 +16,7 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.2.2", engine="4.8-stable (official)", map="whitewell_v4", seed=42001,
+            game="1.3.0", engine="4.8-stable (official)", map="whitewell_v5", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,
@@ -26,8 +26,8 @@ class FrameChecks(unittest.TestCase):
             occlusion=True, lod_threshold=2, msaa_3d=0, screen_aa=0, avg_fps=30, p95_ms=40,
         )
         self.runs = []
-        for i in range(6):
-            mode = "tdm" if i % 2 else "demolition"
+        for i in range(9):
+            mode = ("tdm", "demolition", "hostage")[i % 3]
             path = self.root / f"{mode}-{i}.json"
             # compare_target receives intervals which have already passed verify().
             path.with_suffix(".csv").write_text(f"{i}\n", encoding="utf-8")
@@ -114,6 +114,15 @@ class FrameChecks(unittest.TestCase):
         path.write_text(json.dumps(record), encoding="utf-8")
         raw = "interval,elapsed_us,frame_us\n" + "".join(f"{i},{i*25000},25000\n" for i in range(1, 4801))
         path.with_suffix(".csv").write_text(raw, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            checker["verify"](path)
+        indoor = dict(record, mode="hostage")
+        path.write_text(json.dumps(indoor), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Unexpected waypoint"):
+            checker["verify"](path)
+        indoor["visited"] = [dict(room=room, tick=1 + 1800 * i)
+                             for i, room in enumerate(["W", "NW", "1F", "2F", "W"])]
+        path.write_text(json.dumps(indoor), encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
             checker["verify"](path)
         for key, value in (("quick", True), ("clock_varies", False), ("visits_before_sample", 0), ("simulation_hz", 61), ("p95_ms", 20)):

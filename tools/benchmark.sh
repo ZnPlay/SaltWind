@@ -22,7 +22,7 @@ fi
 tiers=("${QUALITY:-low}")
 modes=("${MODE:-tdm}")
 case "${1:-}" in
-    tdm|demolition) modes=("$1"); shift ;;
+    tdm|demolition|hostage) modes=("$1"); shift ;;
     both) modes=(tdm demolition); shift ;;
     matrix)
         if [[ -n "${QUALITY:-}" || -n "${RESOLUTION:-}" || "${SCALE:-1}" != 1 ]]; then
@@ -30,7 +30,7 @@ case "${1:-}" in
             exit 2
         fi
         tiers=(low medium high)
-        modes=(tdm demolition)
+        modes=(tdm demolition hostage)
         shift ;;
 esac
 if [[ "${1:-}" == --quick ]]; then runs=1; fi

@@ -9,8 +9,8 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.2.2"
-TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", "1.2.0-dev", "1.2.0", "1.2.1", VERSION)
+VERSION = "1.3.0"
+TIMED_RELEASES = ("1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", "1.2.0-dev", "1.2.0", "1.2.1", "1.2.2", VERSION)
 
 
 # The numeric targets describe an intended configuration. A software renderer
@@ -35,17 +35,18 @@ def require(condition, reason):
 def verify(path):
     report = json.loads(path.read_text(encoding="utf-8"))
     require(report["completed"] and report["release"] and not report["quick"], "Incomplete or quick run")
-    require(report["mode"] in ("tdm", "demolition") and report["bots"] == 9 and report["pulses"] > 0, "Load mismatch")
+    require(report["mode"] in ("tdm", "demolition", "hostage") and report["bots"] == 9 and report["pulses"] > 0, "Load mismatch")
     if report["mode"] == "demolition":
         require(report.get("activations", 0) > 0, "No site activity")
     require(report["vsync_mode"] == 0 and report["fps_limit"] == 0, "Frame limiter enabled")
     require(report["warmup_seconds"] >= 30 and report["sample_seconds"] >= 120, "Run too short")
     visits = report["visited"]
+    route = ["W", "NW", "1F", "2F"] if report["mode"] == "hostage" else ["W", "M", "A", "B"]
     require(report["route_complete"] and 0 <= report["visits_before_sample"] <= len(visits) - 4,
             "Less than a full route in the sample")
     previous = 0
     for index, visit in enumerate(visits):
-        require(visit["room"] == "WMAB"[index % 4] and previous < visit["tick"] <= report["tick"],
+        require(visit["room"] == route[index % len(route)] and previous < visit["tick"] <= report["tick"],
                 f"Unexpected waypoint {index + 1}")
         previous = visit["tick"]
 
@@ -142,13 +143,13 @@ def compare_target(name, runs):
     reference = runs[0][1]
     fixed = ("game", "engine", "map", "seed", "cpu", "gpu", "driver", "os_version", "architecture",
              "ram_bytes", "api", "renderer", "backend", "window_px", "scale", "power")
-    totals = {"tdm": 0, "demolition": 0}
+    totals = {"tdm": 0, "demolition": 0, "hostage": 0}
     seen = set()
     traces = set()
     errors = []
     for path, report in runs:
         require(report["game"] == VERSION and report["engine"] == "4.8-stable (official)"
-                and report["map"] == "whitewell_v4" and report["seed"] == 42001, "Unexpected build or route")
+                and report["map"] == "whitewell_v5" and report["seed"] == 42001, "Unexpected build or route")
         require(all(report[key] == reference[key] for key in fixed), f"Mixed test conditions at {path}")
         require(report["platform"] == platform and report["quality"] == quality
                 and report["internal_px"] == size and report["window_px"] == size
@@ -182,13 +183,13 @@ def compare_target(name, runs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("paths", type=Path, nargs="+", help="JSON file or directory of tdm-*.json / demolition-*.json runs")
-    parser.add_argument("--target", choices=TARGETS, help="Also compare one machine's complete two-mode set to a target")
+    parser.add_argument("paths", type=Path, nargs="+", help="JSON file or directory of tdm-*.json / demolition-*.json / hostage-*.json runs")
+    parser.add_argument("--target", choices=TARGETS, help="Also compare one machine's complete three-mode set to a target")
     args = parser.parse_args()
     errors = 0
     runs = []
     for item in args.paths:
-        paths = sorted([*item.glob("tdm-*.json"), *item.glob("demolition-*.json")]) if item.is_dir() else [item]
+        paths = sorted([*item.glob("tdm-*.json"), *item.glob("demolition-*.json"), *item.glob("hostage-*.json")]) if item.is_dir() else [item]
         if not paths:
             parser.error(f"No full Release reports in {item}")
         for path in paths:

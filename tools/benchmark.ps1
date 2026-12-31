@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("tdm","demolition")][string]$Mode = "tdm",
+    [ValidateSet("tdm","demolition","hostage")][string]$Mode = "tdm",
     [ValidateSet("low","medium","high")][string]$Quality = "low",
     [ValidateSet("mobile","gl_compatibility")][string]$Renderer = "mobile",
     [ValidatePattern("^\d+x\d+$")][string]$Resolution = "1280x720",
@@ -37,7 +37,8 @@ if ($AutoScale) { $ratio = "auto" }
 $tiers = @($Quality)
 $modes = @($Mode)
 if ($Matrix) { $tiers = @("low","medium","high") }
-if ($BothModes -or $Matrix) { $modes = @("tdm","demolition") }
+if ($BothModes) { $modes = @("tdm","demolition") }
+if ($Matrix) { $modes = @("tdm","demolition","hostage") }
 if ($Quick) { $Runs = 1 }
 $batch = "sw-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$PID"
 Write-Host "Reports: $env:APPDATA\Godot\app_userdata\Saltwind\reports\$batch"

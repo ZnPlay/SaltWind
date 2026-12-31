@@ -17,7 +17,7 @@ func run() -> bool:
 		var message := run_label.configure(PackedStringArray(["--benchmark", "--batch=" + label]), Preferences.new())
 		check(message.begins_with("Use a real-time") == (label == "session-2_3"), "Report directory guard " + label)
 		run_label.free()
-	for mode in ["tdm", "demolition"]:
+	for mode in ["tdm", "demolition", "hostage"]:
 		var bench := BenchmarkRun.new()
 		var prefs := Preferences.new()
 		prefs.transient = true
@@ -37,15 +37,19 @@ func run() -> bool:
 		await frames(3650)
 		var visits := bench._visited
 		print("ROUTE ", mode, " ", JSON.stringify(visits))
-		var order := visits.size() >= 4
+		var expected := ["W", "NW", "1F", "2F"] if mode == "hostage" else ["W", "M", "A", "B"]
+		var order := visits.size() >= expected.size()
 		for i in visits.size():
-			order = order and visits[i].room == BenchmarkRun.ROOMS[i % 4]
-		check(order, "Full W M A B route " + mode)
+			order = order and visits[i].room == expected[i % expected.size()]
+		check(order, "Full route " + mode)
 		check(game.phase == MatchController.Phase.PLAYING and game.bots.size() == 9
 			and game.rules.pulses[0] > 0 and game.recovery_count == 0, "Continuous load " + mode)
 		if mode == "demolition":
 			check(game.demolition != null and game.demolition.activations >= 1 and game.rules.round_id > 1,
 				"Objective cycle without a break")
+		elif mode == "hostage":
+			check(game.hostage != null and game.rounds.remaining == PackedInt32Array([5, 5]),
+				"Rescue load with no eliminated participants")
 		else:
 			check(game.tdm != null, "Deathmatch load")
 		game.queue_free()

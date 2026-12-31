@@ -10,7 +10,7 @@
 |---|---|---|
 | 市集牆面、石板路、織物、天空 | [build_surfaces.gd](../tools/build_surfaces.gd) | `assets/materials/` 下的材質貼圖 |
 | 道路、掩體、平台、出生點、光照 | [build_map.gd](../tools/build_map.gd) | `game/maps/whitewell.tscn`、`game/maps/baked/`、日照與地面資料 |
-| 手套、袖子、兩隊角色、武器 | [build_kit.gd](../tools/build_kit.gd) | `assets/kit/` 下的模型與材質 |
+| 手套、袖子、兩隊角色、人質、武器 | [build_kit.gd](../tools/build_kit.gd) | `assets/kit/` 下的模型與材質 |
 | 腳步、射擊、裝置提示與風聲 | [field_audio.py](../tools/art/field_audio.py) 與 [build_audio.gd](../tools/build_audio.gd) | `assets/audio/` 下的音效 |
 | 主選單背景 | [build_cover.gd](../tools/build_cover.gd) | `assets/ui/whitewell.jpg` |
 
@@ -38,7 +38,9 @@ godot --headless --path . --import
 
 ## 地圖、角色與聲音
 
-白井市集的座標來自 [whitewell.json](../data/maps/whitewell.json)。`cover`、`terraces` 與 `arcades` 同時影響美術、碰撞和導航。地圖場景會記錄 JSON 的 SHA-256。若修改了 JSON，請完整重建地圖，再確認出生點、白井、A／B 區及坡道可通行範圍。
+白井市集的座標來自 [whitewell.json](../data/maps/whitewell.json)。`cover`、`terraces`、`arcades` 與 `buildings` 同時影響美術、碰撞和導航。地圖場景會記錄 JSON 的 SHA-256。若修改了 JSON，請完整重建地圖，再確認出生點、白井、A／B 區及坡道可通行範圍。
+
+[雙層店舖](../game/maps/market_building.gd)共用本地座標。兩個對角點決定旋轉和鏡射方向，`room()` 指定各樓層的人質位置。[室內模型](../tools/interior_art.gd)和[導航網格](../tools/map_navigation.gd)共用家具與樓梯範圍。調整配置時請執行 `navigation` 及 `hostage` 測試，確認兩個入口、上下樓和撤離路線都暢通。
 
 [地圖生成器](../tools/market_art.gd)會將完整落在店面分區邊界內的掩體與窗廊併入該區的網格。跨界物件留在市集共用網格。調整遠景細節時，請把 [LOD 篩選](../tools/art_batch.gd)限制在店面原有的索引範圍，保留所有掩體的外形。
 
@@ -50,11 +52,12 @@ godot --headless --path . --script res://tools/build_audio.gd
 godot --headless --path . --import
 ```
 
-只修改局部外觀時，可從下列命令擇一執行。`--hands` 更新手套、袖子、手套細節與裝置。`--operators` 只更新兩隊人物。修改槍械模型時請完整執行 `build_kit.gd`，讓第一人稱和第三人稱武器同步。`--balconies` 只儲存額外街景，無法更新碰撞、導航或光照。
+只修改局部外觀時，可從下列命令擇一執行。`--hands` 更新手套、袖子、手套細節與裝置。`--operators` 只更新兩隊人物。`--worker` 更新人質等候與被背負的兩種姿勢。修改槍械模型時請完整執行 `build_kit.gd`，讓第一人稱和第三人稱武器同步。`--balconies` 只儲存額外街景，無法更新碰撞、導航或光照。
 
 ```sh
 godot --headless --path . --script res://tools/build_kit.gd -- --hands
 godot --headless --path . --script res://tools/build_kit.gd -- --operators
+godot --headless --path . --script res://tools/build_kit.gd -- --worker
 godot --headless --path . --script res://tools/build_map.gd -- --balconies
 ```
 
@@ -89,9 +92,10 @@ godot --headless --path . --script res://tools/build_audio.gd -- --recordings=..
 
 若修改日照方向，需同步檢查 [world_light.gd](../game/visual/world_light.gd)、[daylight.gdshaderinc](../game/maps/daylight.gdshaderinc) 和烘焙資料。若 `Masonry`、`Well`、`Awnings`、UV2 或光照改變，請在專案副本中重新烘焙。
 
-1. 以支援烘焙的 Godot 4.8 編輯器開啟 `game/maps/whitewell.tscn`，選取 `Lightmap`，執行 Bake Lightmaps，儲存為 `game/maps/whitewell.lmbake`。
-2. 確認 `whitewell.exr` 使用 VRAM Uncompressed，重新匯入並完成烘焙。將 `.exr`、`.exr.import` 及 `.lmbake` 一起更新。
-3. **提交前將場景的 `Lightmap.light_data` 留空。** [market.gd](../game/maps/market.gd) 只在中、高畫質時載入這份資料。若場景內直接存了參照，低畫質也會載入光照貼圖。
+1. 在烘焙副本執行 `godot --headless --path . --script res://tools/build_map.gd -- --bake-lights`，讓 LightmapGI 納入室內補光。一般建置會省略 `BakeFixtures` 燈具，避免增加遊戲載入負擔。
+2. 以支援烘焙的 Godot 4.8 編輯器開啟 `game/maps/whitewell.tscn`，選取 `Lightmap`，執行 Bake Lightmaps，儲存為 `game/maps/whitewell.lmbake`。
+3. 確認 `whitewell.exr` 使用 VRAM Uncompressed，重新匯入並完成烘焙。將 `.exr`、`.exr.import` 及 `.lmbake` 一起更新。
+4. 請保留一般建置的場景，從副本帶回上述三個光照檔案即可。**提交前將場景的 `Lightmap.light_data` 留空。** [market.gd](../game/maps/market.gd) 只在中、高畫質時載入這份資料。若場景內直接存了參照，低畫質也會載入光照貼圖。
 
 ## 主選單與驗證
 
