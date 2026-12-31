@@ -45,12 +45,35 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int, det
 	return contact
 
 
-static func listen(observer: SaltActor, sounds: Array[Dictionary], now: int) -> Vector3:
+# Retain only one audible event. A nearby footstep can outweigh a distant
+# shot. Limit the wall test to the selected cue, never a ray per sound.
+static func listen(observer: SaltActor, sounds: Array[Dictionary], now: int, level := Tuning.MEDIUM) -> Vector3:
+	if sounds.is_empty():
+		return Vector3.INF
+	var best := INF
+	var point := Vector3.INF
+	var reach: float = Tuning.SOUND_RANGE[level]
+	var radius := 0.0
 	for i in range(sounds.size() - 1, -1, -1):
 		var sound := sounds[i]
-		if now - sound.tick > Tuning.THINK_EVERY or sound.team == observer.team:
+		var age: int = now - sound.tick
+		if age < 0 or age > Tuning.THINK_EVERY or sound.team == observer.team:
 			continue
-		var p: Vector3 = sound.point
-		if observer.position.distance_squared_to(p) <= sound.radius * sound.radius:
-			return p.snapped(Vector3(2.0, 1.0, 2.0))
-	return Vector3.INF
+		var limit: float = sound.radius * reach
+		var distance := observer.position.distance_squared_to(sound.point)
+		if limit <= 0 or distance > limit * limit:
+			continue
+		var cost := distance / (limit * limit) + age * 0.04
+		if cost < best:
+			best = cost
+			point = sound.point
+			radius = limit
+	if not point.is_finite():
+		return Vector3.INF
+	var precision: float = Tuning.SOUND_GRID[level]
+	var query := PhysicsRayQueryParameters3D.create(observer.eye(), point + Vector3.UP * 0.8, Tuning.WORLD)
+	if not observer.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		if observer.position.distance_squared_to(point) > radius * radius * 0.64:
+			return Vector3.INF
+		precision *= 1.5
+	return point.snapped(Vector3(precision, minf(1.0, precision), precision))

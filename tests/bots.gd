@@ -3,7 +3,7 @@ extends "res://tests/suite.gd"
 func run() -> bool:
 	var rng := BotBrain.new(seed_value)
 	var previous_median := 1000
-	for level in 4:
+	for level in Tuning.LEVELS.size():
 		var brain := BotBrain.new(seed_value, level)
 		var delays: Array[int] = []
 		var errors_ok := true
@@ -62,7 +62,7 @@ func run() -> bool:
 	lags.sort()
 	check(lags == [0, 1, 2, 3, 4, 5], "First visible to perception lag %s ticks" % str(lags))
 	var observers: Array[BotBrain] = []
-	for level in 4:
+	for level in Tuning.LEVELS.size():
 		var observer := BotBrain.new(seed_value, level)
 		observer.perceive(snapshot, Vector3.INF, 6)
 		observers.append(observer)
@@ -93,6 +93,39 @@ func run() -> bool:
 	var events: Array[Dictionary] = [{"point": runner.position, "team": 1, "radius": 12, "tick": 129}]
 	check(BotPerception.listen(watcher, events, 132).is_finite() and not BotPerception.listen(watcher, events, 141).is_finite(),
 		"Audible event expires")
+	_listening(watcher)
 	yard.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _listening(watcher: SaltActor) -> void:
+	var near := watcher.position + Vector3(0.81, 0.0, 2.27)
+	var cue: Array[Dictionary] = [{"point": near, "tick": 22, "team": Tuning.T, "radius": 10.0}]
+	for level in Tuning.LEVELS.size():
+		var grid: float = Tuning.SOUND_GRID[level]
+		var local := BotPerception.listen(watcher, cue, 23, level)
+		var exact := local.is_equal_approx(near.snapped(Vector3(grid, minf(grid, 1.0), grid)))
+		var edge: float = 10.0 * Tuning.SOUND_RANGE[level]
+		cue[0].point = watcher.position + Vector3.BACK * (edge - 0.1)
+		var heard := BotPerception.listen(watcher, cue, 23, level)
+		cue[0].point = watcher.position + Vector3.BACK * (edge + 0.1)
+		var silent := BotPerception.listen(watcher, cue, 23, level)
+		check(exact and heard.is_finite() and not silent.is_finite(), "Hearing precision and range %d" % level)
+		cue[0].point = near
+	cue.append({"point": watcher.position, "team": Tuning.CT, "radius": 10.0, "tick": 23})
+	cue.append({"point": watcher.position + Vector3.BACK * 9.5, "team": Tuning.T, "radius": 10.0, "tick": 23})
+	var heard := BotPerception.listen(watcher, cue, 23, Tuning.AUTHORITY)
+	check(heard.distance_to(near) < 0.31, "Authority sorts nearby enemy noise ahead of allies and a faint distant sound")
+	var brain := BotBrain.new(seed_value, Tuning.AUTHORITY)
+	brain.perceive({}, heard, 23)
+	brain.advance(brain.listen_at)
+	check(not brain.visible and brain.last_id == -1 and brain.state != BotBrain.State.ENGAGE
+		and brain.attention(brain.listen_at) == heard, "An audio cue can turn a bot but never grants visual contact")
+	cue.resize(1)
+	cue[0].point = Vector3(-6, 0.01, -3)
+	check(not BotPerception.listen(watcher, cue, 23, Tuning.AUTHORITY).is_finite(),
+		"A wall attenuates even Authority hearing")
+	cue[0].radius = 13.0
+	check(BotPerception.listen(watcher, cue, 23, Tuning.AUTHORITY).is_finite(),
+		"A louder sound is still audible behind the same wall")

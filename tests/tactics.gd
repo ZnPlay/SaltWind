@@ -7,7 +7,8 @@ func run() -> bool:
 	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
 	await _squads(main)
-	for level in [Tuning.HARD, Tuning.EXPERT]:
+	await _rescue(main)
+	for level in range(Tuning.HARD, Tuning.LEVELS.size()):
 		await _objectives(main, level)
 	main.queue_free()
 	await tree.process_frame
@@ -15,7 +16,7 @@ func run() -> bool:
 
 
 func _tracking() -> void:
-	for level in 4:
+	for level in Tuning.LEVELS.size():
 		var brain := BotBrain.new(seed_value, level)
 		var radio := SquadRadio.new()
 		var contact := {"id": 9, "point": Vector3(7, 1.2, -8), "head": Vector3(7, 1.6, -8), "tick": 0}
@@ -86,6 +87,10 @@ func _squads(main: Node) -> void:
 			lanes[bot.initial_goal] = true
 	check(teams_ok and lanes.size() == 5 and game._radios[0] != game._radios[1],
 		"Both sides use expert AI with separate radio channels")
+	var entries := 0
+	for goal: Vector3 in lanes:
+		entries += int(game.market.layout.building_at(goal) != null)
+	check(entries == 2, "Two wings take different indoor lanes on the deathmatch opening")
 	var ai := game.bots[4]
 	var mark := ai.actor.eye() + Vector3.RIGHT * 10
 	var contact := {"id": 1, "point": mark, "tick": 0}
@@ -140,6 +145,22 @@ func _objectives(main: Node, level: int) -> void:
 			var snapped := NavigationServer3D.map_get_closest_point(nav, point)
 			valid = valid and snapped.distance_to(point) < 0.01
 		check(valid, "Guards and operators stand on the navmesh %d/%s" % [level, site])
+	var windows := 0
+	var space := game.get_world_3d().direct_space_state
+	for id: String in ObjectiveDirector.WINDOWS:
+		var station: Vector3 = ObjectiveDirector.WINDOWS[id][0]
+		var target: Vector3 = ObjectiveDirector.WINDOWS[id][1]
+		var eye := Vector3.UP * Tuning.EYE
+		var aim := PhysicsRayQueryParameters3D.create(station + eye, target + eye, Tuning.WORLD)
+		var low := PhysicsRayQueryParameters3D.create(station + Vector3.UP * Tuning.LOW_EYE, target + eye, Tuning.WORLD)
+		var valid := game.market.layout.building_at(station) != null and game.market.layout.fits(station)
+		valid = valid and NavigationServer3D.map_get_closest_point(nav, station).distance_to(station) < 0.01
+		valid = valid and target.distance_to(game.market.layout.center(id)) <= Tuning.PLANT_RADIUS
+		if valid and space.intersect_ray(aim).is_empty() and not space.intersect_ray(low).is_empty():
+			windows += 1
+		else:
+			printerr("Sentry angle ", id, " ", valid, " ", space.intersect_ray(aim), " ", space.intersect_ray(low))
+	check(windows == 6, "All six sites have screened indoor sightlines %d" % level)
 	var saved := PackedVector3Array()
 	for agent: BotController in director.squads[Tuning.CT]:
 		saved.append(agent.post)
@@ -155,6 +176,16 @@ func _objectives(main: Node, level: int) -> void:
 		via += int(agent.via.is_finite())
 	check(director.assigned.post == ObjectiveDirector.PLANT[director.layout.active_sites[director.chosen]] and via == 1,
 		"One screened operator and a split route %d" % level)
+	var inside := 0
+	for agent in game._controllers:
+		if agent.via.is_finite() and game.market.layout.building_at(agent.via):
+			inside += 1
+	check(inside == (3 if level >= Tuning.EXPERT else 0), "Covered approach orders for both teams %d" % level)
+	for id: String in ObjectiveDirector.COVERED:
+		for via_point: Vector3 in [ObjectiveDirector.COVERED[id], ObjectiveDirector.SCREEN[id]]:
+			var near := NavigationServer3D.map_get_closest_point(nav, via_point)
+			check(game.market.layout.building_at(via_point) != null and via_point.distance_to(near) < 0.01,
+				"Indoor approach on navigation mesh %s %s" % [id, via_point])
 	var scout: BotController = director.squads[Tuning.CT][0]
 	var contact := {"id": 8, "point": game.market.layout.zone_center(1), "tick": 0}
 	scout.brain.perceive(contact, Vector3.INF, 0)
@@ -177,5 +208,56 @@ func _objectives(main: Node, level: int) -> void:
 	game.round_left = 1
 	await frames(1)
 	check(not scout.radio.read(game.tick + 1).is_finite(), "Clear tactical messages between rounds %d" % level)
+	main.show_menu()
+	await frames(4)
+
+
+func _rescue(main: Node) -> void:
+	main.prefs.data.mode = Tuning.HOSTAGE
+	main.prefs.data.difficulty = Tuning.AUTHORITY
+	main.start_match(Tuning.CT, false, seed_value)
+	var game: MatchController = main.arena
+	game.automated_player = true
+	await frames(9)
+	var rescue := game.rescue
+	var layout := game.market.layout
+	var r := game.hostage
+	var tested := 0
+	var valid := true
+	var nav := game.get_world_3d().navigation_map
+	for house in layout.shelters:
+		for upper in [false, true] if house.upstairs else [false]:
+			r.shelter = house
+			r.captive = house.room(upper)
+			r.carrier = -1
+			rescue.deploy(0)
+			var doors := [{}, {}]
+			var slots := [{}, {}]
+			for bot in game._controllers:
+				var side := bot.actor.team
+				slots[side][bot.post] = true
+				if bot.via.is_finite():
+					doors[side][bot.via] = true
+				var point := NavigationServer3D.map_get_closest_point(nav, bot.post)
+				valid = valid and point.distance_to(bot.post) < 0.52 and layout.fits(point)
+			valid = valid and rescue.assigned != null and rescue.assigned.operator and doors[0].size() == 2 \
+				and doors[1].size() == 2 and slots[0].size() == 5 and slots[1].size() == 5
+			tested += 1
+	check(valid and tested == 23, "Authority separates both entry pairs and keeps all indoor posts accessible")
+	var courier := rescue.assigned
+	r.carrier = courier.actor.actor_id
+	rescue.deploy(10)
+	var before := PackedVector3Array()
+	for bot in game._controllers:
+		if bot.actor.team == Tuning.T:
+			before.append(bot.post)
+	courier.actor.position = layout.center("W")
+	rescue.deploy(20)
+	var after := PackedVector3Array()
+	for bot in game._controllers:
+		if bot.actor.team == Tuning.T:
+			after.append(bot.post)
+	check(before == after and rescue.assigned == courier and courier.post == r.extraction,
+		"Interceptors use public exits and the carrier gets an extraction order without revealing a hidden position")
 	main.show_menu()
 	await frames(4)

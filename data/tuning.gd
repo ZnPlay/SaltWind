@@ -58,11 +58,20 @@ const THINK_EVERY := 6
 const MEDIUM := 1
 const HARD := 2
 const EXPERT := 3
-const LEVELS := ["簡單", "中等", "困難", "專家"]
-const RESPONSE_MS := [Vector2i(550, 750), Vector2i(350, 500), Vector2i(230, 320), Vector2i(150, 210)]
-const MEMORY_TICKS := [HZ, 2 * HZ, 3 * HZ, 4 * HZ]
-const ERROR_DEGREES := [3.42, 1.95, 1.46, 0.96]
-const RECOIL_CONTROL := [0.40, 0.73, 0.86, 0.94]
+const AUTHORITY := 4
+const LEVELS := ["簡單", "中等", "困難", "專家", "權威"]
+const RESPONSE_MS := [Vector2i(550, 750), Vector2i(350, 500), Vector2i(230, 320),
+	Vector2i(150, 210), Vector2i(90, 130)]
+const MEMORY_TICKS := [HZ, 2 * HZ, 3 * HZ, 4 * HZ, 5 * HZ]
+const ERROR_DEGREES := [3.42, 1.95, 1.46, 0.96, 0.32]
+const RECOIL_CONTROL := [0.40, 0.73, 0.86, 0.94, 1.00]
+const HEAD_CHANCE := [0.0, 0.0, 0.16, 0.32, 0.70]
+const LEAD := [0.0, 0.0, 0.68, 0.90, 1.0]
+const BURST_REST := [0, 0, 9, 6, 4]
+# A skill fraction of the audible radius. No level can hear beyond it.
+const SOUND_RANGE := [0.52, 0.68, 0.80, 0.90, 1.0]
+const SOUND_GRID := [3.0, 2.0, 1.5, 0.85, 0.35]
+const REPORT_TICKS := [0, 0, 42, 30, 18]
 const VIEW_COS := cos(deg_to_rad(59.0))
 const TURN_PER_TICK := deg_to_rad(270.0) / HZ
 const HEARING := 23.0

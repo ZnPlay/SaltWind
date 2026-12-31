@@ -96,10 +96,10 @@ func show_setup() -> void:
 			btn.add_theme_stylebox_override("hover", SwUI.flat(tint.lightened(0.16)))
 		MenuGlyph.add(btn, MenuGlyph.Kind.CT if i == 0 else MenuGlyph.Kind.T, 19, 11, 30, SwUI.INK if active else tint)
 	SwUI.text(page, "AI 難度", 108, 319, 200, 32, 18, SwUI.MUTE)
-	var style: String = ["反應較慢", "槍法穩定", "分路包抄", "預判與增援"][difficulty]
+	var style: String = ["反應較慢", "槍法穩定", "分路包抄", "預判與增援", "精準聽位、交叉掩護"][difficulty]
 	SwUI.text(page, style + ("   ·   雙方 AI 同級" if allies else "   ·   單人挑戰"), 242, 319, 320, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)
-	for index in 4:
-		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 116, 357, 106, 46,
+	for index in Tuning.LEVELS.size():
+		SwUI.button(page, Tuning.LEVELS[index], 108 + index * 92, 357, 86, 46,
 			_difficulty.bind(index), difficulty == index, 18)
 	SwUI.text(page, "主武器", 108, 413, 150, 32, 18, SwUI.MUTE)
 	SwUI.text(page, "另配手槍與小刀", 300, 413, 262, 32, 15, SwUI.MUTE, SwUI.FONT, HORIZONTAL_ALIGNMENT_RIGHT)

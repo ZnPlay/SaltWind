@@ -3,7 +3,6 @@ extends RefCounted
 
 # One channel per side. A report is a delayed, immutable observation, never a
 # target handle. A recipient may investigate it but still needs its own LOS.
-const INTERVAL := 42
 var _position := Vector3.INF
 var _expires := -1
 var _pending := Vector3.INF
@@ -29,7 +28,7 @@ func report(brain: BotBrain, now: int) -> void:
 	_pending = brain.last_point
 	_delivery = now + brain.min_delay
 	_deadline = brain.last_seen + brain.memory
-	_next = now + INTERVAL
+	_next = now + Tuning.REPORT_TICKS[brain.level]
 
 
 func read(now: int) -> Vector3:

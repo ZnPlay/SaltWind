@@ -23,6 +23,28 @@ const GUARDS := {
 	"B2": [Vector3(43, 0, 86), Vector3(38, 0, 83), Vector3(33, 0, 89), Vector3(38, 0, 90)],
 	"B3": [Vector3(86, 0, 89), Vector3(80, 0, 83), Vector3(75, 0, 88), Vector3(79, 0, 92)]
 }
+# Interior waypoints along the six approach lanes. Each point lies in
+# a public room with a second exit, never in an objective or spawn.
+const COVERED := {
+	"A": Vector3(20.5, 0, 33.5), "B": Vector3(20.5, 0, 46.5),
+	"A2": Vector3(31.5, 0, 4.5), "A3": Vector3(31.5, 0, 4.5),
+	"B2": Vector3(31.5, 0, 76.5), "B3": Vector3(31.5, 0, 76.5)
+}
+const SCREEN := {
+	"A": Vector3(81.5, 0, 22.5), "B": Vector3(81.5, 0, 56.5),
+	"A2": Vector3(90.5, 0, 34.5), "A3": Vector3(90.5, 0, 34.5),
+	"B2": Vector3(90.5, 0, 45.5), "B3": Vector3(90.5, 0, 45.5)
+}
+# One sentry holds a real window. Each pair is a navigable position and
+# the portion of the matching site visible above that sill.
+const WINDOWS := {
+	"A": [Vector3(83.2, 0, 9), Vector3(69, 0, 19)],
+	"A2": [Vector3(49.2, 3.2, 2), Vector3(36, 0, -8)],
+	"A3": [Vector3(70.8, 0, -14), Vector3(82, 0, -8)],
+	"B": [Vector3(79.2, 3.2, 73), Vector3(63, 0, 65)],
+	"B2": [Vector3(50.2, 3.2, 78), Vector3(37, 0, 87)],
+	"B3": [Vector3(92.2, 3.2, 94), Vector3(80, 0, 88)]
+}
 var reserve: BotController
 var rotations := 0
 var _reinforcing := -1
@@ -228,7 +250,9 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 			# teammate draws attention on the opposite lane if available.
 			site = chosen if bot == assigned or support < 3 else 1 - chosen
 			if support == 2 and bot != assigned and not bot.post.is_finite():
-				if layout.active_sites[site] == layout.source.zones[site]:
+				if bot.brain.level >= Tuning.EXPERT:
+					route = COVERED[layout.active_sites[site]]
+				elif layout.active_sites[site] == layout.source.zones[site]:
 					route = layout.center("L" if site == 0 else "D")
 				else:
 					route = layout.center("NX" if site == 0 else "SX")
@@ -236,7 +260,9 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 			# The CT opening is identical regardless of the hidden T plan.
 			site = row % 2
 			slot = row / 2
-			if row == 4:
+			# Leave the first pair on their sites. With a human teammate
+			# Authority still dispatches a fourth bot as a mobile reserve.
+			if row == 4 or (row == 3 and squads[Tuning.CT].size() == 4 and bot.brain.level == Tuning.AUTHORITY):
 				reserve = bot
 				var mid := layout.center("M")
 				bot.assign_post(mid, mid + Vector3(7, 0, 0), 0, false, mid)
@@ -252,20 +278,58 @@ func _tactical_order(bot: BotController, row: int, support: int) -> void:
 		guard = GUARDS[id][point]
 		if point == 1:
 			watch = center + Vector3(0, 0, 11 if site == 0 else -11)
+	if inactive and not attacking and slot == 1 and bot.brain.level >= Tuning.EXPERT:
+		route = SCREEN[id]
+		guard = WINDOWS[id][0]
+		watch = WINDOWS[id][1]
+	if not inactive and bot.brain.level == Tuning.AUTHORITY and slot == 0:
+		# Anchor on the public device itself instead of the site centre.
+		# The second guard still covers the entrance to the lane.
+		watch = public_device
 	bot.assign_post(center, guard, Tuning.PLANT_RADIUS, bot == assigned, watch, route)
 
 
 func _reinforce(now: int) -> void:
-	if reserve.actor.hp <= 0 or now < _rotate_after:
+	if now < _rotate_after:
 		return
+	if reserve.actor.hp <= 0:
+		# With at least three defenders, both sites can still keep one guard.
+		# Retain the strongest tier's rotation after a reserve casualty.
+		if reserve.brain.level != Tuning.AUTHORITY:
+			reserve = null
+			return
+		var alive: Array[BotController] = []
+		for teammate: BotController in squads[Tuning.CT]:
+			if teammate.actor.hp > 0:
+				alive.append(teammate)
+		reserve = null
+		if alive.size() < 3:
+			return
+		for i in alive.size():
+			for j in i:
+				if alive[i].objective == alive[j].objective:
+					reserve = alive[i]
+					_reinforcing = -1
+					break
+			if reserve:
+				break
+		if not reserve:
+			return
 	var signal_point := reserve.radio.read(now)
 	if not signal_point.is_finite():
 		return
 	for site in 2:
 		var center := layout.zone_center(site)
-		if site != _reinforcing and center.distance_squared_to(signal_point) < 18.0 * 18.0:
-			reserve.assign_post(center, GUARDS[layout.active_sites[site]][1], Tuning.PLANT_RADIUS, false, signal_point)
+		var reach := 18.0 + 2.0 * (reserve.brain.level - Tuning.HARD)
+		if site != _reinforcing and center.distance_squared_to(signal_point) < reach * reach:
+			var id := layout.active_sites[site]
+			var post: Vector3 = GUARDS[id][1]
+			if reserve.brain.level == Tuning.AUTHORITY:
+				# Cut off the reported side without duplicating the first
+				# guard's eastern post. Reports have already aged on the radio.
+				post = GUARDS[id][2 if signal_point.x < center.x else 1]
+			reserve.assign_post(center, post, Tuning.PLANT_RADIUS, false, signal_point)
 			_reinforcing = site
-			_rotate_after = now + Tuning.HZ * 5
+			_rotate_after = now + Tuning.HZ * (7 - reserve.brain.level)
 			rotations += 1
 			return

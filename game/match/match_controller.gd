@@ -148,7 +148,7 @@ func _begin() -> void:
 	_controllers.append_array(bots)
 	for bot in _controllers:
 		if bot.brain.level >= Tuning.HARD:
-			bot.join_squad(_radios[bot.actor.team], layout)
+			bot.join_squad(_radios[bot.actor.team], layout, prefs.data.mode == Tuning.TDM)
 	if prefs.data.mode == Tuning.DEMOLITION:
 		if benchmarking:
 			demolition = preload("res://game/match/benchmark_demolition.gd").new(match_id, teams)
@@ -411,7 +411,7 @@ func _physics_process(delta: float) -> void:
 			continue
 		if BotPerception.scheduled(bot.actor.actor_id, tick):
 			bot.brain.perceive(BotPerception.observe(bot.actor, actors, tick, bot.brain.level >= Tuning.HARD),
-				BotPerception.listen(bot.actor, sounds, tick), tick)
+				BotPerception.listen(bot.actor, sounds, tick, bot.brain.level), tick)
 			if bot.radio:
 				bot.radio.report(bot.brain, tick)
 		if _move(bot.actor, bot.sample(tick), delta):
@@ -461,9 +461,10 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		return false
 	if fired and rules:
 		rules.pulses[actor.actor_id] += 1
-	if fired or actor.stepped:
-		sounds.append({"tick": tick, "point": actor.position, "team": actor.team,
-			"radius": Tuning.HEARING if fired and actor.weapon.kind != Weapons.Kind.KNIFE else Tuning.HEARING * (0.8 if actor.sprinting else 0.52)})
+	if fired or actor.stepped or actor.landed:
+		var gunshot := fired and actor.weapon.kind != Weapons.Kind.KNIFE
+		var volume := 1.0 if gunshot else (0.70 if actor.sprinting or actor.landed else 0.52)
+		sounds.append({"tick": tick, "point": actor.position, "team": actor.team, "radius": Tuning.HEARING * volume})
 	if feedback and (fired or actor.stepped or actor.landed or actor.weapon.cue != Loadout.Cue.NONE):
 		feedback.movement(actor, view_actor(), fired, tick)
 	if fired:

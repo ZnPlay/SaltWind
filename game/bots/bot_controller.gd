@@ -20,6 +20,8 @@ var radio: SquadRadio
 var via := Vector3.INF
 var watch := Vector3.INF
 var lane := 0
+var _sweep := PackedVector3Array()
+var _next_sweep := 0
 
 
 func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int,
@@ -33,6 +35,7 @@ func _init(body: SaltActor, goals: PackedVector3Array, random_seed: int,
 
 func reset() -> void:
 	navigator.stop()
+	initial_goal = Vector3.INF
 	cmd.clear()
 	cmd.yaw = actor.yaw
 	cmd.pitch = 0.0
@@ -55,9 +58,11 @@ func eliminated() -> void:
 
 # Tactical squads use mid, both sites and two distinct flanks.
 # Demolition replaces these orders with round assignments.
-func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
+func join_squad(channel: SquadRadio, layout: MarketLayout, deathmatch := true) -> void:
 	radio = channel
 	lane = actor.actor_id % 5
+	if not deathmatch:
+		return
 	if lane == 0:
 		var flank := -5.0 if actor.team == Tuning.T else 5.0
 		initial_goal = layout.center("M") + Vector3(flank, 0, 0)
@@ -65,6 +70,27 @@ func join_squad(channel: SquadRadio, layout: MarketLayout) -> void:
 		initial_goal = layout.zone_center(lane - 1)
 	else:
 		initial_goal = layout.terraces[lane - 1].center() if actor.team == Tuning.T else layout.center("N" if lane == 3 else "S")
+	if brain.level < Tuning.EXPERT:
+		return
+	# Deathmatch wings cross a building before taking an outdoor angle.
+	# When no enemy has been seen, alternate streets with interior patrols.
+	# Objective directors override these patrols for round-based modes.
+	var west := actor.team == Tuning.T
+	var north := lane in [1, 3]
+	if lane == 0:
+		_sweep = PackedVector3Array([layout.center("N"), layout.center("W"), layout.center("S"), layout.center("E")])
+		return
+	var near := layout.building_at(Vector3(21 if west else 90, 0, 33 if north else 46))
+	var far := layout.building_at(Vector3(90 if west else 21, 0, 33 if north else 46))
+	if not near or not far:
+		return
+	if lane >= 3:
+		initial_goal = near.room(false)
+	var left := layout.center("L" if north else "D")
+	var right := layout.center("N" if north else "S")
+	_sweep = PackedVector3Array([left if west else right, far.room(false), right if west else left, near.room(false)])
+	if lane < 3:
+		_next_sweep = 1
 
 
 func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
@@ -190,8 +216,8 @@ func _objective_step(tick: int) -> void:
 	cmd.move = navigator.next_direction()
 	var look := cmd.move
 	var shared := radio.read(tick) if radio else Vector3.INF
+	var toward := brain.attention(tick)
 	if cmd.move.is_zero_approx():
-		var toward := brain.attention(tick)
 		if toward.is_finite():
 			look = toward - actor.position
 		elif shared.is_finite():
@@ -204,12 +230,37 @@ func _objective_step(tick: int) -> void:
 			var aim := (1.0 if actor.team == Tuning.CT else -1.0) * PI * 0.5
 			aim += 1.55 * sin(tick * 0.017 + actor.actor_id * 2.0)
 			look = Vector3.FORWARD.rotated(Vector3.UP, aim)
+	elif brain.level >= Tuning.EXPERT and toward.is_finite() and toward.distance_squared_to(actor.position) < 400:
+		look = toward - actor.position
 	elif shared.is_finite() and shared.distance_squared_to(actor.position) < 256:
 		look = shared - actor.position
 		cmd.focus = true
-	if not look.is_zero_approx():
+	elif brain.level == Tuning.AUTHORITY and distance < 49 and watch.is_finite() and not operator:
+		look = watch - actor.position
+		cmd.focus = true
+	elif brain.level >= Tuning.EXPERT and distance > 22 * 22 and not actor.carrying_hostage:
+		cmd.sprint = true
+	_face_order(look, toward if toward.is_finite() else shared, tick)
+
+
+func _face_order(look: Vector3, attention: Vector3, tick: int) -> void:
+	var pitch := 0.0
+	if brain.level >= Tuning.EXPERT and attention.is_finite():
+		var cue := attention - actor.eye()
+		if attention == brain.heard:
+			cue.y += 1.2
+		if cue.length_squared() < 400.0 and cue.length_squared() > 0.49:
+			look = cue
+			cmd.focus = true
+			cmd.sprint = false
+			# Approach a recent sound quietly. Operators keep moving at full
+			# pace so a flank cannot delay an interaction indefinitely.
+			if brain.level == Tuning.AUTHORITY and not operator and not actor.carrying_hostage:
+				cmd.walk = attention == brain.heard and tick - brain.heard_tick < Tuning.HZ and cue.length_squared() < 81
+			pitch = asin(clampf(cue.normalized().y, -1.0, 1.0))
+	if absf(look.x) + absf(look.z) > 0.0001:
 		cmd.yaw = rotate_toward(cmd.yaw, atan2(-look.x, -look.z), Tuning.TURN_PER_TICK)
-	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
+	cmd.pitch = move_toward(cmd.pitch, pitch, Tuning.TURN_PER_TICK)
 
 
 func _roam(tick: int) -> void:
@@ -237,15 +288,23 @@ func _roam(tick: int) -> void:
 		elif not brain.visible:
 			_last_chase = Vector3.INF
 		if navigator.finished:
-			var dest := initial_goal if initial_goal.is_finite() else brain.pick_goal(actor.position, patrol)
+			var dest := initial_goal
+			if not dest.is_finite():
+				if not _sweep.is_empty() and brain.rng.randf() < (0.86 if brain.level == Tuning.AUTHORITY else 0.62):
+					dest = _sweep[_next_sweep]
+					_next_sweep = (_next_sweep + 1) % _sweep.size()
+				else:
+					dest = brain.pick_goal(actor.position, patrol)
 			navigator.intend(dest)
 			initial_goal = Vector3.INF
 			brain.state = BotBrain.State.ROAM
 	cmd.move = navigator.next_direction()
-	if cmd.move.length_squared() > 0.1:
-		var desired := atan2(-cmd.move.x, -cmd.move.z)
-		cmd.yaw = rotate_toward(cmd.yaw, desired, Tuning.TURN_PER_TICK)
-	cmd.pitch = move_toward(cmd.pitch, 0.0, Tuning.TURN_PER_TICK)
+	var attention := brain.attention(tick)
+	if not attention.is_finite() and radio:
+		attention = radio.read(tick)
+	if brain.level >= Tuning.EXPERT and not navigator.finished and not attention.is_finite():
+		cmd.sprint = actor.position.distance_squared_to(navigator.goal) > 18 * 18
+	_face_order(cmd.move, attention, tick)
 
 
 func _approach(report: Vector3) -> Vector3:
@@ -277,7 +336,12 @@ func _engage(tick: int, keep_path := false) -> void:
 	if tactical and far:
 		# Keep the sight raised between bursts. A first sighting still has
 		# to pass the same response gate as a close-range engagement.
-		cmd.fire = cmd.fire and tick >= brain.resume_fire and tick >= brain.response_at + 5
+		var settle := 3 if brain.level == Tuning.AUTHORITY else 5
+		if brain.level >= Tuning.EXPERT and actor.weapon.kind == Weapons.Kind.SNIPER:
+			# Allow the optic to settle before spending a single bolt-action
+			# round at a distance. A pre-aimed guard is already steady.
+			settle = 0 if actor.weapon.spread < 0.24 else 14
+		cmd.fire = cmd.fire and tick >= brain.resume_fire and tick >= brain.response_at + settle
 	cmd.trigger = cmd.fire and actor.weapon.cooldown <= 1
 	if tick >= brain.change_side_at:
 		brain.circle_sign = 1.0 if brain.rng.randi() % 2 == 0 else -1.0
@@ -292,7 +356,14 @@ func _engage(tick: int, keep_path := false) -> void:
 			cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.90
 		else:
 			cmd.walk = true
-			cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.13
+			# At range Authority brakes completely to remove movement spread.
+			# Keep a standing sightline when the target is behind low cover.
+			if brain.level < Tuning.AUTHORITY:
+				cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.13
+		return
+	if brain.level == Tuning.AUTHORITY and not keep_path:
+		cmd.walk = actor.weapon.cooldown <= 3
+		cmd.move = horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * (0.12 if cmd.walk else 0.79)
 		return
 	var approach := clampf((horizontal.length() - 5.0) / 9.0, -0.48, 1.0)
 	cmd.move = horizontal.normalized() * approach + horizontal.normalized().cross(Vector3.UP) * brain.circle_sign * 0.35

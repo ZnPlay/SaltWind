@@ -85,6 +85,9 @@ func load_file(path: String = PATH) -> void:
 		data.quality = int(data.quality)
 		data.mode = int(data.mode)
 		data.difficulty = int(data.difficulty)
+		if data.get("authority") is bool and data.authority and data.difficulty == Tuning.EXPERT:
+			data.difficulty = Tuning.AUTHORITY
+		data.erase("authority")
 		data.primary = int(data.primary)
 		return
 	# Preserve the unreadable file before allowing the next save.
@@ -141,7 +144,7 @@ func _valid(value: Variant) -> bool:
 		return false
 	if value.mode != int(value.mode) or value.mode < 0 or value.mode >= Tuning.MODES.size() \
 			or value.difficulty != int(value.difficulty) \
-			or value.difficulty < 0 or value.difficulty > 3:
+			or value.difficulty < 0 or value.difficulty >= Tuning.LEVELS.size():
 		return false
 	if not value.ads_hold is bool or value.ads_scale < 0.2 or value.ads_scale > 1.0:
 		return false
@@ -172,7 +175,13 @@ func save_file(path: String = PATH) -> Error:
 	if not file:
 		error_message = "設定無法寫入，請檢查磁碟權限"
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(data, "  "))
+	# The previous build accepts levels 0–3 only. Keep a usable fallback on
+	# case-insensitive volumes where both versions share this file.
+	var saved := data.duplicate()
+	if saved.difficulty == Tuning.AUTHORITY:
+		saved.authority = true
+		saved.difficulty = Tuning.EXPERT
+	file.store_string(JSON.stringify(saved, "  "))
 	file.flush()
 	var result := file.get_error()
 	file.close()

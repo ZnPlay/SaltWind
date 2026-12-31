@@ -5,7 +5,7 @@ func run() -> bool:
 	var version := Engine.get_version_info()
 	check(version.major == 4 and version.minor == 8 and version.status == "stable", "Godot 4.8 stable")
 	check(Engine.physics_ticks_per_second == 60, "physics 60 Hz")
-	for glyph in "團隊死鬥設定開始對戰離開白井市集":
+	for glyph in "團隊死鬥設定開始對戰離開白井市集權威":
 		check(SwUI.FONT.has_char(glyph.unicode_at(0)), "Bundled glyph " + glyph)
 	check(ProjectSettings.get_setting("application/config/name") == "SaltWind", "Game title")
 	for glyph in "SaltWind":
@@ -83,6 +83,16 @@ func _settings_file() -> void:
 	b.data.mode = Tuning.TDM
 	b.load_file(path)
 	check(b.data.mode == Tuning.HOSTAGE, "Hostage mode survives a restart")
+	b.data.difficulty = Tuning.AUTHORITY
+	check(b.save_file(path) == OK and b.data.difficulty == Tuning.AUTHORITY, "Save Authority without changing live settings")
+	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	b.load_file(path)
+	check(disk.difficulty == Tuning.EXPERT and b.data.difficulty == Tuning.AUTHORITY,
+		"Authority persists with a valid Expert fallback for version 1.3.0")
+	b.data.difficulty = Tuning.EXPERT
+	b.save_file(path)
+	b.load_file(path)
+	check(b.data.difficulty == Tuning.EXPERT and not b.data.has("authority"), "Switch back to Expert without a stale flag")
 	var previous := a.data.duplicate(true)
 	previous.erase("allies")
 	previous.version = 4

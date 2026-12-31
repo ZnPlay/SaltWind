@@ -61,19 +61,23 @@ func perceive(contact: Dictionary, sound: Vector3, tick: int) -> void:
 	var continuous := visible
 	visible = not contact.is_empty()
 	if not visible:
-		_reset_tracking()
+		if continuous:
+			_reset_tracking()
 		return
 	if last_id != contact.id or tick - last_seen >= memory:
 		response_at = tick + rng.randi_range(min_delay, max_delay)
 		new_error()
 		_reset_tracking()
-		aim_high = level >= Tuning.HARD and rng.randf() < (0.32 if level == Tuning.EXPERT else 0.16)
-	elif continuous and level >= Tuning.HARD:
+		continuous = false
+	if not continuous:
+		aim_high = level >= Tuning.HARD and rng.randf() < Tuning.HEAD_CHANCE[level]
+	elif level >= Tuning.HARD:
 		var elapsed: int = contact.tick - last_seen
 		if elapsed > 0 and elapsed <= Tuning.THINK_EVERY:
 			var delta: Vector3 = contact.point - last_point
 			delta.y = 0.0
-			velocity_estimate = (delta * Tuning.HZ / elapsed).limit_length(Tuning.SPEED)
+			var limit := Tuning.SPRINT_SPEED if level == Tuning.AUTHORITY else Tuning.SPEED
+			velocity_estimate = (delta * Tuning.HZ / elapsed).limit_length(limit)
 		else:
 			velocity_estimate = Vector3.ZERO
 	observed_head = contact.get("head", Vector3.INF)
@@ -83,7 +87,7 @@ func perceive(contact: Dictionary, sound: Vector3, tick: int) -> void:
 
 
 func advance(tick: int) -> void:
-	if tick - last_seen >= memory:
+	if last_id >= 0 and tick - last_seen >= memory:
 		last_id = -1
 		last_point = Vector3.INF
 		visible = false
@@ -98,6 +102,9 @@ func advance(tick: int) -> void:
 
 
 func attention(tick: int) -> Vector3:
+	# A fresh footstep can supersede an older, stationary visual snapshot.
+	if level >= Tuning.EXPERT and not visible and heard.is_finite() and heard_tick > last_seen and tick >= listen_at:
+		return heard
 	if last_point.is_finite() and tick >= response_at:
 		return last_point
 	return heard if tick >= listen_at else Vector3.INF
@@ -117,9 +124,9 @@ func aim_point(tick: int) -> Vector3:
 	if not visible or level < Tuning.HARD:
 		return last_point
 	var point := last_point
-	if aim_high and observed_head.is_finite() and tick - response_at >= 8:
+	if aim_high and observed_head.is_finite() and tick - response_at >= (2 if level == Tuning.AUTHORITY else 8):
 		point = observed_head
-	var lead := 0.98 if level == Tuning.EXPERT else 0.68
+	var lead: float = Tuning.LEAD[level]
 	var age := clampi(tick - last_seen, 0, Tuning.THINK_EVERY)
 	return point + velocity_estimate * (age * lead / Tuning.HZ)
 
@@ -131,7 +138,7 @@ func fired(kind: int, tick: int) -> void:
 	burst += 1
 	if burst >= 4:
 		burst = 0
-		resume_fire = tick + Weapons.INTERVAL[kind] + (6 if level == Tuning.EXPERT else 9)
+		resume_fire = tick + Weapons.INTERVAL[kind] + Tuning.BURST_REST[level]
 
 
 func new_error() -> void:
