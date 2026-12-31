@@ -59,11 +59,13 @@ Walls reduce how well bots hear. A sound or a teammate's report can make a bot t
 
 In Hostage Rescue, follow **H** to the building and floor shown on your HUD. A new hostage starts indoors each round. As **CT**, stop within 1.65 m with a clear view and hold **E** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
 
+**Keep the hostage alive.** The hostage starts each round with 100 HP. Gunfire and knife strikes from either team can injure the hostage, even during an escort. Health carries over if the carrier dies. The team that deals the fatal hit loses the round, even if a bot fired the shot or the escort reached safety on the same tick.
+
 In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have **30 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
 
 Hip fire works well at close range. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
 
-A sharp crack to one side tells you a round passed close by. Check your health to see whether you took damage.
+Each shot has a short rush of air. Indoor gunfire has tighter reflections, while reports in the market linger. A sharp crack to one side tells you an incoming round passed close by. The defusal chime plays only when CT defuses a bomb in Demolition.
 
 ### Default controls
 
@@ -72,7 +74,7 @@ A sharp crack to one side tells you a round passed close by. Check your health t
 | Move and look | W A S D and mouse |
 | Sprint, walk, crouch, jump | W + Shift, hold Ctrl, hold C, Space |
 | Fire or use the knife, reload | Left click, R |
-| Aim down sights | Right click to toggle. Hold mode is available in Settings. |
+| Aim down sights | Hold the right mouse button. You can switch to toggle in Settings. |
 | Equip primary, pistol or knife during play | 1, 2, 3 or mouse wheel |
 | Swap a weapon or collect ammunition | Face the drop, stand still and hold F |
 | Secure the hostage, plant or defuse | Hold E |
@@ -88,7 +90,7 @@ For integrated graphics, start with **Low** quality and **Auto** resolution. Low
 - If the default renderer fails, try `Compatibility.cmd` on Windows or `Compatibility.command` on macOS for OpenGL.
 - The second main menu button opens Settings. Its tabs cover graphics, key bindings and aiming. Use the bottom-right button to apply changes.
 - Find `settings.json` and `logs/godot.log` under `%APPDATA%\Godot\app_userdata\SaltWind\` on Windows or `~/Library/Application Support/Godot/app_userdata/SaltWind/` on macOS.
-- You can keep your current settings. The game reads the previous settings file automatically if it does not find settings under the new name.
+- Fresh installs use hold-to-aim, 70% ADS sensitivity, 0.120 mouse sensitivity and 50% master volume. Updates keep saved settings. To reset all controls and display settings, choose **恢復預設** and then **套用設定**.
 
 ## Run from source
 
