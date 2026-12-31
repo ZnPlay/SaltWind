@@ -46,9 +46,11 @@ godot --headless --path . --import
 
 [建築平面圖](../game/maps/market_building.gd)以兩個對角點及 `rotate` 決定本地座標。先在 `_home()`、`_storefront()` 或 `_storeys()` 定義隔間、家具與區域名稱。`room()` 指定樓層內的安全位置，供導航和人質配置共用。[建築外殼](../tools/interior_art.gd)、[室內陳設](../tools/room_fittings.gd)與[導航網格](../tools/map_navigation.gd)讀取相同的家具範圍。需要阻擋射擊或移動的家具應先加入平面圖，再補上外觀。調整入口與射擊窗時，同時檢查雷達、樓層指示及[炸彈點守備位置](../game/bots/objective_director.gd)。
 
+牆體只保留外露的表面，窗台、門楣和窗框內緣要封閉。門窗相連時，請檢查兩者的高度差與接縫。櫥櫃和鏡面會避開開窗範圍。
+
 完整重建後執行 `navigation`、`obstruction`、`tactics` 和 `hostage` 測試。逐一確認入口可雙向通行，二樓與撤離區相通，守備位站立時能看見炸彈區、蹲下時有窗台遮蔽。最後在不同畫質下確認招牌、室內陳設與掩體輪廓。
 
-[地圖生成器](../tools/market_art.gd)會將完整落在店面分區邊界內的掩體與窗廊併入該區的網格。跨界物件留在市集共用網格。調整遠景細節時，請把 [LOD 篩選](../tools/art_batch.gd)限制在店面原有的索引範圍，保留所有掩體的外形。
+[地圖生成器](../tools/market_art.gd)會將完整落在街區邊界內的掩體與窗廊併入該區網格。比較邊界時保留 0.1 毫米容差，避免貼地物件因浮點誤差落入全圖共用網格。跨區物件仍留在共用網格。調整遠景細節時，請把 [LOD 篩選](../tools/art_batch.gd)限制在店面原有的索引範圍，保留所有掩體的外形。
 
 ```sh
 godot --headless --path . --import

@@ -14,6 +14,7 @@ const UP := Vector3.UP
 var main: Batch
 var detail: Batch
 var dye: Color
+var house: MarketBuilding
 var kind: String
 var origin: Vector3
 var right: Vector3
@@ -23,11 +24,12 @@ var depth: float
 var height: float
 
 
-func _init(geometry: Batch, fine: Batch, paint: Color, use: String) -> void:
+func _init(geometry: Batch, fine: Batch, paint: Color, building: MarketBuilding) -> void:
 	main = geometry
 	detail = fine
 	dye = paint
-	kind = use
+	house = building
+	kind = building.kind
 
 
 func decorate(fixture: MarketBuilding.Fixture) -> void:
@@ -43,7 +45,8 @@ func decorate(fixture: MarketBuilding.Fixture) -> void:
 	main.face(floor, right * (half + 0.026), -face * (depth + 0.026), Color("494035"))
 	match fixture.item:
 		"bed": _bed()
-		"sofa", "barber": _sofa()
+		"sofa": _sofa()
+		"barber": _barber()
 		"dining": _dining()
 		"till", "desk", "bench": _counter(fixture.item)
 		"shelf", "locker": _storage(fixture.item == "locker")
@@ -74,20 +77,70 @@ func _base(h: float, color: Color) -> void:
 
 
 func _bed() -> void:
-	_base(0.36, OAK)
+	var frame := METAL if kind == "clinic" else OAK
+	_base(0.36, frame)
 	var linen := Color("bfd2d1") if kind == "clinic" else Color("e4dac5")
 	_box(0, 0.435, 0, 2 * half - 0.05, 0.19, 2 * depth - 0.04, linen)
-	_box(-half + 0.039, height * 0.5, 0, 0.078, height, 2 * depth, OAK)
+	_box(-half + 0.039, height * 0.5, 0, 0.078, height, 2 * depth, frame)
 	_box(-half + 0.43, 0.61, 0, 0.56, 0.16, depth * 1.65, linen.lightened(0.28))
 	_box(0.34, 0.54, 0, half * 2 - 0.79, 0.084, depth * 2, dye)
 	main.panel(_at(0.34, 0.585, 0), right * (half - 0.405), -face * depth, Batch.CANVAS, dye.lightened(0.31))
 	for dx in [0.10, 0.18]:
 		detail.face(_at(half - dx, 0.591, 0), right * 0.019, -face * depth, PALE)
 	if kind == "clinic":
+		_ward()
 		for s in [-1, 1]:
 			_box(0.14, 0.72, s * (depth - 0.026), half * 1.51, 0.05, 0.05, METAL)
 			for x in [-0.63, 0.63]:
 				_box(x, 0.54, s * (depth - 0.026), 0.042, 0.36, 0.042, METAL)
+
+
+# Hospital service rail, bedside display and drip stand. Keep the equipment
+# against the blank wall behind each bed, clear of the approach to the ward.
+func _ward() -> void:
+	var enamel := Color("e2e9dc")
+	var teal := Color("318b8e")
+	_box(0, 1.24, -depth, half * 1.89, 0.26, 0.23, enamel)
+	_front(0, 1.25, -depth + 0.12, half * 1.88, 0.045, teal)
+	var screen := -half + 0.52
+	_box(screen, 1.45, -depth + 0.102, 0.083, 0.44, 0.13, METAL)
+	_box(screen, 1.71, -depth + 0.184, 0.69, 0.48, 0.146, enamel)
+	_front(screen, 1.71, -depth + 0.26, 0.596, 0.396, GLASS)
+	var trace := PackedVector2Array([
+		Vector2(-0.264, 0), Vector2(-0.133, 0), Vector2(-0.11, 0.04), Vector2(-0.07, -0.03),
+		Vector2(-0.026, 0.14), Vector2(0.015, -0.09), Vector2(0.049, 0), Vector2(0.17, 0)])
+	for i in range(1, trace.size()):
+		var a := trace[i - 1]
+		var b := trace[i]
+		detail.rail(_at(screen + a.x, 1.71 + a.y, -depth + 0.266),
+			_at(screen + b.x, 1.71 + b.y, -depth + 0.266), face, 0.014, Color("80e6a0"))
+	var pole := half - 0.17
+	_box(pole, 1.51, -depth + 0.18, 0.031, 1.75, 0.032, METAL)
+	_box(pole - 0.095, 2.38, -depth + 0.18, 0.27, 0.031, 0.035, METAL)
+	_box(pole - 0.19, 2.18, -depth + 0.18, 0.16, 0.38, 0.087, enamel)
+	_front(pole - 0.19, 2.11, -depth + 0.23, 0.164, 0.16, teal)
+	_box(pole - 0.19, 1.72, -depth + 0.18, 0.012, 0.56, 0.012, PALE, true)
+
+
+func _barber() -> void:
+	var hide := Color("773830")
+	var chrome := Color("c7bca3")
+	# Low hydraulic column, tilted back, head cushion, chrome arms and footrest.
+	main.column(_at(0, 0.063, -0.063), 0.09, 0.447, 0.346, METAL, 12)
+	main.column(_at(0, 0.246, -0.063), 0.305, 0.14, 0.094, chrome, 10)
+	_box(0, 0.421, -0.079, 0.76, 0.108, 0.719, DARK)
+	_box(0, 0.528, -0.079, 0.72, 0.123, 0.735, hide)
+	var tilt := Basis(right, UP, face) * Basis(Vector3.RIGHT, -0.17)
+	main.box(_at(0, 0.759, -0.397), Vector3(0.77, 0.481, 0.14), hide, tilt)
+	_box(0, 0.991, -0.454, 0.087, 0.259, 0.08, chrome)
+	main.box(_at(0, 1.131, -0.445), Vector3(0.35, 0.165, 0.129), hide, tilt)
+	for side in [-1, 1]:
+		_box(0.401 * side, 0.615, 0.135, 0.047, 0.354, 0.078, chrome)
+		_box(0.397 * side, 0.781, -0.061, 0.132, 0.076, 0.647, hide)
+		_box(0.265 * side, 0.333, 0.248, 0.039, 0.239, 0.046, chrome)
+	_box(0, 0.219, 0.39, 0.662, 0.049, 0.34, METAL)
+	for i in 4:
+		_box(0, 0.246, 0.31 + i * 0.064, 0.534, 0.012, 0.024, chrome, true)
 
 
 func _sofa() -> void:
@@ -140,6 +193,8 @@ func _counter(item: String) -> void:
 		return
 	if item == "till":
 		main.signboard(_at(0, height * 0.55, depth + 0.009), right * minf(0.56, half * 0.78), UP * 0.197, 24)
+	elif kind == "clinic":
+		main.signboard(_at(0, height * 0.55, depth + 0.009), right * 0.76, UP * 0.274, 14)
 	else:
 		_front(0, height * 0.54, depth + 0.013, half * 1.34, 0.092, PALE)
 	var x := half * 0.45
@@ -215,6 +270,7 @@ func _sink(kitchen: bool) -> void:
 		var x := (i - (count - 1) * 0.5) * step
 		_front(x, height * 0.5, depth + 0.005, step - 0.025, height - 0.26, dye.lightened(0.32))
 		_box(x, height - 0.23, depth + 0.026, step * 0.50, 0.031, 0.036, METAL)
+	_wall_units(kitchen, count, step)
 	var inset := half * -0.46
 	_box(inset, height + 0.007, 0, 0.68, 0.019, 0.52, METAL)
 	_box(inset, height + 0.022, 0, 0.597, 0.016, 0.418, GLASS)
@@ -228,6 +284,39 @@ func _sink(kitchen: bool) -> void:
 				detail.column(_at(-inset + i * 0.209, height + 0.041, j * 0.13), 0.02, 0.11, 0.107, METAL, 9)
 		detail.column(_at(-inset + 0.21, height + 0.15, 0.13), 0.2, 0.129, 0.164, RUST, 10)
 		detail.column(_at(-inset + 0.21, height + 0.26, 0.13), 0.026, 0.16, 0.13, PALE, 10)
+
+
+# Only mount a unit where there is solid wall. In the row house and the
+# dormitory, part of the worktop runs under an open firing window.
+func _wall_units(kitchen: bool, count: int, step: float) -> void:
+	var tile := Color("d4cfad")
+	for i in count:
+		var x := (i - (count - 1) * 0.5) * step
+		if not _clear_wall(_at(x, 1.71, -depth), step):
+			continue
+		if not kitchen:
+			_box(x, 1.728, -depth - 0.01, step, 1.16, 0.151, OAK)
+			_front(x, 1.728, -depth + 0.069, step - 0.063, 1.086, Color("819d9f"))
+			detail.rail(_at(x - 0.171, 1.456, -depth + 0.074),
+				_at(x + 0.168, 2.038, -depth + 0.074), face, 0.05, Color("b8c9be"))
+			continue
+		_box(x, height + 0.363, -depth - 0.044, step, 0.756, 0.125, tile)
+		for row in 3:
+			detail.face(_at(x, height + 0.167 + 0.188 * row, -depth + 0.023),
+				right * step * 0.5, UP * 0.008, dye)
+		_box(x, 2.061, -depth + 0.114, step, 0.721, 0.438, OAK)
+		_front(x, 2.061, -depth + 0.338, step - 0.025, 0.682, dye.lightened(0.41))
+		_box(x, 1.803, -depth + 0.371, step * 0.42, 0.032, 0.054, METAL, true)
+
+
+func _clear_wall(point: Vector3, width: float) -> bool:
+	for window in house.windows:
+		var delta := point - window.center
+		if face.dot(window.normal) > -0.99 or absf(delta.y - 1.71) > 0.25 or absf(face.dot(delta)) > 0.51:
+			continue
+		if absf(right.dot(delta)) < (window.width + width) * 0.5 + 0.12:
+			return false
+	return true
 
 
 func _washer() -> void:

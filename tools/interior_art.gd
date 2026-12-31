@@ -48,7 +48,7 @@ func build(building: MarketBuilding, walls: MeshBatch, shop: Batch, detail: Batc
 	var height := H * (2 if house.upstairs else 1)
 	for wall: String in ["N", "E", "S", "W"]:
 		_elevation(wall, height)
-	_block(0, 0, height - 0.2, house.width, house.depth, 0.2)
+	_block(0, 0, height - 0.2, house.width, house.depth, 0.2, true)
 	var extent := (house.at(house.width, house.depth) - house.origin).abs()
 	var mid := house.at(house.width * 0.5, house.depth * 0.5, height)
 	trim.box(mid, extent + Vector3(0.28, 0.15, 0.28), LIMESTONE)
@@ -62,12 +62,12 @@ func build(building: MarketBuilding, walls: MeshBatch, shop: Batch, detail: Batc
 		_block(TOP - MarketBuilding.RISER_WALL, T, 0, MarketBuilding.RISER_WALL, EDGE - T, H - 0.2)
 		_block(FOOT, T, H, MarketBuilding.LANDING_WALL, EDGE - T, 1.1)
 		_flight()
-	var furnishings := Furnishings.new(shop, detail, dye, house.kind)
+	var furnishings := Furnishings.new(shop, detail, dye, house)
 	for item in house.furniture:
 		var box := item.box
 		solid.call(box.get_center(), box.size)
 		if item.item == "wall":
-			shell.box(box.get_center(), box.size, plaster.lightened(0.06))
+			_partition(box.get_center(), box.size)
 			trim.box(box.get_center() - Vector3.UP * 1.4, box.size * Vector3(1, 0, 1) + Vector3(0.06, 0.20, 0.06), OAK)
 		else:
 			furnishings.decorate(item)
@@ -75,12 +75,32 @@ func build(building: MarketBuilding, walls: MeshBatch, shop: Batch, detail: Batc
 		_room(level, detail)
 
 
-func _block(x: float, z: float, y: float, width: float, depth: float, height: float) -> void:
+# Room partitions are sealed directly against the floor and ceiling.
+# Omit buried faces from both the lighting atlas and the depth pass.
+func _partition(center: Vector3, size: Vector3) -> void:
+	var dx := Vector3.RIGHT * (size.x * 0.5)
+	var dy := Vector3.UP * (size.y * 0.5)
+	var dz := Vector3.BACK * (size.z * 0.5)
+	var paint := plaster.lightened(0.06)
+	for s in [-1, 1]:
+		shell.face(center + dz * s, dx * s, dy, paint)
+		shell.face(center + dx * s, -dz * s, dy, paint)
+
+
+func _block(x: float, z: float, y: float, width: float, depth: float, height: float, roof := false) -> void:
 	if width <= 0 or depth <= 0:
 		return
 	var center := house.at(x + width * 0.5, z + depth * 0.5, y + height * 0.5)
 	var size := (house.at(width, depth, height) - house.origin).abs()
-	shell.box(center, size, plaster)
+	if roof:
+		# The roof meets four walls. Floor slabs are kept solid at the stairwell.
+		var dx := Vector3.RIGHT * size.x * 0.5
+		var dz := Vector3.BACK * size.z * 0.5
+		var dy := Vector3.UP * height * 0.5
+		shell.face(center + dy, dx, -dz, plaster)
+		shell.face(center - dy, dx, dz, plaster)
+	else:
+		shell.box(center, size, plaster)
 	solid.call(center, size)
 
 
@@ -102,8 +122,17 @@ func _elevation(wall: String, height: float) -> void:
 	cuts.sort_custom(func(a, b): return a.start < b.start)
 	# Strips in the other direction already close the two corners.
 	var first := 0.0 if across else T
-	for cut in cuts:
+	for i in cuts.size():
+		var cut := cuts[i]
 		_wall(edge, normal, axis, first, cut.start, height)
+		# Two cottages have a door adjoining a window. Close the exposed
+		# end of its sill and the short step between the lintels.
+		if i > 0 and cut.start == first:
+			var end := edge + axis * first - normal * T * 0.5
+			var direction := axis if house.doors.has(cut) else -axis
+			var across_end := Vector3.UP.cross(direction) * (T * 0.5)
+			shell.face(end + Vector3.UP * 0.575, across_end, Vector3.UP * 0.575, plaster)
+			shell.face(end + Vector3.UP * 2.415, across_end, Vector3.UP * 0.025, plaster)
 		var mid := cut.center - normal * T * 0.5
 		if house.doors.has(cut):
 			_portal(cut)
@@ -119,10 +148,24 @@ func _elevation(wall: String, height: float) -> void:
 	_wall(edge, normal, axis, first, span if across else span - T, height)
 
 
-func _panel(base: Vector3, normal: Vector3, span: float, low: float, high: float) -> void:
+func _panel(base: Vector3, normal: Vector3, span: float, low: float, high: float, pier := false) -> void:
 	var size := Vector3.UP.cross(normal).abs() * span + normal.abs() * T + Vector3.UP * (high - low)
 	var center := base + Vector3.UP * ((low + high) * 0.5)
-	shell.box(center, size, plaster)
+	# Only the front and back faces are continuous. A full-height pier
+	# closes a jamb at either end. Lintels and sills meet those jambs.
+	var side := Vector3.UP.cross(normal) * (span * 0.5)
+	var rise := Vector3.UP * ((high - low) * 0.5)
+	var out := normal * (T * 0.5)
+	shell.face(center + out, side, rise, plaster)
+	shell.face(center - out, -side, rise, plaster)
+	if pier:
+		shell.face(center + side, -out, rise, plaster)
+		shell.face(center - side, out, rise, plaster)
+	else:
+		if low > 0:
+			shell.face(center - rise, side, out, plaster)
+		if high < H * (2 if house.upstairs else 1):
+			shell.face(center + rise, side, -out, plaster)
 	solid.call(center, size)
 
 
@@ -131,7 +174,7 @@ func _wall(edge: Vector3, normal: Vector3, axis: Vector3, first: float, last: fl
 	if span < 0.01:
 		return
 	var center := edge + axis * (first + last) * 0.5
-	_panel(center - normal * T * 0.5, normal, span, 0, height)
+	_panel(center - normal * T * 0.5, normal, span, 0, height, true)
 	var right := Vector3.UP.cross(normal)
 	var up := Vector3.UP
 	var face := center + normal * 0.013
@@ -169,7 +212,11 @@ func _hung_clear(p: Vector3, normal: Vector3, right: Vector3) -> bool:
 	var extent := normal.abs() * 0.19 + right.abs() * 1.28 + Vector3.UP * 0.95
 	var frame := AABB(p - extent * 0.5, extent)
 	for item in house.furniture:
-		if item.box.intersects(frame):
+		var occupied := item.box
+		if item.item in ["kitchen", "basin"] or (house.kind == "clinic" and item.item == "bed"):
+			occupied.size.y = 2.43
+			occupied = occupied.grow(0.12)
+		if occupied.intersects(frame):
 			return false
 	if house.upstairs:
 		var local := house.local(p)
@@ -196,13 +243,26 @@ func _portal(cut: MarketBuilding.Opening) -> void:
 	trim.signboard(mid + up * lift + normal * 0.134, right * sw, up * sh, sign_id)
 	trim.signboard(mid + up * (h + 0.275) - normal * (T + 0.025), -right * 0.54, up * 0.19, 25)
 	# Consistent striped shade and dyed jambs identify a usable entrance.
-	var pieces := 9 if house.upstairs else 7
-	var lip := lift + sh + 0.14
+	_canopy(mid + up * (lift + sh + 0.14), normal, 9 if house.upstairs else 7)
+
+
+# Make one canopy per door. Only the two outside stripes need end caps.
+# The edge at the back is set in the wall.
+func _canopy(base: Vector3, normal: Vector3, pieces: int) -> void:
+	var band := Vector3.UP.cross(normal) * 0.25
+	var up := Vector3.UP
 	for i in pieces:
 		var color := dye if i % 2 == 0 else PLASTER
-		var p: Vector3 = mid + up * lip + right * (i - (pieces - 1) * 0.5) * 0.5 + normal * 0.54
-		trim.box(p, right.abs() * 0.50 + up * 0.052 + normal.abs() * 1.09, color)
-		trim.box(p + normal * 0.54 - up * 0.064, right.abs() * 0.5 + up * 0.15 + normal.abs() * 0.04, color)
+		var p := base + band * (2 * i + 1 - pieces)
+		trim.face(p + normal * 0.55 + up * 0.026, band, -normal * 0.55, color)
+		trim.face(p + normal * 0.53 - up * 0.026, band, normal * 0.53, color)
+		trim.face(p + normal * 1.10 - up * 0.0565, band, up * 0.0825, color)
+		trim.face(p + normal * 1.06 - up * 0.0825, -band, up * 0.0565, color)
+		trim.face(p + normal * 1.08 - up * 0.139, band, normal * 0.02, color)
+	for side in [-1, 1]:
+		var edge: Vector3 = base + band * side * pieces
+		trim.face(edge + normal * 0.53, -normal * side * 0.53, up * 0.026, dye)
+		trim.face(edge + normal * 1.08 - up * 0.0565, -normal * side * 0.02, up * 0.0825, dye)
 
 
 func _window(cut: MarketBuilding.Opening) -> void:
@@ -271,8 +331,8 @@ func _room(level: float, detail: Batch) -> void:
 	if house.upstairs:
 		var wall := house.at(7.5, 4.02, level)
 		var flat := level > 0.0 and house.kind in ["spice", "tea", "grocer"]
-		var sign := 22 if flat else (23 if level > 0 else sign_id)
-		trim.signboard(wall + up * 2.44, right * 0.83, up * 0.29, sign)
+		if not flat:
+			trim.signboard(wall + up * 2.44, right * 0.83, up * 0.29, 23 if level > 0 else sign_id)
 		if level > 0.0 and not flat:
 			trim.signboard(house.at(2.41, T + 0.01, level + 1.84), right * 0.74, up * 0.32, sign_id)
 		_rug(house.room(level > 0), right, normal, 1.39, 1.28)

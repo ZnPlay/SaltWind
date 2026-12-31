@@ -67,7 +67,9 @@ func group_sites() -> void:
 		var nearest := INF
 		for batch: Batch in regions:
 			var box := regions[batch]
-			if box.encloses(area):
+			# Allow 0.1 mm of rounding where a crate and the street both
+			# start at Y = 0. The vertices themselves never move.
+			if box.grow(0.0001).encloses(area):
 				var cost := area.get_center().distance_squared_to(box.get_center())
 				if cost < nearest:
 					nearest = cost
