@@ -1,10 +1,10 @@
-<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="鹽風標誌">
+<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="SaltWind 標誌">
 
-# 鹽風 Saltwind
+# SaltWind
 
 [English](README.md) · 繁體中文
 
-《鹽風》是 [ZnPlay](https://github.com/ZnPlay) 與 AI 共同開發的單機第一人稱射擊遊戲。你可以和四名電腦隊友並肩作戰，也可以在「對戰設定」關閉「AI 隊友」，獨自在白井市集挑戰五名對手。雙方的電腦角色都會採用你選的難度。
+《SaltWind》是 [ZnPlay](https://github.com/ZnPlay) 與 AI 共同開發的單機第一人稱射擊遊戲。你可以和四名電腦隊友並肩作戰，也可以在「對戰設定」關閉「AI 隊友」，獨自在白井市集挑戰五名對手。雙方的電腦角色都會採用你選的難度。
 
 **Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
 
@@ -14,8 +14,8 @@
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 71.1 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `Saltwind.exe`，讓 `Saltwind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 92.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `Saltwind.app`。 |
+| [Windows x64 · 71.1 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 92.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
 [SHA-256 校驗碼](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.0) · [到 GitHub 下載檔案](https://github.com/ZnPlay/SaltWind/tree/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0) · [原始碼](#從原始碼啟動)
 
@@ -25,9 +25,31 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 
 1. 點選「開始對戰」。在「對戰設定」選擇「團隊死鬥」、「爆破模式」或「人質救援」，再選擇陣營。初次遊玩建議先試「團隊死鬥」和「反恐方 CT」，按面板右下角的「開始」即可進場。
 2. 在三秒倒數期間按 **1** 選 AR-30 步槍，或按 **2** 選配備 10× 瞄準鏡的 SR-5 狙擊槍。每回合開始或重生前都可以重新選槍。
-3. 雷達上的金色箭頭代表你，圓點代表隊友。標有階梯的淺棕色區域是可進入的雙層店舖。每間都有兩個臨街出入口，室內有掩體，二樓可以從窗口觀察街道。
+3. 雷達上的金色箭頭代表你，圓點代表隊友。淺棕色區域是可進入的建築，邊緣的開口代表門，階梯標記代表有二樓。雷達下方會顯示所在區域。
 
-難度由左到右依序是「簡單」、「中等」、「困難」和「專家」。地圖名稱旁的按鈕可以開關「AI 隊友」。
+### 白井市集怎麼走
+
+三種模式共用 **24 棟可進入建築**，其中 **9 棟有二樓**，每棟至少有兩個臨街出入口。找找條紋遮陽棚或上色的門框。走進香料商行，繞過結帳櫃檯就能進入員工休息室。穿過民宅時，餐桌與廚房中間可以通往另一條街。沙灣診所則有掛號處、診療室和樓上病房。
+
+- **團隊死鬥**　穿越室內可以避開長街上的火線，離開前記得留意另一側出入口。
+- **爆破模式**　六個可能的炸彈點附近都有室內窗口，可以觀察區內部分位置。站起來觀察，蹲下就能利用窗台遮蔽。
+- **人質救援**　人質會出現在 14 棟建築的 23 個室內位置之一。先看 HUD 的樓層提示，再選擇進入路線。
+
+### 選擇難度
+
+難度從左至右依序提升。地圖名稱旁的按鈕可以開關「AI 隊友」。雙方的生命值與武器規則相同。
+
+| 難度 | 對局特性 |
+|---|---|
+| 簡單 | 反應較慢，瞄準誤差較大，較快忘記上次看見敵人的位置。 |
+| 中等 | 射擊與壓槍更穩定。 |
+| 困難 | 隊員會通報敵情、分路包抄，並預判移動目標。 |
+| 專家 | 利用室內側翼與窗口監視目標，適時增援。 |
+| 權威 | 反應最快，聽聲辨位和壓槍最準，會分守入口、相互掩護與預判撤離路線。 |
+
+牆壁會降低 AI 聽聲辨位的能力。聲音或隊友通報能引導 AI 轉向搜索，開火仍需要目視接敵。
+
+### 勝利條件
 
 | 模式 | 勝利條件 |
 |---|---|
@@ -35,11 +57,11 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 | **爆破模式** | 先贏五回合的隊伍獲勝，每回合一命。每回合從北面三個 A 點和南面三個 B 點各抽一處。倒數時先看雷達確認位置。 |
 | **人質救援** | 先贏五回合，每回合一命。CT 要在三分鐘內救出人質，時間到由 T 獲勝。任一方殲滅對手也能獲勝。 |
 
-人質每回合都在室內等候。**反恐方（CT）** 跟著 **H** 找到畫面上標示的店舖和樓層，靠近至 1.65 公尺內，確認中間沒有障礙，停下並按住 **E** 兩秒。背起人質後，所有移動速度都會減半，包含衝刺與蹲走。回到東側 CT 起點的 **＋** 撤離圈（半徑 4 公尺）即可獲勝。救援者陣亡時，人質會回到原本的室內位置。
+人質每回合都在室內等候。**反恐方（CT）** 跟著 **H** 找到畫面上標示的建築和樓層，靠近至 1.65 公尺內，確認中間沒有障礙，停下並按住 **E** 兩秒。背起人質後，所有移動速度都會減半，包含衝刺與蹲走。回到東側 CT 起點的 **＋** 撤離圈（半徑 4 公尺）即可獲勝。救援者陣亡時，人質會回到原本的室內位置。
 
 爆破開始後，**恐怖方（T）** 要在 **3 分鐘** 內進入任一目標圈，在想放置炸彈的位置站穩，按住 **E** 三秒安裝。裝設完成後，**反恐方（CT）** 有 **30 秒** 解除炸彈。跟著標記找到炸彈，走到距離炸彈 1.6 公尺內，按住 **E** 五秒。只有炸彈倒數歸零才會引爆。反恐方全員出局時，回合直接結束，不會爆炸。
 
-這版縮小了腰射散布，近距離更容易命中，開鏡射擊依然最準。單發上跳幅度由大到小是 SR-5、P-12、AR-30。步槍連射時可以改用短點射控制槍口。
+腰射適合近距離交戰，開鏡射擊最準。單發上跳幅度由大到小是 SR-5、P-12、AR-30。步槍連射時可以改用短點射控制槍口。
 
 子彈從身旁掠過時，短促的破空聲會從最靠近你的方向傳來。聽到破空聲代表子彈經過附近，是否受傷請看生命值。
 
@@ -65,7 +87,8 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 
 - 若預設模式無法啟動，Windows 可以試 `Compatibility.cmd`，macOS 可以試 `Compatibility.command`。兩者都會改用 OpenGL。
 - 主選單的「設定」分成「操作與畫面」、「按鍵配置」和「開鏡瞄準」。調整後按右下角的「套用設定」。
-- `settings.json` 和 `logs/godot.log` 在 Windows 的 `%APPDATA%\Godot\app_userdata\Saltwind\` 或 macOS 的 `~/Library/Application Support/Godot/app_userdata/Saltwind/`。
+- `settings.json` 和 `logs/godot.log` 在 Windows 的 `%APPDATA%\Godot\app_userdata\SaltWind\` 或 macOS 的 `~/Library/Application Support/Godot/app_userdata/SaltWind/`。
+- 升級時可以保留原有設定。新名稱下還沒有設定檔時，遊戲會自動讀取舊設定。
 
 ## 從原始碼啟動
 
@@ -90,9 +113,9 @@ godot --path .
 | 匯出與打包雙平台版本 | `.\tools\verify.ps1 build` | `bash tools/verify.sh build` |
 | 建立原始碼 ZIP | `.\tools\verify.ps1 source` | `bash tools/verify.sh source` |
 
-使用 `all` 可依序測試和建置。輸出位於 `build/`，測試紀錄位於 `build/reports/`。在 Windows 建置時，腳本會保留 `build/macos/Saltwind.zip`。請將兩個平台的原始匯出檔放到 macOS 或 Linux 的相同路徑，再執行 `package`，以保留 macOS 玩家包的 Unix 執行權限。
+使用 `all` 可依序測試和建置。輸出位於 `build/`，測試紀錄位於 `build/reports/`。在 Windows 建置時，腳本會保留 `build/macos/SaltWind.zip`。請將兩個平台的原始匯出檔放到 macOS 或 Linux 的相同路徑，再執行 `package`，以保留 macOS 玩家包的 Unix 執行權限。
 
-若要進一步檢查對戰平衡，可執行 `python3 tools/matches.py --workers 4 --resume`。[對戰測試程式](tools/matches.py)會跑完 432 場對局（每種模式各 144 場），並將結果存入 `build/reports/matches/`。
+若要進一步檢查對戰平衡，可執行 `python3 tools/matches.py --workers 4 --resume`。[對戰測試程式](tools/matches.py)會跑完 570 場對局，每種模式各 190 場，包含 30 場同級對戰及 80 組固定亂數種子、相鄰難度互換陣營的對戰。結果存入 `build/reports/matches/`。
 
 ### 效能測試
 

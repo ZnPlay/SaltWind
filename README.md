@@ -1,10 +1,10 @@
-<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="Saltwind logo">
+<img src="assets/ui/icon.svg" width="84" height="84" align="right" alt="SaltWind logo">
 
-# Saltwind
+# SaltWind
 
 English · [繁體中文](README.tw.md)
 
-Saltwind is an offline, single-player first-person shooter built by [ZnPlay](https://github.com/ZnPlay) with AI assistance. Fight alongside four bots in Whitewell Market or turn off AI teammates to face five opponents alone. Both teams use the same difficulty setting.
+SaltWind is an offline, single-player first-person shooter built by [ZnPlay](https://github.com/ZnPlay) with AI assistance. Fight alongside four bots in Whitewell Market or turn off AI teammates to face five opponents alone. Both teams use the same difficulty setting.
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
@@ -14,8 +14,8 @@ Extract the entire ZIP into a new folder. The game includes the engine and runs 
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 71.1 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `Saltwind.exe`. Keep `Saltwind.pck` beside it. |
-| [macOS Universal 2 · 92.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `Saltwind.app`. |
+| [Windows x64 · 71.1 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 92.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
 [SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.0) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0) · [Source code](#run-from-source)
 
@@ -25,9 +25,31 @@ The Windows executable is unsigned. The macOS app has an ad hoc signature and ha
 
 1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch, Demolition or Hostage Rescue, from left to right. The next row lets you join CT (left) or T (right). Press the bottom-right button to start.
 2. During the three-second countdown, press **1** for the AR-30 rifle or **2** for the SR-5 sniper rifle with a 10× scope. You can choose again before each round or respawn.
-3. The gold arrow on the radar marks your position. Dots mark your teammates. Tan areas with stair markings are two-storey shops. Each has two street entrances, cover inside and upstairs windows overlooking the street.
+3. The gold arrow on the radar marks your position. Dots mark your teammates. Tan areas are buildings you can enter. Look for gaps along their edges for doors and stair markings for upper floors. The label under the radar shows your location.
 
-The four difficulty buttons run from Easy to Expert, left to right. The button beside the map name toggles AI teammates.
+### Finding a route through Whitewell
+
+All three modes share **24 accessible buildings**, including **nine with a second floor**. Each has at least two street doors. Look for striped awnings and painted door frames. Enter through the sales floor of the spice shop and follow the counter to the staff room, or cut through an apartment past its kitchen and dining area. The clinic has a reception desk, a treatment room and an upstairs ward.
+
+- **Team Deathmatch** · Cross between streets indoors. Watch your back at the second exit.
+- **Demolition** · All six potential sites have a nearby window overlooking part of the objective. Stand up to look over the sill and crouch to break the sightline.
+- **Hostage Rescue** · There are 23 possible rooms in 14 buildings. Check the floor on the HUD before choosing an entrance.
+
+### Choosing a difficulty
+
+The five buttons run from **Easy** on the left to **Authority** on the right. Use the button beside the map name to toggle AI teammates. Both teams use the same health and weapon rules.
+
+| Setting | What to expect |
+|---|---|
+| Easy | Slower reactions, short memory and wide aiming errors. |
+| Medium | More consistent aim and better recoil control. |
+| Hard | Bots share sightings, split up and lead moving targets. |
+| Expert | Bots flank through buildings, hold windows and reinforce objectives. |
+| Authority | The fastest reactions, most precise sound cues and strongest recoil control. Teams cover different entrances and anticipate escape routes. |
+
+Walls reduce how well bots hear. A sound or a teammate's report can make a bot turn to investigate. It still needs visual contact to fire.
+
+### Winning a match
 
 | Mode | Objective |
 |---|---|
@@ -35,11 +57,11 @@ The four difficulty buttons run from Easy to Expert, left to right. The button b
 | **Demolition** | Win five rounds. You have one life per round. Check the radar during the countdown. Each round opens one of three A sites in the north and one of three B sites in the south. |
 | **Hostage Rescue** | Win five rounds. You have one life per round. CT has three minutes to bring the hostage home. T wins if time runs out. Either team can win by eliminating the other. |
 
-In Hostage Rescue, follow **H** to the shop and floor shown on your HUD. A new hostage starts indoors each round. As **CT**, stop within 1.65 m with a clear view and hold **E** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
+In Hostage Rescue, follow **H** to the building and floor shown on your HUD. A new hostage starts indoors each round. As **CT**, stop within 1.65 m with a clear view and hold **E** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
 
 In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have **30 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
 
-Hip fire is more accurate at close range in this release. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
+Hip fire works well at close range. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
 
 A sharp crack to one side tells you a round passed close by. Check your health to see whether you took damage.
 
@@ -65,7 +87,8 @@ For integrated graphics, start with **Low** quality and **Auto** resolution. Low
 
 - If the default renderer fails, try `Compatibility.cmd` on Windows or `Compatibility.command` on macOS for OpenGL.
 - The second main menu button opens Settings. Its tabs cover graphics, key bindings and aiming. Use the bottom-right button to apply changes.
-- Find `settings.json` and `logs/godot.log` under `%APPDATA%\Godot\app_userdata\Saltwind\` on Windows or `~/Library/Application Support/Godot/app_userdata/Saltwind/` on macOS.
+- Find `settings.json` and `logs/godot.log` under `%APPDATA%\Godot\app_userdata\SaltWind\` on Windows or `~/Library/Application Support/Godot/app_userdata/SaltWind/` on macOS.
+- You can keep your current settings. The game reads the previous settings file automatically if it does not find settings under the new name.
 
 ## Run from source
 
@@ -90,9 +113,9 @@ Use Python 3.9 or later and the official Godot 4.8 Standard editor. Install the 
 | Export and package both platforms | `.\tools\verify.ps1 build` | `bash tools/verify.sh build` |
 | Create the source ZIP | `.\tools\verify.ps1 source` | `bash tools/verify.sh source` |
 
-Use `all` to test and build in one run. Outputs go to `build/` and test logs to `build/reports/`. On Windows, the script saves the raw macOS export to `build/macos/Saltwind.zip`. Run the `package` step on macOS or Linux with both raw exports to preserve Unix permissions in the final macOS ZIP.
+Use `all` to test and build in one run. Outputs go to `build/` and test logs to `build/reports/`. On Windows, the script saves the raw macOS export to `build/macos/SaltWind.zip`. Run the `package` step on macOS or Linux with both raw exports to preserve Unix permissions in the final macOS ZIP.
 
-For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 432 matches (144 per mode) and saves the results in `build/reports/matches/`.
+For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 570 matches (190 per mode) and saves the results in `build/reports/matches/`. Each mode includes 30 matches at equal difficulty and 80 pairs in which adjacent difficulty levels swap sides using the same seed.
 
 ### Performance testing
 
