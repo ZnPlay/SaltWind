@@ -50,6 +50,10 @@ func run() -> bool:
 		elif mode == "hostage":
 			check(game.hostage != null and game.rounds.remaining == PackedInt32Array([5, 5]),
 				"Rescue load with no eliminated participants")
+			var weapon := game.bots[0].actor.weapon
+			weapon.reserves[weapon.primary] = 0
+			await frames(Tuning.HZ)
+			check(weapon.reserves[weapon.primary] > 0, "Rescue benchmark replenishes the primary reserve")
 		else:
 			check(game.tdm != null, "Deathmatch load")
 		game.queue_free()

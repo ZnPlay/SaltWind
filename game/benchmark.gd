@@ -145,9 +145,15 @@ func _drive(game: MatchController) -> ActorCommand:
 		var facing := atan2(-cmd.move.x, -cmd.move.z)
 		cmd.yaw = rotate_toward(cmd.yaw, facing, Tuning.TURN_PER_TICK * 0.55)
 	cmd.pitch = -0.043 + 0.03 * sin(game.tick / 85.0)
-	# The pilot has no respawns. Keep reload work active for the full sample.
+	# Only the timed run keeps combatants alive across extractions. Refill
+	# reserves, never magazines, so the squads still have to reload.
 	if game.player.weapon.reserve == 0:
 		game.player.weapon.reserves[Weapons.Kind.RIFLE] = Weapons.RESERVE[Weapons.Kind.RIFLE]
+	if game.hostage and game.tick % Tuning.HZ == 0:
+		for bot in game.bots:
+			var weapon := bot.actor.weapon
+			if weapon.reserves[weapon.primary] == 0:
+				weapon.reserves[weapon.primary] = Weapons.RESERVE[weapon.primary]
 	cmd.fire = game.tick % 108 < 25
 	cmd.focus = game.tick % 480 < 72 and game.player.weapon.can_aim()
 	return cmd
