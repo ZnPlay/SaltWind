@@ -76,6 +76,11 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
 	check(not b.data.allies and b.data.version == 4, "Solo preference persists in the shared release format")
+	b.data.mode = Tuning.HOSTAGE
+	check(b.save_file(path) == OK, "Save hostage mode")
+	b.data.mode = Tuning.TDM
+	b.load_file(path)
+	check(b.data.mode == Tuning.HOSTAGE, "Hostage mode survives a restart")
 	var previous := a.data.duplicate(true)
 	previous.erase("allies")
 	previous.version = 4

@@ -24,6 +24,7 @@ var last_safe := Vector3.ZERO
 var step_cycle := Stride.START
 var stepped := false
 var sprinting := false
+var carrying_hostage := false
 var landed := false
 var _stride_speed := Tuning.SPEED
 var _headroom: PhysicsShapeQueryParameters3D
@@ -69,6 +70,7 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	weapon.reset(shot_seed + actor_id * 7907 + life * 7919)
 	protection = Tuning.PROTECTION if protected_spawn else 0
 	sprinting = false
+	carrying_hostage = false
 	landed = false
 	_stride_speed = Tuning.SPEED
 	step_cycle = Stride.START
@@ -145,6 +147,8 @@ func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 	var speed := Tuning.LOW_SPEED if crouched else (Tuning.WALK_SPEED if cmd.walk else _stride_speed)
 	# A slot selection applies to this step, just as it does to this tick's shot.
 	var pace: float = Weapons.MOVE_SCALE[weapon.kind_for_slot(cmd.slot)]
+	if carrying_hostage:
+		pace *= Tuning.CARRY_SCALE
 	var wish := cmd.move.limit_length(1.0) * speed * pace
 	# Ease AI starts, stops and direction changes using actual velocity.
 	# Keep human input immediate and leave collision detours and stationary
@@ -153,6 +157,8 @@ func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 		var last := Vector3(velocity.x, 0.0, velocity.z)
 		var braking := last.dot(wish - last) < 0.0
 		var rate := Tuning.BOT_BRAKING if braking else Tuning.BOT_ACCELERATION
+		if carrying_hostage:
+			rate *= Tuning.CARRY_SCALE
 		wish = last.move_toward(wish, rate * dt).limit_length(speed * pace)
 	velocity.x = wish.x
 	velocity.z = wish.z
@@ -269,6 +275,7 @@ func take_hit(source: SaltActor, damage: int) -> bool:
 func eliminate() -> void:
 	hp = 0
 	sprinting = false
+	carrying_hostage = false
 	velocity = Vector3.ZERO
 	weapon.reload_left = 0
 	weapon.draw_left = 0

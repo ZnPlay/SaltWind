@@ -13,6 +13,7 @@ var post := Vector3.INF
 var objective := Vector3.INF
 var radius_squared := 0.0
 var operator := false
+var _rescue: HostageRules
 var _device_layout: MarketLayout
 var _retake: RetakeRoute
 var radio: SquadRadio
@@ -40,6 +41,7 @@ func reset() -> void:
 	objective = Vector3.INF
 	operator = false
 	_device_layout = null
+	_rescue = null
 	_retake = null
 	via = Vector3.INF
 	watch = Vector3.INF
@@ -71,12 +73,18 @@ func assign_post(center: Vector3, guard: Vector3, radius: float, execute: bool,
 	radius_squared = radius * radius
 	operator = execute
 	_device_layout = null
+	_rescue = null
 	_retake = null
 	post = center if execute and not radio and actor.team == Tuning.T else guard
 	watch = watch_point
 	via = route
 	initial_goal = Vector3.INF
 	navigator.intend(via if via.is_finite() else post)
+
+
+func assign_rescue(rescue: HostageRules) -> void:
+	assign_post(rescue.captive, rescue.captive, Tuning.RESCUE_RADIUS, true)
+	_rescue = rescue
 
 
 func assign_device(layout: MarketLayout, device: Vector3, approach: Vector3, jumps := PackedVector3Array()) -> void:
@@ -130,7 +138,9 @@ func _objective_step(tick: int) -> void:
 	# is just outside the site. Planters prefer cover further inside.
 	var ready := false
 	if operator:
-		if _device_layout:
+		if _rescue:
+			ready = _rescue.can_secure(actor)
+		elif _device_layout:
 			ready = actor.is_on_floor() and _device_layout.can_reach_device(actor.position, objective)
 		else:
 			var offset := actor.position - objective
@@ -164,8 +174,11 @@ func _objective_step(tick: int) -> void:
 		lost_paths += 1
 		brain.state = BotBrain.State.REPLAN
 		print("PATH_REPLAN tick=", tick, " actor=", actor.actor_id, " at=", actor.position, " goal=", navigator.goal)
-		navigator.intend(brain.pick_goal(actor.position, patrol, navigator.goal))
-	if brain.state == BotBrain.State.ENGAGE and not operator:
+		if _rescue or actor.carrying_hostage:
+			navigator.intend(post)
+		else:
+			navigator.intend(brain.pick_goal(actor.position, patrol, navigator.goal))
+	if brain.state == BotBrain.State.ENGAGE and not operator and not actor.carrying_hostage:
 		_engage(tick)
 		return
 	if navigator.finished and (distance > 1.44 or operator):

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Suite = preload("res://tests/suite.gd")
-const SUITES := ["smoke", "controller", "field", "weapons", "headshots", "movement", "navigation", "obstruction", "bots", "tactics", "rules", "clock", "matches", "demolition", "rounds", "transitions", "ads", "gloves", "presentation", "feedback", "benchmark"]
+const SUITES := ["smoke", "controller", "field", "weapons", "headshots", "movement", "navigation", "obstruction", "bots", "tactics", "rules", "clock", "matches", "demolition", "hostage", "rounds", "transitions", "ads", "gloves", "presentation", "feedback", "benchmark"]
 var selected := ""
 var seed_value := 42001
 var timeout := 600
@@ -60,8 +60,8 @@ func _options() -> bool:
 		if not seen.has("--timeout"):
 			timeout = 86400
 		if not seen.has("--count"):
-			count = 288 - offset
-		return offset >= 0 and count > 0 and offset + count <= 288
+			count = 432 - offset
+		return offset >= 0 and count > 0 and offset + count <= 432
 	if seen.has("--offset") or seen.has("--count") or seen.has("--resume"):
 		return false
 	return selected in SUITES or selected in ["self_fail", "self_empty", "self_timeout"]

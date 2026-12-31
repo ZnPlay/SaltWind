@@ -5,7 +5,12 @@ extends RefCounted
 const HZ := 60
 const TDM := 0
 const DEMOLITION := 1
-const MODES := ["團隊死鬥", "爆破模式"]
+const HOSTAGE := 2
+const MODES := ["團隊死鬥", "爆破模式", "人質救援"]
+const SECURE := 2 * HZ
+const RESCUE_RADIUS := 1.65
+const EXTRACTION_RADIUS := 4.0
+const CARRY_SCALE := 0.5
 const ROUND_SECONDS := 3 * 60
 const ACTIVE_SECONDS := 30
 const ROUND_TICKS := ROUND_SECONDS * HZ

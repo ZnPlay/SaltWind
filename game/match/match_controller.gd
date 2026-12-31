@@ -18,7 +18,12 @@ var seed_value := 42001
 var loading_ticks := 0
 var rules: MatchRules
 var tdm: DeathmatchRules
+var rounds: RoundRules
 var demolition: DemolitionRules
+var hostage: HostageRules
+var rescue: RescueDirector
+var _rescue_view: RescueView
+var _last_carrier := RoundRules.NONE
 var director: ObjectiveDirector
 var round_left := 0
 var blast_position := Vector3.INF
@@ -149,7 +154,8 @@ func _begin() -> void:
 			demolition = preload("res://game/match/benchmark_demolition.gd").new(match_id, teams)
 		else:
 			demolition = DemolitionRules.new(match_id, teams)
-		rules = demolition
+		rounds = demolition
+		rules = rounds
 		_site_intents.resize(actors.size())
 		director = ObjectiveDirector.new(layout, _controllers, seed_value)
 		if not simulation_only:
@@ -160,6 +166,17 @@ func _begin() -> void:
 				beacon.build(market.get_node("Zones").get_child(index), index, layout, prefs.data.quality)
 				_beacons.append(beacon)
 		_start_sites()
+	elif prefs.data.mode == Tuning.HOSTAGE:
+		hostage = HostageRules.new(match_id, teams, layout, seed_value)
+		rounds = hostage
+		rules = rounds
+		_site_intents.resize(actors.size())
+		rescue = RescueDirector.new(layout, hostage, _controllers)
+		if not simulation_only:
+			_rescue_view = RescueView.new()
+			market.add_child(_rescue_view)
+			_rescue_view.build(hostage.extraction)
+		_start_rescue()
 	else:
 		tdm = DeathmatchRules.new(match_id, teams)
 		rules = tdm
@@ -249,6 +266,8 @@ func _setup_view() -> void:
 
 func clear_input() -> void:
 	drops.cancel()
+	if hostage:
+		hostage.progress[0] = 0
 	controls.reset(controls.command.yaw, controls.command.pitch)
 	show_scores = false
 	if player:
@@ -276,7 +295,7 @@ func handle(event: InputEvent) -> void:
 				if feedback:
 					feedback.cue(MatchFeedback.DIAL, -9.0)
 				return
-	if demolition and player.hp == 0 and phase == Phase.PLAYING and event is InputEventKey:
+	if rounds and player.hp == 0 and phase == Phase.PLAYING and event is InputEventKey:
 		if event.pressed and not event.echo:
 			if event.keycode == KEY_LEFT:
 				switch_view(-1)
@@ -303,7 +322,7 @@ func _process(delta: float) -> void:
 	if phase == Phase.ROUND_END and blast_position.is_finite():
 		_present_runners()
 		return
-	if demolition and player.hp == 0:
+	if rounds and player.hp == 0:
 		_spectator_camera()
 		_present_runners()
 		return
@@ -318,7 +337,8 @@ func _process(delta: float) -> void:
 	_present_runners()
 	equipment.visible = player.hp > 0
 	var progress := float(demolition.progress[0]) / demolition.duration() if demolition else 0.0
-	equipment.update_view(player, controls.aim, delta, progress, drops.progress > 0, choosing_primary())
+	var securing := hostage != null and hostage.progress[0] > 0
+	equipment.update_view(player, controls.aim, delta, progress, drops.progress > 0 or securing, choosing_primary())
 	if _office_scale and phase == Phase.PLAYING:
 		var can_resize := controls.aim == 0.0 and not controls.command.focus and not controls.command.fire \
 			and not controls.command.interact and not player.weapon.busy() and player.weapon.cooldown == 0 and progress == 0.0
@@ -329,6 +349,8 @@ func _process(delta: float) -> void:
 
 func _present_runners() -> void:
 	var view := camera.global_transform
+	if _dust:
+		_dust.visible = market.layout.building_at(view.origin) == null
 	var half_view := Vector2.INF
 	if prefs.data.quality == Preferences.Quality.LOW:
 		# One projection for the entire squad. Includes zoom and aspect ratio.
@@ -352,7 +374,7 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.ROUND_END:
 		round_left -= 1
 		if round_left == 0:
-			if demolition.match_over():
+			if rounds.match_over():
 				_finish()
 			else:
 				_next_round()
@@ -378,8 +400,8 @@ func _physics_process(delta: float) -> void:
 	hurt_ticks = maxi(0, hurt_ticks - 1)
 	while not sounds.is_empty() and tick - sounds[0].tick > Tuning.THINK_EVERY:
 		sounds.pop_front()
-	if demolition:
-		_site_intents.fill(DemolitionRules.NONE)
+	if rounds:
+		_site_intents.fill(RoundRules.NONE)
 	var input_cmd: ActorCommand
 	if player.hp > 0 and not automated_player:
 		input_cmd = pilot.call(self) if pilot.is_valid() else controls.sample()
@@ -399,7 +421,7 @@ func _physics_process(delta: float) -> void:
 	_emitters.clear()
 	_directions.clear()
 	resolve_attacks()
-	if demolition:
+	if rounds:
 		_resolve_objective()
 	elif tdm and not benchmarking and tdm.finish_tick(tick):
 		_finish()
@@ -420,13 +442,19 @@ func _move(actor: SaltActor, cmd: ActorCommand, delta: float) -> bool:
 		controls.selected_slot = actor.weapon.slot
 		if not actor.weapon.can_aim():
 			controls.command.focus = false
-	if demolition and cmd.interact and not cmd.loot and not actor.weapon.busy() and not (fired or cmd.fire or cmd.reload_weapon or cmd.jump) \
+	if rounds and cmd.interact and not cmd.loot and not actor.weapon.busy() \
+			and not (fired or cmd.fire or cmd.trigger or cmd.reload_weapon or cmd.jump or cmd.slot >= 0) \
 			and cmd.move.is_zero_approx() and actor.is_on_floor():
-		var zone := demolition.interaction_zone(market.layout, actor.position)
-		_site_intents[actor.actor_id] = zone
-		if actor == player and demolition.eligible(team, zone):
-			controls.command.focus = false
-			actor.weapon.cancel_aim()
+		if demolition:
+			var zone := demolition.interaction_zone(market.layout, actor.position)
+			if demolition.eligible(actor.team, zone):
+				_site_intents[actor.actor_id] = zone
+				if actor == player:
+					controls.command.focus = false
+					actor.weapon.cancel_aim()
+		elif actor.team == Tuning.CT:
+			# Rescue reach is validated once after all movement and damage.
+			_site_intents[actor.actor_id] = 0
 	if market and not _inside_or_recover(actor):
 		actor.eliminate()
 		_record_exit(actor, null)
@@ -472,9 +500,9 @@ func resolve_attacks() -> void:
 	for shot in _pending:
 		var target: SaltActor = shot.target
 		var source: SaltActor = shot.source
-		# Keep the scripted camera alive. In the single-life mode also keep
+		# Keep the scripted camera alive. In single-life modes also keep
 		# all nine bots in play instead of sending them to spectate.
-		if benchmarking and target and (target == player or demolition) and target.hp <= shot.damage:
+		if benchmarking and target and (target == player or rounds) and target.hp <= shot.damage:
 			target.hp = Tuning.HP
 			# A single headshot can exceed max HP. Only the timed camera
 			# run suppresses lethal damage to its persistent participants.
@@ -556,7 +584,8 @@ func _respawn() -> void:
 
 func _inside_or_recover(actor: SaltActor) -> bool:
 	var p := actor.position
-	if p.is_finite() and p.y >= -0.12 and p.y < 4.4 and market.layout.walkable(floori(p.x), floori(p.z)):
+	if p.is_finite() and p.y >= -0.12 and market.layout.walkable(floori(p.x), floori(p.z)) \
+			and (p.y < 4.4 or (p.y < 5.9 and market.layout.building_at(p) != null)):
 		if actor.is_on_floor():
 			actor.last_safe = p
 		return true
@@ -572,7 +601,7 @@ func _inside_or_recover(actor: SaltActor) -> bool:
 
 
 func time_left() -> int:
-	var deadline := demolition.deadline if demolition else Tuning.GAME_TICKS
+	var deadline := rounds.deadline if rounds else Tuning.GAME_TICKS
 	return maxi(0, ceili((deadline - tick) / float(Tuning.HZ)))
 
 
@@ -581,7 +610,66 @@ func clock_text() -> String:
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 
+func _start_rescue() -> void:
+	_last_carrier = RoundRules.NONE
+	rescue.deploy(tick)
+	if _rescue_view:
+		_rescue_view.place(hostage)
+
+
 func _resolve_objective() -> void:
+	var ended_round := _resolve_rescue() if hostage else _resolve_demolition()
+	if player.hp == 0 and ((watching < 0 and rounds.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
+		switch_view(1)
+	if ended_round and benchmarking:
+		drops.clear()
+		# Keep timed camera runs continuous even after repeated extractions.
+		if hostage:
+			hostage.score.fill(0)
+		rounds.next_round()
+		if hostage:
+			_start_rescue()
+		else:
+			_start_sites()
+		return
+	if ended_round:
+		phase = Phase.ROUND_END
+		round_left = Tuning.ROUND_BREAK
+		clear_input()
+		if demolition and demolition.detonated():
+			_detonate()
+		return
+	if demolition:
+		director.update(demolition.site, tick, demolition.device_position)
+
+
+func _resolve_rescue() -> bool:
+	var ended_round := hostage.finish_tick(match_id, rounds.round_id, tick, _site_intents, actors)
+	var changed := _last_carrier != hostage.carrier
+	if hostage.progress[0] > 0 or (changed and hostage.carrier == 0):
+		controls.command.focus = false
+		player.weapon.cancel_aim()
+	if changed and feedback:
+		feedback.cue(MatchFeedback.SPAWN if hostage.carrier >= 0 else MatchFeedback.OUT)
+	elif feedback and hostage.progress[0] == 1:
+		feedback.cue(MatchFeedback.HOLD)
+	if _rescue_view:
+		if hostage.carrier >= 0:
+			_rescue_view.follow(actors[hostage.carrier], view_actor())
+		elif changed:
+			_rescue_view.place(hostage)
+	_last_carrier = hostage.carrier
+	if ended_round:
+		if hostage.carrier >= 0:
+			actors[hostage.carrier].carrying_hostage = false
+		if feedback:
+			feedback.cue(MatchFeedback.REST if hostage.winner == team else MatchFeedback.OUT)
+	else:
+		rescue.update(tick, changed)
+	return ended_round
+
+
+func _resolve_demolition() -> bool:
 	var previous := demolition.site
 	var ended_round := demolition.finish_tick(match_id, demolition.round_id, tick, _site_intents)
 	if previous == DemolitionRules.NONE and demolition.site >= 0:
@@ -593,21 +681,7 @@ func _resolve_objective() -> void:
 		feedback.objective(demolition, previous, tick, team)
 	for beacon in _beacons:
 		beacon.refresh(demolition.site, tick, demolition.device_position, demolition.deadline - tick)
-	if player.hp == 0 and ((watching < 0 and demolition.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
-		switch_view(1)
-	if ended_round and benchmarking:
-		drops.clear()
-		demolition.next_round()
-		_start_sites()
-		return
-	if ended_round:
-		phase = Phase.ROUND_END
-		round_left = Tuning.ROUND_BREAK
-		clear_input()
-		if demolition.detonated():
-			_detonate()
-		return
-	director.update(demolition.site, tick, demolition.device_position)
+	return ended_round
 
 
 func _detonate() -> void:
@@ -651,7 +725,7 @@ func _start_sites() -> void:
 
 
 func _next_round() -> void:
-	if not demolition.next_round():
+	if not rounds.next_round():
 		return
 	_set_watch(-1)
 	drops.clear()
@@ -664,7 +738,10 @@ func _next_round() -> void:
 		bot.reset()
 	for radio in _radios:
 		radio.clear()
-	_start_sites()
+	if hostage:
+		_start_rescue()
+	else:
+		_start_sites()
 	ready_left = Tuning.READY_TICKS
 	phase = Phase.READY
 	controls.reset(player.yaw)
@@ -699,7 +776,7 @@ func view_actor() -> SaltActor:
 
 
 func switch_view(direction: int) -> void:
-	if player.hp > 0 or not demolition:
+	if player.hp > 0 or not rounds:
 		return
 	var start := maxi(0, watching)
 	for i in range(1, actors.size() + 1):
@@ -716,6 +793,8 @@ func _set_watch(id: int) -> void:
 	watching = id
 	if id >= 0 and actors[id].model:
 		actors[id].model.visible = false
+	if _rescue_view and hostage.carrier >= 0:
+		_rescue_view.follow(actors[hostage.carrier], view_actor())
 
 
 func _spectator_camera() -> void:
@@ -725,7 +804,7 @@ func _spectator_camera() -> void:
 		var ally := actors[watching]
 		camera.global_position = ally.get_global_transform_interpolated().origin + Vector3.UP * ally.rendered_eye_height()
 		camera.rotation = Vector3(ally.pitch, ally.yaw, 0)
-	elif demolition.site >= 0:
+	elif demolition and demolition.site >= 0:
 		var point := demolition.device_position
 		var inward := market.layout.zone_center(demolition.site) - point
 		inward.y = 0.0

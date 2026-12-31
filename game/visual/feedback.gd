@@ -156,7 +156,7 @@ func cue(sample: AudioStream, level := -5.0, pitch := 1.0) -> void:
 func _step(actor: SaltActor, tick: int) -> AudioStream:
 	if actor.landed:
 		return LAND
-	var loose := _loose(actor.position)
+	var loose := _loose(actor.position) and (not layout or not layout.building_at(actor.position))
 	# Offset the takes by foot and runner. Audio never consumes the shot RNG.
 	var take := (tick / 13 + floori(actor.step_cycle) + actor.actor_id) % 3
 	return STEPS[int(loose)][take]

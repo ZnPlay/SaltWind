@@ -83,8 +83,8 @@ func show_setup() -> void:
 	SwUI.text(page, "5  vs  5" if allies else "1  vs  5", 405, 54, 154, 55, 32, SwUI.GOLD, SwUI.NUM, HORIZONTAL_ALIGNMENT_RIGHT)
 	SwUI.box(page, 108, 120, 454, 1, SwUI.LINE)
 	SwUI.text(page, "模式", 108, 128, 200, 32, 18, SwUI.MUTE)
-	for index in 2:
-		SwUI.button(page, Tuning.MODES[index], 108 + 233 * index, 164, 221, 46,
+	for index in Tuning.MODES.size():
+		SwUI.button(page, Tuning.MODES[index], 108 + 155 * index, 164, 144, 46,
 			_mode.bind(index), mode == index, 20)
 	SwUI.text(page, "陣營", 108, 221, 200, 32, 18, SwUI.MUTE)
 	for i in 2:
@@ -119,6 +119,9 @@ func show_setup() -> void:
 	if mode == Tuning.DEMOLITION:
 		goal = "先贏 5 回合。每回合一命，限時 %d 分鐘。" % (Tuning.ROUND_SECONDS / 60)
 		detail = "T 圈內原地安裝，CT 在 %d 秒內靠近裝置解除。" % Tuning.ACTIVE_SECONDS
+	elif mode == Tuning.HOSTAGE:
+		goal = "CT 進屋救援，護送人質回東側起點。T 阻止撤離。"
+		detail = "每回合 3 分鐘，先贏 5 回合。護送中移速減半。"
 	SwUI.text(page, goal, 108, 606, 460, 32, 17)
 	SwUI.text(page, detail, 108, 638, 460, 32, 17, SwUI.MUTE)
 	SwUI.button(page, "返回", 108, 691, 140, 62, show_home)

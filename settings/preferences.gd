@@ -129,7 +129,8 @@ func _valid(value: Variant) -> bool:
 		return false
 	if value.quality != int(value.quality) or value.quality < 0 or value.quality >= BUDGETS.size():
 		return false
-	if (value.mode != 0 and value.mode != 1) or value.difficulty != int(value.difficulty) \
+	if value.mode != int(value.mode) or value.mode < 0 or value.mode >= Tuning.MODES.size() \
+			or value.difficulty != int(value.difficulty) \
 			or value.difficulty < 0 or value.difficulty > 3:
 		return false
 	if not value.ads_hold is bool or value.ads_scale < 0.2 or value.ads_scale > 1.0:

@@ -3,6 +3,7 @@ extends SceneTree
 # Editor-time only. Runtime loads shared meshes with precomputed surface LODs.
 const Equipment = preload("res://tools/field_equipment.gd")
 const Occlusion = preload("res://tools/kit_ao.gd")
+const Worker = preload("res://tools/market_worker.gd")
 const Body = preload("res://tools/skin_uniform.gd")
 const Trim = preload("res://tools/glove_trim.gd")
 const Glove = preload("res://tools/field_glove.gd")
@@ -18,6 +19,12 @@ func _initialize() -> void:
 	material.set_shader_parameter("sun_map", load("res://assets/materials/sun.res"))
 	material.set_shader_parameter("weave", preload("res://assets/materials/weave.jpg"))
 	material.set_shader_parameter("stamps", preload("res://assets/materials/field_print.png"))
+	if "--worker" in OS.get_cmdline_user_args() or OS.get_cmdline_user_args().is_empty():
+		_store("worker_seated", Worker.pose(false))
+		_store("worker_carried", Worker.pose(true))
+		if "--worker" in OS.get_cmdline_user_args():
+			quit(1 if failed else 0)
+			return
 	var gear := Equipment.new()
 	if "--operators" in OS.get_cmdline_user_args():
 		_operators()

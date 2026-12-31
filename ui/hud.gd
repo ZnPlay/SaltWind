@@ -95,7 +95,7 @@ func _draw() -> void:
 		_round_banner(mid)
 	elif actor.hp > 0:
 		_vitals(actor)
-		if not actor.sprinting and game.drops.progress == 0 and (not game.demolition or game.demolition.progress[0] == 0):
+		if not actor.sprinting and game.drops.progress == 0 and (not game.rounds or game.rounds.progress[0] == 0):
 			_crosshair(mid)
 		if game.phase == MatchController.Phase.PLAYING:
 			_pickup(mid)
@@ -108,7 +108,7 @@ func _draw() -> void:
 		if game.credit_ticks > 0:
 			draw_rect(Rect2(mid + Vector2(-105, 112), Vector2(210, 39)), SHADOW)
 			_label(("爆頭   " if game.headshot_credit else "擊敗   ") + game.last_credit, mid + Vector2(0, 139), 20, SwUI.GOLD)
-	elif game.demolition:
+	elif game.rounds:
 		_spectate(mid)
 	elif game.rules:
 		var remaining: int = game.tdm.pending.get(0, game.tick) - game.tick
@@ -125,6 +125,8 @@ func _draw() -> void:
 		_choose_weapon(mid + Vector2(0, 122 if actor.hp == 0 else 70))
 	if game.demolition and game.phase != MatchController.Phase.ROUND_END:
 		_objectives(mid)
+	elif game.hostage and game.phase == MatchController.Phase.PLAYING:
+		_rescue(mid)
 	if game.benchmarking:
 		draw_rect(Rect2(mid.x - 141, size.y - 59, 282, 34), SHADOW)
 		_label(game.benchmark_status, Vector2(mid.x, size.y - 36), 16, SwUI.GOLD)
@@ -139,7 +141,11 @@ func _ready_count(mid: Vector2) -> void:
 	_label(str(ceili(game.ready_left / 60.0)), at + Vector2(0, 18), 55, SwUI.PAPER, SwUI.NUM)
 	draw_rect(Rect2(at + Vector2(-109, 54), Vector2(218, 38)), SHADOW)
 	_label("準備開始  /  " + Tuning.TEAM_NAMES[game.team], at + Vector2(0, 81), 19)
-	if game.demolition:
+	if game.hostage:
+		var room := game.market.layout.location(game.hostage.captive)
+		draw_rect(Rect2(at + Vector2(-160, 103), Vector2(320, 36)), SHADOW)
+		_label("人質位置    /    " + room, at + Vector2(0, 128), 18, SwUI.GOLD)
+	elif game.demolition:
 		var ids := game.market.layout.active_sites
 		for i in 2:
 			var spot := at + Vector2(-88 if i == 0 else 88, 121)
@@ -352,10 +358,10 @@ func _top(x: float) -> void:
 		_label(game.clock_text(), Vector2(x, 53), 33, SwUI.T if game.time_left() < 30 else LIGHT, SwUI.NUM)
 	var caption := "團隊死鬥    /    先得 %d 分" % Tuning.SCORE_LIMIT
 	var tone := LIGHT
-	if game.demolition:
-		var rules := game.demolition
+	if game.rounds:
+		var rules := game.rounds
 		caption = "第 %d 回合    /    %s" % [rules.round_id, _objective_caption()]
-		if rules.site >= 0 and not round_over:
+		if not round_over and ((game.demolition and game.demolition.site >= 0) or (game.hostage and game.hostage.carrier >= 0)):
 			tone = SwUI.GOLD
 		for side in 2:
 			for i in rules.sides.count(side):
@@ -378,6 +384,21 @@ func _map() -> void:
 			map.fill_rect(Rect2i((t.rect.position - MarketLayout.ORIGIN) * 4, t.rect.size * 4), Color("c3bba6"))
 		for c in layout.cover:
 			map.fill_rect(Rect2i((c.rect.position - MarketLayout.ORIGIN) * 4, c.rect.size * 4), Color("2a3b42"))
+		for house in layout.buildings:
+			var area := Rect2i((house.bounds.position - MarketLayout.ORIGIN) * 4, house.bounds.size * 4)
+			map.fill_rect(area, Color("29373a"))
+			map.fill_rect(area.grow(-3), Color("c1aa80"))
+			for side in [false, true]:
+				var p := house.entrance(side) - (house.across if side else house.along) * 1.5
+				var center := (Vector2i(p.x, p.z) - MarketLayout.ORIGIN) * 4
+				map.fill_rect(Rect2i(center - Vector2i(7, 7), Vector2i(14, 14)), Color("c1aa80"))
+			var stairs := house.at(MarketBuilding.STAIR_TOP, 1)
+			for i in 4:
+				var p := stairs + house.along * (1.6 * i + 0.8) + house.across
+				var center := Vector2i((Vector2(p.x, p.z) - Vector2(MarketLayout.ORIGIN)) * 4)
+				var half := Vector2i(absf(house.along.x) * 1 + absf(house.across.x) * 4,
+					absf(house.along.z) * 1 + absf(house.across.z) * 4)
+				map.fill_rect(Rect2i(center - half, half * 2), Color("534331"))
 		map.generate_mipmaps()
 		_map_surface = ImageTexture.create_from_image(map)
 	var corner := Vector2(31, 23)
@@ -393,6 +414,19 @@ func _map() -> void:
 			var color := _zone_color(i)
 			draw_texture_rect(_map_icons[color], Rect2(spot - Vector2(12, 12), Vector2(24, 24)), false)
 			_label(layout.source.zones[i], spot + Vector2(0, 6), 16, color, SwUI.NUM)
+	if game.hostage:
+		var rescue := game.hostage
+		var exit := origin + Vector2(rescue.extraction.x, rescue.extraction.z) * k
+		draw_circle(exit, 10, SwUI.INK)
+		draw_circle(exit, 9, SwUI.SEA, false, 2)
+		_label("+", exit + Vector2(0, 6), 17, SwUI.SEA, SwUI.NUM)
+		if rescue.carrier < 0 or game.team == Tuning.CT:
+			var person := rescue.captive if rescue.carrier < 0 else game.actors[rescue.carrier].position
+			var pos := origin + Vector2(person.x, person.z) * k
+			draw_circle(pos, 10, SwUI.INK)
+			draw_circle(pos, 9, SwUI.GOLD, false, 2)
+			if rescue.carrier < 0:
+				_label("H", pos + Vector2(0, 6), 16, SwUI.GOLD, SwUI.NUM)
 	for unit in game.actors:
 		if unit.hp == 0 or unit.team != game.team:
 			continue
@@ -475,8 +509,11 @@ func _scoreboard(mid: Vector2) -> void:
 			_label(str(game.rules.eliminations[id]), origin + Vector2(195, 33), 25, LIGHT, SwUI.NUM)
 			_label(str(game.rules.headshots[id]), origin + Vector2(256, 33), 25, SwUI.GOLD, SwUI.NUM)
 			_label(str(game.rules.deaths[id]), origin + Vector2(317, 33), 25, LIGHT, SwUI.NUM)
-			var status := "已出局" if game.demolition else "重生中"
-			_label(status if actor.hp == 0 else "在場", origin + Vector2(404, 31), 16, SwUI.MUTE)
+			var status := "已出局" if game.rounds else "重生中"
+			var escort := actor.carrying_hostage and side == game.team
+			if actor.hp > 0:
+				status = "護送中" if escort else "在場"
+			_label(status, origin + Vector2(404, 31), 16, SwUI.GOLD if escort else SwUI.MUTE)
 			y += 51
 
 
@@ -486,7 +523,13 @@ func _color(side: int) -> Color:
 
 func _objective_caption() -> String:
 	if game.phase == MatchController.Phase.ROUND_END:
-		return game.demolition.reason_text()
+		return game.rounds.reason_text()
+	if game.hostage:
+		if game.hostage.carrier == 0:
+			return "護送中  ·  移速 50%"
+		if game.hostage.carrier > 0:
+			return "掩護隊友撤離" if game.team == Tuning.CT else "攔截救援隊"
+		return "救出人質" if game.team == Tuning.CT else "阻止人質撤離"
 	var site := game.demolition.site
 	if site < 0:
 		return "在 A 或 B 啟動目標" if game.team == Tuning.T else "守住 A 與 B"
@@ -544,6 +587,45 @@ func _objectives(mid: Vector2) -> void:
 	var detail := "停下並按住 %s   ·   %s %s" % [key, verb, label]
 	if progress > 0:
 		detail = "%s %s 中    %.1f 秒" % [verb, label, (rules.duration() - progress) / float(Tuning.HZ)]
+	_hold_prompt(mid, detail, progress, rules.duration())
+
+
+func _rescue(mid: Vector2) -> void:
+	var rescue := game.hostage
+	var waiting := rescue.carrier < 0
+	var location := rescue.captive if waiting else rescue.extraction
+	var district := game.market.layout.location(location)
+	var color := SwUI.GOLD if waiting else SwUI.SEA
+	var distance := game.view_actor().position.distance_to(location)
+	var icon := "H" if waiting else "+"
+	var text := "%s   %s    ·    %d m" % [icon, district, roundi(distance)]
+	if game.camera and not game.show_scores:
+		var point := location + Vector3.UP * (1.68 if waiting else 2.2)
+		if distance > 2 and not game.camera.is_position_behind(point):
+			var spot := game.camera.unproject_position(point)
+			if spot.distance_to(mid) < 82.0:
+				spot.y = mid.y - 86.0
+			if Rect2(36, 170, size.x - 72, size.y - 270).has_point(spot):
+				draw_circle(spot, 15, SHADOW)
+				draw_circle(spot, 14, color, false, 2.0, true)
+				_label(icon, spot + Vector2(0, 7), 20, color, SwUI.NUM)
+				_label("%d m" % roundi(distance), spot + Vector2(0, 33), 15, LIGHT, SwUI.NUM)
+	if waiting and game.player.hp > 0 and game.team == Tuning.CT and not game.player.weapon.busy() \
+			and distance <= Tuning.RESCUE_RADIUS and game.player.is_on_floor():
+		var key := Preferences.key_name(game.prefs.data.keys.use)
+		var progress := rescue.progress[0]
+		text = "停下並按住 %s   ·   救援人質" % key
+		if progress > 0:
+			text = "正在救援人質    %.1f 秒" % ((Tuning.SECURE - progress) / float(Tuning.HZ))
+		_hold_prompt(mid, text, progress, Tuning.SECURE)
+		return
+	if not waiting:
+		text = "撤離區    /    " + district + "    ·    %d m" % roundi(distance)
+	draw_rect(Rect2(mid.x - 145, 99, 290, 32), SHADOW)
+	_label(text, Vector2(mid.x, 121), 16, color)
+
+
+func _hold_prompt(mid: Vector2, detail: String, progress: int, duration: int) -> void:
 	# Keep both hands and every row of the keypad visible. Align the prompt
 	# with the timer, leaving room for longer custom key names.
 	var text_width := SwUI.FONT.get_string_size(detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
@@ -554,7 +636,7 @@ func _objectives(mid: Vector2) -> void:
 	if progress > 0:
 		var bar := Rect2(at + Vector2(-131, 35), Vector2(262, 5))
 		draw_rect(bar, SwUI.LINE)
-		bar.size.x *= float(progress) / rules.duration()
+		bar.size.x *= float(progress) / duration
 		draw_rect(bar, SwUI.GOLD)
 
 
@@ -571,7 +653,7 @@ func _spectate(mid: Vector2) -> void:
 
 
 func _round_banner(mid: Vector2) -> void:
-	var rules := game.demolition
+	var rules := game.rounds
 	if game.blast_position.is_finite():
 		mid.y = size.y - 138.0
 		var glow := float(game.round_left - Tuning.ROUND_BREAK + 19) / 19.0

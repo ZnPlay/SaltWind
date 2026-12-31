@@ -20,7 +20,7 @@ func _cycles(main: Node) -> void:
 		var allies := i % 8 < 4
 		main.menu.show_setup()
 		main.menu._choose(side)
-		main.menu._mode(i % 2)
+		main.menu._mode(i % Tuning.MODES.size())
 		main.menu._difficulty(i % 4)
 		if main.menu.allies != allies:
 			main.menu._toggle_allies()
@@ -39,9 +39,9 @@ func _cycles(main: Node) -> void:
 		if i % 3 == 0:
 			main.pause_game()
 			main.resume_game()
-		if session.demolition:
-			session.demolition.score[Tuning.CT] = Tuning.ROUND_LIMIT - 1
-			session.demolition.deadline = session.tick + 1
+		if session.rounds:
+			session.rounds.score[Tuning.T if session.hostage else Tuning.CT] = Tuning.ROUND_LIMIT - 1
+			session.rounds.deadline = session.tick + 1
 			await frames(1)
 			valid = valid and session.phase == MatchController.Phase.ROUND_END
 			session.round_left = 1
@@ -51,7 +51,7 @@ func _cycles(main: Node) -> void:
 		twenty_signals += int(main.results != null)
 		if i % 2:
 			main.results.setup.emit()
-			valid = valid and main.menu.setting_up and main.menu.side == side and main.menu.mode == i % 2 and main.menu.difficulty == i % 4
+			valid = valid and main.menu.setting_up and main.menu.side == side and main.menu.mode == i % Tuning.MODES.size() and main.menu.difficulty == i % 4
 			valid = valid and main.menu.allies == allies
 			main.menu.show_home()
 		else:
