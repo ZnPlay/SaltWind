@@ -23,9 +23,9 @@ The Windows executable is unsigned. The macOS app has an ad hoc signature and ha
 
 ## Play your first match
 
-1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch (left) or Demolition (right). The next row lets you join CT (left) or T (right). Press the bottom-right button to start.
+1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch, Demolition or Hostage Rescue, from left to right. The next row lets you join CT (left) or T (right). Press the bottom-right button to start.
 2. During the three-second countdown, press **1** for the AR-30 rifle or **2** for the SR-5 sniper rifle with a 10× scope. You can choose again before each round or respawn.
-3. The gold arrow on the radar marks your position. Dots mark your teammates. Stop moving, right-click to aim and fire short bursts to keep recoil under control.
+3. The gold arrow on the radar marks your position. Dots mark your teammates. Tan areas with stair markings are two-storey shops. Each has two street entrances, cover inside and upstairs windows overlooking the street.
 
 The four difficulty buttons run from Easy to Expert, left to right. The button beside the map name toggles AI teammates.
 
@@ -33,8 +33,13 @@ The four difficulty buttons run from Easy to Expert, left to right. The button b
 |---|---|
 | **Team Deathmatch** | The first team to reach 50 kills wins. If time runs out after eight minutes, the higher score wins. Equal scores mean a draw. You respawn after three seconds. |
 | **Demolition** | Win five rounds. You have one life per round. Check the radar during the countdown. Each round opens one of three A sites in the north and one of three B sites in the south. |
+| **Hostage Rescue** | Win five rounds. You have one life per round. CT has three minutes to bring the hostage home. T wins if time runs out. Either team can win by eliminating the other. |
+
+In Hostage Rescue, follow **H** to the shop and floor shown on your HUD. A new hostage starts indoors each round. As **CT**, stop within 1.65 m with a clear view and hold **E** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
 
 In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have **30 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
+
+Hip fire is more accurate at close range in this release. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
 
 A sharp crack to one side tells you a round passed close by. Check your health to see whether you took damage.
 
@@ -48,8 +53,8 @@ A sharp crack to one side tells you a round passed close by. Check your health t
 | Aim down sights | Right click to toggle. Hold mode is available in Settings. |
 | Equip primary, pistol or knife during play | 1, 2, 3 or mouse wheel |
 | Swap a weapon or collect ammunition | Face the drop, stand still and hold F |
-| Plant or defuse | Hold E |
-| Spectate a teammate after elimination in Demolition | Left or right arrow |
+| Secure the hostage, plant or defuse | Hold E |
+| Spectate a teammate in Demolition or Hostage Rescue | Left or right arrow |
 | Scoreboard, pause | Hold Tab, Esc |
 
 Drops from either team last **60 seconds** and disappear at the start of the next round. Swapping for a different primary takes **three seconds** and keeps the dropped gun's magazine and reserve. Collecting ammunition for a matching weapon takes **five seconds**. Equip the pistol to collect pistol ammunition.
@@ -87,11 +92,11 @@ Use Python 3.9 or later and the official Godot 4.8 Standard editor. Install the 
 
 Use `all` to test and build in one run. Outputs go to `build/` and test logs to `build/reports/`. On Windows, the script saves the raw macOS export to `build/macos/Saltwind.zip`. Run the `package` step on macOS or Linux with both raw exports to preserve Unix permissions in the final macOS ZIP.
 
-For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 288 matches and saves the results in `build/reports/matches/`.
+For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 432 matches (144 per mode) and saves the results in `build/reports/matches/`.
 
 ### Performance testing
 
-Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs both modes three times per preset and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the hardware targets in the performance report.
+Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs all three modes three times per preset (27 runs) and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the hardware targets in the performance report.
 
 ### Release reports
 
