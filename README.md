@@ -8,16 +8,16 @@ SaltWind is an offline, single-player first-person shooter built by [ZnPlay](htt
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-## Download v1.3.0
+## Download v1.3.1
 
 Extract the entire ZIP into a new folder. The game includes the engine and runs offline.
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 71.1 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
-| [macOS Universal 2 · 92.4 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/Saltwind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
+| [Windows x64 · 72.5 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 93.8 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
-[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.0) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0) · [Source code](#run-from-source)
+[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
@@ -127,7 +127,7 @@ The reports below are in Traditional Chinese. Each link points to the tested rel
 
 | Version | Development and testing | Gameplay and rendering |
 |---|---|---|
+| [v1.3.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) | [Changes](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#畫面與音效) |
 | [v1.3.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.0) | [Changes](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#畫面與音效) |
-| [v1.2.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.2.2) | [Changes](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/ab8740062e9a393edb407999601150b367e7fed7/players/v1.2.2/REPORT.md#畫面與音效) |
 
 [Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)
