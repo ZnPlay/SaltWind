@@ -90,9 +90,13 @@ python3 tools/art/field_audio.py ../saltwind-audio
 godot --headless --path . --script res://tools/build_audio.gd -- --recordings=../saltwind-audio/mix
 ```
 
-第一次執行會從 OpenGameArt 下載 6 個來源並核對 SHA-256。以後會先檢查快取。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 23 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 46 個 44.1 kHz 單聲道 WAV，遊戲讀取匯入的 `assets/audio/*.res`。
+第一次執行會從 OpenGameArt 下載 6 個來源，另從 Freesound 取得 8 段 CC0 錄音的高品質 Ogg 預覽。每次都會核對 SHA-256，已快取的檔案不必重新下載。[field_layers.npz](../tools/art/field_layers.npz) 保存從 Sound 原創音效剪出的 23 段單聲道 PCM。各段移除低頻雜訊後在 44.1 kHz 儲存，線性振幅 1 對應整數 30200。離線重混會產出 55 個 44.1 kHz 單聲道 WAV，遊戲讀取匯入的 `assets/audio/*.res`。
 
-每種槍有三個近距離版本和一個遠距離版本。近距離混音包含槍口爆音、空氣撕裂聲與反射。遠距離版減少高頻及機械聲。狙擊槍拉栓由武器狀態另行觸發。三個 `flyby` 版本用於掠過玩家或觀戰對象的子彈，音源放在實際射線最接近耳朵的位置。穿不過掩體的子彈不會在牆後產生破空聲。
+每種槍有三個戶外版本、三個室內版本與一個遠距離版本。AR-30 混入三次 M4A1 的擊發聲，SR-5 使用三段戶外狙擊槍錄音與一段 .308 近距離錄音，P-12 的三次擊發取自同一段 9 mm 靶場錄音。素材出處及作者列在 [SOURCES.csv](../assets/SOURCES.csv)。其他遊戲的聲音只用來分析起音、頻譜與衰減。
+
+近距離混音先用不同延遲和衰減時間模擬室內早期反射及戶外回音，再加入每把槍各自的破空聲。遊戲依開火者所在的建築區域選用單一音檔，無須即時做卷積或增加聲道。其他人在 12 公尺以外開槍時，改用高頻較少、延後 39 毫秒的遠距離聲音。狙擊槍拉栓由武器狀態另行觸發。
+
+三個 `flyby` 版本用於掠過玩家或觀戰對象的子彈，音源放在實際射線最接近耳朵的位置。穿不過掩體的子彈不會在牆後產生破空聲。
 
 另有一段使用 Sound 原創的 `assets/audio/detonation.wav`，取代舊的結束和弦，由 Godot 直接匯入，不必另外產生。地表材質由地圖產生器寫入 `game/maps/baked/footing.res`，更動鋪面請連同地圖重建。匯出遊戲時須保留根目錄的 `default_bus_layout.tres` 與授權聲明。
 

@@ -103,6 +103,26 @@ func _passes() -> void:
 	shooter.position.z = -16
 	fx.movement(shooter, listener, true, 1)
 	check(fx._world[i + 1].stream == MatchFeedback.DISTANT_REPORTS[0], "Far rifle uses the outdoor report")
+	var original := shooter.position
+	shooter.position = fx.layout.shelters[0].room(false)
+	listener.position = shooter.position + Vector3.RIGHT
+	for kind in 3:
+		shooter.weapon.kind = kind as Weapons.Kind
+		var local := fx._local_index
+		var world := fx._world_index
+		fx.movement(shooter, shooter, true, 2)
+		fx.movement(shooter, listener, true, 2)
+		var room: AudioStreamWAV = MatchFeedback.ROOM_REPORTS[kind][shooter.weapon.ammo % 3]
+		var field: AudioStreamWAV = MatchFeedback.REPORTS[kind][shooter.weapon.ammo % 3]
+		check(fx._local[local].stream == room and fx._world[world].stream == room
+			and room.get_length() < field.get_length(), "Shorter indoor reflections for %s" % Weapons.CODES[kind])
+		shooter.position = fx.layout.center("CT")
+		fx.movement(shooter, shooter, true, 3)
+		check(fx._local[fx._local_index - 1].stream == field, "Outdoor mix for %s" % Weapons.CODES[kind])
+		shooter.position = fx.layout.shelters[0].room(false)
+	shooter.weapon.kind = Weapons.Kind.RIFLE
+	listener.position = Vector3.ZERO
+	shooter.position = original
 	var closest := listener.eye() + Vector3.RIGHT
 	var shot := {"source": shooter, "origin": shooter.eye(), "point": closest + Vector3.BACK * 10, "target": null}
 	i = fx._world_index
@@ -137,13 +157,18 @@ func _passes() -> void:
 	fx.flyby(shot, listener, 8)
 	check(fx._world_index == i + 1 and fx._world[i].stream in MatchFeedback.FLYBYS
 		and fx._world[i].position.is_equal_approx(closest), "One spatial crack at the nearest point of a volley")
+	check(fx._world[i].max_db == -6.0 and fx._world[i].volume_db == -5.5
+		and is_equal_approx(fx._world[i].unit_size, 1.55), "Stronger pass without expanding the audible radius")
 	fx.flyby(shot, listener, 7 + Weapons.INTERVAL[0])
 	check(fx._world_index == i + 2 and fx._world.size() == 20, "Next round of fire reuses the fixed pool")
 	for n in fx._world.size():
 		fx._at(MatchFeedback.LAND, closest, listener, 8.0, -12.0, 1.0)
 	check(is_equal_approx(fx._world[i].unit_size, 3.4) and fx._world[i].max_db == -6.0,
 		"Footsteps restore their falloff and ceiling when reusing a flyby voice")
+	var victory := fx._local_index
 	fx.finish(Tuning.CT, Tuning.CT)
+	check(fx._local[victory].stream == MatchFeedback.VICTORY and fx._device.stream != MatchFeedback.REST,
+		"CT match win uses the result cue")
 	listener.free()
 	shooter.free()
 

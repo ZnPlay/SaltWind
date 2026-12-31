@@ -18,6 +18,14 @@ FOLEY = "100-CC0-SFX_0.zip"
 STEPS = "footsteps_0.zip"
 # Sources, corresponding licences and changes are listed in assets/SOURCES.csv.
 SOURCES = {
+    "854227_71257-hq.ogg": "2be4a069c22c07bdefeefdc58e042619ad9ad4ee80ae995092ada3898fe237d3",
+    "854229_71257-hq.ogg": "900f0269a78a846efcb0191ba549bfe1203496f043a74beede53f29b11e85463",
+    "854233_71257-hq.ogg": "6f2155633f126336ee6706a253483d147c371cbf602d1c5f60c170a89db20a58",
+    "855606_71257-hq.ogg": "161d8f3bb6c499753fc1119ce1a97ac2ab3d81c7c93f8c80555785f69aa1172e",
+    "855607_71257-hq.ogg": "ebe295f44ea9ce1389d7bf9ef16be81a1f0bb6a6409c08ec9080a6498fb594ad",
+    "855608_71257-hq.ogg": "88505bab0adb28b3a3009b15a59af2c58d4bf22e19f85ec5383d371f692ec08b",
+    "696023_15072041-hq.ogg": "7178cf694fc468965b9784d12b3362f587ca1aa4d97c2962e8bfc5bd9492089a",
+    "377789_4817223-hq.ogg": "cd77be315a6b50421f44e9de09d03a4c55008b5f8d57ed0d3d57f4e3a3ea65fe",
     GUNS[0]: "132a491a1e52c30042cac867ff461fc895c1a31b5420dfff24f5af0f2185d5cc",
     GUNS[1]: "65e22601c25186ca30aac6bf5d6f4220b84d0c7b45e0113cad3e15d36a75f0c1",
     GUNS[2]: "32f12645134c1d8716f84ea984677ba0ae2cceab5fbc7db736c7754c3a9f4ebb",
@@ -34,8 +42,11 @@ def prepare(directory):
         if path.exists():
             data = path.read_bytes()
         else:
-            with urllib.request.urlopen("https://opengameart.org/sites/default/files/" + name,
-                                        timeout=40) as response:
+            if name.endswith(".ogg"):
+                url = f"https://cdn.freesound.org/previews/{name[:3]}/{name}"
+            else:
+                url = "https://opengameart.org/sites/default/files/" + name
+            with urllib.request.urlopen(url, timeout=40) as response:
                 data = response.read()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"Source checksum mismatch: {name}")
@@ -62,13 +73,16 @@ def trim(audio, speed=1.0):
     return resample_poly(audio[start:], 100, round(speed * 100))
 
 
-@lru_cache(maxsize=None)
-def clip(archive, name, speed=1.0):
-    data = archive.read(name + ".ogg")
+def decode(data):
     result = subprocess.run(
         ["ffmpeg", "-v", "error", "-threads", "1", "-i", "pipe:0", "-ac", "1",
          "-ar", str(RATE), "-f", "f32le", "pipe:1"], input=data, stdout=subprocess.PIPE, check=True)
-    return trim(np.frombuffer(result.stdout, dtype="<f4"), speed)
+    return np.frombuffer(result.stdout, dtype="<f4")
+
+
+@lru_cache(maxsize=None)
+def clip(archive, name, speed=1.0):
+    return trim(decode(archive.read(name + ".ogg")), speed)
 
 
 def layer(bus, source, gain, delay=0, decay=0):
@@ -90,21 +104,64 @@ def write(out, name, bus, drive=1.0):
     wavfile.write(out / (name + ".wav"), RATE, np.rint(wave * 27000).astype("<i2"))
 
 
-def courtyard(bus, source, kind, take):
-    # Bake a dense, darker decay behind the three distinct wall reflections.
-    # Convolving just the muzzle transient keeps the mechanical action dry.
-    random = np.random.default_rng(42001 + take + 3 * kind)
+def range_takes(directory):
+    # Separate discharges, not three pitches of one recording. Keep the crack
+    # and natural early reflections, cutting before the next action or shot.
+    def field(name):
+        return decode((directory / (name + "-hq.ogg")).read_bytes()).astype(np.float64)
+
+    rifle = [trim(field(f"{n}_71257")) for n in (854227, 854229, 854233)]
+    sniper = [trim(field(f"{n}_71257")[:samples(0.180)]) for n in (855606, 855607, 855608)]
+    pistol = field("377789_4817223")
+    shots = [trim(pistol[samples(t):samples(t + 0.60)]) for t in (0.615, 10.738, 15.309)]
+    return [rifle, sniper, shots], trim(field("696023_15072041"))
+
+
+def reflections(bus, kind, take, indoors):
+    # Image delays plus a diffuse, progressively darker field. Small rooms
+    # return more sound early. The open market has a later, longer decay.
+    direct = band(bus[:samples(0.062)], 125, 11000)
     time = np.arange(len(bus)) / RATE
-    scatter = random.standard_normal(len(bus))
-    tail = (band(scatter, 145, 1350) + 0.33 * band(scatter, 1350, 5100) * np.exp(-time / 0.052))
-    tail *= np.minimum(time / 0.045, 1.0) * np.exp(-time / (0.107, 0.147, 0.080)[kind])
-    report = fftconvolve(source[:samples(0.060)], tail)
-    layer(bus, normalized(report), (0.145, 0.182, 0.093)[kind], 0.035)
+    if indoors:
+        echoes = [(0.006, -0.32), (0.012, 0.25), (0.019, 0.21), (0.028, -0.16)]
+        start, decay, gain = 0.012, (0.084, 0.117, 0.072)[kind], (0.32, 0.35, 0.29)[kind]
+    else:
+        echoes = [(0.026, 0.18), (0.054, -0.15), (0.108, 0.11), (0.167, -0.07)]
+        start, decay, gain = 0.045, (0.143, 0.227, 0.117)[kind], (0.176, 0.210, 0.166)[kind]
+    for delay, level in echoes:
+        layer(bus, direct, level, delay + 0.0006 * take, 0.045)
+    scatter = np.random.default_rng(42001 + take + 3 * kind).standard_normal(len(bus))
+    tail = band(scatter, 105, 1700) + 0.41 * band(scatter, 1700, 7000) * np.exp(-time / 0.081)
+    tail *= np.minimum(time / start, 1.0) * np.exp(-time / decay)
+    layer(bus, normalized(fftconvolve(direct, tail)), gain, start)
+
+
+def air_tear(layers, take, kind):
+    # Centre a very short pressure break at the front of the swell. The
+    # spectrum drops into a turbulent wake, clear of the next automatic shot.
+    passing = kind == 3
+    t = np.arange(samples(0.21 if passing else 0.15)) / RATE
+    rush = layers["rush"][samples(0.094):]
+    snap = layers["snap"][samples(0.038):]
+    scale = (1.03, 0.95, 1.10)[take] * (1.34, 1.06, 1.48, 1.0)[kind]
+    pos = (0.75 * t + 0.8 * 0.043 * (1 - np.exp(-t / 0.043))) * scale
+    wave = np.interp(pos * RATE, np.arange(len(rush)), rush, right=0.0)
+    # Blend from a sharp hiss into a broader flutter over about 80 ms.
+    noise = np.random.default_rng(817 + 3 * kind + take).standard_normal(len(t))
+    bright = band(noise, 3100, 9750)
+    dark = band(noise, 970, 4300)
+    blend = np.exp(-t / 0.035)
+    air = (0.78 * bright * blend + dark * (1.0 - blend))
+    air *= (1.0 - np.exp(-t / 0.026)) * np.exp(-t / (0.055, 0.078, 0.041, 0.064)[kind])
+    air = normalized(air) + 0.71 * normalized(band(wave, 1830, 11000))
+    air += (0.38 if passing else 0.24) * normalized(band(wave, 620, 2250))
+    air *= np.minimum(t / 0.008, 1.0) * np.exp(-np.maximum(t - 0.071, 0) / 0.033)
+    layer(air, normalized(band(snap, 1870, 13400)), 0.56, 0.003 * take, 0.029)
+    air[-samples(0.016):] *= np.linspace(1, 0, samples(0.016))
+    return normalized(air)
 
 
 def firing(directory, out, foley, layers):
-    # Combine three different recorded attacks with a weapon-specific body.
-    # Store the action in the near mix only. All reflections are baked offline.
     starts = [[0.235, 0.935, 1.66], [0.265, 2.33, 3.71],
               [0.14, 0.595, 1.39], [0.145, 0.84, 1.555]]
     takes = []
@@ -112,63 +169,54 @@ def firing(directory, out, foley, layers):
         rate, audio = wavfile.read(directory / name)
         mono = resample_poly(audio.mean(axis=1), RATE, rate)
         takes.append([mono[samples(t - 0.04):samples(t + 0.76)] for t in offsets])
+    field, heavy = range_takes(directory)
     flybys(out, layers, takes[0])
-    for kind, (name, core, duration, speed) in enumerate([
-            ("rifle", "carbine", 0.73, 0.94), ("sniper", "marksman", 1.34, 0.81),
-            ("pistol", "pistol", 0.58, 1.04)]):
-        for i, raw in enumerate(takes[kind]):
-            bus = np.zeros(samples(duration))
-            direct = trim(raw, speed)
-            chest = trim(takes[3][i], (0.79, 0.67, 0.97)[kind])
+    for kind, (name, core, duration) in enumerate([
+            ("rifle", "carbine", 0.78), ("sniper", "marksman", 1.34), ("pistol", "pistol", 0.61)]):
+        for i, suffix in enumerate(("", "_b", "_c")):
+            dry = np.zeros(samples(duration))
+            shot = field[kind][i]
+            action = trim(takes[kind][i], (1.02, 0.89, 1.12)[kind])
+            chest = trim(takes[3][i], (0.82, 0.67, 0.98)[kind])
             body = resample_poly(layers[core], 100, (99, 102, 96)[i])
-            layer(bus, body, (0.73, 0.71, 0.77)[kind])
-            layer(bus, direct, (0.81, 0.91, 0.87)[kind], decay=0.074)
-            layer(bus, normalized(band(chest, 68, 370)), (0.42, 0.63, 0.42)[kind], 0.002, 0.078)
-            # Secondary pressure wave under the first few milliseconds of the report.
-            thump = resample_poly(layers["carbine"], 100, (85, 58, 105)[kind])
-            layer(bus, normalized(band(thump, 64, 660)), (0.18, 0.51, 0.35)[kind], 0.005, 0.062)
-            reflection = band(bus, 200, 5800)
-            for delay, gain in [(0.024, 0.15), (0.049, -0.11), (0.083, 0.076)]:
-                layer(bus, reflection, gain, delay + i * 0.001, 0.048)
-            courtyard(bus, reflection, kind, i)
-            if i == 0:
-                # The far field carries more reflected energy and less treble.
-                far = band(bus, 104, 3100)
-                layer(far, band(reflection, 155, 1950), 0.49, 0.028, 0.19)
-                layer(far, band(body, 160, 1010), 0.35, 0.093, 0.17)
-                # Allow the crack of a passing round to lead a distant muzzle
-                # report by roughly one courtyard of sound travel.
-                write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.90)
-            # A short, receding air tear, distinct from an incoming near miss.
-            air = resample_poly(layers["rush"][samples(0.105):], 100, 106 + 7 * i)
-            layer(bus, normalized(band(air, 1570, 13300)), 0.16, 0.023)
-            layer(bus, band(layers["snap"], 2400, 14100), 0.22, 0.015)
-            if kind != 1:  # The SR-5 bolt is driven separately by the weapon state.
-                layer(bus, layers["cycle3"], 0.14, 0.023, 0.029)
-                layer(bus, clip(foley, "metal_02", 0.91), 0.090, 0.047, 0.039)
-            write(out, name + ("", "_b", "_c")[i], bus, (0.81, 0.79, 0.99)[kind])
+            # Rifle report, supersonic field crack or short 9 mm pop. Keep
+            # one acoustic centre with only a few ms between pressure layers.
+            layer(dry, shot, (1.06, 0.56, 0.83)[kind], decay=(0.070, 0.081, 0.16)[kind])
+            layer(dry, normalized(band(action, 790, 14800)), (0.62, 0.78, 0.69)[kind], decay=0.022)
+            layer(dry, normalized(band(chest, 62, 340)), (0.38, 0.60, 0.19)[kind], 0.002, 0.065)
+            layer(dry, body, (0.51, 1.08, 0.68)[kind], 0.001, (0.068, 0.112, 0.052)[kind])
+            if kind == 1:
+                layer(dry, heavy, 1.01, decay=0.047)
+                layer(dry, normalized(band(body, 48, 168)), 0.49, decay=0.089)
+            # Keep the original attack timing. Level-match before adding reflections.
+            dry = normalized(dry)
+            tear = air_tear(layers, i, kind)
+            for indoor in (False, True):
+                bus = dry[:samples(duration * 0.73) if indoor else len(dry)].copy()
+                reflections(bus, kind, i, indoor)
+                if not indoor and i == 0:
+                    # The distant muzzle arrives behind a passing projectile.
+                    far = band(bus, 90, 3150)
+                    layer(far, band(bus, 135, 1730), 0.50, 0.034, 0.24)
+                    layer(far, band(bus, 105, 900), -0.36, 0.111, 0.26)
+                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.92)
+                layer(bus, tear, (0.54, 0.45, 0.45)[kind], (0.021, 0.030, 0.017)[kind])
+                if kind != 1:  # SR-5 bolt events are tied to animation ticks.
+                    layer(bus, layers["cycle3"], 0.24 if kind == 0 else 0.32, 0.022, 0.029)
+                    layer(bus, clip(foley, "metal_02", 0.91), 0.13 if kind == 0 else 0.17, 0.052, 0.043)
+                write(out, name + ("_room" if indoor else "") + suffix, bus, (0.93, 1.12, 0.72)[kind])
 
 
 def flybys(out, layers, attacks):
-    # A fast pressure crack followed by a falling rush. Move the crack
-    # against the swell so a rapid burst has three different envelopes.
+    # A ballistic double edge and a longer near-ear rush. Only the nearest
+    # unobstructed point on an incoming trajectory can trigger this voice.
     for i, suffix in enumerate(("", "_b", "_c")):
-        bus = np.zeros(samples(0.31))
-        rush = resample_poly(layers["rush"][samples(0.110):], 100, (112, 99, 123)[i])
-        rush[:samples(0.009)] *= np.linspace(0, 1, samples(0.009))
-        snap = resample_poly(layers["snap"][samples(0.032):], 100, (100, 125, 108)[i])
-        crack = trim(attacks[i], 1.12 + 0.09 * i)
-        layer(bus, band(crack, 160, 14100), 0.89, 0.002, 0.018)
-        layer(bus, band(rush, 720, 12100), 0.18, 0.003 * i)
-        layer(bus, normalized(band(rush, 1830, 13000)), 0.23)
-        layer(bus, snap, 0.54)
-        # Scatter a little of the turbulent tail after the initial shock.
-        time = np.arange(samples(0.13)) / RATE
-        scatter = np.random.default_rng(324 + i).standard_normal(len(time))
-        scatter *= np.exp(-time / 0.043)
-        wake = fftconvolve(band(rush, 1820, 9300), scatter)
-        layer(bus, normalized(wake), 0.42, 0.011)
-        write(out, "flyby" + suffix, bus)
+        bus = np.zeros(samples(0.28))
+        shock = np.linspace(1.0, -1.0, samples(0.00047 + i * 0.00008))
+        layer(bus, shock, 0.91, 0.001)
+        layer(bus, band(trim(attacks[i], 1.13 + 0.09 * i), 170, 13800), 0.82, 0.002, 0.012)
+        layer(bus, air_tear(layers, i, 3), 0.77, 0.003)
+        write(out, "flyby" + suffix, bus, 1.18)
 
 
 def contacts(out, foley, layers):

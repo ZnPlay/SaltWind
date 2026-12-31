@@ -593,7 +593,7 @@ func _field_sound(market: MarketMap, actor: SaltActor) -> WeakRef:
 	var recorded := MatchFeedback.HANDLING.slice(1, 6) + MatchFeedback.HANDLING.slice(7) + [
 		MatchFeedback.STRIKE, MatchFeedback.LAND]
 	recorded.append_array(MatchFeedback.DISTANT_REPORTS)
-	for takes: Array in MatchFeedback.REPORTS + MatchFeedback.STEPS + MatchFeedback.CONTACTS + [MatchFeedback.FLYBYS]:
+	for takes: Array in MatchFeedback.REPORTS + MatchFeedback.ROOM_REPORTS + MatchFeedback.STEPS + MatchFeedback.CONTACTS + [MatchFeedback.FLYBYS]:
 		check(takes.size() == 3 and takes[0].data != takes[1].data and takes[1].data != takes[2].data
 			and takes[2].data != takes[0].data, "Three takes " + takes[0].resource_path.get_file())
 		recorded.append_array(takes)

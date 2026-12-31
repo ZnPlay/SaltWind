@@ -14,6 +14,11 @@ const REPORTS := [
 	[preload("res://assets/audio/sniper.res"), preload("res://assets/audio/sniper_b.res"), preload("res://assets/audio/sniper_c.res")],
 	[preload("res://assets/audio/pistol.res"), preload("res://assets/audio/pistol_b.res"), preload("res://assets/audio/pistol_c.res")],
 ]
+const ROOM_REPORTS := [
+	[preload("res://assets/audio/rifle_room.res"), preload("res://assets/audio/rifle_room_b.res"), preload("res://assets/audio/rifle_room_c.res")],
+	[preload("res://assets/audio/sniper_room.res"), preload("res://assets/audio/sniper_room_b.res"), preload("res://assets/audio/sniper_room_c.res")],
+	[preload("res://assets/audio/pistol_room.res"), preload("res://assets/audio/pistol_room_b.res"), preload("res://assets/audio/pistol_room_c.res")],
+]
 const DISTANT_REPORTS := [
 	preload("res://assets/audio/rifle_far.res"),
 	preload("res://assets/audio/sniper_far.res"),
@@ -34,7 +39,7 @@ const HANDLING := [
 ]
 enum Surface { STONE, WOOD, SAND, VEST, HELMET }
 enum Sound { STANDARD, GUNSHOT, FLYBY }
-const UNIT_SIZE := [3.4, 8.5, 1.3]
+const UNIT_SIZE := [3.4, 8.5, 1.55]
 const CONTACTS := [
 	[preload("res://assets/audio/impact.res"), preload("res://assets/audio/impact_b.res"), preload("res://assets/audio/impact_c.res")],
 	[preload("res://assets/audio/timber.res"), preload("res://assets/audio/timber_b.res"), preload("res://assets/audio/timber_c.res")],
@@ -168,12 +173,18 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 	var shot := fired and gear.kind != Weapons.Kind.KNIFE
 	var here := actor == listener
 	if shot:
-		var report: AudioStream = REPORTS[gear.kind][gear.ammo % 3]
+		# Select one premixed voice. The room response follows the muzzle
+		# even when the listener is outside a door or watching a teammate.
+		var report: AudioStream
+		if not here and actor.position.distance_squared_to(listener.position) >= 12.0 * 12.0:
+			report = DISTANT_REPORTS[gear.kind]
+		elif layout and layout.building_at(actor.position):
+			report = ROOM_REPORTS[gear.kind][gear.ammo % 3]
+		else:
+			report = REPORTS[gear.kind][gear.ammo % 3]
 		if here:
 			cue(report, -4.0, pitch)
 		else:
-			if actor.position.distance_squared_to(listener.position) >= 12.0 * 12.0:
-				report = DISTANT_REPORTS[gear.kind]
 			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT)
 	if here and gear.cue != Loadout.Cue.NONE:
 		var gain := -5.0 if gear.cue == Loadout.Cue.LOADED else -8.0
@@ -207,7 +218,7 @@ func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: flo
 	emitter.position = point
 	# A shared voice may have just played a quiet footstep or a near miss.
 	emitter.unit_size = UNIT_SIZE[kind]
-	emitter.max_db = -10.0 if kind == Sound.FLYBY else -6.0
+	emitter.max_db = -6.0
 	emitter.attenuation_filter_cutoff_hz = 1700.0 if blocked else 7500.0
 	emitter.attenuation_filter_db = -26.0 if blocked else -11.0
 	emitter.volume_db = level - (7.0 if blocked else 0.0)
@@ -255,7 +266,7 @@ func flyby(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	var source: SaltActor = shot.source
 	var take := (source.actor_id + source.weapon.ammo) % FLYBYS.size()
 	var pitch := 1.06 - 0.06 * distance
-	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -9.0, pitch, Sound.FLYBY):
+	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -5.5, pitch, Sound.FLYBY):
 		# Bound a volley to one pass per 83 ms. The next AR shot remains audible.
 		_next_flyby = tick + 5
 
