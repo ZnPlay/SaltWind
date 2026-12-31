@@ -60,8 +60,8 @@ func _options() -> bool:
 		if not seen.has("--timeout"):
 			timeout = 86400
 		if not seen.has("--count"):
-			count = 432 - offset
-		return offset >= 0 and count > 0 and offset + count <= 432
+			count = 570 - offset
+		return offset >= 0 and count > 0 and offset + count <= 570
 	if seen.has("--offset") or seen.has("--count") or seen.has("--resume"):
 		return false
 	return selected in SUITES or selected in ["self_fail", "self_empty", "self_timeout"]

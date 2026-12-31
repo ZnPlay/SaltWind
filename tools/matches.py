@@ -1,4 +1,4 @@
-"""Run all 432 real matches in resumable blocks and verify same-seed side swaps."""
+"""Run all 570 real matches in resumable blocks and verify same-seed side swaps."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -10,8 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build" / "reports" / "matches"
 GODOT = os.environ.get("GODOT_BIN", "godot")
-BLOCK = 8
-COUNT = 432
+BLOCK = 10
+COUNT = 570
 
 
 def require(condition, error):
@@ -52,19 +52,22 @@ def verify(rows, seed):
         require(r["ok"] and r["index"] == i and r["players"] == 10 and
                 r["signals"] == 1 and r["recovery"] == 0 and r["tick"] > 0, f"Invalid row {i}")
         for side_id in [0, 1]:
+            require(0 <= r["upstairs"][side_id] <= r["indoors"][side_id] and
+                    len(set(r["rooms"][side_id])) <= r["indoors"][side_id],
+                    f"Inconsistent indoor visits at {i}")
             require(0 <= r["headshots"][side_id] <= r["head_hits"][side_id] <= r["hits"][side_id]
                     <= r["shots"][side_id] and r["headshots"][side_id] <= r["kills"][side_id],
                     f"Inconsistent shooting totals at {i}")
-        if i < 72:
-            side = i // 12 % 2
-            level = i // 3 % 4
+        if i < 90:
+            side = i // 15 % 2
+            level = i // 3 % 5
             levels = [level, level]
-            mode = i // 24
+            mode = i // 30
             value = seed + i % 3
         else:
-            slot = i - 72
-            mode = slot // 120
-            lower = slot // 40 % 3
+            slot = i - 90
+            mode = slot // 160
+            lower = slot // 40 % 4
             levels = [lower + 1, lower] if slot % 2 == 0 else [lower, lower + 1]
             side = 0
             value = seed + slot // 2 % 20
@@ -81,14 +84,23 @@ def verify(rows, seed):
         else:
             require((max(r["score"]) >= 50 or r["tick"] == 28800) and r["score"] == r["kills"],
                     f"Incorrect deathmatch at {i}")
-    for offset in range(72, COUNT, 40):
+    for mode in range(3):
+        played = [r for r in rows if r["mode"] == mode]
+        for team in [0, 1]:
+            places = {p for r in played for p in r["rooms"][team]}
+            indoors = sum(r["indoors"][team] for r in played)
+            upstairs = sum(r["upstairs"][team] for r in played)
+            require(places, f"No indoor routes observed in mode {mode} for side {team}")
+            print(f"mode={mode} team={team} buildings={len(places)} indoor_samples={indoors} upstairs={upstairs}")
+    for offset in range(90, COUNT, 40):
         group = rows[offset:offset+40]
         wins = [sum(r["winner"] == k and r["levels"][k] > r["levels"][1-k] for r in group) for k in [0,1]]
         draws = sum(r["winner"] == -1 for r in group)
         points = sum(wins) + draws / 2
         print(f"mode={group[0]['mode']} higher_level={group[0]['levels'][0]} CT={wins[0]} T={wins[1]} "
               f"draws={draws} points={points}/40 goal=24")
-    print("Verified 24 combinations over 72 matches and 180 side-swapped pairs.")
+        require(points >= 24, f"Skill target missed in mode {group[0]['mode']} for level {group[0]['levels'][0]}")
+    print("Verified 30 combinations over 90 matches and 240 side-swapped pairs.")
     for key in ["activations", "disarms", "rescues", "rotations", "repaths", "replans", "expired_tasks", "recovery", "expanded"]:
         print(key, sum(r.get(key, 0) for r in rows))
 

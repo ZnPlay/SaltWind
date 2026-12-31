@@ -16,19 +16,19 @@ func configure(start: int, count: int, continue_batch: bool) -> void:
 	resume = continue_batch
 
 
-# First 72: both squads use the selected level. Final 360: hold each seed and
+# First 90: both squads use the selected level. Final 480: hold each seed and
 # actor index fixed while swapping the two adjacent skill profiles.
 func _spec(index: int) -> Dictionary:
-	if index < 72:
-		var side := (index / 12) % 2
-		var level := (index / 3) % 4
+	if index < 90:
+		var side := (index / 15) % 2
+		var level := (index / 3) % 5
 		var levels := [level, level]
-		return {"index": index, "group": "play", "mode": index / 24, "side": side,
+		return {"index": index, "group": "play", "mode": index / 30, "side": side,
 			"levels": levels, "seed": seed_value + index % 3}
-	var slot := index - 72
-	var lower := (slot / 40) % 3
+	var slot := index - 90
+	var lower := (slot / 40) % 4
 	var high_side := slot % 2
-	return {"index": index, "group": "pair", "mode": slot / 120, "side": Tuning.CT,
+	return {"index": index, "group": "pair", "mode": slot / 160, "side": Tuning.CT,
 		"levels": [lower + 1 - high_side, lower + high_side], "seed": seed_value + (slot / 2) % 20}
 
 
@@ -124,10 +124,26 @@ func _play(main: Node, spec: Dictionary) -> Dictionary:
 		game.levels = PackedInt32Array(spec.levels)
 	signals = 0
 	game.ended.connect(_ended)
+	# Instrument actual visits at 1 Hz, independent of the intended route.
+	var visited := [{}, {}]
+	var inside := [0, 0]
+	var upper := [0, 0]
 	for i in MAX_STEPS:
 		await tree.physics_frame
 		if not is_instance_valid(game) or game.phase == MatchController.Phase.RESULTS:
 			break
+		if i % Tuning.HZ == 0 and game.phase == MatchController.Phase.PLAYING:
+			for actor in game.actors:
+				if actor.hp <= 0:
+					continue
+				var house := game.market.layout.building_at(actor.position)
+				if house:
+					visited[actor.team][house.title] = true
+					inside[actor.team] += 1
+					upper[actor.team] += int(house.upstairs and actor.position.y >= MarketBuilding.RISE - 0.1)
+	spec.rooms = [visited[0].keys(), visited[1].keys()]
+	spec.indoors = inside
+	spec.upstairs = upper
 	spec.ok = false
 	if not is_instance_valid(game) or not game.rules:
 		spec.error = "Map load failed"
