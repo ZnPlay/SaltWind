@@ -84,6 +84,11 @@ func run() -> bool:
 
 func _inputs(prefs: Preferences) -> void:
 	var controls := PlayerController.new(prefs)
+	controls.handle(_right(), true)
+	check(controls.command.focus, "Default ADS begins on press")
+	controls.handle(_right(false), true)
+	check(not controls.command.focus, "Default ADS ends on release")
+	prefs.data.ads_hold = false
 	for rate in [30, 60, 120]:
 		var dt: float = 1.0 / rate
 		controls.reset(0.0)
@@ -110,13 +115,13 @@ func _inputs(prefs: Preferences) -> void:
 	controls.advance_view(Weapons.RAISE_TIME[Weapons.Kind.RIFLE])
 	var motion := InputEventMouseMotion.new()
 	motion.screen_relative = Vector2(100, 50)
-	for scale in [0.2, 0.68, 1.0]:
+	for scale in [0.2, 0.68, 0.70, 1.0]:
 		controls.command.yaw = 0.0
 		controls.command.pitch = 0.0
 		prefs.data.ads_scale = scale
 		controls.handle(motion, true)
-		check(is_equal_approx(controls.command.yaw, -deg_to_rad(11.5 * scale))
-			and is_equal_approx(controls.command.pitch, -deg_to_rad(5.75 * scale)), "Sensitivity %s" % scale)
+		check(is_equal_approx(controls.command.yaw, -deg_to_rad(12.0 * scale))
+			and is_equal_approx(controls.command.pitch, -deg_to_rad(6.0 * scale)), "Sensitivity %s" % scale)
 	controls.handle(_right(false), true)
 	check(not controls.command.focus, "Release exits hold mode")
 	prefs.data.keys.focus = KEY_J

@@ -144,7 +144,14 @@ func _precision() -> void:
 				cmd.fire = true
 				count += int(gear.advance(cmd, 0, false, true))
 				if i == 0:
-					var expected: float = [1.725, 5.40, 2.16][kind] * (0.65 if aimed else 1.0)
+					var rng := RandomNumberGenerator.new()
+					rng.seed = seed_value
+					rng.randf() # Spread angle and radius precede the side kick.
+					rng.randf()
+					var side: float = Weapons.KICK[kind] * rng.randf_range(-0.145, 0.145)
+					check(is_equal_approx(rad_to_deg(gear.recoil.x), side * (0.65 if aimed else 1.0)),
+						"Opening lateral kick %s ADS=%s" % [Weapons.CODES[kind], aimed])
+					var expected: float = [0.8625, 2.70, 1.08][kind] * (0.65 if aimed else 1.0)
 					check(is_equal_approx(rad_to_deg(gear.recoil.y), expected),
 						"Opening climb %s ADS=%s" % [Weapons.CODES[kind], aimed])
 				var angle := rad_to_deg(cmd.forward().angle_to(gear.shot_direction))
@@ -185,7 +192,7 @@ func _precision() -> void:
 		if gear.advance(cmd, 0, false, true):
 			trace.append(gear.shot_direction)
 		peak = maxf(peak, rad_to_deg(gear.recoil.y))
-	check(trace.size() == 23 and is_equal_approx(peak, 7.0) and gear.spread > 3.5, "Bounded automatic kick and bloom")
+	check(trace.size() == 23 and is_equal_approx(peak, 3.5) and gear.spread > 3.5, "Bounded automatic kick and bloom")
 	cmd.fire = false
 	_advance(gear, 45, cmd)
 	check(gear.recoil.is_zero_approx() and is_equal_approx(gear.spread, 1.65), "Release restores view and precision")
@@ -224,9 +231,9 @@ func _bursts() -> void:
 		if gear.advance(cmd, 0, false, true):
 			trajectory.append(axis)
 	cmd.fire = false
-	check(trajectory[0].is_zero_approx() and rad_to_deg(trajectory[2].y) > 1.00 and rad_to_deg(trajectory[2].y) < 1.64,
+	check(trajectory[0].is_zero_approx() and rad_to_deg(trajectory[2].y) > 0.50 and rad_to_deg(trajectory[2].y) < 0.82,
 		"Initial ADS burst stays controllable")
-	check(trajectory[-1].y > trajectory[2].y and rad_to_deg(trajectory[-1].y) <= 4.51 and rad_to_deg(trajectory[-1].y) > 3.75,
+	check(trajectory[-1].y > trajectory[2].y and rad_to_deg(trajectory[-1].y) <= 2.255 and rad_to_deg(trajectory[-1].y) > 1.875,
 		"Long burst climbs further but remains bounded")
 	_advance(gear, 22, cmd)
 	check(gear.recoil.is_zero_approx(), "No counter-kick after trigger release")

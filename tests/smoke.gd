@@ -50,7 +50,13 @@ func run() -> bool:
 	panel._save()
 	check(InputMap.action_get_events("sw_jump")[0].physical_keycode == KEY_K, "Key remap applied")
 	main.show_settings()
+	panel = main.settings
+	panel.draft.ads_hold = false
+	panel.draft.ads_scale = 0.45
+	panel.draft.sensitivity = 0.2
+	panel.draft.volume = 0.3
 	main.settings._defaults()
+	check(_has_default_controls(panel.draft), "Restore hold ADS, 70% ADS, 0.120 mouse and 50% volume")
 	main.settings._save()
 	check(InputMap.action_get_events("sw_jump")[0].physical_keycode == KEY_SPACE, "Restore input defaults")
 	main.queue_free()
@@ -61,16 +67,23 @@ func run() -> bool:
 	return true
 
 
+func _has_default_controls(data: Dictionary) -> bool:
+	return data.ads_hold and is_equal_approx(data.ads_scale, 0.70) \
+		and is_equal_approx(data.sensitivity, 0.120) and is_equal_approx(data.volume, 0.50)
+
+
 func _settings_file() -> void:
 	var path := "user://prefs-test-%d.json" % Time.get_ticks_usec()
 	var a := Preferences.new()
+	check(_has_default_controls(a.data), "Fresh installation uses new controls and volume")
 	a.data.team = 1
 	a.data.invert_y = true
 	a.data.volume = 0.42
 	a.data.mode = 1
 	a.data.difficulty = 3
 	a.data.allies = false
-	a.data.ads_hold = true
+	a.data.ads_hold = false
+	a.data.sensitivity = 0.115
 	a.data.ads_scale = 0.42
 	a.data.quality = Preferences.Quality.HIGH
 	check(a.save_file(path) == OK and a.save_file(path) == OK, "Settings write and replace")
@@ -102,7 +115,8 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data.allies and b.data.difficulty == 3 and b.data.version == Preferences.FORMAT,
 		"Existing players keep an allied squad and their selected difficulty")
-	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42), "ADS hold and gain persisted")
+	check(not b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42)
+		and is_equal_approx(b.data.sensitivity, 0.115), "Existing ADS toggle and both gains persist")
 	check(b.data.auto_scale and b.data.quality == Preferences.Quality.HIGH, "High quality and automatic budget persist")
 	check(Preferences.fit_scale(Vector2i(960,540),0) == 1.0
 		and Preferences.fit_scale(Vector2i(1280,720),0) == 0.75, "Office profile at native and 75% resolution")
@@ -143,6 +157,8 @@ func _settings_file() -> void:
 	check(b.data.version == Preferences.FORMAT and b.data.team == 1 and b.data.keys.focus == KEY_J
 		and b.data.mode == Tuning.TDM and b.data.difficulty == 1 and b.data.invert_y,
 		"M3 migration preserves camera binding and preferences")
+	check(b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.70) and is_equal_approx(b.data.volume, 0.42),
+		"Migrate missing ADS fields without resetting saved volume")
 	a.data.keys.fire = KEY_SPACE
 	a.save_file(path)
 	b.load_file(path)

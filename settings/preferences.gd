@@ -22,8 +22,8 @@ const ACTIONS := {
 }
 const DEFAULTS := {
 	"version": FORMAT, "team": 0, "mode": 0, "difficulty": 1, "primary": 0, "allies": true,
-	"ads_hold": false, "ads_scale": 0.68, "sensitivity": 0.115, "invert_y": false,
-	"volume": 0.68, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": Quality.LOW,
+	"ads_hold": true, "ads_scale": 0.70, "sensitivity": 0.120, "invert_y": false,
+	"volume": 0.50, "fullscreen": false, "scale": 1.0, "auto_scale": true, "quality": Quality.LOW,
 	"keys": DEFAULT_KEYS,
 }
 
