@@ -144,7 +144,7 @@ func _precision() -> void:
 				cmd.fire = true
 				count += int(gear.advance(cmd, 0, false, true))
 				if i == 0:
-					var expected: float = [1.38, 4.50, 1.92][kind] * (0.65 if aimed else 1.0)
+					var expected: float = [1.725, 5.40, 2.16][kind] * (0.65 if aimed else 1.0)
 					check(is_equal_approx(rad_to_deg(gear.recoil.y), expected),
 						"Opening climb %s ADS=%s" % [Weapons.CODES[kind], aimed])
 				var angle := rad_to_deg(cmd.forward().angle_to(gear.shot_direction))
@@ -153,10 +153,20 @@ func _precision() -> void:
 				else:
 					hip += angle
 		print("SPREAD mean degrees ", Weapons.CODES[kind], " hip=", hip / 256, " ads=", ads / 256)
-		check(count == 512 and hip > ads * 6 and hip / 256 > 0.95 and ads / 256 < 0.2,
+		var old_cone: float = [2.2, 6.0, 1.75][kind]
+		check(Weapons.HIP_CONE[kind] < old_cone and hip / 256 < 0.60 * old_cone,
+			"Hip fire tightens for %s" % kind)
+		check(count == 512 and hip > ads * 5 and ads / 256 < 0.2,
 			"ADS is materially tighter than hip fire %s" % kind)
 		cmd.clear()
 		_advance(gear, 40, cmd)
+		for motion in [0.0, 1.0]:
+			for low in [true, false]:
+				for grounded in [true, false]:
+					var aimed := gear._cone(1.0, motion, low, grounded)
+					var raising := gear._cone(0.5, motion, low, grounded)
+					check(aimed < raising and raising < gear._cone(0.0, motion, low, grounded),
+						"ADS narrows the cone throughout the transition %s" % kind)
 		var rest := gear.spread
 		gear.advance(cmd, 1, false, true)
 		var moving := gear.spread
@@ -175,10 +185,10 @@ func _precision() -> void:
 		if gear.advance(cmd, 0, false, true):
 			trace.append(gear.shot_direction)
 		peak = maxf(peak, rad_to_deg(gear.recoil.y))
-	check(trace.size() == 23 and is_equal_approx(peak, 5.6) and gear.spread > 3.5, "Bounded automatic kick and bloom")
+	check(trace.size() == 23 and is_equal_approx(peak, 7.0) and gear.spread > 3.5, "Bounded automatic kick and bloom")
 	cmd.fire = false
 	_advance(gear, 45, cmd)
-	check(gear.recoil.is_zero_approx() and is_equal_approx(gear.spread, 2.2), "Release restores view and precision")
+	check(gear.recoil.is_zero_approx() and is_equal_approx(gear.spread, 1.65), "Release restores view and precision")
 	gear.reset(seed_value)
 	cmd.fire = true
 	var replay := PackedVector3Array()
@@ -186,6 +196,9 @@ func _precision() -> void:
 		if gear.advance(cmd, 0, false, true):
 			replay.append(gear.shot_direction)
 	check(trace == replay, "Deterministic per-life attack stream")
+	var angle_before_switch := gear.recoil
+	gear.draw(Weapons.Slot.SIDEARM)
+	check(gear.recoil == angle_before_switch, "Drawing another weapon cannot rescale an existing kick")
 
 
 func _bursts() -> void:
@@ -211,9 +224,9 @@ func _bursts() -> void:
 		if gear.advance(cmd, 0, false, true):
 			trajectory.append(axis)
 	cmd.fire = false
-	check(trajectory[0].is_zero_approx() and rad_to_deg(trajectory[2].y) > 0.78 and rad_to_deg(trajectory[2].y) < 1.30,
+	check(trajectory[0].is_zero_approx() and rad_to_deg(trajectory[2].y) > 1.00 and rad_to_deg(trajectory[2].y) < 1.64,
 		"Initial ADS burst stays controllable")
-	check(trajectory[-1].y > trajectory[2].y and rad_to_deg(trajectory[-1].y) <= 3.61 and rad_to_deg(trajectory[-1].y) > 3.0,
+	check(trajectory[-1].y > trajectory[2].y and rad_to_deg(trajectory[-1].y) <= 4.51 and rad_to_deg(trajectory[-1].y) > 3.75,
 		"Long burst climbs further but remains bounded")
 	_advance(gear, 22, cmd)
 	check(gear.recoil.is_zero_approx(), "No counter-kick after trigger release")

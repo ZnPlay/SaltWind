@@ -224,7 +224,7 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		flash.hide()
 		_knife_pose(gear, step, carry, lower)
 		return
-	var power := kick * Weapons.RECOIL_SCALE * (1.53 if sniper else (1.0 if pistol else 1.15))
+	var power := kick * float(Weapons.RISE_SCALE[_kind]) * (1.53 if sniper else (1.0 if pistol else 1.15))
 	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
 	lens.rotation += Vector3(0.090 * power * (1.0 - 0.87 * raised), 0, -0.019 * power)
 	flash.visible = kick >= 0.94

@@ -25,11 +25,12 @@ const BOLT_LIFT := 14
 const BOLT_CLOSE := 34
 const BOLT_END := 57
 const RAISE_TIME := [0.16, 0.28, 0.14, 0.0]
-const HIP_CONE := [2.20, 6.0, 1.75, 0.0]
+const HIP_CONE := [1.65, 4.8, 1.30, 0.0]
 const ADS_CONE := [0.10, 0.016, 0.23, 0.0]
 const MOVING_CONE := [1.6, 3.7, 1.1, 0.0]
 # Shared by the firing angle and the first- and third-person kick animations.
-const RECOIL_SCALE := 2.0
+const RISE_SCALE := [2.5, 2.4, 2.25, 0.0]
+const LATERAL_SCALE := 2.0
 const KICK := [0.69, 2.25, 0.96, 0.0]
 const KICK_HOLD := 4
 const SETTLE_TICKS := 6

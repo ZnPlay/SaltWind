@@ -23,7 +23,9 @@ var cue := Cue.NONE
 # Keep recovery and clamping in the original units, including the near-zero
 # threshold. Camera, shots and bot compensation all read the scaled angle.
 var recoil: Vector2:
-	get: return _kick * Weapons.RECOIL_SCALE
+	get: return Vector2(_kick.x * Weapons.LATERAL_SCALE, _kick.y * _rise_scale)
+# Retain the firing weapon’s multiplier while a holstered shot recovers.
+var _rise_scale := 0.0
 var _kick := Vector2.ZERO
 var spread := 0.0
 var shot_direction := Vector3.FORWARD
@@ -252,6 +254,7 @@ func _fire(cmd: ActorCommand, blend: float, low: bool) -> void:
 	var sustained := smoothstep(0.38, 1.58, _bloom) if kind == Weapons.Kind.RIFLE else 0.0
 	lift *= 1.0 + 0.17 * sustained
 	var side := 0.145 + 0.16 * sustained
+	_rise_scale = Weapons.RISE_SCALE[kind]
 	_kick.y = minf(deg_to_rad(2.8 - blend), _kick.y + deg_to_rad(lift))
 	_kick.x = clampf(_kick.x + deg_to_rad(lift * _rng.randf_range(-side, side)), -0.012, 0.012)
 	_recovery_tick = 0
