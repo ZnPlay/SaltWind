@@ -2,6 +2,7 @@ extends SceneTree
 
 const NavigationBake = preload("res://tools/map_navigation.gd")
 const MarketArt = preload("res://tools/market_art.gd")
+const InteriorArt = preload("res://tools/interior_art.gd")
 const SiteArt = preload("res://tools/site_art.gd")
 const Surfaces = preload("res://game/maps/surfaces.gd")
 const SunBake = preload("res://tools/sun_bake.gd")
@@ -47,6 +48,10 @@ func _initialize() -> void:
 		SiteArt.arcade(art.site_piece(), data, id, _box)
 	_walls(false)
 	_walls(true)
+	for house in data.buildings:
+		_stairs(house)
+		var shop := art.street_batch(house.at(7.5, 5))
+		InteriorArt.new().build(house, art.shell, shop, art.detail, _box)
 	art.group_sites()
 	DirAccess.make_dir_recursive_absolute(BAKED)
 	var decor := art.balconies.save()
@@ -114,7 +119,7 @@ func _initialize() -> void:
 	var status := packed.pack(world)
 	if status == OK:
 		status = ResourceSaver.save(packed, SCENE)
-	print("Whitewell v4 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
+	print("Whitewell v5 | cells=", data.ground.count(1), " safe=", data.safe.count(1),
 		" floor_rects=", data.rectangles().size(), " collision_shapes=", body.get_child_count(),
 		" nav_polygons=", region.navigation_mesh.get_polygon_count(), " triangles(with debug)=", faces,
 		" source=", world.source_hash)
@@ -147,6 +152,20 @@ func _terrace(t: MarketLayout.Feature) -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = hull
 	_child(body, collision, "Terrace%03d" % body.get_child_count())
+
+
+func _stairs(house: MarketBuilding) -> void:
+	var points := PackedVector3Array()
+	for z in [MarketBuilding.WALL, MarketBuilding.STAIR_EDGE]:
+		points.append(house.at(MarketBuilding.STAIR_TOP, z))
+		points.append(house.at(MarketBuilding.STAIR_TOP, z, MarketBuilding.RISE))
+		points.append(house.at(MarketBuilding.STAIR_FOOT, z))
+	var hull := ConvexPolygonShape3D.new()
+	hull.margin = 0.001
+	hull.points = points
+	var collision := CollisionShape3D.new()
+	collision.shape = hull
+	_child(body, collision, "Stairs%03d" % body.get_child_count())
 
 
 func _box(center: Vector3, extent: Vector3) -> void:
@@ -193,6 +212,9 @@ func _edge(fixed: int, offset: int, vertical: bool) -> int:
 	var inside := data.walkable(a.x, a.y)
 	if inside == data.walkable(b.x, b.y):
 		return 0
+	for house in data.buildings:
+		if house.bounds.has_point(a) or house.bounds.has_point(b):
+			return 0
 	for solid in data.solids:
 		if solid.has_point(a) or solid.has_point(b):
 			return 0
@@ -273,6 +295,17 @@ func _lightmap() -> void:
 	lamp.light_bake_mode = Light3D.BAKE_DYNAMIC
 	lamp.shadow_enabled = true
 	_child(world, lamp, "BakeSun")
+	# LightmapGI skips editor-only lights. Generate the actual lamps only
+	# in the bake copy so the player scene does not create any omni lights.
+	if "--bake-lights" in OS.get_cmdline_user_args():
+		var fixtures := Node3D.new()
+		_child(world, fixtures, "BakeFixtures")
+		for house in data.buildings:
+			for level in [0.0, MarketBuilding.RISE]:
+				for x in [3.6, 11.6]:
+					_fixture(fixtures, house.at(x, 6.55, level + 2.58))
+			_fixture(fixtures, house.at(5.0, 2.0, MarketBuilding.RISE + 2.45))
+			_fixture(fixtures, house.at(10.9, 2.0, 2.65))
 	var light := LightmapGI.new()
 	light.directional = false
 	light.quality = LightmapGI.BAKE_QUALITY_LOW
@@ -284,3 +317,15 @@ func _lightmap() -> void:
 	light.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
 	light.max_texture_size = 2048
 	_child(world, light, "Lightmap")
+
+
+func _fixture(parent: Node3D, at: Vector3) -> void:
+	var bulb := OmniLight3D.new()
+	bulb.position = at
+	bulb.light_bake_mode = Light3D.BAKE_STATIC
+	bulb.shadow_enabled = true
+	bulb.light_color = Color("ffeed6")
+	bulb.light_energy = 1.8
+	bulb.omni_range = 7.0
+	bulb.omni_attenuation = 1.15
+	_child(parent, bulb, "Lamp%02d" % parent.get_child_count())

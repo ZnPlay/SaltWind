@@ -15,7 +15,7 @@ func run() -> bool:
 		market.queue_free()
 		await tree.process_frame
 		return false
-	check(layout.ground.count(1) == 7755 and layout.safe.count(1) == 5265, "Grid baseline and scene hash")
+	check(layout.ground.count(1) == 8655 and layout.safe.count(1) == 5671 and layout.upper.count(1) == 428, "Grid baseline and scene hash")
 	check(layout.rooms.size() == 21 and layout.source.paths.size() == 38, "21 rooms and 38 paths")
 	check(layout.candidates.size() == 40 and market.get_node("Starts").get_child_count() == 10, "10 starts / 40 candidates")
 	check(not market.get_node("Zones").visible and market.get_node("Zones").get_child_count() == 2, "Two hidden zones")
@@ -38,6 +38,7 @@ func run() -> bool:
 		market.queue_free()
 		return false
 	_geometry()
+	await _buildings()
 	await _terrain()
 	await _retake_gaps()
 	await _retake_cover()
@@ -199,6 +200,8 @@ func _geometry() -> void:
 	for z in range(MarketLayout.NORTH, MarketLayout.NORTH + layout.size.y):
 		for x in layout.size.x:
 			var point := Vector3(x + 0.5, 0, z + 0.5)
+			if layout.building_at(point):
+				continue
 			var expected := layout.elevation(point.x, point.z)
 			for c in layout.cover:
 				if c.rect.has_point(Vector2i(x, z)):
@@ -207,12 +210,71 @@ func _geometry() -> void:
 			var floor_hit := space.intersect_ray(floor_ray)
 			if not floor_hit.is_empty() and absf(floor_hit.position.y - expected) < 0.005 and layout.walkable(x, z):
 				hits += 1
-	check(hits == 7755, "3D floor coverage %d/7755" % hits)
+	check(hits == 7755, "Outdoor floor coverage %d/7755" % hits)
+
+
+func _buildings() -> void:
+	var space := market.get_world_3d().direct_space_state
+	check(layout.buildings.size() == 6, "Six two-storey shops")
+	check(not market.has_node("BakeFixtures") and market.get_node("Lightmap").light_data == null,
+		"The common scene has neither bake-only lamps nor a direct lightmap dependency")
+	for house in layout.buildings:
+		var up := Vector3.UP
+		var lower := house.room(false)
+		var upper := house.room(true)
+		check(not layout.fits(house.at(7, 2)) and not layout.fits(house.at(11.07, 2, MarketBuilding.RISE))
+			and layout.fits(house.at(11.07, 2)), "Closed wedge and upper guard wall in " + house.title)
+		var clear := 0
+		var total := 0
+		for second in [false, true]:
+			for x in MarketBuilding.WIDTH:
+				for z in MarketBuilding.DEPTH:
+					var p := Vector2(x + 0.5, z + 0.5)
+					if not house.navigable(p, second):
+						continue
+					total += 1
+					var target := house.at(p.x, p.y, MarketBuilding.RISE if second else 0.0)
+					target.y = house.floor_height(target)
+					var ray := PhysicsRayQueryParameters3D.create(target + up, target - up * 0.2, Tuning.WORLD)
+					var floor_hit := space.intersect_ray(ray)
+					if not floor_hit.is_empty() and absf(floor_hit.position.y - target.y) < 0.005 and layout.fits(target):
+						clear += 1
+		check(clear == total and total > 120, "Indoor floors and stair profiles at %s %d/%d" % [house.title, clear, total])
+		for room in [lower, upper]:
+			var floor_ray := PhysicsRayQueryParameters3D.create(room + up, room - up * 0.2, Tuning.WORLD)
+			var ceiling := PhysicsRayQueryParameters3D.create(room + up, room + up * 3.5, Tuning.WORLD)
+			var hit := space.intersect_ray(floor_ray)
+			var roof := space.intersect_ray(ceiling)
+			check(not hit.is_empty() and absf(hit.position.y - room.y) < 0.004
+				and not roof.is_empty() and absf(roof.position.y - room.y - 3) < 0.01,
+				"Floor and ceiling at " + layout.location(room))
+		for side in [true, false]:
+			var entry := house.entrance(side)
+			var inward := -house.across if side else -house.along
+			var passage := []
+			for height in [1.6, 2.85, 4.05, 4.8, 5.98]:
+				var ray := PhysicsRayQueryParameters3D.create(entry + up * height,
+					entry + up * height + inward * 2.5, Tuning.WORLD)
+				passage.append(space.intersect_ray(ray).is_empty())
+			check(passage == [true, false, false, true, false], "Door and window at %s %s" % [house.title, side])
+			check(await _route(entry, lower, Tuning.T) > 0, "Enter %s %s" % [house.title, side])
+			check(await _route(upper, entry, Tuning.CT) > 0, "Descend and exit %s %s" % [house.title, side])
+		check(await _route(lower, upper, Tuning.CT) > 0, "Climb between aligned rooms in " + house.title)
+		check(await _route(layout.center("CT"), upper, Tuning.CT) > 0, "Reach upper room from CT in " + house.title)
+		check(await _route(upper, layout.center("CT"), Tuning.CT) > 0, "Return from upper room in " + house.title)
 
 
 func _bad_maps() -> void:
 	var check_layout := MarketLayout.new()
+	check(check_layout.parse(layout.source) and check_layout.parse(layout.source),
+		"Reloading an unchanged layout does not retain old room footprints")
 	var broken := layout.source.duplicate(true)
+	broken.buildings["香料商行"] = [10, 35, 25, 45]
+	check(not check_layout.parse(broken), "Reject building over a spawn or street")
+	broken = layout.source.duplicate(true)
+	broken.cover[0] = [6, 5, 2, 1, 1.3]
+	check(not check_layout.parse(broken), "Reject outdoor cover overlapping a hostage room")
+	broken = layout.source.duplicate(true)
 	broken.id = 1
 	check(not check_layout.parse(broken) and not check_layout.error.is_empty(), "Reject non-string map ID with a diagnostic")
 	broken = layout.source.duplicate(true)
@@ -365,11 +427,13 @@ func _route(from: Vector3, to: Vector3, side: int) -> int:
 	nav.intend(to)
 	var cmd := ActorCommand.new()
 	var duration := -1
-	for i in Tuning.ACTIVE_TICKS - Tuning.DISARM:
+	for i in Tuning.ROUND_TICKS / 3:
 		await tree.physics_frame
 		cmd.move = nav.next_direction()
 		actor.simulate(cmd, 1.0 / Tuning.HZ)
-		if not layout.fits(actor.position, 0.385) or absf(actor.position.y - layout.elevation(actor.position.x, actor.position.z)) > 0.06:
+		var house := layout.building_at(actor.position)
+		var height := house.floor_height(actor.position) if house else layout.elevation(actor.position.x, actor.position.z)
+		if not layout.fits(actor.position, 0.385) or absf(actor.position.y - height) > 0.065:
 			printerr("Invalid route position ", actor.position, " at ", i)
 			break
 		if actor.position.distance_to(to) < 0.57:

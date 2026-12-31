@@ -54,6 +54,8 @@ var size: Vector2i
 var rooms: Dictionary
 var ground := PackedByteArray()
 var safe := PackedByteArray()
+var upper := PackedByteArray()
+var buildings: Array[MarketBuilding] = []
 var solids: Array[Rect2i] = []
 var terraces: Array[Feature] = []
 var cover: Array[Feature] = []
@@ -75,6 +77,7 @@ func parse(document: Dictionary) -> bool:
 	error = ""
 	source = document
 	solids.clear()
+	buildings.clear()
 	terraces.clear()
 	cover.clear()
 	starts.clear()
@@ -84,7 +87,7 @@ func parse(document: Dictionary) -> bool:
 	if not document.has_all(["id", "rooms", "paths", "size_xz", "corridor_width", "solid",
 			"zones", "zone_radius", "team_spawn_offsets", "tdm_anchors", "terraces", "cover"]):
 		return _fail("Incomplete map")
-	if not source.id is String or source.id != "whitewell_v4" or not source.rooms is Dictionary:
+	if not source.id is String or source.id != "whitewell_v5" or not source.rooms is Dictionary:
 		return _fail("Unknown map ID or missing rooms")
 	if not _coordinates(source.size_xz, 2):
 		return _fail("Invalid size")
@@ -128,7 +131,10 @@ func parse(document: Dictionary) -> bool:
 	for raw: Variant in source.solid:
 		if not _paint_rect(raw, false):
 			return _fail("Invalid solid")
+	if not _buildings():
+		return false
 	_inset()
+	_indoor_routes()
 	if (not _whole(source.zone_radius) or source.zone_radius != Tuning.PLANT_RADIUS
 			or source.zones != ["A", "B"]
 			or source.get("site_pools") != [["A", "A2", "A3"], ["B", "B2", "B3"]]):
@@ -169,6 +175,9 @@ func parse(document: Dictionary) -> bool:
 			goals.append(center(id))
 	for terrace in terraces:
 		goals.append(terrace.center())
+	for house in buildings:
+		goals.append(house.room(false))
+		goals.append(house.room(true))
 	for goal in goals:
 		if not fits(goal, Tuning.RADIUS):
 			return _fail("Unreachable destination " + str(goal))
@@ -218,6 +227,51 @@ func _paint(rect: Rect2i, value: int) -> bool:
 	return true
 
 
+func _buildings() -> bool:
+	if not source.get("buildings") is Dictionary or source.buildings.size() != 6:
+		return _fail("Missing market buildings")
+	for label: String in source.buildings:
+		var corners: Variant = source.buildings[label]
+		if label.is_empty() or not _coordinates(corners, 4):
+			return _fail("Invalid building " + label)
+		var house := MarketBuilding.new(label, corners, buildings.size())
+		var area := house.bounds
+		var span := Vector2i(MarketBuilding.WIDTH, MarketBuilding.DEPTH)
+		if area.size not in [span, Vector2i(span.y, span.x)] or not Rect2i(ORIGIN, size).encloses(area.grow(1)):
+			return _fail("Invalid building footprint " + label)
+		for z in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				if walkable(x, z) or solids[0].has_point(Vector2i(x, z)):
+					return _fail("Building overlaps a street or solid " + label)
+		for side in [true, false]:
+			if not fits(house.entrance(side), 1.4):
+				return _fail("Blocked doorway " + label)
+		buildings.append(house)
+		_paint(area, 1)
+	return true
+
+
+func _indoor_routes() -> void:
+	upper.resize(ground.size())
+	upper.fill(0)
+	for house in buildings:
+		var area := house.bounds.grow(1)
+		for z in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				var p := house.local(Vector3(x + 0.5, 0, z + 0.5))
+				var i := (z - NORTH) * size.x + x
+				safe[i] = int(house.navigable(p, false))
+				upper[i] = int(house.navigable(p, true))
+
+
+func building_at(point: Vector3) -> MarketBuilding:
+	var cell := Vector2i(floori(point.x), floori(point.z))
+	for house in buildings:
+		if house.bounds.has_point(cell):
+			return house
+	return null
+
+
 func _inset() -> void:
 	# Erode the eight neighbours as well, leaving a full metre of corner clearance.
 	safe.resize(ground.size())
@@ -243,6 +297,9 @@ func _valid_feature(raw: Variant, length: int) -> bool:
 	var area := Rect2i(raw[0], raw[1], raw[2], raw[3])
 	if not area.has_area() or not Rect2i(ORIGIN, size).encloses(area):
 		return false
+	for house in buildings:
+		if house.bounds.intersects(area):
+			return false
 	for z in range(area.position.y, area.end.y):
 		for x in range(area.position.x, area.end.x):
 			if not walkable(x, z):
@@ -394,6 +451,9 @@ func walkable(x: int, z: int) -> bool:
 func fits(point: Vector3, radius: float = Tuning.RADIUS) -> bool:
 	if not point.is_finite() or not walkable(floori(point.x), floori(point.z)):
 		return false
+	var house := building_at(point)
+	if house and house.obstructed(point, radius):
+		return false
 	for c in cover:
 		if point.y >= c.base + c.height - 0.01:
 			continue
@@ -413,6 +473,9 @@ func fits(point: Vector3, radius: float = Tuning.RADIUS) -> bool:
 
 
 func location(point: Vector3) -> String:
+	var house := building_at(point)
+	if house:
+		return house.title + (" 2F" if point.y >= MarketBuilding.RISE * 0.5 else " 1F")
 	for id: String in rooms:
 		var room: Array = rooms[id]
 		if absf(point.x - room[0]) <= room[2] / 2.0 and absf(point.z - room[1]) <= room[3] / 2.0:

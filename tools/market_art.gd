@@ -93,13 +93,17 @@ func ground(rect: Rect2i) -> void:
 		scattered.triangle(p - u, p + u, p + v, SALT.lerp(STONE, rng.randf()))
 
 
-func facade(p: Vector3, outward: Vector3, width: float) -> void:
+func street_batch(p: Vector3) -> Batch:
 	var cell := Vector2i(floori(p.x / 20.0), floori(p.z / 20.0))
 	if not facades.has(cell):
 		facades[cell] = Batch.new()
 		fittings[cell] = Batch.new()
-	front = facades[cell]
 	detail = fittings[cell]
+	return facades[cell]
+
+
+func facade(p: Vector3, outward: Vector3, width: float) -> void:
+	front = street_batch(p)
 	var b := Basis(Vector3.UP.cross(outward), Vector3.UP, outward)
 	var a := p - b.x * width * 0.5
 	var bays := maxi(1, roundi(width / 4.36))

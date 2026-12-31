@@ -69,8 +69,8 @@ func dress(town: Batch, lines: Batch, data: MarketLayout, foliage: Batch, shadow
 		Vector3(30, 4.3, 7.5),
 		Vector3(15, 4.24, 30.6),
 		Vector3(111, 3.9, 46.5),
-		Vector3(99.3, 4.1, 70.5),
-		Vector3(18.4, 4.0, 72.3),
+		Vector3(99.3, 6.39, 76.5),
+		Vector3(13.4, 6.39, 72.3),
 		Vector3(73, 4.1, 74.8)
 	]:
 		_palm(town, point, foliage, shadow)

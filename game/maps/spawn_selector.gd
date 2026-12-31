@@ -44,7 +44,7 @@ func vacant(point: Vector3, actors: Array[SaltActor], reserved: PackedVector3Arr
 		if other.hp <= 0 or other.actor_id == skip_id:
 			continue
 		var gap := point - other.position
-		if gap.x * gap.x + gap.z * gap.z < CLEARANCE * CLEARANCE:
+		if absf(gap.y) < Tuning.STAND and gap.x * gap.x + gap.z * gap.z < CLEARANCE * CLEARANCE:
 			return false
 	for previous in reserved:
 		if previous.distance_squared_to(point) < CLEARANCE * CLEARANCE:
