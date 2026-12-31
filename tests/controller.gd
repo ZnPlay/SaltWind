@@ -22,7 +22,7 @@ func run() -> bool:
 	var motion := InputEventMouseMotion.new()
 	motion.screen_relative = Vector2(120, 5000)
 	game.controls.handle(motion, true)
-	check(is_equal_approx(game.controls.command.yaw, -deg_to_rad(13.8)), "Unscaled mouse delta")
+	check(is_equal_approx(game.controls.command.yaw, -deg_to_rad(14.4)), "120 mouse pixels at the default 0.120 degrees per pixel")
 	check(game.controls.command.pitch == -Tuning.PITCH_LIMIT, "Pitch clamp")
 	game.controls.reset(0)
 	game.ready_left = 1
