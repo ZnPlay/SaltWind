@@ -8,16 +8,16 @@
 
 **Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
 
-## 下載 v1.3.1
+## 下載 v1.3.2
 
 將 ZIP 完整解壓到新資料夾，就能離線遊玩。玩家包已包含遊戲引擎。
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 72.5 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 93.8 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
+| [Windows x64 · 73.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 94.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
-[SHA-256 校驗碼](https://raw.githubusercontent.com/ZnPlay/SaltWind/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) · [到 GitHub 下載檔案](https://github.com/ZnPlay/SaltWind/tree/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1) · [原始碼](#從原始碼啟動)
+[SHA-256 校驗碼](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [到 GitHub 下載檔案](https://github.com/ZnPlay/SaltWind/tree/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2) · [原始碼](#從原始碼啟動)
 
 Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
 
@@ -129,7 +129,7 @@ Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時�
 
 | 版本 | 開發與驗證 | 遊戲與畫面 |
 |---|---|---|
+| [v1.3.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#畫面與音效) |
 | [v1.3.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#畫面與音效) |
-| [v1.3.0](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.0) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/e252539e457d53e9e305411c9b9e6cb697e32100/players/v1.3.0/REPORT.md#畫面與音效) |
 
 [素材重建說明](docs/ART.md) · [素材來源](assets/SOURCES.csv) · [第三方授權](assets/licenses/)
