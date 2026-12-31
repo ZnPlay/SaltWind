@@ -194,6 +194,11 @@ func _slide_body(motion: Vector3) -> void:
 	var last := get_position_delta()
 	var starting := not is_on_floor() or Vector2(last.x, last.z).length_squared() < safe_margin * safe_margin
 	move_and_slide()
+	# A grazing wall can cause floor snap to report support *inside*
+	# the floor. Verify only abrupt drops onto a flat contact, preserving
+	# real descents, jumps and stairs. Never lift into a low ceiling.
+	if before.y - position.y > FLOOR_CLEARANCE and is_on_floor() and get_floor_normal().y > 0.999:
+		_check_floor_snap(before.y)
 	if motion.is_zero_approx():
 		return
 	# A grazing crate can consume every slide before the floor contact is
@@ -226,6 +231,16 @@ func _slide_body(motion: Vector3) -> void:
 	# Reject an invalid move before syncing shots, footsteps or interpolation.
 	elif starting and not is_on_wall() and absf(position.y - before.y) < 0.01 and not _step_is_clear(position):
 		position = before
+
+
+func _check_floor_snap(previous_y: float) -> void:
+	var start := Vector3(position.x, previous_y + safe_margin * 2.0, position.z)
+	var query := PhysicsRayQueryParameters3D.create(start, position, Tuning.WORLD)
+	var support := get_world_3d().direct_space_state.intersect_ray(query)
+	if not support.is_empty() and support.normal.y > 0.999:
+		var feet: Vector3 = support.position + Vector3.UP * safe_margin
+		if _step_is_clear(feet):
+			position = feet
 
 
 func _step_is_clear(feet: Vector3) -> bool:

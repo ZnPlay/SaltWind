@@ -26,6 +26,7 @@ func run() -> bool:
 		check(false, "Navigation region not ready")
 		market.queue_free()
 		return false
+	await _well_contact()
 	await _cover_edges()
 	await _crossing()
 	for x: float in [10.0, 102.0]:
@@ -53,6 +54,31 @@ func _actor(id: int, at: Vector3) -> SaltActor:
 	market.add_child(body)
 	body.spawn(at, 0.0)
 	return body
+
+
+# Grazing the east face of the well could snap a capsule 14 cm into
+# solid pavement despite a valid floor normal. Probe both input paths.
+func _well_contact() -> void:
+	var passed := 0
+	for bot in [false, true]:
+		for y: float in [0.001636, 0.000331, -0.000907, 0.001]:
+			for x: float in [57.42081, 57.40826, 57.40825, 57.409, 57.417, 57.41, 57.405, 57.4]:
+				var runner := _actor(7, Vector3(x, y, 39.5475))
+				var cmd := ActorCommand.new()
+				cmd.move = Vector3(-0.348078, 0, -0.07335)
+				runner.velocity = Vector3(-1.887367, 0, -0.538946)
+				var stable := true
+				for i in 23:
+					await tree.physics_frame
+					if i == 18:
+						cmd.move = Vector3.RIGHT
+					runner.simulate(cmd, STEP, bot)
+					stable = stable and absf(runner.position.y) < 0.01
+				if stable and runner.position.x > 57.56 and runner.is_on_floor():
+					passed += 1
+				runner.queue_free()
+				await tree.process_frame
+	check(passed == 64, "Well contact and walk-away without sinking %d/64" % passed)
 
 
 func _corner(start: Vector3, goal: Vector3, axis: Vector3) -> void:
