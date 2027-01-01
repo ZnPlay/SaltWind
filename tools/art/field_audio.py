@@ -128,7 +128,7 @@ def reflections(bus, kind, take, indoors):
         start, decay, gain = 0.010, (0.107, 0.138, 0.101)[kind], (0.42, 0.46, 0.40)[kind]
     else:
         echoes = [(0.024, 0.23), (0.049, -0.18), (0.093, 0.16), (0.158, -0.12), (0.226, 0.09)]
-        start, decay, gain = 0.040, (0.180, 0.269, 0.150)[kind], (0.26, 0.32, 0.24)[kind]
+        start, decay, gain = 0.040, (0.180, 0.278, 0.139)[kind], (0.26, 0.27, 0.225)[kind]
     for delay, level in echoes:
         layer(bus, direct, level, delay + 0.0006 * take, 0.045)
     scatter = np.random.default_rng(42001 + take + 3 * kind).standard_normal(len(bus))
@@ -172,10 +172,10 @@ def air_wake(out):
     # diffuse wake drift lower. A fixed-pitch loop sounds like ambient wind.
     cursor = 0.54 * t + 0.16 * (1 - np.exp(-t / 0.16)) + 0.62 * (1 - np.exp(-t / 1.22))
     whistle = normalized(band(noise, 810, 1040))
-    hiss = normalized(band(noise, 1280, 4950))
+    hiss = normalized(band(noise, 1670, 5150))
     gusts = np.interp(t, np.linspace(0, 5, 71), rng.uniform(0.65, 1.10, 71))
-    wave = (np.interp(cursor, t, whistle) * (0.86 * np.exp(-t / 0.30) + 0.26 * np.exp(-t / 2.7))
-            + np.interp(cursor, t, hiss) * 0.63 * np.exp(-t / 2.85)
+    wave = (np.interp(cursor, t, whistle) * (0.82 * np.exp(-t / 0.20) + 0.14 * np.exp(-t / 4.7))
+            + np.interp(cursor, t, hiss) * 0.38 * np.exp(-t / 4.30)
             + normalized(band(noise, 3200, 10500)) * np.exp(-t / 0.103))
     # Smooth entry under the shot and fade to silence at sample 220,500.
     wave *= gusts * (1 - np.exp(-t / 0.035))
@@ -204,15 +204,15 @@ def firing(directory, out, foley, layers):
             body = resample_poly(layers[core], 100, (99, 102, 96)[i])
             # Keep the field transient intact. Let the pressure peak build a
             # few milliseconds behind it, with less boxy midrange on pistols.
-            layer(dry, shot, (0.92, 0.75, 0.52)[kind], decay=(0.118, 0.078, 0.18)[kind])
-            layer(dry, normalized(band(shot, 3800, 14700)), (0.52, 0.32, 0.39)[kind], decay=0.026)
-            layer(dry, normalized(band(action, 2350, 15200)), (0.46, 0.55, 0.36)[kind], 0.001, 0.021)
-            layer(dry, normalized(band(chest, 64, 295)), (0.48, 0.75, 0.33)[kind], 0.004, 0.088)
-            layer(dry, body, (0.52, 0.84, 0.91)[kind], (0.002, 0.001, 0.003)[kind], 0.102)
-            layer(dry, normalized(band(body, 115, 380)), (0.44, 0.48, 0.38)[kind], 0.005, 0.092)
+            layer(dry, shot, (0.92, 0.90, 0.63)[kind], decay=(0.118, 0.092, 0.142)[kind])
+            layer(dry, normalized(band(shot, 3800, 14700)), (0.52, 0.29, 0.41)[kind], decay=0.026)
+            layer(dry, normalized(band(action, 2350, 15200)), (0.46, 0.51, 0.30)[kind], 0.001, 0.021)
+            layer(dry, normalized(band(chest, 64, 295)), (0.48, 0.91, 0.24)[kind], 0.004, 0.088)
+            layer(dry, body, (0.52, 1.01, 0.94)[kind], (0.002, 0.001, 0.003)[kind], 0.102)
+            layer(dry, normalized(band(body, 115, 380)), (0.44, 0.64, 0.34)[kind], 0.005, 0.092)
             if kind == 1:
-                layer(dry, heavy, 1.20, decay=0.066)
-                layer(dry, normalized(band(body, 48, 158)), 0.51, decay=0.115)
+                layer(dry, heavy, 0.94, decay=0.068)
+                layer(dry, normalized(band(body, 48, 158)), 0.82, decay=0.143)
             # Keep the original attack timing. Level-match before adding reflections.
             dry = normalized(dry)
             tear = air_tear(layers, i, kind)
@@ -225,12 +225,12 @@ def firing(directory, out, foley, layers):
                     layer(far, band(bus, 135, 1730), 0.50, 0.034, 0.24)
                     layer(far, band(bus, 105, 900), -0.36, 0.111, 0.26)
                     write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.92)
-                layer(bus, tear, (0.36, 0.35, 0.29)[kind], (0.018, 0.024, 0.016)[kind])
+                layer(bus, tear, (0.36, 0.24, 0.24)[kind], (0.018, 0.024, 0.016)[kind])
                 if kind != 1:  # SR-5 bolt events are tied to animation ticks.
-                    layer(bus, layers["cycle3"], 0.24 if kind == 0 else 0.32, 0.027, 0.034)
-                    layer(bus, clip(foley, "metal_02", 0.91), 0.13 if kind == 0 else 0.20,
-                          0.061 if kind == 0 else 0.084, 0.042)
-                write(out, name + ("_room" if indoor else "") + suffix, bus, (0.88, 1.10, 0.88)[kind])
+                    layer(bus, layers["cycle3"], 0.24 if kind == 0 else 0.37, 0.027, 0.034)
+                    layer(bus, clip(foley, "metal_02", 0.91), 0.13 if kind == 0 else 0.21,
+                          0.061 if kind == 0 else 0.092, 0.042)
+                write(out, name + ("_room" if indoor else "") + suffix, bus, (0.88, 1.23, 0.84)[kind])
 
 
 def flybys(out, layers, attacks):

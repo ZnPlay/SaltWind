@@ -4,7 +4,7 @@ extends Node3D
 # Presentation has no access to AI memory and never changes simulation state.
 const WIND := preload("res://assets/audio/wind.res")
 const AIR_WAKE := preload("res://assets/audio/air_wake.res")
-const WAKE_DB := [-16.0, -14.0, -18.0]
+const WAKE_DB := [-18.0, -16.0, -20.0]
 const FOOTING := preload("res://game/maps/baked/footing.res")
 const LAND := preload("res://assets/audio/land.res")
 const STEPS := [
