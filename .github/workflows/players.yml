@@ -82,19 +82,23 @@ jobs:
       - name: Load game assets and all three modes on Windows
         if: inputs.tag == '' && runner.os == 'Windows'
         shell: pwsh
+        working-directory: probe
         run: |
-          Copy-Item SaltWind.exe probe/probe.exe
-          $game = Start-Process .\probe\probe.exe -Wait -PassThru -ArgumentList '--headless --fixed-fps 60 --quit-after 600 --log-file probe.log'
-          if ($game.ExitCode -ne 0) { Get-Content probe.log -Tail 40; throw "Probe exited with $($game.ExitCode)" }
+          Copy-Item ..\SaltWind.exe .\probe.exe
+          $game = Start-Process .\probe.exe -WorkingDirectory $PWD -Wait -PassThru -ArgumentList '--headless --fixed-fps 60 --quit-after 600 --log-file probe.log'
+          Get-Content probe.log -Tail 20
+          if ($game.ExitCode -ne 0) { throw "Probe exited with $($game.ExitCode)" }
       - name: Load game assets and all three modes on macOS
         if: inputs.tag == '' && runner.os == 'macOS'
         shell: bash
+        working-directory: probe
         run: |
-          cp SaltWind.app/Contents/MacOS/SaltWind probe/probe
-          ./probe/probe --headless --fixed-fps 60 --quit-after 600 > probe.log 2>&1 || { tail -40 probe.log; exit 1; }
+          cp ../SaltWind.app/Contents/MacOS/SaltWind ./probe
+          ./probe --headless --fixed-fps 60 --quit-after 600 > probe.log 2>&1 || { tail -40 probe.log; exit 1; }
       - name: Require a clean player test
         if: inputs.tag == ''
         shell: bash
+        working-directory: probe
         run: |
           test -s probe.log
           if grep -E 'ERROR:|Parse Error:|orphaned nodes|were leaked' probe.log; then exit 1; fi
