@@ -8,16 +8,16 @@
 
 **Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
 
-## 下載 v1.3.2
+## 下載 v1.3.3
 
-將 ZIP 完整解壓到新資料夾，就能離線遊玩。玩家包已包含遊戲引擎。
+請將 ZIP 完整解壓到新的資料夾，讓執行檔和遊戲資料保持同一版本。包內已含引擎和所有遊戲資源，解壓後即可離線遊玩。
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 73.0 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 94.3 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
+| [Windows x64 · 34.1 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 46.6 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
-[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [原始碼](#從原始碼啟動)
+[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) · [原始碼](#從原始碼啟動)
 
 Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
 
@@ -107,7 +107,7 @@ godot --path .
 
 ### 測試與建置
 
-使用 Python 3.9 以上與官方 Godot 4.8 Standard 編輯器。建置玩家包另需安裝同版 Export Templates。以下指令都在專案根目錄執行。若終端機找不到 `godot`，請先將環境變數 `GODOT_BIN` 設為編輯器執行檔的完整路徑。
+使用 Python 3.9 以上與官方 Godot 4.8 Standard 編輯器。在本機匯出開發版時，另需安裝同版 Export Templates。以下指令都在專案根目錄執行。若終端機找不到 `godot`，請先將環境變數 `GODOT_BIN` 設為編輯器執行檔的完整路徑。
 
 | 工作 | Windows PowerShell | macOS 或 Linux |
 |---|---|---|
@@ -121,7 +121,11 @@ godot --path .
 
 ### GitHub Actions
 
+正式版採用[專用 Godot 4.8 範本](tools/templates.py)及[無損打包](tools/players.py)。流程會在暫存專案匯出，逐項比對解碼結果與標準匯出內容，並檢查 ZIP 及解壓後的大小。原始碼與本機開發版仍可使用官方編輯器及範本。正式版的 PCK 需搭配同版執行檔。
+
 在 `main` 手動執行 [Build and release SaltWind](https://github.com/ZnPlay/SaltWind/actions/workflows/release.yml) 可產生試玩包。`SaltWind-players` 會保留兩個平台的 ZIP 與 `SHA256SUMS.txt` 七天。手動執行不會變更 Release 或 Tag。
+
+勾選 `compare_templates` 可在各平台的同一台測試機上比對官方與精簡範本。無畫面測試會核對開火、命中、抵達路線各點的時間和回合結果。預熱 1,800 個模擬步驟後，再量測 7,200 步的耗時。要量測實際畫面幀率，請使用下方的效能測試。
 
 正式發布時，更新 `project.godot` 與兩個匯出設定的版本號、操作說明和報告連結，再推送同版號的 `vX.Y.Z` Tag。流程會執行回歸測試、比對遊戲資料，並在 Windows x64、Apple Silicon 與 Intel Mac 以無畫面模式啟動遊戲。發布後會匿名下載三個附件，與已測試的檔案比對。全部相符後才清理舊版，保留最新兩個正式版的 Release 與 Tag。
 
@@ -137,7 +141,7 @@ Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時�
 
 | 版本 | 開發與驗證 | 遊戲與畫面 |
 |---|---|---|
+| [v1.3.3](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) | [更新紀錄](docs/v1.3.3.md#更新紀錄) · [回歸測試](docs/v1.3.3.md#回歸測試) · [效能](docs/v1.3.3.md#效能) | [對戰平衡](docs/v1.3.3.md#對戰平衡) · [畫面與音效](docs/v1.3.3.md#畫面與音效) |
 | [v1.3.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#畫面與音效) |
-| [v1.3.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#畫面與音效) |
 
 [素材重建說明](docs/ART.md) · [素材來源](assets/SOURCES.csv) · [第三方授權](assets/licenses/)

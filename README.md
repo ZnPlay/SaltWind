@@ -8,16 +8,16 @@ SaltWind is an offline, single-player first-person shooter built by [ZnPlay](htt
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-## Download v1.3.2
+## Download v1.3.3
 
-Extract the entire ZIP into a new folder. The game includes the engine and runs offline.
+Extract the entire ZIP into a new folder. The engine and all game data are included. Keep the executable and data from the same release together. No installation or internet connection is required.
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 73.0 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
-| [macOS Universal 2 · 94.3 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
+| [Windows x64 · 34.1 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 46.6 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
-[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [Source code](#run-from-source)
+[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
@@ -107,7 +107,7 @@ You can also import [project.godot](project.godot) in the editor, wait for the i
 
 ### Test and build
 
-Use Python 3.9 or later and the official Godot 4.8 Standard editor. Install the matching export templates for builds. Run these commands from the repository root. Set `GODOT_BIN` to the editor executable if your shell cannot find `godot`.
+Use Python 3.9 or later and the official Godot 4.8 Standard editor. Install the matching export templates for local development builds. Run these commands from the repository root. Set `GODOT_BIN` to the editor executable if your shell cannot find `godot`.
 
 | Task | Windows PowerShell | macOS or Linux |
 |---|---|---|
@@ -121,7 +121,11 @@ For a longer balance test, run [the match simulator](tools/matches.py) with `pyt
 
 ### GitHub Actions
 
+Release ZIPs use [custom Godot 4.8 templates](tools/templates.py) and [lossless packing](tools/players.py). The workflow builds in a temporary project, checks decoded assets against a standard export, and enforces limits on download and extracted sizes. The source project and local builds still work with the official editor and templates. Always pair a release PCK with its matching runtime.
+
 Run [Build and release SaltWind](https://github.com/ZnPlay/SaltWind/actions/workflows/release.yml) manually on `main` for a test build. The `SaltWind-players` artifact contains the two player ZIPs and `SHA256SUMS.txt` for seven days. Manual runs leave releases and tags untouched.
+
+Select `compare_templates` to compare the official and compact runtimes on each runner. The headless test checks that shots, hits, route timings and round results match. It records the time for 7,200 simulation steps after a 1,800-step warm-up. Use the graphics benchmark below to measure frame rates.
 
 For a release, update the version in `project.godot` and both export presets, update the guides and report links, then push the matching `vX.Y.Z` tag. The workflow runs the regression suite, checks the game data and launches the players headlessly on Windows x64 and both Mac architectures. After publication it downloads all three files anonymously and compares them with the tested files before retiring older stable releases and tags. The two newest versions stay available.
 
@@ -137,7 +141,7 @@ The reports below are in Traditional Chinese. Each link points to the tested rel
 
 | Version | Development and testing | Gameplay and rendering |
 |---|---|---|
+| [v1.3.3](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) | [Changes](docs/v1.3.3.md#更新紀錄) · [Checks](docs/v1.3.3.md#回歸測試) · [Performance](docs/v1.3.3.md#效能) | [Match results](docs/v1.3.3.md#對戰平衡) · [Visuals and audio](docs/v1.3.3.md#畫面與音效) |
 | [v1.3.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) | [Changes](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#畫面與音效) |
-| [v1.3.1](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.1) | [Changes](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#更新紀錄) · [QA](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#回歸測試) · [Performance](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#效能) | [Balance](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#對戰平衡) · [Visuals and audio](https://github.com/ZnPlay/SaltWind/blob/fd8c55e130c42c5c3444c20b5cb066030cb72285/players/v1.3.1/REPORT.md#畫面與音效) |
 
 [Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)
