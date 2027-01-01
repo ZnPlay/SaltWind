@@ -1,0 +1,65 @@
+name: Restore original SaltWind players
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    if: github.repository == 'ZnPlay/SaltWind' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: v1.3.2
+            commit: f8fc174a29fe2aacde0ccd3b7017313ccc669362
+            manifest: 72a4fb95614982e82f3d30f99436c1cdc04101d0bf3e4dd95ce60218cbe903c2
+          - tag: v1.3.1
+            commit: fd8c55e130c42c5c3444c20b5cb066030cb72285
+            manifest: 561877ad16c73d583a5de689bd507b3fefe1ace29dafe6035b4188fd053811c5
+    env:
+      TAG: ${{ matrix.tag }}
+      GH_REPO: ${{ github.repository }}
+      PLAYERS: SaltWind-Windows-x64.zip SaltWind-macOS-Universal.zip SHA256SUMS.txt
+    steps:
+      - name: Verify both original packages before uploading
+        env:
+          COMMIT: ${{ matrix.commit }}
+          MANIFEST: ${{ matrix.manifest }}
+        shell: bash
+        run: |
+          for file in $PLAYERS; do
+            curl -fsSL --retry 4 "https://raw.githubusercontent.com/$GH_REPO/$COMMIT/players/$TAG/$file" -o "$file"
+          done
+          echo "$MANIFEST  SHA256SUMS.txt" | sha256sum -c -
+          sha256sum --strict -c SHA256SUMS.txt
+          unzip -tq SaltWind-Windows-x64.zip
+          unzip -tq SaltWind-macOS-Universal.zip
+      - name: Attach missing files without replacing any existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json
+          jq -e --arg tag "$TAG" '.tag_name == $tag and (.draft | not)' release.json
+          for file in $PLAYERS; do
+            if jq -e --arg file "$file" '.assets[] | select(.name == $file)' release.json >/dev/null; then
+              hash=$(sha256sum "$file" | cut -d' ' -f1)
+              jq -e --arg file "$file" --arg hash "sha256:$hash" '.assets[] | select(.name == $file) | .digest == $hash' release.json
+            else
+              gh release upload "$TAG" "$file"
+            fi
+          done
+      - name: Download without credentials and check every byte
+        shell: bash
+        run: |
+          mkdir public
+          for file in $PLAYERS; do
+            curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$file" -o "public/$file"
+            cmp "$file" "public/$file"
+          done
+          cd public
+          sha256sum --strict -c SHA256SUMS.txt
