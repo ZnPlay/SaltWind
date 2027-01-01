@@ -48,6 +48,7 @@ var _kind := -1
 var _life := -1
 var _selection := 0.0
 var _knife_stowed := false
+var _lean := 0.0
 
 
 func build(team: int, quality := 0) -> void:
@@ -154,6 +155,13 @@ func _select_primary(actor: SaltActor, dt: float, choosing: bool) -> void:
 func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, collecting := false,
 		choosing := false) -> void:
 	var gear := actor.weapon
+	# Cant the rig around the sight. Uniform scaling about the camera keeps
+	# its projection unchanged as the clearance shrinks near the edge of cover.
+	var tilt := actor.rendered_lean()
+	if tilt != _lean:
+		_lean = tilt
+		var clearance := maxf(SaltActor.PEEK_RADIUS, Tuning.RADIUS - absf(tilt) * HitZones.REACH)
+		basis = Basis(Vector3.BACK, -tilt * deg_to_rad(5.0)).scaled(Vector3.ONE * SCALE * clearance / Tuning.RADIUS)
 	if _life != actor.life or dt == 0.0:
 		_motion = 0.0
 		_stride = actor.step_cycle * PI

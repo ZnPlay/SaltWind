@@ -31,6 +31,8 @@ static func observe(observer: SaltActor, actors: Array[SaltActor], now: int, det
 		if other.team == observer.team or other.hp == 0:
 			continue
 		var point := other.global_position + Vector3.UP * lerpf(1.20, 0.80, other.zones.stance)
+		if other.lean != 0.0:
+			point += HitZones.lean_offset(other.zones.stance, other.lean).rotated(Vector3.UP, other.yaw) * 0.6
 		var toward := point - eye
 		var distance := toward.length_squared()
 		if distance >= best:

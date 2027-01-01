@@ -7,6 +7,7 @@ var yaw := 0.0
 var pitch := 0.0
 var jump := false
 var crouch := false
+var lean := 0
 var walk := false
 var sprint := false
 var loot := false
@@ -22,6 +23,7 @@ func clear() -> void:
 	move = Vector3.ZERO
 	jump = false
 	crouch = false
+	lean = 0
 	walk = false
 	sprint = false
 	loot = false

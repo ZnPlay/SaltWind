@@ -25,11 +25,16 @@ func _legacy() -> void:
 		var old: Dictionary = Preferences.DEFAULTS.duplicate(true)
 		old.version = 3
 		old.keys.erase("sprint")
+		old.keys.erase("lean_left")
+		old.keys.erase("lean_right")
 		old.keys.erase("loot")
 		old.keys.walk = KEY_SHIFT
 		if custom:
 			old.keys.use = KEY_F
 			old.keys.charge = KEY_CTRL
+			old.keys.forward = KEY_Q
+			old.keys.crouch = KEY_E
+			old.keys.jump = KEY_G
 		var f := FileAccess.open(path, FileAccess.WRITE)
 		f.store_string(JSON.stringify(old))
 		f.close()
@@ -41,6 +46,16 @@ func _legacy() -> void:
 				and keys.loot != KEY_F and keys.sprint != KEY_SHIFT, "Keep bound F and Ctrl")
 		else:
 			check(keys.walk == KEY_CTRL and keys.sprint == KEY_SHIFT and keys.loot == KEY_F, "New defaults")
+			continue
+		check(keys.forward == KEY_Q and keys.crouch == KEY_E and keys.jump == KEY_G
+			and keys.lean_left != KEY_Q and keys.lean_right != KEY_E, "Custom Q, E, G win on upgrade")
+		keys.lean_left = KEY_Z
+		keys.lean_right = -MOUSE_BUTTON_XBUTTON1
+		check(prefs.save_file(path) == OK, "Save keyboard and mouse lean bindings")
+		var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		prefs.load_file(path)
+		check(disk.keys.size() == 17 and prefs.data.keys == keys and prefs.last_backup.is_empty(),
+			"Custom lean bindings survive restart without expanding the old key table")
 	DirAccess.remove_absolute(path)
 
 

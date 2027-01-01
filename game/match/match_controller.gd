@@ -291,8 +291,13 @@ func clear_input() -> void:
 	show_scores = false
 	if player:
 		player.weapon.cancel_aim()
+		player.reset_lean()
+		_shot_frame.tick = -1
 	if camera and player:
 		camera.fov = Tuning.FOV
+		if player.hp > 0:
+			camera.rotation.z = 0.0
+			camera.global_position = player.rendered_eye()
 		equipment.update_view(player, 0.0, 0.0, 0.0, false, choosing_primary())
 	Preferences.release_inputs()
 
@@ -345,12 +350,13 @@ func _process(delta: float) -> void:
 		_spectator_camera()
 		_present_runners()
 		return
-	camera.global_position = player.get_global_transform_interpolated().origin + Vector3.UP * player.rendered_eye_height()
+	camera.global_position = player.rendered_eye()
 	if phase == Phase.PLAYING and player.hp > 0 and not automated_player:
 		var moving_worker := _hostage_zones if hostage and hostage.carrier >= 0 else null
 		_shot_frame.capture(actors, camera.global_position, tick, moving_worker)
 	camera.rotation = Vector3(clampf(controls.command.pitch + player.weapon.recoil.y,
-		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x, 0)
+		-Tuning.PITCH_LIMIT, Tuning.PITCH_LIMIT), controls.command.yaw + player.weapon.recoil.x,
+		-player.rendered_lean() * HitZones.LEAN_ROLL)
 	# Keep the scope housing out of the way as the eye approaches the optic.
 	var zoom := controls.aim * controls.aim if player.weapon.kind == Weapons.Kind.SNIPER else controls.aim
 	camera.fov = lerpf(Tuning.FOV, Weapons.FOV[player.weapon.kind], zoom)
@@ -850,8 +856,8 @@ func _spectator_camera() -> void:
 	camera.fov = Tuning.FOV
 	if watching >= 0:
 		var subject := actors[watching]
-		camera.global_position = subject.get_global_transform_interpolated().origin + Vector3.UP * subject.rendered_eye_height()
-		camera.rotation = Vector3(subject.pitch, subject.yaw, 0)
+		camera.global_position = subject.rendered_eye()
+		camera.rotation = Vector3(subject.pitch, subject.yaw, -subject.rendered_lean() * HitZones.LEAN_ROLL)
 	elif watching_rescue():
 		# The first guard slot has clear sight of the captive on either floor.
 		camera.global_position = _start_point(team, 0) + Vector3.UP * Tuning.EYE

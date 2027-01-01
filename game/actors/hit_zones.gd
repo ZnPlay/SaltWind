@@ -6,8 +6,8 @@ extends Area3D
 const HEAD_RADIUS := 0.134
 const HEAD_HEIGHT := 0.314
 const BODY_RADIUS := 0.263
-const LEAN := 0.105
-const LOW_LEAN := 0.131
+const LEAN_ROLL := deg_to_rad(12.0)
+const REACH := 0.34
 
 var stance := 0.0
 var head := CollisionShape3D.new()
@@ -36,19 +36,29 @@ func _init() -> void:
 
 
 static func head_offset(low: bool) -> Vector3:
-	return Vector3(0, Tuning.LOW_EYE + 0.017, -LOW_LEAN) if low else Vector3(0, Tuning.EYE + 0.024, -LEAN)
+	return Vector3(0, Tuning.LOW_EYE + 0.017, -0.131) if low else Vector3(0, Tuning.EYE + 0.024, -0.105)
 
 
 static func center(amount: float) -> Vector3:
 	return head_offset(false).lerp(head_offset(true), amount)
 
 
-func set_stance(amount: float) -> void:
+static func lean_offset(amount: float, lean: float) -> Vector3:
+	var reach := lerpf(REACH, 0.29, amount)
+	return Vector3(lean * reach, -absf(lean) * reach * 0.23, 0.0)
+
+
+func set_stance(amount: float, lean := 0.0) -> void:
 	stance = amount
-	head.position = center(amount)
+	var offset := lean_offset(amount, lean)
+	head.position = center(amount) + offset
+	head.rotation.z = -lean * LEAN_ROLL
+	# Pivot the torso around the lower cap. Feet and movement stay in cover.
 	var height := head.position.y - 0.102
-	(body.shape as CapsuleShape3D).height = height
-	body.position.y = height * 0.5
+	var axis := Vector2(offset.x * 0.66, height - 2.0 * BODY_RADIUS)
+	(body.shape as CapsuleShape3D).height = height if lean == 0.0 else 2.0 * BODY_RADIUS + axis.length()
+	body.rotation.z = 0.0 if lean == 0.0 else -atan2(axis.x, axis.y)
+	body.position = Vector3(axis.x, height, 0.0) * 0.5
 
 
 func ray(start: Vector3, end: Vector3) -> PhysicsRayQueryParameters3D:

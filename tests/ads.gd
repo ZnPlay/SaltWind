@@ -56,6 +56,7 @@ func run() -> bool:
 	game.handle(_right())
 	await frames(3)
 	check(not cmd.focus, "Cannot open during reload")
+	await _lean(main, game, center)
 	main.prefs.data.mode = Tuning.DEMOLITION
 	main.start_match(Tuning.T, false, seed_value)
 	await frames(8)
@@ -80,6 +81,61 @@ func run() -> bool:
 	main.queue_free()
 	await tree.process_frame
 	return true
+
+
+func _lean(main: Node, game: MatchController, center: Vector2) -> void:
+	var player := game.player
+	var camera := game.camera
+	var target := game.actors[2]
+	# Aim along the edge of the practice barrier, initially out of sight.
+	player.spawn(Vector3(-4.18, 0.002, 2), 0)
+	target.spawn(Vector3(-3.84, 0.002, -3), PI)
+	game.controls.reset(0.0)
+	await frames(4)
+	var origin := player.eye()
+	check(player.trace(Vector3.FORWARD).target == null, "Cover blocks the upright shot")
+	Input.action_press("sw_lean_left")
+	await frames(12)
+	check(player.lean == -1.0 and is_equal_approx(camera.rotation.z, HitZones.LEAN_ROLL)
+		and is_equal_approx(camera.global_position.x, origin.x - HitZones.REACH), "Left lean offsets and rolls the view")
+	Input.action_press("sw_lean_right")
+	await frames(12)
+	check(player.eye().is_equal_approx(origin) and camera.rotation.z == 0.0, "Holding both lean keys centers the view")
+	Input.action_release("sw_lean_left")
+	game.handle(_right())
+	await frames(18)
+	var axis := camera.project_ray_normal(center)
+	var hit := player.trace(axis)
+	check(player.lean == 1.0 and is_equal_approx(camera.rotation.z, -HitZones.LEAN_ROLL)
+		and is_equal_approx(player.position.x, origin.x) and not game.controls.command.interact,
+		"Right lean leaves the feet in cover without using the objective")
+	check(camera.unproject_position(game.equipment.lens.global_position).distance_to(center) < 0.1
+		and axis.is_equal_approx(Vector3.FORWARD) and camera.global_position.is_equal_approx(player.eye())
+		and hit.target == target and hit.headshot, "Offset ADS, reticle and shot agree at a corner")
+	Input.action_press("sw_fire")
+	await frames(1)
+	Input.action_release("sw_fire")
+	check(game.last_hit_was_head and target.hp == 0, "Can fire from the displayed lean around cover")
+	game.handle(_right(false))
+	player.spawn(Vector3(23.595, 0.002, 4), 0.0)
+	await frames(12)
+	var limit := player.lean
+	check(limit > 0.0 and limit < 0.6 and player.eye().x + SaltActor.PEEK_RADIUS <= 24.001
+		and player.zones.head.global_position.x + HitZones.HEAD_RADIUS < 24.0, "Wall stops both camera and head")
+	Input.action_release("sw_lean_right")
+	await frames(1)
+	check(player.lean < limit, "Letting go at the wall retracts immediately")
+	Input.action_press("sw_lean_right")
+	game.controls.command.yaw = PI
+	Input.action_press("sw_crouch")
+	await frames(15)
+	check(player.lean == 1.0 and player.crouched and player.eye().x < player.position.x - 0.28,
+		"Turning away from cover restores crouched lean in local space")
+	main.pause_game()
+	check(player.lean == 0.0 and camera.rotation.z == 0.0 and not Input.is_action_pressed("sw_lean_right"),
+		"Pause clears lean and held input")
+	main.resume_game()
+	await frames(2)
 
 
 func _inputs(prefs: Preferences) -> void:

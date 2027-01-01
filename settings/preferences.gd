@@ -6,16 +6,19 @@ enum Quality { LOW, MEDIUM, HIGH }
 const QUALITY_NAMES := ["low", "medium", "high"]
 const BUDGETS := [Vector2i(960, 540), Vector2i(1600, 900), Vector2i(2560, 1440)]
 const FORMAT := 4
+const LEAN_KEYS := ["lean_left", "lean_right"]
 const DEFAULT_KEYS := {
 	"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D,
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "walk": KEY_CTRL, "crouch": KEY_C,
 	"fire": -MOUSE_BUTTON_LEFT, "focus": -MOUSE_BUTTON_RIGHT,
-	"charge": KEY_R, "use": KEY_E, "loot": KEY_F, "scores": KEY_TAB,
+	"lean_left": KEY_Q, "lean_right": KEY_E,
+	"charge": KEY_R, "use": KEY_G, "loot": KEY_F, "scores": KEY_TAB,
 	"primary": KEY_1, "sidearm": KEY_2, "blade": KEY_3,
 }
 const ACTIONS := {
 	"forward": "前進", "back": "後退", "left": "向左", "right": "向右",
 	"jump": "跳躍", "sprint": "衝刺", "walk": "慢走", "crouch": "蹲下",
+	"lean_left": "向左歪頭", "lean_right": "向右歪頭",
 	"fire": "射擊／揮刀", "focus": "開鏡瞄準", "charge": "換彈",
 	"use": "操作目標", "loot": "撿拾裝備", "scores": "記分板",
 	"primary": "主武器", "sidearm": "手槍", "blade": "小刀",
@@ -69,6 +72,8 @@ func load_file(path: String = PATH) -> void:
 			and parsed.data.version == 3 and parsed.data.get("keys") is Dictionary:
 		parsed.data.version = FORMAT
 		_add_keys(parsed.data.keys, ["sprint", "loot"])
+	if result == OK and parsed.data is Dictionary and parsed.data.get("keys") is Dictionary:
+		_load_lean_keys(parsed.data)
 	# Keep the additive option readable by both released builds, which
 	# share settings.json and accept extra keys in the same format.
 	if result == OK and parsed.data is Dictionary and not parsed.data.has("allies"):
@@ -97,6 +102,22 @@ func load_file(path: String = PATH) -> void:
 		transient = true
 	else:
 		error_message = "設定檔損壞，已保留備份並恢復預設值"
+
+
+# Older players require exactly 17 entries under keys. Store the two new
+# bindings separately on disk and merge them into the live input map.
+func _load_lean_keys(saved: Dictionary) -> void:
+	var keys: Dictionary = saved.keys
+	if saved.has_all(LEAN_KEYS):
+		for action: String in LEAN_KEYS:
+			if not keys.values().has(saved[action]):
+				keys[action] = saved[action]
+			saved.erase(action)
+	elif not keys.has("lean_right") and typeof(keys.get("use")) in [TYPE_FLOAT, TYPE_INT] and keys.use == KEY_E:
+		# Free the old default. Leave a custom use key or a pre-bound G alone.
+		keys.erase("use")
+		_add_keys(keys, ["use"])
+	_add_keys(keys, LEAN_KEYS)
 
 
 # Do not steal number keys from an older custom layout. Prefer the remaining
@@ -177,7 +198,10 @@ func save_file(path: String = PATH) -> Error:
 		return FileAccess.get_open_error()
 	# The previous build accepts levels 0–3 only. Keep a usable fallback on
 	# case-insensitive volumes where both versions share this file.
-	var saved := data.duplicate()
+	var saved := data.duplicate(true)
+	for action: String in LEAN_KEYS:
+		saved[action] = saved.keys[action]
+		saved.keys.erase(action)
 	if saved.difficulty == Tuning.AUTHORITY:
 		saved.authority = true
 		saved.difficulty = Tuning.EXPERT

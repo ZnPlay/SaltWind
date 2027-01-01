@@ -158,6 +158,27 @@ func _stance_changes() -> void:
 		target.spawn(mark, PI)
 		check(target.zones.stance == 0.0 and target.model.gait.drop == 0.0 and
 			target.zones.head.position == HitZones.head_offset(false), "Respawn clears partial stance %d" % tier)
+		cmd.crouch = false
+		for direction in [-1, 1]:
+			cmd.lean = direction
+			cmd.crouch = direction > 0
+			aligned = true
+			for i in SaltActor.LEAN_TICKS * 2:
+				await tree.physics_frame
+				target.simulate(cmd, DT)
+				var joint := target.model.get_bone_global_pose(OperatorRig.Joint.HEAD).origin
+				var point := target.model.to_global(joint)
+				var beam := observer.trace(observer.eye().direction_to(point))
+				aligned = aligned and point.distance_to(target.zones.head.global_position) < 0.09 \
+					and beam.target == target and beam.headshot
+			var seen := BotPerception.observe(observer, [target], 1, true)
+			var upright := target.global_position + HitZones.center(target.zones.stance).rotated(Vector3.UP, PI)
+			var old := observer.trace(observer.eye().direction_to(upright))
+			check(aligned and not old.headshot and seen.get("head") == target.zones.head.global_position,
+				"Visible head, rays and bot contact follow lean %d at quality %d" % [direction, tier])
+		cmd.lean = 0
+		target.eliminate()
+		check(target.lean == 0 and target.zones.body.rotation.z == 0.0, "Elimination clears lean %d" % tier)
 	yard.queue_free()
 	await tree.process_frame
 

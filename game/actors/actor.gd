@@ -2,6 +2,8 @@ class_name SaltActor
 extends CharacterBody3D
 
 const FLOOR_CLEARANCE := 0.008
+const LEAN_TICKS := 10
+const PEEK_RADIUS := 0.24
 
 var actor_id: int
 var team: int
@@ -15,6 +17,12 @@ var crouched := false
 var eye_height := Tuning.EYE
 var _previous_eye := Tuning.EYE
 var _stance_step := 0
+var lean := 0.0
+var _lean_step := 0
+var _previous_lean := 0.0
+var _offset := Vector3.ZERO
+var _previous_offset := Vector3.ZERO
+var _peek: PhysicsShapeQueryParameters3D
 var yaw := 0.0
 var pitch := 0.0
 var shape: CollisionShape3D
@@ -82,6 +90,7 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 	yaw = facing
 	crouched = false
 	_stance_step = 0
+	reset_lean()
 	_set_height(0.0)
 	zones.set_stance(0.0)
 	_previous_eye = Tuning.EYE
@@ -100,11 +109,58 @@ func spawn(at: Vector3, facing: float, protected_spawn := false) -> void:
 
 
 func eye() -> Vector3:
-	return global_position + Vector3.UP * eye_height
+	return global_position + Vector3.UP * eye_height + _offset
 
 
-func rendered_eye_height() -> float:
-	return lerpf(_previous_eye, eye_height, Engine.get_physics_interpolation_fraction())
+func rendered_eye() -> Vector3:
+	var alpha := Engine.get_physics_interpolation_fraction()
+	return get_global_transform_interpolated().origin + Vector3.UP * lerpf(_previous_eye, eye_height, alpha) \
+		+ _previous_offset.lerp(_offset, alpha)
+
+
+func rendered_lean() -> float:
+	return lerpf(_previous_lean, lean, Engine.get_physics_interpolation_fraction())
+
+
+func reset_lean() -> void:
+	if lean != 0.0:
+		zones.set_stance(zones.stance)
+	lean = 0.0
+	_previous_lean = 0.0
+	_lean_step = 0
+	_offset = Vector3.ZERO
+	_previous_offset = Vector3.ZERO
+
+
+func _advance_lean(side: int) -> void:
+	_previous_lean = lean
+	_previous_offset = _offset
+	_lean_step = int(move_toward(_lean_step, side * LEAN_TICKS, 1))
+	lean = signi(_lean_step) * smoothstep(0.0, LEAN_TICKS, absi(_lean_step))
+	_offset = HitZones.lean_offset(zones.stance, lean).rotated(Vector3.UP, yaw)
+	if lean != 0.0:
+		# Sweep from inside the movement capsule every tick, including while
+		# turning or crouching. Reuse the shape and never probe for idle AI.
+		if not _peek:
+			_peek = PhysicsShapeQueryParameters3D.new()
+			var sphere := SphereShape3D.new()
+			sphere.radius = PEEK_RADIUS
+			_peek.shape = sphere
+			_peek.exclude = [get_rid()]
+			_peek.collision_mask = Tuning.WORLD | Tuning.BODY
+			_peek.margin = 0.003
+		var start := global_position + Vector3(0, eye_height - 0.08, -0.06).rotated(Vector3.UP, yaw)
+		_peek.transform = Transform3D(Basis.IDENTITY, start)
+		_peek.motion = _offset
+		var allowed := get_world_3d().direct_space_state.cast_motion(_peek)[0]
+		if allowed < 1.0:
+			lean *= allowed
+			_offset *= allowed
+			# Don't bank up motion behind cover. Release and re-extension
+			# should both start at the pose the player actually reached.
+			while smoothstep(0.0, LEAN_TICKS, absi(_lean_step) - 1) > absf(lean):
+				_lean_step -= signi(_lean_step)
+	zones.set_stance(zones.stance, lean)
 
 
 func can_stand() -> bool:
@@ -170,11 +226,14 @@ func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 	var landing := velocity.y < -3.4
 	_slide_body(wish * dt)
 	landed = landing and is_on_floor()
+	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
+	sprinting = running and travelled > Tuning.SPEED * pace * dt and is_on_floor()
+	if cmd.lean or _lean_step or lean or _previous_lean:
+		var free := is_on_floor() and not (running or cmd.interact or cmd.loot or carrying_hostage)
+		_advance_lean(cmd.lean if free else 0)
 	zones.rotation.y = yaw
 	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()
-	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
-	sprinting = running and travelled > Tuning.SPEED * pace * dt and is_on_floor()
 	stepped = false
 	if is_on_floor() and travelled > 0.00001:
 		var previous := floori(step_cycle)
@@ -185,7 +244,7 @@ func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 		protection = 0
 	if model:
 		model.pose(travelled, crouched, yaw, weapon.cooldown, protection > 0, pitch, weapon.reload_left, not is_on_floor(),
-			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance, weapon.bolt_tick())
+			position - before, weapon.kind, step_cycle, cmd.focus or cmd.fire, zones.stance, weapon.bolt_tick(), lean)
 	return emitted
 
 
@@ -294,6 +353,7 @@ func take_hit(source: SaltActor, damage: int) -> bool:
 
 func eliminate() -> void:
 	hp = 0
+	reset_lean()
 	sprinting = false
 	carrying_hostage = false
 	velocity = Vector3.ZERO

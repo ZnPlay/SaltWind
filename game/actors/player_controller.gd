@@ -71,6 +71,7 @@ func sample() -> ActorCommand:
 	command.sprint = Input.is_action_pressed("sw_sprint")
 	command.loot = Input.is_action_pressed("sw_loot")
 	command.crouch = Input.is_action_pressed("sw_crouch")
+	command.lean = int(Input.is_action_pressed("sw_lean_right")) - int(Input.is_action_pressed("sw_lean_left"))
 	command.reload_weapon = queued_reload
 	command.slot = queued_slot
 	command.trigger = queued_shot

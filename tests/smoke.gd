@@ -39,6 +39,10 @@ func run() -> bool:
 	main.show_settings()
 	var panel: SettingsPanel = main.settings
 	panel._tab(1)
+	var fits := panel.key_buttons.size() == Preferences.DEFAULT_KEYS.size()
+	for button: Button in panel.key_buttons.values():
+		fits = fits and button.get_rect().end.y <= panel.hint.position.y
+	check(fits and panel.key_buttons.has_all(Preferences.LEAN_KEYS), "All bindings fit above the keyboard hint")
 	panel._capture("jump")
 	var key := InputEventKey.new()
 	key.pressed = true
@@ -109,10 +113,15 @@ func _settings_file() -> void:
 	var previous := a.data.duplicate(true)
 	previous.erase("allies")
 	previous.version = 4
+	previous.keys.erase("lean_left")
+	previous.keys.erase("lean_right")
+	previous.keys.use = KEY_E
 	var v4 := FileAccess.open(path, FileAccess.WRITE)
 	v4.store_string(JSON.stringify(previous))
 	v4.close()
 	b.load_file(path)
+	check(b.data.keys.use == KEY_G and b.data.keys.loot == KEY_F and b.data.keys.lean_left == KEY_Q
+		and b.data.keys.lean_right == KEY_E, "Migrate old E interaction to G and give Q/E to leaning")
 	check(b.data.allies and b.data.difficulty == 3 and b.data.version == Preferences.FORMAT,
 		"Existing players keep an allied squad and their selected difficulty")
 	check(not b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42)

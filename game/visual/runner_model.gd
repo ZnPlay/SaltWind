@@ -155,7 +155,8 @@ func pose(
 	step_cycle := -1.0,
 	focused := false,
 	stance := -1.0,
-	bolt_tick := -1
+	bolt_tick := -1,
+	lean := 0.0
 ) -> void:
 	rotation = Vector3(0, yaw, 0)
 	var normal := Vector3.UP
@@ -201,7 +202,9 @@ func pose(
 		_aim += Vector3(-0.126, -0.048, 0.19) * _cycle.cant
 		eye.x -= 0.061 * _cycle.cant
 		_pose_trigger()
-	_pose_upper(eye, maxf(reload_pose, _cycle.cant * 0.62), kind, reload_t)
+	eye.z -= lean * HitZones.LEAN_ROLL
+	_aim.z -= lean * HitZones.LEAN_ROLL
+	_pose_upper(eye, maxf(reload_pose, _cycle.cant * 0.62), kind, reload_t, lean)
 	_flash.visible = impulse > 0.77 and not blade
 	_floor = normal
 	_pending_skin = true
@@ -251,7 +254,7 @@ func _apply_upper() -> void:
 		_trigger_dirty = false
 
 
-func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0) -> void:
+func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0, lean := 0.0) -> void:
 	var at := gait.hips
 	at.y = _pose_height
 	_pelvis_pose = Transform3D(gait.pelvis, at)
@@ -274,6 +277,8 @@ func _pose_upper(eye: Vector3, reach: float, kind: int, reload_t := 0.0) -> void
 		# motion inside the head hit zone. Turn the spine about the waist
 		# first, then absorb the remaining vertical travel at the belt.
 		var target := HitZones.center(gait.drop) - at + look * NECK
+		if lean != 0.0:
+			target += HitZones.lean_offset(gait.drop, lean)
 		var relaxed := upper * collar + shift
 		var stride := (relaxed - target) * Vector3(0.22, 0.56, 0.22)
 		stride += Vector3(0.018, -0.014, -0.003) * settle
