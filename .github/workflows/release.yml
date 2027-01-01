@@ -3,6 +3,11 @@ run-name: ${{ github.event_name == 'push' && 'Release' || 'Test build' }} SaltWi
 
 on:
   workflow_dispatch:
+    inputs:
+      compare_templates:
+        description: Compare fixed-step gameplay and CPU time with the official Godot release templates
+        type: boolean
+        default: false
   push:
     tags: ['v*.*.*']
 
@@ -66,7 +71,20 @@ jobs:
       - name: Run regression tests
         run: bash tools/verify.sh test
       - name: Export players and check every restored resource and size budget
+        env:
+          COMPARE_TEMPLATES: ${{ inputs.compare_templates || false }}
         run: python -Bu tools/players.py
+      - name: Prepare the unmodified Godot 4.8 runtimes for the optional comparison
+        if: inputs.compare_templates
+        working-directory: build
+        run: |
+          test -s stock.pck
+          curl -fsSL --retry 4 https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz -o templates.tpz
+          echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  templates.tpz' | sha256sum --strict -c -
+          unzip -p templates.tpz templates/windows_release_x86_64.exe > stock.exe
+          unzip -p templates.tpz templates/macos.zip > macos.zip
+          unzip -j macos.zip 'macos_template.app/Contents/MacOS/godot_macos_release.*'
+          cp ../tools/pack/compare.py .
       - name: Compare game data and generate checksums
         working-directory: build
         run: |
@@ -86,7 +104,12 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SaltWind-probe
-          path: build/probe.pck
+          path: |
+            build/probe.pck
+            build/stock.pck
+            build/stock.exe
+            build/godot_macos_release.*
+            build/compare.py
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -94,6 +117,8 @@ jobs:
   players:
     needs: build
     uses: ./.github/workflows/players.yml
+    with:
+      compare_templates: ${{ inputs.compare_templates || false }}
 
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ZnPlay/SaltWind'

@@ -103,13 +103,16 @@ def export_probe(project, files):
     args = ["--headless", "--path", project]
     verify.godot("import-probe", [*args, "--import"])
     verify.godot("export-probe", [*args, "--export-pack", "Windows Desktop", BUILD / "probe.pck"])
+    if os.environ.get("COMPARE_TEMPLATES") == "true":
+        # The stock player needs the identical test with ordinary Godot encoding.
+        (project / "build/blocks").rename(project / "build/unused")
+        verify.godot("export-stock", [*args, "--export-pack", "Windows Desktop", BUILD / "stock.pck"])
 
 
-def recompress_mac():
+def recompress(path):
     # More thorough DEFLATE search at build time. The signed bundle, Unix
     # permissions and compatibility with Archive Utility must stay intact.
-    path = verify.MAC_ZIP
-    before = BUILD / "macos/initial.zip"
+    before = BUILD / (path.stem + ".initial.zip")
     shutil.copyfile(path, before)
     subprocess.run(["advzip", "-z", "-2", "-p", path], check=True)
     with zipfile.ZipFile(before) as old, zipfile.ZipFile(path) as new:
@@ -119,6 +122,7 @@ def recompress_mac():
             require(member.external_attr >> 16 == final.external_attr >> 16 and
                     old.read(member) == new.read(final), f"Recompression changed {member.filename}")
     verify.check_zip(path)
+    before.unlink()
 
 
 def check_limits():
@@ -154,7 +158,8 @@ def main():
         verify.pack_windows(expected)
         verify.pack_mac(expected)
         export_probe(project, expected)
-    recompress_mac()
+    for path in LIMITS:
+        recompress(path)
     check_limits()
 
 

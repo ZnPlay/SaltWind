@@ -3,6 +3,10 @@ run-name: Check SaltWind players for ${{ inputs.tag || github.ref_name }}
 
 on:
   workflow_call:
+    inputs:
+      compare_templates:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       tag:
@@ -103,3 +107,13 @@ jobs:
           test -s probe.log
           if grep -E 'ERROR:|Parse Error:|orphaned nodes|were leaked' probe.log; then exit 1; fi
           grep -F 'PLAYER PROBE OK' probe.log
+      - name: Compare gameplay and measure simulation time on the same runner
+        if: inputs.compare_templates
+        working-directory: probe
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python compare.py
+          else
+            python3 compare.py
+          fi

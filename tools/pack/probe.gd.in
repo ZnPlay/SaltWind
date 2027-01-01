@@ -2,6 +2,8 @@ extends Node
 
 # Exported in a separate test pack, never in the distributed game.
 const RESOURCES := @RESOURCES@
+const WARMUP := 1800
+const SAMPLE := 7200
 
 
 func _ready() -> void:
@@ -9,6 +11,9 @@ func _ready() -> void:
 
 
 func run() -> void:
+	if OS.get_cmdline_user_args().has("--measure"):
+		await measure()
+		return
 	for path: String in RESOURCES:
 		if not ResourceLoader.load(path):
 			push_error("Failed to load " + path)
@@ -35,3 +40,55 @@ func run() -> void:
 	await get_tree().process_frame
 	print("PLAYER PROBE OK, %d resources loaded" % RESOURCES.size())
 	get_tree().quit()
+
+
+# Compare the two runtimes without vsync, rendering or wall-clock game input.
+func measure() -> void:
+	var prefs := Preferences.new()
+	prefs.transient = true
+	prefs.data.mode = Tuning.HOSTAGE
+	prefs.data.quality = Preferences.Quality.LOW
+	prefs.apply(get_tree().root, false)
+	var game := MatchController.new()
+	game.benchmarking = true
+	game.seed_value = 42001
+	game.setup(prefs, Tuning.CT, 1)
+	var pilot := BenchmarkRun.new()
+	game.pilot = pilot._drive
+	add_child(game)
+	for frame in 600:
+		await get_tree().physics_frame
+		if game.tick >= 1:
+			break
+	if game.tick != 1 or game.bots.size() != 9 or not game.hostage:
+		push_error("Invalid simulation start")
+		get_tree().quit(1)
+		return
+	while game.tick < WARMUP:
+		await get_tree().physics_frame
+	var before := game.rules.pulses[0]
+	var previous := Time.get_ticks_usec()
+	var start := previous
+	var timings := PackedInt64Array()
+	for tick in range(WARMUP, WARMUP + SAMPLE):
+		await get_tree().physics_frame
+		var now := Time.get_ticks_usec()
+		timings.append(now - previous)
+		previous = now
+		if game.tick != tick + 1:
+			push_error("Skipped simulation step")
+			get_tree().quit(1)
+			return
+	timings.sort()
+	var shots := game.rules.pulses[0] - before
+	var visits := pilot._visited.size()
+	var valid := game.recovery_count == 0 and shots > 0 and visits >= pilot.route.size()
+	print("STATE ", JSON.stringify({"shots": shots, "visits": pilot._visited,
+		"hits": game.rules.hits, "headshots": game.rules.headshots,
+		"pulses": game.rules.pulses, "rounds": game.hostage.history}))
+	print("TIMING ", JSON.stringify({"mean_us": float(previous - start) / SAMPLE,
+		"p95_us": timings[ceili(0.95 * SAMPLE) - 1], "ticks": SAMPLE}))
+	game.queue_free()
+	pilot.free()
+	await get_tree().process_frame
+	get_tree().quit(0 if valid else 1)
