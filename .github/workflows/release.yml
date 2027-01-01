@@ -1,0 +1,105 @@
+name: Build and release SaltWind
+run-name: ${{ github.event_name == 'push' && 'Release' || 'Test build' }} SaltWind from ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match a new tag to the project and both export presets
+        if: github.event_name == 'push'
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${GITHUB_REF_NAME#v}
+          grep -Fx "config/version=\"$version\"" project.godot
+          for key in file_version product_version; do
+            grep -Fx "application/$key=\"$version.0\"" export_presets.cfg
+          done
+          for key in short_version version; do
+            grep -Fx "application/$key=\"$version\"" export_presets.cfg
+          done
+      - name: Install Godot 4.8 Standard and export templates
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable
+          curl -fsSL --retry 4 "${base}_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 4 "${base}_export_templates.tpz" -o templates.tpz
+          sha256sum --strict -c - <<'CHECKSUMS'
+          df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  editor.zip
+          b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  templates.tpz
+          CHECKSUMS
+          unzip -q editor.zip
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+          templates="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$templates"
+          unzip -jq templates.tpz templates/version.txt templates/macos.zip 'templates/windows_*_x86_64*.exe' -d "$templates"
+      - name: Run regression tests, export and validate both packages
+        run: bash tools/verify.sh all
+      - name: Compare game data and generate checksums
+        working-directory: build
+        run: |
+          unzip -p SaltWind-macOS-Universal.zip SaltWind.app/Contents/Resources/SaltWind.pck | cmp - windows/SaltWind.pck
+          sha256sum SaltWind-Windows-x64.zip SaltWind-macOS-Universal.zip > SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SaltWind-players
+          path: |
+            build/SaltWind-Windows-x64.zip
+            build/SaltWind-macOS-Universal.zip
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  players:
+    needs: build
+    uses: ./.github/workflows/players.yml
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ZnPlay/SaltWind'
+    needs: players
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency: saltwind-publish
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: SaltWind-players
+      - name: Publish the tested archives on the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --strict -c SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "SaltWind $GITHUB_REF_NAME" --generate-notes \
+            SaltWind-Windows-x64.zip SaltWind-macOS-Universal.zip SHA256SUMS.txt
+      - name: Verify public downloads without credentials
+        run: |
+          mkdir public
+          for file in SaltWind-Windows-x64.zip SaltWind-macOS-Universal.zip SHA256SUMS.txt; do
+            curl -fsSL --retry 5 --retry-all-errors \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$file" -o "public/$file"
+            cmp "$file" "public/$file"
+          done
+          cd public
+          sha256sum --strict -c SHA256SUMS.txt
