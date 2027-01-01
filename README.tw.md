@@ -119,6 +119,14 @@ godot --path .
 
 若要進一步檢查對戰平衡，可執行 `python3 tools/matches.py --workers 4 --resume`。[對戰測試程式](tools/matches.py)會跑完 570 場對局，每種模式各 190 場，包含 30 場同級對戰及 80 組固定亂數種子、相鄰難度互換陣營的對戰。結果存入 `build/reports/matches/`。
 
+### GitHub Actions
+
+在 `main` 手動執行 [Build and release SaltWind](https://github.com/ZnPlay/SaltWind/actions/workflows/release.yml) 可產生試玩包。`SaltWind-players` 會保留兩個平台的 ZIP 與 `SHA256SUMS.txt` 七天。手動執行不會變更 Release 或 Tag。
+
+正式發布時，更新 `project.godot` 與兩個匯出設定的版本號、操作說明和報告連結，再推送同版號的 `vX.Y.Z` Tag。流程會執行回歸測試、比對遊戲資料，並在 Windows x64、Apple Silicon 與 Intel Mac 以無畫面模式啟動遊戲。發布後會匿名下載三個附件，與已測試的檔案比對。全部相符後才清理舊版，保留最新兩個正式版的 Release 與 Tag。
+
+若要重新驗證已發布的版本，在 [Check SaltWind players](https://github.com/ZnPlay/SaltWind/actions/workflows/players.yml) 輸入 Tag，即可檢查下載、校驗碼、macOS 簽章與主場景載入。
+
 ### 效能測試
 
 Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時請接上電源，讓遊戲保持在前景。完成建置後，在 Windows 執行 `.\tools\benchmark.ps1 -Matrix`，在 macOS 執行 `bash tools/benchmark.sh matrix`。三種模式、三檔畫質各跑三次，共 27 場，腳本會列出報表目錄。可用 [check_frames.py](tools/check_frames.py) 依效能報告中的硬體門檻核對結果。

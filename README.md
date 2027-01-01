@@ -119,6 +119,14 @@ Use `all` to test and build in one run. Outputs go to `build/` and test logs to 
 
 For a longer balance test, run [the match simulator](tools/matches.py) with `python3 tools/matches.py --workers 4 --resume`. It runs 570 matches (190 per mode) and saves the results in `build/reports/matches/`. Each mode includes 30 matches at equal difficulty and 80 pairs in which adjacent difficulty levels swap sides using the same seed.
 
+### GitHub Actions
+
+Run [Build and release SaltWind](https://github.com/ZnPlay/SaltWind/actions/workflows/release.yml) manually on `main` for a test build. The `SaltWind-players` artifact contains the two player ZIPs and `SHA256SUMS.txt` for seven days. Manual runs leave releases and tags untouched.
+
+For a release, update the version in `project.godot` and both export presets, update the guides and report links, then push the matching `vX.Y.Z` tag. The workflow runs the regression suite, checks the game data and launches the players headlessly on Windows x64 and both Mac architectures. After publication it downloads all three files anonymously and compares them with the tested files before retiring older stable releases and tags. The two newest versions stay available.
+
+Use [Check SaltWind players](https://github.com/ZnPlay/SaltWind/actions/workflows/players.yml) with a published tag to verify downloads, checksums, macOS signatures and main scene loading again.
+
 ### Performance testing
 
 Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs all three modes three times per preset (27 runs) and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the hardware targets in the performance report.
