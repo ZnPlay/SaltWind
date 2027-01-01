@@ -392,9 +392,36 @@ func _defense() -> void:
 			check(valid and count == [5, 5 if allies else 1] and game.controls.command.yaw == game.player.yaw,
 				"Human T and AI guard the current room, allies=%s round=%d" % [allies, turn])
 			last = r.captive
+			if turn == 1:
+				game.phase = MatchController.Phase.PLAYING
+				game.tick += 1
+				var ct := game.actors[count[Tuning.T]]
+				game.player.eliminate()
+				game._record_exit(game.player, ct)
+				game._resolve_objective()
+				if allies:
+					check(game.watching > 0 and game.view_actor().team == Tuning.T and not game.watching_rescue(),
+						"Living teammates take precedence over objective spectating")
+					game.tick += 1
+					for guard in game.actors:
+						if guard.team == Tuning.T and guard.hp > 0:
+							guard.eliminate()
+							game._record_exit(guard, ct)
+					game._resolve_objective()
+				check(game.watching_rescue() and game.watching == -1 and game.phase == MatchController.Phase.PLAYING
+					and main.hud._objective_caption().contains("等待"), "Spectate the captive after the last guard falls")
+				game.tick += 1
+				ct.position = r.captive
+				r.carrier = ct.actor_id
+				ct.carrying_hostage = true
+				game._resolve_objective()
+				game.switch_view(1)
+				check(game.view_actor() == ct and game.watching_rescue(), "Follow the escort until the objective is resolved")
 			game.tick = r.deadline
 			game._resolve_objective()
+			check(r.winner == Tuning.T and r.reason == HostageRules.Reason.TIME, "An unfinished escort loses on time")
 			game._next_round()
+			check(game.watching == -1 and not game.watching_rescue(), "New guard squad leaves the spectator camera")
 		main.show_menu()
 		await frames(3)
 	main.queue_free()

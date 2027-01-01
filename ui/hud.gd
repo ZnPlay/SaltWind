@@ -454,6 +454,8 @@ func _map() -> void:
 	if _cached_zone.is_empty() or game.tick - _zone_tick >= 6 or _last_view != game.watching:
 		_last_view = game.watching
 		var feet := game.view_actor().position
+		if game.watching_rescue() and game.watching < 0:
+			feet = game.hostage.captive
 		_cached_zone = layout.location(feet)
 		var building := layout.building_at(feet)
 		if building:
@@ -546,6 +548,8 @@ func _objective_caption() -> String:
 		return game.rounds.reason_text()
 	if game.hostage:
 		if game.hostage.remaining[Tuning.T] == 0:
+			if game.team == Tuning.T:
+				return "全隊出局  ·  等待救援結果"
 			return "T 已全滅  ·  仍須救出人質" if game.hostage.carrier < 0 else "T 已全滅  ·  仍須撤離"
 		if game.hostage.carrier == 0:
 			return "護送中  ·  移速 50%"
@@ -624,7 +628,9 @@ func _rescue(mid: Vector2) -> void:
 	var distance := game.view_actor().position.distance_to(location)
 	var icon := "H" if waiting else "+"
 	var text := "%s   %s    ·    %d m" % [icon, district, roundi(distance)]
-	if game.camera and not game.show_scores:
+	if waiting and game.watching_rescue():
+		text = "人質位置    /    " + district
+	elif game.camera and not game.show_scores:
 		var point := location + Vector3.UP * (1.68 if waiting else 2.2)
 		if distance > 2 and not game.camera.is_position_behind(point):
 			var spot := game.camera.unproject_position(point)
@@ -668,7 +674,11 @@ func _hold_prompt(mid: Vector2, detail: String, progress: int, duration: int) ->
 func _spectate(mid: Vector2) -> void:
 	var at := Vector2(mid.x, size.y - 82)
 	draw_rect(Rect2(at - Vector2(215, 41), Vector2(430, 82)), SHADOW)
-	if game.watching >= 0:
+	if game.watching_rescue():
+		var caption := "人質觀戰" if game.watching < 0 else "撤離觀戰    /    " + game.view_actor().callsign
+		_label(caption, at + Vector2(0, -7), 20, SwUI.GOLD)
+		_label("若反恐方未能及時撤離，恐怖方仍獲勝", at + Vector2(0, 23), 16)
+	elif game.watching >= 0:
 		var ally := game.view_actor()
 		_label("觀戰中    /    %s      %d HP" % [ally.callsign, ally.hp], at + Vector2(0, -7), 20, _color(ally.team))
 		_label("←    切換隊友    →", at + Vector2(0, 23), 17)

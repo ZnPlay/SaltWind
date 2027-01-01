@@ -653,8 +653,12 @@ func _start_rescue() -> void:
 
 func _resolve_objective() -> void:
 	var ended_round := _resolve_rescue() if hostage else _resolve_demolition()
-	if player.hp == 0 and ((watching < 0 and rounds.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0)):
-		switch_view(1)
+	if player.hp == 0:
+		if watching_rescue():
+			if watching != hostage.carrier:
+				_set_watch(hostage.carrier)
+		elif (watching < 0 and rounds.remaining[team] > 0) or (watching >= 0 and actors[watching].hp <= 0):
+			switch_view(1)
 	if ended_round and benchmarking:
 		drops.clear()
 		# Keep timed camera runs continuous even after repeated extractions.
@@ -817,8 +821,12 @@ func view_actor() -> SaltActor:
 	return actors[watching] if watching >= 0 else player
 
 
+func watching_rescue() -> bool:
+	return hostage != null and team == Tuning.T and hostage.remaining[Tuning.T] == 0
+
+
 func switch_view(direction: int) -> void:
-	if player.hp > 0 or not rounds:
+	if player.hp > 0 or not rounds or watching_rescue():
 		return
 	var start := maxi(0, watching)
 	for i in range(1, actors.size() + 1):
@@ -843,9 +851,13 @@ func _spectator_camera() -> void:
 	equipment.visible = false
 	camera.fov = Tuning.FOV
 	if watching >= 0:
-		var ally := actors[watching]
-		camera.global_position = ally.get_global_transform_interpolated().origin + Vector3.UP * ally.rendered_eye_height()
-		camera.rotation = Vector3(ally.pitch, ally.yaw, 0)
+		var subject := actors[watching]
+		camera.global_position = subject.get_global_transform_interpolated().origin + Vector3.UP * subject.rendered_eye_height()
+		camera.rotation = Vector3(subject.pitch, subject.yaw, 0)
+	elif watching_rescue():
+		# The first guard slot has clear sight of the captive on either floor.
+		camera.global_position = _start_point(team, 0) + Vector3.UP * Tuning.EYE
+		camera.look_at(hostage.captive + Vector3.UP * 0.86)
 	elif demolition and demolition.site >= 0:
 		var point := demolition.device_position
 		var inward := market.layout.zone_center(demolition.site) - point
