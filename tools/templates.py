@@ -15,7 +15,7 @@ import zlib
 # Keep the Mobile and Compatibility renderers, the 3D physics and navigation
 # servers, Embree occlusion, CJK shaping, SVG, WebP and S3TC decoding.
 # The prebuilt ANGLE libraries also link against the ASTC decoder.
-MODULES = ("gdscript", "godot_physics_3d", "navigation_3d", "raycast", "glslang",
+MODULES = ("gdscript", "godot_physics_3d", "navigation_3d", "raycast", "glslang", "noise",
            "meshoptimizer", "astcenc", "bcdec", "webp", "svg", "freetype", "text_server_adv")
 
 # Godot excludes subclasses too. The game animates its own Skeleton3D poses
