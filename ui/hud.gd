@@ -545,6 +545,8 @@ func _objective_caption() -> String:
 	if game.phase == MatchController.Phase.ROUND_END:
 		return game.rounds.reason_text()
 	if game.hostage:
+		if game.hostage.remaining[Tuning.T] == 0:
+			return "T 已全滅  ·  仍須救出人質" if game.hostage.carrier < 0 else "T 已全滅  ·  仍須撤離"
 		if game.hostage.carrier == 0:
 			return "護送中  ·  移速 50%"
 		if game.hostage.carrier > 0:

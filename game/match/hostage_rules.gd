@@ -85,8 +85,10 @@ func finish_tick(session: int, event_round: int, now: int, intents: PackedInt32A
 		return _end(1 - sides[killed_by], Reason.KILLED)
 	if remaining[Tuning.CT] == 0:
 		return _end(Tuning.T, Reason.ELIMINATION)
-	if remaining[Tuning.T] == 0:
-		return _end(Tuning.CT, Reason.ELIMINATION)
+	# A cleared building still needs an extraction. Arrival on the last
+	# playable tick counts. A late tick cannot turn a timeout into a win.
+	if now > deadline:
+		return _end(Tuning.T, Reason.TIME)
 	if carrier == NONE:
 		for id in sides.size():
 			if not alive[id] or intents[id] == NONE or not can_secure(actors[id]):

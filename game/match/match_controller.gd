@@ -33,7 +33,7 @@ var _dust: MarketParticles
 var watching := -1
 var _beacons: Array[ZoneBeacon] = []
 var _site_intents := PackedInt32Array()
-var _spawn_points := PackedVector3Array()
+var _spawn_slots := PackedInt32Array()
 var _controllers: Array[BotController] = []
 var _radios := [SquadRadio.new(), SquadRadio.new()]
 # Test-only player adapter uses exactly the movement and perception path of a teammate.
@@ -124,26 +124,30 @@ func _load_arena() -> void:
 
 func _begin() -> void:
 	var layout := market.layout
-	var facing := PI * 0.5 if team == Tuning.CT else -PI * 0.5
-	player = _add_actor(team, "玩家", layout.starts[team][0], facing)
-	if benchmarking:
-		player.spawn(layout.center("W"), -PI * 0.5)
-	controls.reset(player.yaw)
-	var teams := PackedInt32Array([team])
-	_spawn_points.append(layout.starts[team][0])
+	var teams := PackedInt32Array()
+	for side: int in [team, 1 - team]:
+		for slot in 1 if side == team and not allies_enabled else 5:
+			teams.append(side)
+			_spawn_slots.append(slot)
+	# Draw the room before placing either squad, including a solo T player.
+	if prefs.data.mode == Tuning.HOSTAGE:
+		hostage = HostageRules.new(match_id, teams, layout, seed_value)
 	var initial := [layout.center("W" if team == Tuning.CT else "E"), layout.center("A"),
 		layout.center("B"), layout.goals[2], layout.goals[5]]
-	for side in [team, 1 - team]:
-		for i in 5:
-			if side == team and (i == 0 or not allies_enabled):
-				continue
-			var at := layout.starts[side][i]
-			var actor := _add_actor(side, Tuning.NAMES[side][i], at, facing if side == team else -facing, i == 4)
-			teams.append(side)
-			_spawn_points.append(at)
-			var bot := BotController.new(actor, layout.goals, seed_value + actor.actor_id * 7919, levels[side])
-			bot.initial_goal = initial[i] if i > 0 else layout.center("E" if team == Tuning.CT else "W")
-			bots.append(bot)
+	for id in teams.size():
+		var side := teams[id]
+		var slot := _spawn_slots[id]
+		var title: String = "玩家" if id == 0 else Tuning.NAMES[side][slot]
+		var actor := _add_actor(side, title, _start_point(side, slot), _start_yaw(side), slot == 4)
+		if id == 0:
+			player = actor
+			if benchmarking:
+				player.spawn(layout.center("W"), -PI * 0.5)
+			controls.reset(player.yaw)
+			continue
+		var bot := BotController.new(actor, layout.goals, seed_value + id * 7919, levels[side])
+		bot.initial_goal = initial[slot] if slot > 0 else layout.center("E" if team == Tuning.CT else "W")
+		bots.append(bot)
 	if automated_player:
 		_controllers.append(BotController.new(player, layout.goals, seed_value, levels[team]))
 	_controllers.append_array(bots)
@@ -167,8 +171,7 @@ func _begin() -> void:
 				beacon.build(market.get_node("Zones").get_child(index), index, layout, prefs.data.quality)
 				_beacons.append(beacon)
 		_start_sites()
-	elif prefs.data.mode == Tuning.HOSTAGE:
-		hostage = HostageRules.new(match_id, teams, layout, seed_value)
+	elif hostage:
 		rounds = hostage
 		rules = rounds
 		_site_intents.resize(actors.size())
@@ -185,6 +188,21 @@ func _begin() -> void:
 		rules = tdm
 	spawns = SpawnSelector.new(market, seed_value)
 	phase = Phase.READY
+
+
+func _start_point(side: int, slot: int) -> Vector3:
+	if hostage and side == Tuning.T:
+		return hostage.shelter.guard_start(hostage.captive, slot)
+	return market.layout.starts[side][slot]
+
+
+func _start_yaw(side: int) -> float:
+	if hostage and side == Tuning.T:
+		var entry := hostage.shelter.along
+		if hostage.shelter.kind == "villa":
+			entry = hostage.shelter.across
+		return atan2(-entry.x, -entry.z)
+	return PI * 0.5 if side == Tuning.CT else -PI * 0.5
 
 
 func _add_actor(side: int, title: String, at: Vector3, facing: float, sniper := false) -> SaltActor:
@@ -757,7 +775,7 @@ func _next_round() -> void:
 	if feedback:
 		feedback.clear_impacts()
 	for actor in actors:
-		actor.spawn(_spawn_points[actor.actor_id], PI * 0.5 if actor.team == Tuning.CT else -PI * 0.5)
+		actor.spawn(_start_point(actor.team, _spawn_slots[actor.actor_id]), _start_yaw(actor.team))
 	for bot in _controllers:
 		bot.reset()
 	for radio in _radios:

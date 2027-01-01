@@ -9,6 +9,7 @@ func run() -> bool:
 	tree.root.add_child(market)
 	await frames(4)
 	_schedule(market)
+	_guard_positions(market)
 	_casualty(market.layout)
 	await _movement(market)
 	await _handoff(market)
@@ -16,6 +17,7 @@ func run() -> bool:
 	market.queue_free()
 	await tree.process_frame
 	await _damage()
+	await _defense()
 	await _play()
 	return true
 
@@ -43,13 +45,36 @@ func _schedule(market: MarketMap) -> void:
 			rooms[point] = true
 			seen[point] = true
 			for rules in [r, copy]:
-				# Alternate timeout and elimination to exercise the full nine-round draw.
+				# Alternate timeout and a guard casualty foul for all nine rounds.
 				if i % 2:
-					rules.record_exit(ID, i + 1, rules.last_tick + 1, 1, i + 1, 0)
+					rules.take_hit(ID, i + 1, rules.deadline, 1, Tuning.HP)
 				rules.finish_tick(ID, i + 1, rules.deadline, idle, inactive)
 				valid = valid and rules.next_round() == (i < 8)
 	check(valid and rooms.size() == 23 and first.size() >= 16, "All 23 seeded rescue positions have a roof and a clear floor")
 	check(rooms.has(layout.buildings[0].room(true)), "Upper floor included in the draw")
+
+
+func _guard_positions(market: MarketMap) -> void:
+	var spawns := SpawnSelector.new(market, seed_value)
+	var tested := 0
+	for house in market.layout.shelters:
+		for upper in [false, true] if house.upstairs else [false]:
+			var captive := house.room(upper)
+			var occupied := PackedVector3Array([captive])
+			var valid := true
+			for i in 5:
+				var slot := house.guard_start(captive, i)
+				var sight := PhysicsRayQueryParameters3D.create(slot + Vector3.UP * Tuning.EYE,
+					captive + Vector3.UP * 0.86, Tuning.WORLD)
+				valid = valid and market.layout.building_at(slot) == house and slot.y == captive.y \
+					and slot.distance_to(captive) < 3.1 and spawns._clear_ground(slot) \
+					and spawns.space.intersect_ray(sight).is_empty()
+				for other in occupied:
+					valid = valid and other.distance_to(slot) >= 1.0
+				occupied.append(slot)
+				tested += 1
+			check(valid, "Five clear guard starts near the hostage in " + market.layout.location(captive))
+	check(tested == 115, "Checked both floors of every rescue building")
 
 
 func _casualty(layout: MarketLayout) -> void:
@@ -180,16 +205,24 @@ func _handoff(market: MarketMap) -> void:
 	for tick in range(Tuning.SECURE + 2, 2 * Tuning.SECURE + 1):
 		r.finish_tick(ID, 1, tick, holds, actors)
 	check(r.carrier == 1 and actors[1].carrying_hostage, "A surviving teammate can take over")
+	r.record_exit(ID, 1, 2 * Tuning.SECURE + 1, 2, 1, 1)
 	actors[1].position = r.extraction + Vector3.RIGHT * (Tuning.EXTRACTION_RADIUS + 0.05)
 	r.finish_tick(ID, 1, 2 * Tuning.SECURE + 1, holds, actors)
-	check(r.reason == 0, "Outside extraction does not end the round")
+	check(r.remaining[Tuning.T] == 0 and r.reason == 0 and r.carrier == 1,
+		"Eliminating the guards outside extraction does not end the escort")
 	actors[1].position = r.extraction + Vector3.RIGHT * Tuning.EXTRACTION_RADIUS
 	check(r.finish_tick(ID, 1, r.deadline, holds, actors) and r.winner == Tuning.CT and r.reason == HostageRules.Reason.RESCUED
 		and r.rescues == 1, "Boundary extraction on the last tick")
 	check(r.next_round() and r.carrier == -1 and r.deadline == Tuning.ROUND_TICKS * 2, "Fresh rescue clock and objective")
 	check(not r.finish_tick(ID, 1, r.deadline, holds, actors) and r.reason == 0, "Reject stale round")
+	r.record_exit(ID, 2, r.deadline, 2, 2, 1)
 	check(r.finish_tick(ID, 2, r.deadline, holds, actors) and r.winner == Tuning.T and r.reason == HostageRules.Reason.TIME,
-		"A timeout belongs to the guards")
+		"The guards win on timeout even if the last guard dies on the deadline")
+	r.next_round()
+	r.carrier = 1
+	r.record_exit(ID, 3, r.deadline - 1, 2, 3, 1)
+	check(r.finish_tick(ID, 3, r.deadline + 1, holds, actors) and r.winner == Tuning.T
+		and r.reason == HostageRules.Reason.TIME and r.rescues == 1, "Late arrival cannot rescue after a wipe")
 	for actor in actors:
 		actor.queue_free()
 	await tree.process_frame
@@ -334,6 +367,40 @@ func _damage() -> void:
 	check(not playback.get_ref(), "Rescue result playback released")
 
 
+func _defense() -> void:
+	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
+	tree.root.add_child(main)
+	main.prefs.data.mode = Tuning.HOSTAGE
+	for allies in [false, true]:
+		main.prefs.data.allies = allies
+		main.start_match(Tuning.T, false, seed_value)
+		var game: MatchController = main.arena
+		await frames(6)
+		var r := game.hostage
+		var last := Vector3.INF
+		for turn: int in [1, 2]:
+			var valid := r.captive != last and r.round_id == turn and game.phase == MatchController.Phase.READY
+			var count := [0, 0]
+			for actor in game.actors:
+				var side := actor.team
+				var slot: int = count[side]
+				var expected := game.market.layout.starts[side][slot]
+				if side == Tuning.T:
+					expected = r.shelter.guard_start(r.captive, slot)
+				valid = valid and actor.position == expected and actor.life == turn and actor.last_safe == expected
+				count[side] += 1
+			check(valid and count == [5, 5 if allies else 1] and game.controls.command.yaw == game.player.yaw,
+				"Human T and AI guard the current room, allies=%s round=%d" % [allies, turn])
+			last = r.captive
+			game.tick = r.deadline
+			game._resolve_objective()
+			game._next_round()
+		main.show_menu()
+		await frames(3)
+	main.queue_free()
+	await tree.process_frame
+
+
 func _play() -> void:
 	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
@@ -351,12 +418,17 @@ func _play() -> void:
 	var r := game.hostage
 	check(r != null and game.rounds == r and game.actors.size() == 6 and not game.market.get_node("Zones").visible,
 		"Solo rescue loads with five guards and no bombs")
+	for guard in game.bots:
+		guard.actor.eliminate()
+		game._record_exit(guard.actor, game.player)
 	var cmd := ActorCommand.new()
 	game.pilot = func(_game): return cmd
 	game.ready_left = 1
 	var across := r.shelter.room(r.captive.y == 0)
 	game.player.spawn(across, 0)
 	await frames(5)
+	check(game.phase == MatchController.Phase.PLAYING and r.remaining[Tuning.T] == 0 and r.score[Tuning.CT] == 0
+		and main.hud._objective_caption().contains("仍須"), "No automatic victory after killing the guards")
 	cmd.interact = true
 	await frames(4)
 	check(r.progress[0] == 0, "Cannot free someone through the floor")

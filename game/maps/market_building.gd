@@ -14,6 +14,14 @@ const RISER_WALL := 0.15
 const LANDING_WALL := 0.16
 const TWO_STOREY := ["spice", "tea", "repair", "salt", "grocer", "coffee", "clinic", "post", "office"]
 const HOMES := ["home", "villa", "cottage"]
+# Metres from the captive in the building's own axes. Each formation fits
+# the furniture on both floors, leaving the entrance and stairs clear.
+const GUARDS := {
+	"shop": [Vector2(1.25, 0.25), Vector2(0, -1.5), Vector2(1.25, -1.25), Vector2(-1.25, 0), Vector2(2.5, -0.5)],
+	"home": [Vector2(1.25, -0.5), Vector2(-1.5, -0.5), Vector2(-1.5, 0.5), Vector2(1.5, 0.5), Vector2(2.75, 0)],
+	"villa": [Vector2(1.25, 0), Vector2(-1.5, 0.25), Vector2(1, 1.75), Vector2(-0.25, 2.5), Vector2(-1.5, 1.5)],
+	"cottage": [Vector2(1.25, 0), Vector2(0, 1.5), Vector2(1.5, 1.5), Vector2(2.75, -1.25), Vector2(2.75, 0.75)],
+}
 
 
 class Opening:
@@ -127,6 +135,11 @@ func local(point: Vector3) -> Vector2:
 
 func room(upper: bool) -> Vector3:
 	return at(_anchor.x, _anchor.y, RISE if upper and upstairs else 0.0)
+
+
+func guard_start(captive: Vector3, slot: int) -> Vector3:
+	var offset: Vector2 = GUARDS["shop" if upstairs else kind][slot]
+	return captive + along * offset.x + across * offset.y
 
 
 func floor_height(point: Vector3) -> float:

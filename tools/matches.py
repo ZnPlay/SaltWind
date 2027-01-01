@@ -79,7 +79,9 @@ def verify(rows, seed):
                     f"Incorrect rounds at {i}")
             if mode == 2:
                 rooms = {(x["location"], x["upper"]) for x in r["rounds"]}
-                require(len(rooms) == len(r["rounds"]) and 0 <= r["rescues"] <= r["score"][0],
+                rescues = [x for x in r["rounds"] if x["team"] == 0 and x["hostage_hp"] > 0]
+                require(len(rooms) == len(r["rounds"]) and r["rescues"] == len(rescues)
+                        and all(0 <= x["carrier"] < 10 for x in rescues),
                         f"Incorrect hostage locations or extractions at {i}")
                 for entry in r["rounds"]:
                     hp = entry["hostage_hp"]
