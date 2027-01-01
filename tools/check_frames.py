@@ -9,10 +9,10 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 TIMED_RELEASES = (
     "1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", "1.2.0-dev", "1.2.0", "1.2.1", "1.2.2",
-    "1.3.0", "1.3.1", VERSION,
+    "1.3.0", "1.3.1", "1.3.2", VERSION,
 )
 
 
@@ -151,7 +151,7 @@ def compare_target(name, runs):
     traces = set()
     errors = []
     for path, report in runs:
-        require(report["game"] == VERSION and report["engine"] == "4.8-stable (official)"
+        require(report["game"] == VERSION and report["engine"] in ("4.8-stable (SaltWind)", "4.8-stable (official)")
                 and report["map"] == "whitewell_v6" and report["seed"] == 42001, "Unexpected build or route")
         require(all(report[key] == reference[key] for key in fixed), f"Mixed test conditions at {path}")
         require(report["platform"] == platform and report["quality"] == quality

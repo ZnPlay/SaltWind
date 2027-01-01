@@ -1,0 +1,37 @@
+extends Node
+
+# Exported in a separate test pack, never in the distributed game.
+const RESOURCES := @RESOURCES@
+
+
+func _ready() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	for path: String in RESOURCES:
+		if not ResourceLoader.load(path):
+			push_error("Failed to load " + path)
+			get_tree().quit(1)
+			return
+	var game := (load("res://game/main.tscn") as PackedScene).instantiate()
+	add_child(game)
+	game.prefs.transient = true
+	game.prefs.data.allies = true
+	for mode in 3:
+		game.prefs.data.quality = mode
+		game.prefs.data.mode = mode
+		game.start_match(mode % 2, false, 42001)
+		for tick in 60:
+			await get_tree().physics_frame
+		if not game.arena or not game.arena.market.valid or game.arena.bots.size() != 9:
+			push_error("Cannot start mode %d" % mode)
+			get_tree().quit(1)
+			return
+		print("Loaded mode %d with nine bots" % mode)
+		game.show_menu(true)
+		await get_tree().process_frame
+	game.queue_free()
+	await get_tree().process_frame
+	print("PLAYER PROBE OK, %d resources loaded" % RESOURCES.size())
+	get_tree().quit()

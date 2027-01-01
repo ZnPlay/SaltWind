@@ -129,13 +129,14 @@ def check_zip(path):
     print(f"{path.name}  SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
 
 
-def check_pack(content, platform):
+def check_pack(content, platform, expected=None):
     """Read the unencrypted Godot 4.8 PCK index and verify each payload before shipping."""
     header, version, major, minor, _, _, base, index = struct.unpack_from("<4s5IQQ", content)
     require((header, version, major, minor) == (b"GDPC", 4, 4, 8), f"Unexpected {platform} PCK format")
     count, = struct.unpack_from("<I", content, index)
     index += 4
-    names = set()
+    files = {}
+    names = files.keys()
     entries = memoryview(content)
     for _ in range(count):
         length, = struct.unpack_from("<I", content, index)
@@ -147,14 +148,18 @@ def check_pack(content, platform):
         rel = PurePosixPath(name)
         require(name and not flags and name not in names and not rel.is_absolute() and ".." not in rel.parts,
                 f"Invalid {platform} PCK entry {name!r}")
-        require(not name.startswith(("build/", "docs/", "tools/", "tests/", "work/", "output/", "attachments/")),
+        require(not name.startswith(("addons/pack/", "build/", "docs/", "tools/", "tests/", "work/", "output/", "attachments/")),
                 f"Unexpected development file in PCK: {name}")
         data = entries[base+offset:base+offset+size]
         require(len(data) == size and hashlib.md5(data).digest() == digest, f"Corrupt {platform} entry: {name}")
-        if (name in {"data/maps/whitewell.json", "assets/SOURCES.csv", "assets/ui/icon.svg", "assets/ui/splash.png"}
+        if expected is not None:
+            require(expected.get(name) == data, f"Unexpected payload in {platform} PCK: {name}")
+        elif (name in {"data/maps/whitewell.json", "assets/SOURCES.csv", "assets/ui/icon.svg", "assets/ui/splash.png"}
                 or name.startswith("assets/licenses/") or (name.startswith("assets/audio/") and name.endswith(".res"))):
             require((ROOT / name).read_bytes() == data, f"Stale data in {platform} PCK: {name}")
-        names.add(name)
+        files[name] = bytes(data) if expected is None else expected[name]
+    if expected is not None:
+        require(names == expected.keys(), f"Changed {platform} PCK contents: {names ^ expected.keys()}")
     require("default_bus_layout.tres" in names or "default_bus_layout.tres.remap" in names,
             f"{platform} is missing the master limiter")
     required = {"project.binary", "data/maps/whitewell.json", "assets/SOURCES.csv", "game/main.gdc",
@@ -190,9 +195,10 @@ def check_pack(content, platform):
     require(not required - names, f"Missing {platform} resources: {sorted(required - names)}")
     require(any("whitewell.exr-" in n and n.endswith(".ctexarray") for n in names), "Missing baked lighting")
     print(f"{platform} PCK verified {count} files, SHA-256 {hashlib.sha256(content).hexdigest()}")
+    return files
 
 
-def pack_windows():
+def pack_windows(expected=None):
     exe = WIN / "SaltWind.exe"
     pck = WIN / "SaltWind.pck"
     with exe.open("rb") as stream:
@@ -200,7 +206,7 @@ def pack_windows():
         stream.seek(60)
         stream.seek(int.from_bytes(stream.read(4), "little"))
         require(stream.read(6) == b"PE\0\0\x64\x86", "Expected x86_64 Windows Release")
-    check_pack(pck.read_bytes(), "Windows")
+    check_pack(pck.read_bytes(), "Windows", expected)
     with zipfile.ZipFile(WIN_ZIP, "w") as archive:
         add(archive, exe, exe.name)
         add(archive, pck, pck.name)
@@ -209,10 +215,10 @@ def pack_windows():
     check_zip(WIN_ZIP)
 
 
-def pack_mac():
+def pack_mac(expected=None):
     # Append outside the bundle. Preserve original executable modes, signature and PCK.
     with zipfile.ZipFile(MAC_RAW) as archive:
-        check_pack(archive.read("SaltWind.app/Contents/Resources/SaltWind.pck"), "macOS")
+        check_pack(archive.read("SaltWind.app/Contents/Resources/SaltWind.pck"), "macOS", expected)
     if os.name == "nt":
         print(f"Preserved the original Mac export at {MAC_RAW}. Run 'package' on macOS or Linux.")
         return

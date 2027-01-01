@@ -73,3 +73,29 @@ jobs:
           test -s launch.log
           if grep -E 'ERROR:|Parse Error:' launch.log; then exit 1; fi
           grep -F "Completed load for: 'res://game/main.tscn'" launch.log
+      - name: Download the separate test pack
+        if: inputs.tag == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: SaltWind-probe
+          path: probe
+      - name: Load game assets and all three modes on Windows
+        if: inputs.tag == '' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item SaltWind.exe probe/probe.exe
+          $game = Start-Process .\probe\probe.exe -Wait -PassThru -ArgumentList '--headless --fixed-fps 60 --quit-after 600 --log-file probe.log'
+          if ($game.ExitCode -ne 0) { Get-Content probe.log -Tail 40; throw "Probe exited with $($game.ExitCode)" }
+      - name: Load game assets and all three modes on macOS
+        if: inputs.tag == '' && runner.os == 'macOS'
+        shell: bash
+        run: |
+          cp SaltWind.app/Contents/MacOS/SaltWind probe/probe
+          ./probe/probe --headless --fixed-fps 60 --quit-after 600 > probe.log 2>&1 || { tail -40 probe.log; exit 1; }
+      - name: Require a clean player test
+        if: inputs.tag == ''
+        shell: bash
+        run: |
+          test -s probe.log
+          if grep -E 'ERROR:|Parse Error:|orphaned nodes|were leaked' probe.log; then exit 1; fi
+          grep -F 'PLAYER PROBE OK' probe.log

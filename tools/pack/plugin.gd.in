@@ -1,0 +1,38 @@
+@tool
+extends EditorPlugin
+
+# Only installed in the temporary export project. Keep Godot in charge of
+# building the index, resolving imports and signing the finished bundle.
+class Payloads extends EditorExportPlugin:
+	const ROOT := "res://build/blocks/"
+
+	func _get_name() -> String:
+		return "SaltWind"
+
+	func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
+		var relative := path.trim_prefix("res://")
+		if FileAccess.file_exists(ROOT + relative):
+			add_file(path, FileAccess.get_file_as_bytes(ROOT + relative), false)
+			skip()
+		elif FileAccess.file_exists(ROOT + relative + ".import"):
+			var info := FileAccess.get_file_as_bytes(ROOT + relative + ".import")
+			var config := ConfigFile.new()
+			if config.parse(info.get_string_from_utf8()) != OK:
+				push_error("Invalid remap for " + relative)
+				return
+			var key := "path.s3tc" if config.has_section_key("remap", "path.s3tc") else "path"
+			var imported: String = config.get_value("remap", key)
+			add_file(imported, FileAccess.get_file_as_bytes(ROOT + imported.trim_prefix("res://")), false)
+			add_file(path + ".import", info, false)
+			skip()
+
+
+var payloads := Payloads.new()
+
+
+func _enter_tree() -> void:
+	add_export_plugin(payloads)
+
+
+func _exit_tree() -> void:
+	remove_export_plugin(payloads)
