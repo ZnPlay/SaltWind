@@ -16,7 +16,7 @@ class FrameChecks(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.reference = dict(
-            game="1.3.3", engine="4.8-stable (SaltWind)", map="whitewell_v6", seed=42001,
+            game="1.3.4", engine="4.8-stable (SaltWind)", map="whitewell_v6", seed=42001,
             platform="Windows", os_version="10.0.22621", architecture="x86_64", power="ac", clock_varies=True,
             gpu="Intel(R) Iris(R) Xe Graphics", cpu="Intel Core i5-1135G7", ram_bytes=16 * 2**30,
             driver="test", api="1.3", renderer="mobile", backend="vulkan", device_type=1,

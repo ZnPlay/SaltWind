@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 
-VERSION = "1.3.3"
+VERSION = "1.3.4"
 TIMED_RELEASES = (
     "1.0.0", "1.0.1", "1.0.2", "1.1.0", "1.1.1", "1.2.0-dev", "1.2.0", "1.2.1", "1.2.2",
     "1.3.0", "1.3.1", "1.3.2", VERSION,

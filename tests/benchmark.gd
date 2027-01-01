@@ -34,7 +34,9 @@ func run() -> bool:
 		game.seed_value = seed_value
 		game.pilot = bench._drive
 		tree.root.add_child(game)
-		await frames(3650)
+		# Observe at least one complete planted countdown in the continuous route.
+		var cycle := Tuning.READY_TICKS + preload("res://game/match/benchmark_demolition.gd").INTERMISSION + Tuning.ACTIVE_TICKS
+		await frames(cycle + Tuning.HZ if mode == "demolition" else 3650)
 		var visits := bench._visited
 		print("ROUTE ", mode, " ", JSON.stringify(visits))
 		var expected := ["W", "NW", "1F", "2F"] if mode == "hostage" else ["W", "M", "A", "B"]

@@ -244,7 +244,7 @@ func _device(defuse: bool) -> void:
 		if ended:
 			break
 	var schedule := PackedInt32Array()
-	for seconds in range(30, 10, -1):
+	for seconds in range(60, 10, -1):
 		schedule.append(seconds * Tuning.HZ)
 	for half in range(20, 6, -1):
 		schedule.append(half * Tuning.HZ / 2)

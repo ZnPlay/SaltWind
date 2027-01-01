@@ -59,10 +59,10 @@ func _cutoffs() -> void:
 	_reset()
 	now = Tuning.ROUND_TICKS - Tuning.ACTIVATE
 	_hold(180, [0, -1, -1, -1])
-	check(rules.site == 0 and rules.deadline - now == 1800 and rules.reason == DemolitionRules.Reason.NONE,
-		"R03 activation on tick 10800 receives all 1800 ticks")
+	check(rules.site == 0 and rules.deadline - now == 3600 and rules.reason == DemolitionRules.Reason.NONE,
+		"R03 activation on tick 10800 receives all 3600 ticks")
 	_step()
-	check(rules.deadline - now == 1799, "R03 deduct only on next step")
+	check(rules.deadline - now == 3599, "R03 deduct only on next step")
 	_reset()
 	now = Tuning.ROUND_TICKS - Tuning.ACTIVATE + 1
 	_hold(179, [1, -1, -1, -1])
@@ -200,8 +200,8 @@ func _player_round(main: Node) -> void:
 	check(r.progress[0] == 0, "R06 another action cancels hold")
 	Input.action_release("sw_fire")
 	await frames(180)
-	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 1800
-		and game.clock_text() == "00:30" and game.director.assigned.actor.team == 0,
+	check(r.site == 0 and r.activated_by == 0 and r.deadline - game.tick == 3600
+		and game.clock_text() == "01:00" and game.director.assigned.actor.team == 0,
 		"Player activation switches Bot task on same step")
 	var marker := r.device_position
 	check(marker.is_equal_approx(game.player.position) and game.director.assigned.objective == marker,
