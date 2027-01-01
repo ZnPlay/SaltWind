@@ -67,15 +67,25 @@
 +++ b/methods.py
 @@ -34,3 +34,13 @@
  def add_source_files_orig(self, sources, files, allow_gen=False):
-+    # Keep the per-tick code fast in the two slices of the Universal player.
++    # Optimize hot code separately from the rest of the runtime.
 +    # Use the same defines and floating-point settings throughout each build.
-+    if self["platform"] == "macos":
++    if self["platform"] in ("macos", "windows"):
 +        folder = Path(self.Dir(".").get_abspath()).relative_to(base_folder).as_posix()
 +        if folder.startswith((
 +            "core/math", "core/variant", "core/object", "modules/gdscript",
 +            "modules/godot_physics_3d", "modules/navigation_3d", "servers/physics_3d",
 +            "scene/3d/physics", "scene/main",
 +        )):
-+            self = self.Clone(OPTIMIZELEVEL="-O3")
++            self = self.Clone(OPTIMIZELEVEL="/O2" if self.msvc else "-O3")
      # Convert string to list of absolute paths (including expanding wildcard)
      if isinstance(files, str):
+--- a/platform/windows/detect.py
++++ b/platform/windows/detect.py
+@@ -385,5 +385,6 @@
+         env["x86_libtheora_opt_vc"] = True
+ 
+-    env.Append(CCFLAGS=["/fp:strict"])
++    # Match the non-contracting arithmetic of the MinGW and macOS builds.
++    env.Append(CCFLAGS=["/fp:precise", "/clang:-ffp-contract=off"])
+ 
+     env.AppendUnique(CCFLAGS=["/Gd", "/GR", "/nologo"])

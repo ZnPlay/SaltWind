@@ -74,7 +74,10 @@ def dependencies(platform, arch):
         sdk = Path("MoltenVK/MoltenVK/static/MoltenVK.xcframework")
         with tarfile.open(molten) as archive:
             archive.extract(str(sdk / "macos-arm64_x86_64/libMoltenVK.a"), filter="data")
-        flags.extend([f"vulkan_sdk_path={sdk.resolve()}", "metal=yes" if arch == "arm64" else "metal=no"])
+        # Only the crash reporter looks up main dynamically. Static libraries
+        # such as ANGLE need no exported C++ symbols in this standalone player.
+        flags.extend([f"vulkan_sdk_path={sdk.resolve()}", "metal=yes" if arch == "arm64" else "metal=no",
+                      "linkflags=-Wl,-exported_symbol,_main"])
     return flags
 
 
@@ -95,7 +98,7 @@ def build(platform, arch, output):
     flags = [
         f"platform={platform}", f"arch={arch}", "target=template_release",
         "production=yes", "lto=thin", "modules_enabled_by_default=no",
-        "optimize=speed" if platform == "windows" else "optimize=size_extra",
+        "optimize=size" if platform == "windows" else "optimize=size_extra",
         "build_profile=player.build",
         "disable_2d=yes", "disable_xr=yes", "disable_advanced_gui=yes",
         "forward_plus_renderer=no", "graphite=no", "brotli=no", "deprecated=no", "minizip=no",
