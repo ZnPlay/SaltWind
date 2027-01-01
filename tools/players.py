@@ -146,6 +146,7 @@ def main():
         reference = project / "build/reference.pck"
         verify.godot("reference", [*args, "--export-pack", "Windows Desktop", reference])
         source = verify.check_pack(reference.read_bytes(), "Reference")
+        require(b"addons/pack/" not in source["project.binary"], "Export plugin setting leaked into player")
         expected = write_overrides(project, source)
         for preset, target in (("Windows Desktop", verify.WIN / "SaltWind.exe"), ("macOS", verify.MAC_RAW)):
             target.parent.mkdir(parents=True, exist_ok=True)
