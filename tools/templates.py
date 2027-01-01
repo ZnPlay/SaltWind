@@ -13,8 +13,9 @@ import zlib
 
 # Keep the Mobile and Compatibility renderers, the 3D physics and navigation
 # servers, Embree occlusion, CJK shaping, SVG, WebP and S3TC decoding.
+# The prebuilt ANGLE libraries also link against the ASTC decoder.
 MODULES = ("gdscript", "godot_physics_3d", "navigation_3d", "raycast", "glslang",
-           "meshoptimizer", "bcdec", "webp", "svg", "freetype", "text_server_adv")
+           "meshoptimizer", "astcenc", "bcdec", "webp", "svg", "freetype", "text_server_adv")
 
 ANGLE = {
     "x86_64-msvc": "8c837f3d583dbf699da857d86ae821b3759524f0e646eb6f9528ff5a09347993",
