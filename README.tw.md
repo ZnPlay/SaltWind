@@ -8,16 +8,16 @@
 
 **Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
 
-## 下載 v1.3.3
+## 下載 v1.3.4
 
 請將 ZIP 完整解壓到新的資料夾，讓執行檔和遊戲資料保持同一版本。包內已含引擎和所有遊戲資源，解壓後即可離線遊玩。
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 34.1 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 46.6 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
+| [Windows x64 · 34.45 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 46.98 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
-[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.3/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) · [原始碼](#從原始碼啟動)
+[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) · [原始碼](#從原始碼啟動)
 
 Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
 
@@ -55,17 +55,19 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 |---|---|
 | **團隊死鬥** | 先得 50 分或八分鐘結束時領先的隊伍獲勝，同分和局。每擊敗一人得 1 分，出局三秒後重生。 |
 | **爆破模式** | 先贏五回合的隊伍獲勝，每回合一命。每回合從北面三個 A 點和南面三個 B 點各抽一處。倒數時先看雷達確認位置。 |
-| **人質救援** | 先贏五回合，每回合一命。CT 要在三分鐘內救出人質，時間到由 T 獲勝。任一方殲滅對手也能獲勝。 |
+| **人質救援** | 先贏五回合，每回合一命。即使 T 已全滅，CT 仍須在三分鐘內帶人質撤離。時間到或 CT 全滅，由 T 獲勝。 |
 
-人質每回合都在室內等候。**反恐方（CT）** 跟著 **H** 找到畫面上標示的建築和樓層，靠近至 1.65 公尺內，確認中間沒有障礙，停下並按住 **E** 兩秒。背起人質後，所有移動速度都會減半，包含衝刺與蹲走。回到東側 CT 起點的 **＋** 撤離圈（半徑 4 公尺）即可獲勝。救援者陣亡時，人質會回到原本的室內位置。
+人質每回合都會蒙著眼睛在室內等候。**恐怖方（T）** 從人質身旁出發。全隊陣亡後，鏡頭會先轉向人質，再跟隨護送者，回合繼續計時。
+
+**反恐方（CT）** 跟著 **H** 找到畫面上標示的建築和樓層，靠近至 1.65 公尺內，確認中間沒有障礙，停下並按住 **E** 兩秒。背起人質後，所有移動速度都會減半，包含衝刺與蹲走。回到東側 CT 起點的 **＋** 撤離圈（半徑 4 公尺）即可獲勝。救援者陣亡時，人質會回到原本的室內位置。
 
 **雙方都要保護人質。** 人質每回合有 100 HP。等待救援及護送途中都可能中槍或被刀擊傷，救援者陣亡後人質的剩餘血量不變。造成致命一擊的陣營輸掉該回合，AI 誤擊也適用。若與撤離同時發生，優先判定人質死亡。
 
-爆破開始後，**恐怖方（T）** 要在 **3 分鐘** 內進入任一目標圈，在想放置炸彈的位置站穩，按住 **E** 三秒安裝。裝設完成後，**反恐方（CT）** 有 **30 秒** 解除炸彈。跟著標記找到炸彈，走到距離炸彈 1.6 公尺內，按住 **E** 五秒。只有炸彈倒數歸零才會引爆。反恐方全員出局時，回合直接結束，不會爆炸。
+爆破開始後，**恐怖方（T）** 要在 **3 分鐘** 內進入任一目標圈，在想放置炸彈的位置站穩，按住 **E** 三秒安裝。裝設完成後，**反恐方（CT）** 有 **60 秒** 解除炸彈。跟著標記找到炸彈，走到距離炸彈 1.6 公尺內，按住 **E** 五秒。只有炸彈倒數歸零才會引爆。反恐方全員出局時，回合直接結束，不會爆炸。
 
 腰射適合近距離交戰，開鏡射擊最準。單發上跳幅度由大到小是 SR-5、P-12、AR-30。步槍連射時可以改用短點射控制槍口。
 
-每次開槍後都能聽見短促的破空聲。室內反射較快，戶外回音較長。別人的子彈從身旁掠過時，會從最靠近你的方向傳來一聲脆響。只有在爆破模式成功解除炸彈，才會播放拆彈完成音效。
+最後一發子彈射出後，破空聲會在 **五秒內** 逐漸淡出。室內反射較快，戶外回音較長。別人的子彈從身旁掠過時，會從最靠近你的方向傳來一聲脆響。只有在爆破模式成功解除炸彈，才會播放拆彈完成音效。
 
 ### 預設操作
 
@@ -141,7 +143,7 @@ Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時�
 
 | 版本 | 開發與驗證 | 遊戲與畫面 |
 |---|---|---|
+| [v1.3.4](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) | [更新紀錄](docs/v1.3.4.md#更新紀錄) · [回歸測試](docs/v1.3.4.md#回歸測試) · [效能](docs/v1.3.4.md#效能) | [對戰平衡](docs/v1.3.4.md#對戰平衡) · [畫面與音效](docs/v1.3.4.md#畫面與音效) |
 | [v1.3.3](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) | [更新紀錄](docs/v1.3.3.md#更新紀錄) · [回歸測試](docs/v1.3.3.md#回歸測試) · [效能](docs/v1.3.3.md#效能) | [對戰平衡](docs/v1.3.3.md#對戰平衡) · [畫面與音效](docs/v1.3.3.md#畫面與音效) |
-| [v1.3.2](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) | [更新紀錄](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#更新紀錄) · [測試](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#回歸測試) · [效能](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#效能) | [對戰平衡](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#對戰平衡) · [畫面與音效](https://github.com/ZnPlay/SaltWind/blob/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/REPORT.md#畫面與音效) |
 
 [素材重建說明](docs/ART.md) · [素材來源](assets/SOURCES.csv) · [第三方授權](assets/licenses/)
