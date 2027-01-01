@@ -1,0 +1,75 @@
+name: Check SaltWind players
+run-name: Check SaltWind players for ${{ inputs.tag || github.ref_name }}
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to download and test (vX.Y.Z)
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  launch:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            archive: SaltWind-Windows-x64.zip
+          - os: macos-15
+            archive: SaltWind-macOS-Universal.zip
+          - os: macos-15-intel
+            archive: SaltWind-macOS-Universal.zip
+    env:
+      ARCHIVE: ${{ matrix.archive }}
+    steps:
+      - name: Download this run's test build
+        if: inputs.tag == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: SaltWind-players
+      - name: Download published files without credentials
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for file in "$ARCHIVE" SHA256SUMS.txt; do
+            curl -fsSL --retry 4 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$file" -o "$file"
+          done
+      - name: Verify this platform's SHA-256
+        shell: bash
+        run: |
+          expected=$(awk -v file="$ARCHIVE" '$2 == file {print $1}' SHA256SUMS.txt)
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          actual=$(openssl dgst -sha256 "$ARCHIVE" | awk '{print $NF}')
+          test "$actual" = "$expected"
+          echo "$ARCHIVE $actual"
+      - name: Start the Windows x64 player
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath .
+          $game = Start-Process .\SaltWind.exe -Wait -PassThru -ArgumentList '--headless --verbose --quit-after 30 --log-file launch.log'
+          if ($game.ExitCode -ne 0) { throw "SaltWind exited with $($game.ExitCode)" }
+      - name: Verify the Universal 2 signature and start the macOS player
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          ditto -x -k "$ARCHIVE" .
+          lipo SaltWind.app/Contents/MacOS/SaltWind -verify_arch arm64 x86_64
+          codesign --verify --deep --strict --verbose SaltWind.app
+          ./SaltWind.app/Contents/MacOS/SaltWind --headless --verbose --quit-after 30 --log-file launch.log
+      - name: Confirm the main scene loaded
+        if: always()
+        shell: bash
+        run: |
+          if grep -E 'ERROR:|Parse Error:' launch.log; then exit 1; fi
+          grep -F "Completed load for: 'res://game/main.tscn'" launch.log
