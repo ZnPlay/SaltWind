@@ -10,6 +10,32 @@ const BAND := Color("e4e4c4", Kit.CANVAS)
 const SKIN := Color("96694f", Kit.LEATHER)
 const BOOT := Color("463630", Kit.LEATHER)
 const HAIR := Color("352720", Kit.CANVAS)
+const WRAP := Color("293441", Kit.CANVAS)
+
+
+# A folded strip over the eyes, gathered at the nape. Bake it into the same
+# surface as the face so the two poses share the exact fit and head tilt.
+static func _blindfold(m: Kit) -> void:
+	var first := m.vertices.size()
+	m.loft(Vector3.ZERO, [
+		Vector4(-0.014, 0.091, 0.119, -0.009), Vector4(-0.011, 0.101, 0.131, -0.011),
+		Vector4(-0.004, 0.103, 0.132, -0.011), Vector4(0.001, 0.101, 0.129, -0.010),
+		Vector4(0.015, 0.102, 0.132, -0.010), Vector4(0.024, 0.099, 0.128, -0.009),
+		Vector4(0.038, 0.101, 0.131, -0.009), Vector4(0.045, 0.098, 0.129, -0.009),
+		Vector4(0.048, 0.090, 0.117, -0.009)
+	], WRAP, 28, Basis.IDENTITY, 0.0012, 0.91)
+	for i in range(first, m.vertices.size()):
+		var p := m.vertices[i]
+		var back := smoothstep(0.03, 0.12, p.z)
+		var bridge := smoothstep(0.09, 0.13, -p.z) * (1.0 - smoothstep(0.0, 0.04, absf(p.x)))
+		p.y = lerpf(p.y, 0.022, back * 0.46) + p.x * (0.045 + p.y * 1.6)
+		p.y += bridge * (0.012 - 0.18 * p.y)
+		m.vertices[i] = p
+	var knot := Vector3(0.022, 0.024, 0.12)
+	m.oval(knot, Vector3(0.027, 0.02, 0.019), WRAP, Basis(Vector3.BACK, 0.5), 10)
+	for sign_x: float in [-1, 1]:
+		var tip := knot + Vector3(sign_x * 0.034, -0.069 + sign_x * 0.017, 0.013)
+		m.link(knot, tip, 0.012, 0.016, WRAP, 8, 0.0015, 0.28)
 
 
 static func pose(carried: bool) -> Kit:
@@ -42,6 +68,7 @@ static func pose(carried: bool) -> Kit:
 		m.oval(Vector3(s * 0.086, -0.018, -0.012), Vector3(0.014, 0.033, 0.021), SKIN)
 		m.link(Vector3(s * 0.08, 0.069, -0.046), Vector3(s * 0.077, -0.025, -0.063),
 			0.021, 0.009, HAIR)
+	_blindfold(m)
 	for i in m.vertices.size():
 		m.vertices[i] = head + tilt * m.vertices[i]
 		m.normals[i] = tilt * m.normals[i]
