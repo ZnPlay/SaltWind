@@ -240,6 +240,8 @@ func _buildings() -> bool:
 			or not source.get("landmarks") is Dictionary or source.buildings.is_empty() or source.buildings.size() > 255:
 		return _fail("Missing market buildings")
 	var district := Rect2i(ORIGIN, size)
+	var half_size := Vector2(rooms.CT[2], rooms.CT[3]) * 0.5
+	var ct := Vector2(_point(rooms.CT))
 	_lots.resize(ground.size())
 	_lots.fill(0)
 	for label: String in source.buildings:
@@ -279,7 +281,12 @@ func _buildings() -> bool:
 				return _fail("Furniture outside " + label)
 		buildings.append(house)
 		if house.upstairs or house.kind in MarketBuilding.HOMES:
-			shelters.append(house)
+			# Both floors share a plan. Measure horizontally from the nearest
+			# edge of the entire CT area, not just its centre or a single slot.
+			var anchor := house.room(false)
+			var point := Vector2(anchor.x, anchor.z)
+			if point.distance_to(point.clamp(ct - half_size, ct + half_size)) >= Tuning.HOSTAGE_CLEARANCE:
+				shelters.append(house)
 		for z in range(area.position.y, area.end.y):
 			for x in range(area.position.x, area.end.x):
 				_lots[(z - NORTH) * size.x + x] = buildings.size()

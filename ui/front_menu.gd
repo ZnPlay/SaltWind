@@ -120,7 +120,7 @@ func show_setup() -> void:
 		detail = "T 圈內原地安裝，CT 在 %d 秒內靠近裝置解除。" % Tuning.ACTIVE_SECONDS
 	elif mode == Tuning.HOSTAGE:
 		goal = "T 在人質旁開局。T 全滅後，CT 仍須護送至東側。"
-		detail = "3 分鐘，先贏 5 回合。護送半速，殺害人質判輸。"
+		detail = "%d 分鐘，先贏 5 回合。護送半速，殺害人質判輸。" % (Tuning.HOSTAGE_SECONDS / 60)
 	SwUI.text(page, goal, 108, 606, 460, 32, 17)
 	SwUI.text(page, detail, 108, 638, 460, 32, 17, SwUI.MUTE)
 	SwUI.button(page, "返回", 108, 691, 140, 62, show_home)

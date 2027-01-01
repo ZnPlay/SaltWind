@@ -228,7 +228,7 @@ func _rescue(main: Node) -> void:
 	for house in layout.shelters:
 		for upper in [false, true] if house.upstairs else [false]:
 			r.shelter = house
-			r.captive = house.hostage_start(upper)
+			r.captive = house.room(upper)
 			r.carrier = -1
 			rescue.deploy(0)
 			var doors := [{}, {}]
@@ -243,7 +243,7 @@ func _rescue(main: Node) -> void:
 			valid = valid and rescue.assigned != null and rescue.assigned.operator and doors[0].size() == 2 \
 				and doors[1].size() == 2 and slots[0].size() == 5 and slots[1].size() == 5
 			tested += 1
-	check(valid and tested == 23, "Authority separates both entry pairs and keeps all indoor posts accessible")
+	check(valid and tested == 16, "Authority separates both entry pairs and keeps all indoor posts accessible")
 	var courier := rescue.assigned
 	r.carrier = courier.actor.actor_id
 	rescue.deploy(10)

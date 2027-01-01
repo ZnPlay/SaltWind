@@ -1,6 +1,7 @@
 extends "res://tests/suite.gd"
 
 const ID := 17
+const LOCATIONS := 16
 const DT := 1.0 / Tuning.HZ
 
 
@@ -27,6 +28,7 @@ func _schedule(market: MarketMap) -> void:
 	var space := market.get_world_3d().direct_space_state
 	var teams := PackedInt32Array([Tuning.CT, Tuning.T])
 	var rooms := {}
+	var ct_clear := true
 	var first := {}
 	var valid := true
 	var idle := PackedInt32Array([-1, -1])
@@ -42,6 +44,12 @@ func _schedule(market: MarketMap) -> void:
 			var room := layout.building_at(point)
 			valid = valid and room == r.shelter and not seen.has(point) and layout.fits(point) \
 				and not space.intersect_ray(ray).is_empty() and copy.captive == point
+			# Whitewell's CT rectangle is [95,109] x [32,48]. An upper
+			# storey must not earn extra distance just for its elevation.
+			var delta := (Vector2(point.x, point.z) - Vector2(102, 40)).abs() - Vector2(7, 8)
+			ct_clear = ct_clear and delta.max(Vector2.ZERO).length() >= 40.0
+			for start in layout.starts[Tuning.CT]:
+				ct_clear = ct_clear and Vector2(point.x - start.x, point.z - start.z).length() >= 40.0
 			rooms[point] = true
 			seen[point] = true
 			for rules in [r, copy]:
@@ -50,7 +58,8 @@ func _schedule(market: MarketMap) -> void:
 					rules.take_hit(ID, i + 1, rules.deadline, 1, Tuning.HP)
 				rules.finish_tick(ID, i + 1, rules.deadline, idle, inactive)
 				valid = valid and rules.next_round() == (i < 8)
-	check(valid and rooms.size() == 23 and first.size() >= 16, "All 23 seeded rescue positions have a roof and a clear floor")
+	check(ct_clear and layout.shelters.size() == 10, "All rescue floors clear the entire CT spawn by at least 40 m")
+	check(valid and rooms.size() == LOCATIONS and first.size() >= 10, "All rescue positions have a roof and a clear floor")
 	check(rooms.has(layout.buildings[0].room(true)), "Upper floor included in the draw")
 
 
@@ -59,7 +68,7 @@ func _guard_positions(market: MarketMap) -> void:
 	var tested := 0
 	for house in market.layout.shelters:
 		for upper in [false, true] if house.upstairs else [false]:
-			var captive := house.hostage_start(upper)
+			var captive := house.room(upper)
 			var occupied := PackedVector3Array([captive])
 			var valid := true
 			for i in 5:
@@ -75,7 +84,7 @@ func _guard_positions(market: MarketMap) -> void:
 				tested += 1
 			check(valid, "Five clear guard starts near the hostage in " + market.layout.location(captive))
 			check(_screened(spawns, occupied), "The CT spawn cannot see the hostage or guards in " + market.layout.location(captive))
-	check(tested == 115, "Checked both floors of every rescue building")
+	check(tested == LOCATIONS * 5, "Checked both floors of every rescue building")
 
 
 func _screened(spawns: SpawnSelector, group: PackedVector3Array) -> bool:
@@ -225,7 +234,7 @@ func _handoff(market: MarketMap) -> void:
 	actors[1].position = r.extraction + Vector3.RIGHT * Tuning.EXTRACTION_RADIUS
 	check(r.finish_tick(ID, 1, r.deadline, holds, actors) and r.winner == Tuning.CT and r.reason == HostageRules.Reason.RESCUED
 		and r.rescues == 1, "Boundary extraction on the last tick")
-	check(r.next_round() and r.carrier == -1 and r.deadline == Tuning.ROUND_TICKS * 2, "Fresh rescue clock and objective")
+	check(r.next_round() and r.carrier == -1 and r.deadline == 2 * 300 * Tuning.HZ, "Fresh rescue clock and objective")
 	check(not r.finish_tick(ID, 1, r.deadline, holds, actors) and r.reason == 0, "Reject stale round")
 	r.record_exit(ID, 2, r.deadline, 2, 2, 1)
 	check(r.finish_tick(ID, 2, r.deadline, holds, actors) and r.winner == Tuning.T and r.reason == HostageRules.Reason.TIME,
@@ -274,9 +283,9 @@ func _escort(market: MarketMap) -> void:
 			director.update(tick, previous != r.carrier)
 		print("ESCORT ", layout.location(r.captive), " ticks=", r.last_tick, " pickup=", secured, " final=", actor.position)
 		check(secured > Tuning.SECURE and r.reason == HostageRules.Reason.RESCUED, "AI extraction from " + layout.location(r.captive))
-		if visited.size() == 23:
+		if visited.size() == LOCATIONS:
 			break
-	check(visited.size() == 23, "AI visits every floor")
+	check(visited.size() == LOCATIONS, "AI visits every floor")
 	actor.queue_free()
 	await tree.process_frame
 
@@ -391,6 +400,7 @@ func _defense() -> void:
 		var r := game.hostage
 		var last := Vector3.INF
 		for turn: int in [1, 2]:
+			check(r.deadline - game.tick == 18_000 and game.clock_text() == "05:00", "Five minutes each rescue round")
 			var valid := r.captive != last and r.round_id == turn and game.phase == MatchController.Phase.READY
 			var count := [0, 0]
 			for actor in game.actors:
@@ -404,8 +414,8 @@ func _defense() -> void:
 			check(valid and count == [5, 5 if allies else 1] and game.controls.command.yaw == game.player.yaw,
 				"Human T and AI guard the current room, allies=%s round=%d" % [allies, turn])
 			last = r.captive
+			game.phase = MatchController.Phase.PLAYING
 			if turn == 1:
-				game.phase = MatchController.Phase.PLAYING
 				game.tick += 1
 				var ct := game.actors[count[Tuning.T]]
 				game.player.eliminate()
@@ -429,6 +439,10 @@ func _defense() -> void:
 				game._resolve_objective()
 				game.switch_view(1)
 				check(game.view_actor() == ct and game.watching_rescue(), "Follow the escort until the objective is resolved")
+			game.tick = r.deadline - 120 * Tuning.HZ
+			game._resolve_objective()
+			check(game.phase == MatchController.Phase.PLAYING and game.clock_text() == "02:00",
+				"Rescue remains active after the former deadline, with or without guards")
 			game.tick = r.deadline
 			game._resolve_objective()
 			check(r.winner == Tuning.T and r.reason == HostageRules.Reason.TIME, "An unfinished escort loses on time")

@@ -18,7 +18,6 @@ const HOMES := ["home", "villa", "cottage"]
 # the furniture on both floors, leaving the entrance and stairs clear.
 const GUARDS := {
 	"shop": [Vector2(1.25, 0.25), Vector2(0, -1.5), Vector2(1.25, -1.25), Vector2(-1.25, 0), Vector2(2.5, -0.5)],
-	"foyer": [Vector2(0, 2.25), Vector2(1.25, 1), Vector2(-1, 1), Vector2(1.25, -0.25), Vector2(-1.25, -0.25)],
 	"home": [Vector2(1.25, -0.5), Vector2(-1.5, -0.5), Vector2(-1.5, 0.5), Vector2(1.5, 0.5), Vector2(2.75, 0)],
 	"villa": [Vector2(1.25, 0), Vector2(-1.5, 0.25), Vector2(1, 1.75), Vector2(-0.25, 2.5), Vector2(-1.5, 1.5)],
 	"cottage": [Vector2(1.25, 0), Vector2(0, 1.5), Vector2(1.5, 1.5), Vector2(2.75, -1.25), Vector2(2.75, 0.75)],
@@ -138,24 +137,12 @@ func room(upper: bool) -> Vector3:
 	return at(_anchor.x, _anchor.y, RISE if upper and upstairs else 0.0)
 
 
-func _use_foyer(upper: bool) -> bool:
-	# The two street-level east-lane doors look directly down the CT spawn.
-	# Start around the corner without moving patrol or deathmatch waypoints.
-	return not upper and kind in ["coffee", "repair"]
-
-
-func hostage_start(upper: bool) -> Vector3:
-	return at(12.5, 1.5) if _use_foyer(upper) else room(upper)
-
-
-func guard_direction(captive: Vector3) -> Vector3:
-	return across if kind == "villa" or _use_foyer(captive.y > 0) else along
+func guard_direction() -> Vector3:
+	return across if kind == "villa" else along
 
 
 func guard_start(captive: Vector3, slot: int) -> Vector3:
 	var formation := "shop" if upstairs else kind
-	if _use_foyer(captive.y > 0):
-		formation = "foyer"
 	var offset: Vector2 = GUARDS[formation][slot]
 	return captive + along * offset.x + across * offset.y
 

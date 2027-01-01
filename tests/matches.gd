@@ -1,7 +1,8 @@
 extends "res://tests/suite.gd"
 
 # One normal 60 Hz match per row. Do not shortcut movement, clocks, damage, or objective holds.
-const MAX_STEPS := 9 * (Tuning.READY_TICKS + Tuning.ROUND_TICKS + Tuning.ACTIVE_TICKS + Tuning.ROUND_BREAK) + 180
+const LONGEST_ROUND := maxi(Tuning.HOSTAGE_TICKS, Tuning.ROUND_TICKS + Tuning.ACTIVE_TICKS)
+const MAX_STEPS := 9 * (Tuning.READY_TICKS + LONGEST_ROUND + Tuning.ROUND_BREAK) + 180
 const DIRECTORY := "user://reports"
 var offset: int
 var end: int

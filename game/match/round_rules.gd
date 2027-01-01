@@ -4,7 +4,8 @@ extends MatchRules
 # The controller advances playing ticks only. Round breaks, menus and
 # countdowns never spend objective time or grant an interaction tick.
 const NONE := -1
-var deadline := Tuning.ROUND_TICKS
+var deadline: int
+var _round_ticks: int
 var last_tick := 0
 var alive := PackedByteArray()
 var remaining := PackedInt32Array([0, 0])
@@ -12,8 +13,9 @@ var progress := PackedInt32Array()
 var history: Array[Dictionary] = []
 
 
-func _init(serial: int, teams: PackedInt32Array) -> void:
+func _init(serial: int, teams: PackedInt32Array, round_ticks := Tuning.ROUND_TICKS) -> void:
 	super(serial, teams)
+	_round_ticks = round_ticks
 	alive.resize(sides.size())
 	progress.resize(sides.size())
 	_reset_ledger()
@@ -22,7 +24,7 @@ func _init(serial: int, teams: PackedInt32Array) -> void:
 func _reset_ledger() -> void:
 	reason = 0
 	winner = -1
-	deadline = last_tick + Tuning.ROUND_TICKS
+	deadline = last_tick + _round_ticks
 	alive.fill(1)
 	progress.fill(0)
 	for side in 2:

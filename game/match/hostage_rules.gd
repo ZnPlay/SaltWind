@@ -14,7 +14,7 @@ var _first_upper := false
 
 
 func _init(serial: int, teams: PackedInt32Array, layout: MarketLayout, match_seed: int) -> void:
-	super(serial, teams)
+	super(serial, teams, Tuning.HOSTAGE_TICKS)
 	extraction = layout.center("CT")
 	# Choose a different shop, residence or public building each round.
 	# Small transit shops near the spawn exits stay available for flanking.
@@ -35,7 +35,7 @@ func _place() -> void:
 	shelter = _rooms[slot]
 	var upper := _first_upper != (slot % 2 == 1)
 	var cycle := (round_id - 1) / _rooms.size()
-	captive = shelter.hostage_start(upper if cycle % 2 == 0 else not upper)
+	captive = shelter.room(upper if cycle % 2 == 0 else not upper)
 
 
 func next_round() -> bool:
