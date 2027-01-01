@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import lzma
 import os
 from pathlib import Path
 import shutil
@@ -20,7 +19,7 @@ MODULES = ("gdscript", "godot_physics_3d", "navigation_3d", "raycast", "glslang"
            "meshoptimizer", "astcenc", "bcdec", "webp", "svg", "freetype", "text_server_adv")
 
 # Godot excludes subclasses too. The game animates its own Skeleton3D poses
-# and draws effects with MultiMesh rather than the particle or animation nodes.
+# and draws effects with MultiMesh. The HUD uses Control, Button, Label and HSlider.
 UNUSED = (
     "AnimationMixer", "AnimationNode", "AnimationNodeObserver", "AnimationNodeStateMachinePlayback",
     "AnimationNodeStateMachineTransition", "BoneAttachment3D", "CPUParticles3D", "FogVolume",
@@ -28,7 +27,14 @@ UNUSED = (
     "ImporterMeshInstance3D", "Joint3D", "JointLimitation3D", "Label3D", "Path3D", "PathFollow3D",
     "PhysicalBone3D", "ReflectionProbe", "SkeletonModifier3D", "SoftBody3D", "SpringBoneCollision3D",
     "SpriteBase3D", "TextMesh", "VehicleBody3D", "VehicleWheel3D", "VoxelGI", "VoxelGIData",
+    "AudioStreamGenerator", "AudioStreamMicrophone", "AudioStreamRandomizer", "CameraTexture",
+    "Decal", "FogMaterial", "HTTPRequest", "ItemList", "LineEdit", "MeshDataTool", "MeshLibrary",
+    "NavigationLink3D", "NavigationObstacle3D", "ParticleProcessMaterial", "PrismMesh", "ProgressBar",
+    "RayCast3D", "RibbonTrailMesh", "ShapeCast3D", "StatusIndicator", "TabBar", "TabContainer",
+    "TextureProgressBar", "TorusMesh", "TubeTrailMesh", "VideoStreamPlayer", "VideoStream",
 )
+
+PACK = Path(__file__).resolve().parent / "pack"
 
 ANGLE = {
     "x86_64-msvc": "8c837f3d583dbf699da857d86ae821b3759524f0e646eb6f9528ff5a09347993",
@@ -78,22 +84,20 @@ def build(platform, arch, output):
     with tarfile.open(source) as archive:
         archive.extractall(filter="data")
     engine = Path("godot-4.8-stable")
-    # GraphEdit is still compiled with advanced GUI disabled. The Windows
-    # linker needs its internal Line2D dependencies even with 2D nodes off.
-    if platform == "windows":
-        scsub = engine / "scene/gui/SCsub"
-        original = scsub.read_text(encoding="utf-8")
-        guard = 'if env["disable_2d"] and not env["disable_advanced_gui"]:'
-        if original.count(guard) != 1:
-            raise ValueError("Check the GraphEdit dependency in the current Godot source")
-        scsub.write_text(original.replace(guard, 'if env["disable_2d"]:'), encoding="utf-8")
+    # Add support for lossless resource blocks and include GraphEdit's
+    # internal Line2D dependencies, which the Windows linker requires.
+    subprocess.run(["git", "apply", PACK / "godot.patch"], check=True, cwd=engine)
+    readers = engine / "core/io/saltwind"
+    readers.mkdir()
+    for header in ("filters.h", "reader.h"):
+        shutil.copyfile(PACK / header, readers / header)
     (engine / "player.build").write_text(json.dumps({"disabled_classes": UNUSED}), encoding="utf-8")
     flags = [
         f"platform={platform}", f"arch={arch}", "target=template_release",
         "production=yes", "optimize=size_extra", "lto=thin", "modules_enabled_by_default=no",
         "build_profile=player.build",
         "disable_2d=yes", "disable_xr=yes", "disable_advanced_gui=yes",
-        "forward_plus_renderer=no", "graphite=no", "brotli=no",
+        "forward_plus_renderer=no", "graphite=no", "brotli=no", "deprecated=no", "minizip=no",
         *[f"module_{module}_enabled=yes" for module in MODULES],
         *dependencies(platform, arch),
     ]
@@ -112,8 +116,7 @@ def build(platform, arch, output):
         shutil.copyfile(engine / f"bin/godot.macos.template_release.{arch}", binary)
         subprocess.run(["strip", "-x", str(binary)], check=True)
     data = binary.read_bytes()
-    print(f"{binary.name} {len(data)} bytes, deflate {len(zlib.compress(data, 9))} bytes, "
-          f"xz {len(lzma.compress(data, preset=7))} bytes")
+    print(f"{binary.name} {len(data)} bytes, deflate {len(zlib.compress(data, 9))} bytes")
 
 
 if __name__ == "__main__":

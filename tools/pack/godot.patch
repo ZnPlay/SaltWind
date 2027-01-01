@@ -1,0 +1,56 @@
+--- a/scene/gui/SCsub
++++ b/scene/gui/SCsub
+@@ -9,5 +9,5 @@
+ # However, these just serve as internal classes, we don't need to expose them, since 2D is supposed to be disabled.
+ # Proper fix: Refactor GraphEdit to not depend on Line2D, use lower level line drawing APIs instead.
+-if env["disable_2d"] and not env["disable_advanced_gui"]:
++if env["disable_2d"]:
+     env.add_source_files(env.scene_sources, "../2d/line_2d.cpp")
+     env.add_source_files(env.scene_sources, "../2d/line_builder.cpp")
+--- a/core/io/file_access_compressed.cpp
++++ b/core/io/file_access_compressed.cpp
+@@ -31,4 +31,5 @@
+ #include "file_access_compressed.h"
+ 
++#include "core/io/saltwind/reader.h"
+ #include "core/math/math_funcs_binary.h"
+ 
+@@ -43,5 +44,18 @@
+ Error FileAccessCompressed::open_after_magic(Ref<FileAccess> p_base) {
+ 	f = p_base;
+-	cmode = (Compression::Mode)f->get_32();
++	const uint32_t format = f->get_32();
++	if (format == saltwind::FORMAT) {
++		// One block, so seeks can use the normal buffer without further I/O.
++		Error err = saltwind::read_block(f, buffer);
++		ERR_FAIL_COND_V(err != OK, err);
++		read_total = read_block_size = buffer.size();
++		block_size = read_block_size + 1;
++		read_block_count = 1;
++		read_pos = read_block = 0;
++		at_end = read_eof = false;
++		read_ptr = buffer.ptrw();
++		return OK;
++	}
++	cmode = (Compression::Mode)format;
+ 	block_size = f->get_32();
+ 	if (block_size == 0) {
+--- a/scene/resources/compressed_texture.cpp
++++ b/scene/resources/compressed_texture.cpp
+@@ -33,4 +33,5 @@
+ #include "core/io/file_access.h"
+ #include "core/io/resource_loader.h"
++#include "core/io/saltwind/reader.h"
+ #include "core/object/class_db.h"
+ #include "scene/resources/bit_map.h"
+@@ -405,4 +406,10 @@
+ 		format = img->get_format();
+ 		return img;
++	} else if (data_format == saltwind::FORMAT) {
++		const int64_t size = Image::get_image_data_size(w, h, format, mipmaps > 0);
++		ERR_FAIL_COND_V(size <= 0 || size > saltwind::MAX_BYTES, Ref<Image>());
++		Vector<uint8_t> data;
++		ERR_FAIL_COND_V(saltwind::read_block(f, data, size) != OK, Ref<Image>());
++		return Image::create_from_data(w, h, mipmaps > 0, format, data);
+ 	} else if (data_format == DATA_FORMAT_IMAGE) {
+ 		int64_t size = Image::get_image_data_size(w, h, format, mipmaps > 0);
