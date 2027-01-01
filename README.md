@@ -14,10 +14,10 @@ Extract the entire ZIP into a new folder. The game includes the engine and runs 
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 73.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
-| [macOS Universal 2 · 94.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
+| [Windows x64 · 73.0 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 94.3 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
-[SHA-256 checksums](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [Browse downloads on GitHub](https://github.com/ZnPlay/SaltWind/tree/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2) · [Source code](#run-from-source)
+[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 

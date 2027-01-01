@@ -14,10 +14,10 @@
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 73.0 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 94.3 MB](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
+| [Windows x64 · 73.0 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 94.3 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
-[SHA-256 校驗碼](https://raw.githubusercontent.com/ZnPlay/SaltWind/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [到 GitHub 下載檔案](https://github.com/ZnPlay/SaltWind/tree/f8fc174a29fe2aacde0ccd3b7017313ccc669362/players/v1.3.2) · [原始碼](#從原始碼啟動)
+[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.2/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.2) · [原始碼](#從原始碼啟動)
 
 Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
 
