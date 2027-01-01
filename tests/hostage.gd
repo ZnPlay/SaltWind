@@ -59,7 +59,7 @@ func _guard_positions(market: MarketMap) -> void:
 	var tested := 0
 	for house in market.layout.shelters:
 		for upper in [false, true] if house.upstairs else [false]:
-			var captive := house.room(upper)
+			var captive := house.hostage_start(upper)
 			var occupied := PackedVector3Array([captive])
 			var valid := true
 			for i in 5:
@@ -74,7 +74,19 @@ func _guard_positions(market: MarketMap) -> void:
 				occupied.append(slot)
 				tested += 1
 			check(valid, "Five clear guard starts near the hostage in " + market.layout.location(captive))
+			check(_screened(spawns, occupied), "The CT spawn cannot see the hostage or guards in " + market.layout.location(captive))
 	check(tested == 115, "Checked both floors of every rescue building")
+
+
+func _screened(spawns: SpawnSelector, group: PackedVector3Array) -> bool:
+	for start in spawns.layout.starts[Tuning.CT]:
+		var eye := start + Vector3.UP * Tuning.EYE
+		for i in group.size():
+			for height in [0.4, 0.86, 1.05] if i == 0 else [0.8, 1.2, Tuning.EYE]:
+				var ray := PhysicsRayQueryParameters3D.create(eye, group[i] + Vector3.UP * height, Tuning.WORLD)
+				if spawns.space.intersect_ray(ray).is_empty():
+					return false
+	return true
 
 
 func _casualty(layout: MarketLayout) -> void:

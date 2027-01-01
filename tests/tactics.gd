@@ -228,7 +228,7 @@ func _rescue(main: Node) -> void:
 	for house in layout.shelters:
 		for upper in [false, true] if house.upstairs else [false]:
 			r.shelter = house
-			r.captive = house.room(upper)
+			r.captive = house.hostage_start(upper)
 			r.carrier = -1
 			rescue.deploy(0)
 			var doors := [{}, {}]

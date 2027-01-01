@@ -198,9 +198,7 @@ func _start_point(side: int, slot: int) -> Vector3:
 
 func _start_yaw(side: int) -> float:
 	if hostage and side == Tuning.T:
-		var entry := hostage.shelter.along
-		if hostage.shelter.kind == "villa":
-			entry = hostage.shelter.across
+		var entry := hostage.shelter.guard_direction(hostage.captive)
 		return atan2(-entry.x, -entry.z)
 	return PI * 0.5 if side == Tuning.CT else -PI * 0.5
 

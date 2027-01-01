@@ -35,7 +35,7 @@ func _place() -> void:
 	shelter = _rooms[slot]
 	var upper := _first_upper != (slot % 2 == 1)
 	var cycle := (round_id - 1) / _rooms.size()
-	captive = shelter.room(upper if cycle % 2 == 0 else not upper)
+	captive = shelter.hostage_start(upper if cycle % 2 == 0 else not upper)
 
 
 func next_round() -> bool:
