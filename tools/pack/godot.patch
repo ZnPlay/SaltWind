@@ -65,18 +65,23 @@
          if env["optimize"] == "size_extra":
 --- a/methods.py
 +++ b/methods.py
-@@ -34,3 +34,13 @@
+@@ -34,3 +34,18 @@
  def add_source_files_orig(self, sources, files, allow_gen=False):
 +    # Optimize hot code separately from the rest of the runtime.
 +    # Use the same defines and floating-point settings throughout each build.
 +    if self["platform"] in ("macos", "windows"):
 +        folder = Path(self.Dir(".").get_abspath()).resolve().relative_to(base_folder).as_posix()
-+        if folder.startswith((
++        fast = (
 +            "core/math", "core/variant", "core/object", "modules/gdscript",
 +            "modules/godot_physics_3d", "modules/navigation_3d", "servers/physics_3d",
 +            "scene/3d/physics", "scene/main",
-+        )):
-+            self = self.Clone(OPTIMIZELEVEL="/O2" if self.msvc else "-O3")
++        )
++        if self.msvc:
++            fast += ("core/os", "core/templates", "core/string", "scene/3d",
++                     "servers/navigation_3d", "servers/rendering", "drivers/gles3",
++                     "drivers/vulkan", "servers/audio", "modules/raycast")
++        if folder.startswith(fast):
++            self = self.Clone(OPTIMIZELEVEL="/clang:-O3" if self.msvc else "-O3")
      # Convert string to list of absolute paths (including expanding wildcard)
      if isinstance(files, str):
 --- a/platform/windows/detect.py
@@ -86,6 +91,6 @@
  
 -    env.Append(CCFLAGS=["/fp:strict"])
 +    # Match the non-contracting arithmetic of the MinGW and macOS builds.
-+    env.Append(CCFLAGS=["/fp:precise", "/clang:-ffp-contract=off"])
++    env.Append(CCFLAGS=["/clang:-ffp-contract=off"])
  
      env.AppendUnique(CCFLAGS=["/Gd", "/GR", "/nologo"])
