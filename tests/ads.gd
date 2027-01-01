@@ -192,7 +192,11 @@ func _view_model(game: MatchController, center: Vector2) -> void:
 	pawn.weapon.reload_left = 0
 	view.kick = 1.0
 	view.update_view(pawn, 1.0, 0.2)
-	var first := view.lens.position.z
+	var first := view.lens.transform
 	view.update_view(pawn, 1.0, DT)
-	check(first > view.lens.position.z and view.kick == 0.0, "One impulse survives a slow frame")
+	var travel := first.origin.z - view.lens.position.z
+	check(travel > 0.0 and view.kick == 0.0, "One impulse survives a slow frame")
+	var angles := first.basis.get_euler() - view.lens.rotation
+	check(is_equal_approx(angles.x, 0.025228125) and is_equal_approx(angles.z, -0.0273125)
+		and is_equal_approx(travel, 0.023), "Rifle ADS lifts without adding roll or rearward travel")
 	view.update_view(pawn, 0.0, 0.25)

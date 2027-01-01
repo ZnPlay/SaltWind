@@ -18,6 +18,8 @@ const MUZZLE := [
 	Vector3(0, -0.030, -0.149), Vector3(0, 0.168, 0.029)
 ]
 const SCALE := 0.416
+# Preserve the stock's rearward travel and roll independently of muzzle rise.
+const KICK_BACK := [1.25, 1.2, 1.125, 0.0]
 const BUTTONS := [3, 2, 0, 4, 1, 5, 0, 3, 1]
 var lens := MeshInstance3D.new()
 var glass := MeshInstance3D.new()
@@ -224,9 +226,11 @@ func update_view(actor: SaltActor, aim: float, dt: float, progress := 0.0, colle
 		flash.hide()
 		_knife_pose(gear, step, carry, lower)
 		return
-	var power := kick * float(Weapons.RISE_SCALE[_kind]) * (1.53 if sniper else (1.0 if pistol else 1.15))
-	lens.position += Vector3(0, 0.004 * (1.0 - raised), 0.016) * power
-	lens.rotation += Vector3(0.090 * power * (1.0 - 0.87 * raised), 0, -0.019 * power)
+	var power := kick * (1.53 if sniper else (1.0 if pistol else 1.15))
+	var rise: float = power * Weapons.RISE_SCALE[_kind]
+	var back: float = power * KICK_BACK[_kind]
+	lens.position += Vector3(0, 0.004 * rise * (1.0 - raised), 0.016 * back)
+	lens.rotation += Vector3(0.090 * rise * (1.0 - 0.87 * raised), 0, -0.019 * back)
 	flash.visible = kick >= 0.94
 	if flash.visible:
 		flash.rotation.z += 1.47

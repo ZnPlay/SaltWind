@@ -29,7 +29,7 @@ const HIP_CONE := [1.65, 4.8, 1.30, 0.0]
 const ADS_CONE := [0.10, 0.016, 0.23, 0.0]
 const MOVING_CONE := [1.6, 3.7, 1.1, 0.0]
 # Shared by the firing angle and the first- and third-person kick animations.
-const RISE_SCALE := [1.25, 1.2, 1.125, 0.0]
+const RISE_SCALE := [1.875, 1.8, 1.6875, 0.0]
 const LATERAL_SCALE := 1.0
 const KICK := [0.69, 2.25, 0.96, 0.0]
 const KICK_HOLD := 4
