@@ -54,3 +54,28 @@
 +		return Image::create_from_data(w, h, mipmaps > 0, format, data);
  	} else if (data_format == DATA_FORMAT_IMAGE) {
  		int64_t size = Image::get_image_data_size(w, h, format, mipmaps > 0);
+--- a/SConstruct
++++ b/SConstruct
+@@ -900,5 +900,5 @@
+     elif env["optimize"] == "speed_trace":
+         env["OPTIMIZELEVEL"] = "-O2"
+     elif env["optimize"].startswith("size"):
+-        env["OPTIMIZELEVEL"] = "-Os"
++        env["OPTIMIZELEVEL"] = "-Oz" if env["platform"] == "macos" else "-Os"
+         if env["optimize"] == "size_extra":
+--- a/methods.py
++++ b/methods.py
+@@ -34,3 +34,13 @@
+ def add_source_files_orig(self, sources, files, allow_gen=False):
++    # Keep the per-tick code fast in the two slices of the Universal player.
++    # Use the same defines and floating-point settings throughout each build.
++    if self["platform"] == "macos":
++        folder = Path(self.Dir(".").get_abspath()).relative_to(base_folder).as_posix()
++        if folder.startswith((
++            "core/math", "core/variant", "core/object", "modules/gdscript",
++            "modules/godot_physics_3d", "modules/navigation_3d", "servers/physics_3d",
++            "scene/3d/physics", "scene/main",
++        )):
++            self = self.Clone(OPTIMIZELEVEL="-O3")
+     # Convert string to list of absolute paths (including expanding wildcard)
+     if isinstance(files, str):

@@ -94,7 +94,8 @@ def build(platform, arch, output):
     (engine / "player.build").write_text(json.dumps({"disabled_classes": UNUSED}), encoding="utf-8")
     flags = [
         f"platform={platform}", f"arch={arch}", "target=template_release",
-        "production=yes", "optimize=size_extra", "lto=thin", "modules_enabled_by_default=no",
+        "production=yes", "lto=thin", "modules_enabled_by_default=no",
+        "optimize=speed" if platform == "windows" else "optimize=size_extra",
         "build_profile=player.build",
         "disable_2d=yes", "disable_xr=yes", "disable_advanced_gui=yes",
         "forward_plus_renderer=no", "graphite=no", "brotli=no", "deprecated=no", "minizip=no",
