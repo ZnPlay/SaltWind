@@ -8,16 +8,16 @@ SaltWind is an offline, single-player first-person shooter built by [ZnPlay](htt
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-## Download v1.3.4
+## Download v1.3.5
 
 Extract the entire ZIP into a new folder. The engine and all game data are included. Keep the executable and data from the same release together. No installation or internet connection is required.
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 34.45 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
-| [macOS Universal 2 · 46.98 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
+| [Windows x64 · 34.49 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 47.01 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
-[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.4/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) · [Source code](#run-from-source)
+[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
@@ -33,7 +33,7 @@ All three modes share **24 accessible buildings**, including **nine with a secon
 
 - **Team Deathmatch** · Cross between streets indoors. Watch your back at the second exit.
 - **Demolition** · All six potential sites have a nearby window overlooking part of the objective. Stand up to look over the sill and crouch to break the sightline.
-- **Hostage Rescue** · There are 23 possible rooms in 14 buildings. Check the floor on the HUD before choosing an entrance.
+- **Hostage Rescue** · The hostage starts in one of 16 rooms across 10 buildings, at least 40 m from the edge of the CT spawn area. Check the floor on the HUD before choosing an entrance.
 
 ### Choosing a difficulty
 
@@ -55,31 +55,36 @@ Walls reduce how well bots hear. A sound or a teammate's report can make a bot t
 |---|---|
 | **Team Deathmatch** | The first team to reach 50 kills wins. If time runs out after eight minutes, the higher score wins. Equal scores mean a draw. You respawn after three seconds. |
 | **Demolition** | Win five rounds. You have one life per round. Check the radar during the countdown. Each round opens one of three A sites in the north and one of three B sites in the south. |
-| **Hostage Rescue** | Win five rounds. You have one life per round. CT must extract the hostage within three minutes, even after eliminating every guard. T wins if time runs out or all CT players fall. |
+| **Hostage Rescue** | Win five rounds. You have one life per round. CT must extract the hostage within **five minutes**, even after eliminating every guard. T wins if time runs out or all CT players fall. |
 
 In Hostage Rescue, **T** starts in the same room as the blindfolded hostage. If all guards fall, their view switches to the hostage and then to the escort. The clock keeps running.
 
-As **CT**, follow **H** to the building and floor shown on your HUD. Stop within 1.65 m with a clear view and hold **E** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
+As **CT**, follow **H** to the building and floor shown on your HUD. Stop within 1.65 m with a clear view and hold **G** for two seconds. Carrying the hostage halves your movement speed, including when sprinting or crouching. Reach the **+** circle at the eastern CT spawn (4 m radius) to win. If the carrier dies, the hostage returns to the original room.
 
 **Keep the hostage alive.** The hostage starts each round with 100 HP. Gunfire and knife strikes from either team can injure the hostage, even during an escort. Health carries over if the carrier dies. The team that deals the fatal hit loses the round, even if a bot fired the shot or the escort reached safety on the same tick.
 
-In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **E** for three seconds. The **defenders (CT)** then have **60 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **E** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
+In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. Stand still inside either circle and hold **G** for three seconds. The **defenders (CT)** then have **60 seconds** to defuse it. Follow the marker to the bomb, get within 1.6 m and hold **G** for five seconds. The bomb explodes only when the countdown reaches zero. Eliminating all defenders ends the round immediately without a blast.
 
 Hip fire works well at close range. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
 
-The rush of air fades over **five seconds** after your last shot. Indoor gunfire has tighter reflections, while reports in the market linger. A sharp crack to one side tells you an incoming round passed close by. The defusal chime plays only when CT defuses a bomb in Demolition.
+The rush of air fades over **five seconds** after your last shot. Each weapon has a distinct low thump. Listen for short reflections indoors and longer echoes in the streets. A sharp crack to one side tells you an incoming round passed close by. The defusal chime plays only when CT defuses a bomb in Demolition.
 
 ### Default controls
+
+You can lean while standing, crouching or aiming down sights. Leaning exposes your head and part of your torso. A nearby wall limits how far you can reach. Sprinting, jumping, interacting, picking up gear or carrying the hostage brings you back to center.
+
+**Upgrading from an earlier version?** The default key for rescue, planting and defusing has moved from E to G. Check Settings if you customized your controls.
 
 | Action | Input |
 |---|---|
 | Move and look | W A S D and mouse |
+| Lean left or right | Hold Q or E. Release or hold both to return to center. |
 | Sprint, walk, crouch, jump | W + Shift, hold Ctrl, hold C, Space |
 | Fire or use the knife, reload | Left click, R |
 | Aim down sights | Hold the right mouse button. You can switch to toggle in Settings. |
 | Equip primary, pistol or knife during play | 1, 2, 3 or mouse wheel |
 | Swap a weapon or collect ammunition | Face the drop, stand still and hold F |
-| Secure the hostage, plant or defuse | Hold E |
+| Secure the hostage, plant or defuse | Hold G |
 | Spectate a teammate in Demolition or Hostage Rescue | Left or right arrow |
 | Scoreboard, pause | Hold Tab, Esc |
 
@@ -143,7 +148,7 @@ The reports below are in Traditional Chinese. Each link points to the tested rel
 
 | Version | Development and testing | Gameplay and rendering |
 |---|---|---|
+| [v1.3.5](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) | [Changes](docs/v1.3.5.md#更新紀錄) · [Checks](docs/v1.3.5.md#回歸測試) · [Performance](docs/v1.3.5.md#效能) | [Match results](docs/v1.3.5.md#對戰平衡) · [Visuals and audio](docs/v1.3.5.md#畫面與音效) |
 | [v1.3.4](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) | [Changes](docs/v1.3.4.md#更新紀錄) · [Checks](docs/v1.3.4.md#回歸測試) · [Performance](docs/v1.3.4.md#效能) | [Match results](docs/v1.3.4.md#對戰平衡) · [Visuals and audio](docs/v1.3.4.md#畫面與音效) |
-| [v1.3.3](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.3) | [Changes](docs/v1.3.3.md#更新紀錄) · [Checks](docs/v1.3.3.md#回歸測試) · [Performance](docs/v1.3.3.md#效能) | [Match results](docs/v1.3.3.md#對戰平衡) · [Visuals and audio](docs/v1.3.3.md#畫面與音效) |
 
 [Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)
