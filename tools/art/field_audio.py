@@ -117,24 +117,51 @@ def range_takes(directory):
     return [rifle, sniper, shots], trim(field("696023_15072041"))
 
 
+def pressure(bus, body, blast, kind, take):
+    # Start with the dry crack. Slow down the body and a separate field
+    # recording to put a broad pressure wave and its upper band behind it.
+    speed = (43, 42, 50)[kind] + (0, 2, -2)[take]
+    body = resample_poly(body, 100, speed)
+    blast = resample_poly(blast, 100, speed)
+    low = normalized(band(body, 45, 123))
+    swell = normalized(band(blast, 50, 145))
+    warmth = normalized(band(blast, 145, 270))
+    layer(bus, low, (0.48, 0.44, 0.46)[kind], 0.010, 0.148)
+    layer(bus, swell, (0.42, 0.46, 0.47)[kind], 0.022, 0.148)
+    layer(bus, warmth, (0.22, 0.23, 0.31)[kind], 0.016, 0.090)
+    if kind == 2:
+        # A short low return under the slide as the pistol transient dies away.
+        layer(bus, low, -0.28, 0.051, 0.062)
+
+
 def reflections(bus, kind, take, indoors):
-    # Image delays plus a diffuse, progressively darker field. Small rooms
-    # return more sound early. The open market has a later, longer decay.
-    direct = band(bus[:samples(0.064)], 80, 11400)
-    direct[-samples(0.012):] *= np.linspace(1, 0, samples(0.012))
+    # Keep the crack and body together in the early returns. Later echoes
+    # arrive in softer, darker clusters from several parts of the street.
+    direct = bus[:samples(0.093)].copy()
+    direct[-samples(0.029):] *= np.linspace(1, 0, samples(0.029))
     time = np.arange(len(bus)) / RATE
     if indoors:
-        echoes = [(0.005, -0.36), (0.011, 0.31), (0.018, 0.24), (0.031, -0.19), (0.044, 0.14)]
-        start, decay, gain = 0.010, (0.107, 0.138, 0.101)[kind], (0.42, 0.46, 0.40)[kind]
+        echoes = [(0.006, -0.32), (0.015, 0.32), (0.027, 0.27), (0.042, -0.21),
+                  (0.077, 0.24), (0.105, -0.21), (0.156, 0.17)]
+        start, decay, gain = 0.016, (0.153, 0.205, 0.128)[kind], (0.55, 0.56, 0.46)[kind]
     else:
-        echoes = [(0.024, 0.23), (0.049, -0.18), (0.093, 0.16), (0.158, -0.12), (0.226, 0.09)]
-        start, decay, gain = 0.040, (0.180, 0.278, 0.139)[kind], (0.26, 0.27, 0.225)[kind]
+        echoes = [(0.027, 0.25), (0.053, -0.17), (0.089, 0.16), (0.178, -0.29),
+                  (0.216, 0.20), (0.310, -0.20), (0.401, -0.11), (0.503, 0.07)]
+        start, decay, gain = 0.046, (0.255, 0.398, 0.194)[kind], (0.36, 0.48, 0.28)[kind]
     for delay, level in echoes:
-        layer(bus, direct, level, delay + 0.0006 * take, 0.045)
+        wall = band(direct, 96, 1060 + 8800 * np.exp(-delay / 0.15))
+        layer(bus, wall, level, delay + 0.0006 * take, 0.093)
     scatter = np.random.default_rng(42001 + take + 3 * kind).standard_normal(len(bus))
-    tail = band(scatter, 85, 1650) + 0.54 * band(scatter, 1650, 7600) * np.exp(-time / 0.108)
+    tail = band(scatter, 158, 2100) + 0.65 * band(scatter, 2100, 7400) * np.exp(-time / 0.176)
     tail *= np.minimum(time / start, 1.0) * np.exp(-time / decay)
-    layer(bus, normalized(fftconvolve(direct, tail)), gain, start)
+    if not indoors:
+        tail *= (0.74 + 0.70 * np.exp(-((time - 0.115) / 0.041) ** 2)
+                 + 0.59 * np.exp(-((time - 0.271) / 0.051) ** 2))
+    layer(bus, normalized(fftconvolve(band(direct, 143, 9200), tail)), gain, start)
+    # Preserve the first distinct returns. Taper the wash before it masks
+    # the low part of the next footfall. The bolt action leaves more room.
+    release = (0.398, 0.704, 0.343)[kind] * (0.83 if indoors else 1.0)
+    bus *= np.exp(-np.maximum(time - release, 0.0) / (0.105, 0.178, 0.093)[kind])
 
 
 def air_tear(layers, take, kind):
@@ -215,6 +242,7 @@ def firing(directory, out, foley, layers):
                 layer(dry, normalized(band(body, 48, 158)), 0.82, decay=0.143)
             # Keep the original attack timing. Level-match before adding reflections.
             dry = normalized(dry)
+            pressure(dry, body, heavy, kind, i)
             tear = air_tear(layers, i, kind)
             for indoor in (False, True):
                 bus = dry[:samples(duration * 0.73) if indoor else len(dry)].copy()

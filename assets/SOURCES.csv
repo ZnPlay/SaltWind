@@ -21,7 +21,7 @@ assets/audio/rifle*,qubodup、Daniel Amburg (USASA Fort Dix),https://freesound.o
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855606/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 1，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855607/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 2，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855608/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 3，剪輯、濾波、混入槍口聲與環境反射
-assets/audio/sniper*,areniporgen,https://freesound.org/people/areniporgen/sounds/696023/,CC0 1.0,assets/licenses/CC0-1.0.txt,Izhmash Saiga MK-106 戶外 .308 錄音，剪輯、濾波、混入槍口聲與環境反射
+assets/audio/rifle*、sniper*、pistol*,areniporgen,https://freesound.org/people/areniporgen/sounds/696023/,CC0 1.0,assets/licenses/CC0-1.0.txt,Izhmash Saiga MK-106 戶外 .308 錄音，變速、分頻、混入低頻壓力與環境反射，狙擊槍另使用原速槍口聲
 assets/audio/pistol*,johanwestling,https://freesound.org/people/johanwestling/sounds/377789/,CC0 1.0,assets/licenses/CC0-1.0.txt,9 mm 手槍靶場錄音，擷取三次擊發，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/槍聲、裝備、腳步與撞擊,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/licenses/CC0-1.0.txt,金屬、開關、彈簧與工具錄音，濾波、剪輯及混音
 assets/audio/step*、grit*、land,congusbongus,https://opengameart.org/content/footsteps-on-different-surfaces,CC BY 3.0,assets/licenses/CC-BY-3.0.txt,Footsteps on different surfaces 的 boots 與 gravel，重採樣、變速與混音
