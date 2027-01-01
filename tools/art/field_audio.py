@@ -93,15 +93,16 @@ def layer(bus, source, gain, delay=0, decay=0):
     target += wave * gain
 
 
-def write(out, name, bus, drive=1.0):
-    # Short attack, smooth tail and 1.7 dB of headroom before in-game gain.
+def write(out, name, bus, drive=1.0, *, trim_db=0.0):
+    # Short attack, smooth tail and at least 1.7 dB of headroom.
     wave = normalized(np.tanh(band(bus, 42, 16400) * drive))
     wave[:12] *= np.linspace(0, 1, 12)
     tail = min(len(wave) // 5, samples(0.038))
     wave[-tail:] *= np.linspace(1, 0, tail)
     if not np.all(np.isfinite(wave)):
         raise ValueError(name)
-    wavfile.write(out / (name + ".wav"), RATE, np.rint(wave * 27000).astype("<i2"))
+    peak = 27000 * 10 ** (trim_db / 20)
+    wavfile.write(out / (name + ".wav"), RATE, np.rint(wave * peak).astype("<i2"))
 
 
 def range_takes(directory):
@@ -268,7 +269,10 @@ def firing(directory, out, foley, layers):
                     far = band(bus, 90, 3150)
                     layer(far, band(bus, 135, 1730), 0.50, 0.034, 0.24)
                     layer(far, band(bus, 105, 900), -0.36, 0.111, 0.26)
-                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.92)
+                    # Peak normalization can make the filtered report louder
+                    # than a nearby shot. Match levels at the 12 m boundary.
+                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.92,
+                          trim_db=(-2.0, 0.0, -2.5)[kind])
                 layer(bus, tear, (0.36, 0.24, 0.24)[kind], (0.018, 0.024, 0.016)[kind])
                 if kind != 1:  # SR-5 bolt events are tied to animation ticks.
                     layer(bus, layers["cycle3"], 0.24 if kind == 0 else 0.37, 0.027, 0.034)

@@ -10,6 +10,7 @@ func run() -> bool:
 	check(fx.layout.read(), "Impact surface map")
 	_surfaces()
 	_shots()
+	_report_levels()
 	_wakes()
 	await _passes()
 	_blood()
@@ -87,6 +88,28 @@ func _shots() -> void:
 		"Results cancel delayed sounds")
 	target.free()
 	player.free()
+
+
+# Compare the same 400 ms from the trigger, including propagation delay.
+# Matching only the sample peaks can make a filtered, distant shot louder.
+func _report_power(stream: AudioStreamWAV) -> float:
+	var pcm := stream.data
+	var frames := roundi(0.4 * stream.mix_rate)
+	var power := 0.0
+	for i in mini(frames, pcm.size() / 2):
+		var sample := pcm.decode_s16(i * 2)
+		power += sample * sample
+	return power / frames
+
+
+func _report_levels() -> void:
+	for kind in 3:
+		var distant := _report_power(MatchFeedback.DISTANT_REPORTS[kind])
+		var quietest := INF
+		for bank in [MatchFeedback.REPORTS, MatchFeedback.ROOM_REPORTS]:
+			for take in bank[kind]:
+				quietest = minf(quietest, _report_power(take))
+		check(distant > 0 and distant < quietest, "Quieter report at 12 m for %s" % Weapons.CODES[kind])
 
 
 func _wakes() -> void:
