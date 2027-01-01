@@ -66,10 +66,10 @@ jobs:
           ditto -x -k "$ARCHIVE" .
           lipo SaltWind.app/Contents/MacOS/SaltWind -verify_arch arm64 x86_64
           codesign --verify --deep --strict --verbose SaltWind.app
-          ./SaltWind.app/Contents/MacOS/SaltWind --headless --verbose --quit-after 30 --log-file launch.log
+          ./SaltWind.app/Contents/MacOS/SaltWind --headless --verbose --quit-after 30 > launch.log 2>&1
       - name: Confirm the main scene loaded
-        if: always()
         shell: bash
         run: |
+          test -s launch.log
           if grep -E 'ERROR:|Parse Error:' launch.log; then exit 1; fi
           grep -F "Completed load for: 'res://game/main.tscn'" launch.log
