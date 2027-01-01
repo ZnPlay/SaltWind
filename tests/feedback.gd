@@ -10,6 +10,7 @@ func run() -> bool:
 	check(fx.layout.read(), "Impact surface map")
 	_surfaces()
 	_shots()
+	_wakes()
 	await _passes()
 	_blood()
 	_eliminations()
@@ -88,6 +89,47 @@ func _shots() -> void:
 	player.free()
 
 
+func _wakes() -> void:
+	var stream: AudioStreamWAV = MatchFeedback.AIR_WAKE
+	check(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo
+		and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED and stream.mix_rate == 44100
+		and stream.data.size() == 441000 and stream.get_length() == 5.0, "Five seconds of unlooped mono PCM")
+	var pcm := stream.data
+	var tail_peak := 0
+	for i in range(pcm.size() - 4410, pcm.size(), 2):
+		tail_peak = maxi(tail_peak, absi(pcm.decode_s16(i)))
+	check(tail_peak > 16 and pcm.decode_s16(pcm.size() - 2) == 0, "Air still moves in the last 50 ms and ends cleanly")
+	var player := SaltActor.new()
+	player.configure(0, Tuning.CT, "Shooter", false)
+	tree.root.add_child(player)
+	player.spawn(Vector3.ZERO, 0.0)
+	player.weapon.kind = Weapons.Kind.KNIFE
+	fx.movement(player, player, true, 0)
+	player.weapon.kind = Weapons.Kind.RIFLE
+	fx.movement(player, player, false, 1)
+	check(not fx._wake.playing, "Melee and silent movement do not start a wake")
+	var nodes := fx.get_child_count()
+	for kind in 3:
+		player.weapon.kind = kind as Weapons.Kind
+		fx.movement(player, player, true, 8)
+		var first := fx._wake.get_stream_playback()
+		fx.movement(player, player, true, 16)
+		check(fx._wake.playing and fx._wake.stream == stream and fx._wake.pitch_scale == 1.0
+			and fx._wake.max_polyphony == 1 and fx._wake.get_stream_playback() != first,
+			"Fixed length restarts on the last shot of %s" % Weapons.CODES[kind])
+		fx.clear_impacts()
+		check(not fx._wake.playing, "New round stops the previous wake")
+	player.weapon.kind = Weapons.Kind.RIFLE
+	fx.movement(player, player, true, 24)
+	var active := fx._wake.get_stream_playback()
+	for i in fx._local.size() + 1:
+		fx.cue(MatchFeedback.LAND)
+	check(fx._wake.get_stream_playback() == active and fx.get_child_count() == nodes,
+		"Footsteps and handling cannot steal a wake or grow the pool")
+	fx.clear_impacts()
+	player.free()
+
+
 func _passes() -> void:
 	var listener := SaltActor.new()
 	var shooter := SaltActor.new()
@@ -100,6 +142,14 @@ func _passes() -> void:
 	var i := fx._world_index
 	fx.movement(shooter, listener, true, 0)
 	check(fx._world[i].stream in MatchFeedback.REPORTS[0], "Nearby rifle retains the action")
+	var wake := fx._spatial_wakes[shooter.actor_id]
+	check(fx._spatial_wakes.size() == 10 and wake.playing and wake.stream == MatchFeedback.AIR_WAKE
+		and wake.position == shooter.eye() and wake.pitch_scale == 1.0 and wake.max_polyphony == 1,
+		"A single full-length wake follows each audible shooter")
+	fx.clear_impacts()
+	shooter.position.z = -Tuning.HEARING - 1
+	fx.movement(shooter, listener, true, 1)
+	check(not wake.playing and fx._world_index == i + 1, "No wake beyond normal hearing")
 	shooter.position.z = -16
 	fx.movement(shooter, listener, true, 1)
 	check(fx._world[i + 1].stream == MatchFeedback.DISTANT_REPORTS[0], "Far rifle uses the outdoor report")
@@ -123,6 +173,7 @@ func _passes() -> void:
 	shooter.weapon.kind = Weapons.Kind.RIFLE
 	listener.position = Vector3.ZERO
 	shooter.position = original
+	fx.clear_impacts()
 	var closest := listener.eye() + Vector3.RIGHT
 	var shot := {"source": shooter, "origin": shooter.eye(), "point": closest + Vector3.BACK * 10, "target": null}
 	i = fx._world_index
@@ -150,7 +201,7 @@ func _passes() -> void:
 	tree.root.add_child(wall)
 	await frames(2)
 	fx.flyby(shot, listener, 6)
-	check(fx._world_index == i, "A parallel wall masks the passing bullet")
+	check(fx._world_index == i and not wake.playing, "A parallel wall masks the passing bullet and wake")
 	wall.free()
 	await frames(2)
 	fx.flyby(shot, listener, 7)
@@ -159,6 +210,8 @@ func _passes() -> void:
 		and fx._world[i].position.is_equal_approx(closest), "One spatial crack at the nearest point of a volley")
 	check(fx._world[i].max_db == -6.0 and fx._world[i].volume_db == -5.5
 		and is_equal_approx(fx._world[i].unit_size, 1.55), "Stronger pass without expanding the audible radius")
+	check(wake.playing and wake.position.is_equal_approx(closest) and wake.max_distance == MatchFeedback.FLYBY_RADIUS,
+		"The wake of a near miss stays at the closest point with the same range")
 	fx.flyby(shot, listener, 7 + Weapons.INTERVAL[0])
 	check(fx._world_index == i + 2 and fx._world.size() == 20, "Next round of fire reuses the fixed pool")
 	for n in fx._world.size():
@@ -167,6 +220,7 @@ func _passes() -> void:
 		"Footsteps restore their falloff and ceiling when reusing a flyby voice")
 	var victory := fx._local_index
 	fx.finish(Tuning.CT, Tuning.CT)
+	check(not wake.playing and not fx._wake.playing, "Results silence all wakes")
 	check(fx._local[victory].stream == MatchFeedback.VICTORY and fx._device.stream != MatchFeedback.REST,
 		"CT match win uses the result cue")
 	listener.free()

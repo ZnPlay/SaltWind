@@ -12,6 +12,7 @@ game/maps/*.gdshader,SaltWind,專案內編寫,專案自製,灰泥石板與天空
 game/maps/whitewell.exr 及 whitewell.lmbake,SaltWind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/風聲及提示音,SaltWind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
 assets/audio/detonation.wav,SaltWind,Sound 原創音效,專案自製,AI 協作製作的場景爆炸聲,去除起始空白及次聲頻率並混為 22.05 kHz 單聲道，淡出尾音
+assets/audio/air_wake.res,SaltWind,tools/art/field_audio.py,專案自製,五秒彈道破空尾音,將濾波雜訊降調並隨時間衰減，離線產生 44.1 kHz 單聲道音效
 tools/art/field_layers.npz,SaltWind,Sound 原創音效與 tools/art/field_audio.py,專案自製,AI 協作製作的槍聲、彈道破空聲、機械與撞擊聲,剪取單聲道瞬態與殘響並濾波重採樣，和下列錄音混製為遊戲音效
 assets/audio/rifle*、sniper*、pistol*、flyby*,kurt,https://opengameart.org/content/gunshots,CC0 1.0,assets/licenses/CC0-1.0.txt,取自 22 Magnum、Unkown、22 Pistol、Black Powder，剪輯、變速、混音與加上早期反射
 assets/audio/rifle*,qubodup、Daniel Amburg (USASA Fort Dix),https://freesound.org/people/qubodup/sounds/854227/,CC0 1.0,assets/licenses/CC0-1.0.txt,M4A1 Rifle Shot 6，剪輯、濾波、混入槍口聲與環境反射

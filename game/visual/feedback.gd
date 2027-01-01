@@ -3,6 +3,8 @@ extends Node3D
 
 # Presentation has no access to AI memory and never changes simulation state.
 const WIND := preload("res://assets/audio/wind.res")
+const AIR_WAKE := preload("res://assets/audio/air_wake.res")
+const WAKE_DB := [-16.0, -14.0, -18.0]
 const FOOTING := preload("res://game/maps/baked/footing.res")
 const LAND := preload("res://assets/audio/land.res")
 const STEPS := [
@@ -70,6 +72,8 @@ var impacts := SurfaceImpacts.new()
 var spray: BloodSpray
 var _quality: int = Preferences.Quality.LOW
 var _wind := AudioStreamPlayer.new()
+var _wake := AudioStreamPlayer.new()
+var _spatial_wakes: Array[AudioStreamPlayer3D] = []
 var _device := AudioStreamPlayer.new()
 var _returns: Array[AudioStreamPlayer] = []
 var _arrival := PackedInt32Array()
@@ -91,6 +95,8 @@ func _ready() -> void:
 	_sound_path.collision_mask = Tuning.WORLD
 	add_child(impacts)
 	add_child(_wind)
+	add_child(_wake)
+	_wake.stream = AIR_WAKE
 	add_child(_device)
 	set_physics_process(false)
 	for i in 4:
@@ -109,6 +115,13 @@ func _ready() -> void:
 		var emitter := AudioStreamPlayer3D.new()
 		add_child(emitter)
 		_world.append(emitter)
+	# One unpitched wake per shooter. Replaying it extends a burst to five
+	# seconds after the last shot without stacking tails or stealing footsteps.
+	for i in 10:
+		var wake := AudioStreamPlayer3D.new()
+		wake.stream = AIR_WAKE
+		add_child(wake)
+		_spatial_wakes.append(wake)
 	# Ten shooters. A tracer expires before the shortest firing interval.
 	set_process(false)
 	var ribbon := QuadMesh.new()
@@ -144,6 +157,7 @@ func apply_quality(quality: int) -> void:
 
 func clear_impacts() -> void:
 	_next_flyby = 0
+	_stop_wakes()
 	impacts.clear()
 	if spray:
 		spray.clear()
@@ -184,8 +198,10 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 			report = REPORTS[gear.kind][gear.ammo % 3]
 		if here:
 			cue(report, -4.0, pitch)
+			_wake.volume_db = WAKE_DB[gear.kind]
+			_wake.play()
 		else:
-			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT)
+			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT, actor.actor_id)
 	if here and gear.cue != Loadout.Cue.NONE:
 		var gain := -5.0 if gear.cue == Loadout.Cue.LOADED else -8.0
 		cue(HANDLING[gear.cue], gain, 1.12 if gear.kind == Weapons.Kind.PISTOL else 1.0)
@@ -201,7 +217,7 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 
 
 func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: float,
-		level: float, pitch: float, kind := Sound.STANDARD) -> bool:
+		level: float, pitch: float, kind := Sound.STANDARD, shooter := -1) -> bool:
 	var ear := listener.eye()
 	if point.distance_squared_to(ear) > distance * distance:
 		return false
@@ -225,6 +241,15 @@ func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: flo
 	emitter.max_distance = distance
 	emitter.pitch_scale = pitch
 	emitter.play()
+	if shooter >= 0 and not blocked:
+		# A near miss relocates this shooter's wake to the actual pass.
+		var wake := _spatial_wakes[shooter]
+		wake.position = point
+		wake.unit_size = emitter.unit_size
+		wake.max_distance = distance
+		wake.max_db = -17.0 if kind == Sound.FLYBY else -22.0
+		wake.volume_db = -19.0 if kind == Sound.FLYBY else -25.0
+		wake.play()
 	return true
 
 
@@ -266,7 +291,7 @@ func flyby(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	var source: SaltActor = shot.source
 	var take := (source.actor_id + source.weapon.ammo) % FLYBYS.size()
 	var pitch := 1.06 - 0.06 * distance
-	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -5.5, pitch, Sound.FLYBY):
+	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -5.5, pitch, Sound.FLYBY, source.actor_id):
 		# Bound a volley to one pass per 83 ms. The next AR shot remains audible.
 		_next_flyby = tick + 5
 
@@ -393,7 +418,14 @@ func objective(rules: DemolitionRules, previous: int, now: int, side: int) -> vo
 
 
 func _exit_tree() -> void:
+	_stop_wakes()
 	_stop_playback()
+
+
+func _stop_wakes() -> void:
+	_wake.stop()
+	for wake in _spatial_wakes:
+		wake.stop()
 
 
 func _stop_playback() -> void:
