@@ -3,7 +3,11 @@ extends Node3D
 
 # Presentation has no access to AI memory and never changes simulation state.
 const WIND := preload("res://assets/audio/wind.res")
-const AIR_WAKE := preload("res://assets/audio/air_wake.res")
+const AIR_WAKES := [
+	preload("res://assets/audio/rifle_wake.res"),
+	preload("res://assets/audio/sniper_wake.res"),
+	preload("res://assets/audio/pistol_wake.res"),
+]
 const WAKE_DB := [-18.0, -16.0, -20.0]
 const FOOTING := preload("res://game/maps/baked/footing.res")
 const LAND := preload("res://assets/audio/land.res")
@@ -96,7 +100,6 @@ func _ready() -> void:
 	add_child(impacts)
 	add_child(_wind)
 	add_child(_wake)
-	_wake.stream = AIR_WAKE
 	add_child(_device)
 	set_physics_process(false)
 	for i in 4:
@@ -119,7 +122,6 @@ func _ready() -> void:
 	# seconds after the last shot without stacking tails or stealing footsteps.
 	for i in 10:
 		var wake := AudioStreamPlayer3D.new()
-		wake.stream = AIR_WAKE
 		add_child(wake)
 		_spatial_wakes.append(wake)
 	# Ten shooters. A tracer expires before the shortest firing interval.
@@ -198,10 +200,11 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 			report = REPORTS[gear.kind][gear.ammo % 3]
 		if here:
 			cue(report, -4.0, pitch)
+			_wake.stream = AIR_WAKES[gear.kind]
 			_wake.volume_db = WAKE_DB[gear.kind]
 			_wake.play()
 		else:
-			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT, actor.actor_id)
+			_at(report, actor.eye(), listener, Tuning.HEARING, -6.0, pitch, Sound.GUNSHOT, actor)
 	if here and gear.cue != Loadout.Cue.NONE:
 		var gain := -5.0 if gear.cue == Loadout.Cue.LOADED else -8.0
 		cue(HANDLING[gear.cue], gain, 1.12 if gear.kind == Weapons.Kind.PISTOL else 1.0)
@@ -217,7 +220,7 @@ func movement(actor: SaltActor, listener: SaltActor, fired: bool, tick: int) -> 
 
 
 func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: float,
-		level: float, pitch: float, kind := Sound.STANDARD, shooter := -1) -> bool:
+		level: float, pitch: float, kind := Sound.STANDARD, shooter: SaltActor = null) -> bool:
 	var ear := listener.eye()
 	if point.distance_squared_to(ear) > distance * distance:
 		return false
@@ -241,9 +244,10 @@ func _at(sample: AudioStream, point: Vector3, listener: SaltActor, distance: flo
 	emitter.max_distance = distance
 	emitter.pitch_scale = pitch
 	emitter.play()
-	if shooter >= 0 and not blocked:
+	if shooter and not blocked:
 		# A near miss relocates this shooter's wake to the actual pass.
-		var wake := _spatial_wakes[shooter]
+		var wake := _spatial_wakes[shooter.actor_id]
+		wake.stream = AIR_WAKES[shooter.weapon.kind]
 		wake.position = point
 		wake.unit_size = emitter.unit_size
 		wake.max_distance = distance
@@ -291,7 +295,7 @@ func flyby(shot: Dictionary, listener: SaltActor, tick: int) -> void:
 	var source: SaltActor = shot.source
 	var take := (source.actor_id + source.weapon.ammo) % FLYBYS.size()
 	var pitch := 1.06 - 0.06 * distance
-	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -5.5, pitch, Sound.FLYBY, source.actor_id):
+	if _at(FLYBYS[take], closest, listener, FLYBY_RADIUS, -5.5, pitch, Sound.FLYBY, source):
 		# Bound a volley to one pass per 83 ms. The next AR shot remains audible.
 		_next_flyby = tick + 5
 

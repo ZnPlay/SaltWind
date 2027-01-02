@@ -53,15 +53,17 @@ func _wind() -> void:
 
 func _recordings(folder: String) -> void:
 	var names := ["equip", "mag_out", "mag_in", "rack", "empty", "strike", "land", "bolt_open", "bolt_close", "loaded",
-		"rifle_far", "sniper_far", "pistol_far", "air_wake"]
+		"rifle_far", "sniper_far", "pistol_far", "rifle_wake", "sniper_wake", "pistol_wake"]
 	for family: String in ["rifle", "sniper", "pistol", "rifle_room", "sniper_room", "pistol_room",
 			"flyby", "step", "grit", "impact", "timber", "sand", "body", "helmet"]:
 		for variant: String in ["", "_b", "_c"]:
 			names.append(family + variant)
 	for label: String in names:
 		var stream := AudioStreamWAV.load_from_file(folder.path_join(label + ".wav"))
-		if not stream or stream.mix_rate != 44100 or stream.stereo or stream.get_length() < 0.08 \
-				or (label == "air_wake" and stream.get_length() != 5.0):
+		var wake := label.ends_with("_wake")
+		if not stream or stream.mix_rate != (16000 if wake else 44100) or stream.stereo \
+				or stream.format != AudioStreamWAV.FORMAT_16_BITS or stream.get_length() < 0.08 \
+				or (wake and stream.get_length() != 5.0):
 			push_error("Invalid field recording: " + label)
 			failed = true
 			return

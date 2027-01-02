@@ -118,67 +118,94 @@ def range_takes(directory):
     return [rifle, sniper, shots], trim(field("696023_15072041"))
 
 
-def pressure(bus, body, blast, kind, take):
-    # A short, broadband pressure pulse just behind the initial crack.
-    # Values are in AR-30, SR-5, P-12 order. Keep the same pitch for each
-    # take's direct sound and reflections, indoors and out.
-    color = (1.0, 1.04, 0.96)[take]
-    freq = (66, 51, 80)[kind] * color
-    t = np.arange(samples(0.054)) / RATE
-    u = np.pi * (t - 0.006) * freq
+def pressure(bus, source, frequency, gain, delay, decay):
+    # Short compression and release followed by the uneven low end of this take.
+    t = np.arange(samples(0.050)) / RATE
+    u = np.pi * (t - 0.005) * frequency
     pulse = (1 - 2 * u ** 2) * np.exp(-u ** 2)
-    snap = band(bus[:samples(0.030)], 1820, 13100)
-    layer(bus, snap, (1.21, 1.62, 1.07)[kind], decay=0.008)
-    if kind == 1:
-        # A short close crack at the muzzle compensates for the field mic distance.
-        layer(bus, normalized(band(blast, 2100, 12700)), 0.66, decay=0.009)
-    layer(bus, pulse, (1.32, 1.28, 0.83)[kind])
-    layer(bus, pulse, -(0.10, 0.43, 0.13)[kind], 0.007 / color)
-    # The upper harmonics of the first pulse also carry on smaller speakers.
-    harmonics = band(np.tanh(5 * pulse), 164, 327)
-    layer(bus, normalized(harmonics), (1.16, 0.92, 0.78)[kind], 0.003)
-    warmth = normalized(band(blast, 150, 332))
-    layer(bus, warmth, (1.15, 0.99, 1.01)[kind], 0.001, 0.069)
-    # A softer, delayed low-frequency return trails the first impact.
-    low_return = normalized(band(blast, 68, 163))
-    layer(bus, low_return, (0.52, 0.68, 0.37)[kind], (0.040, 0.068, 0.037)[kind], 0.079)
-    # Break up the impulse with the low register of two independent takes.
-    speed = round((35, 30, 48)[kind] * color)
-    thump = normalized(band(resample_poly(body, 100, speed), 39, 125))
-    depth = normalized(band(resample_poly(blast, 100, speed), 42, 135))
-    layer(bus, thump, (0.88, 0.81, 0.73)[kind], 0.001, 0.085)
-    layer(bus, depth, (0.77, 0.83, 0.54)[kind], 0.003, 0.126)
-    layer(bus, thump, -0.55, (0.035, 0.063, 0.034)[kind], 0.073)
+    layer(bus, pulse, gain, delay)
+    layer(bus, normalized(band(np.tanh(4 * pulse), 160, 410)), gain * 0.37, delay + 0.002)
+    layer(bus, normalized(band(source, 40, 135)), gain * 0.79, delay + 0.002, decay)
+
+
+def rifle(bus, field, action, body, take):
+    # A forward, ragged M4A1 crack with a short shoulder impact. Leave
+    # the middle of the next burst interval clear for the cycling action.
+    layer(bus, field, 1.35, decay=0.107)
+    layer(bus, normalized(band(field, 2700, 14600)), 1.46, decay=0.008)
+    layer(bus, normalized(band(action, 1850, 13800)), 1.29, 0.001, 0.007)
+    layer(bus, normalized(band(field, 670, 1900)), 0.44, 0.002, 0.033)
+    layer(bus, body, 0.66, 0.002, 0.053)
+    layer(bus, normalized(band(body, 147, 346)), 1.21, 0.006, 0.069)
+    weight = resample_poly(body, 100, 35)
+    pressure(bus, weight, (68, 71, 65)[take], 1.67, 0.001, 0.064)
+    layer(bus, normalized(band(weight, 45, 72)), -1.63, 0.014, 0.084)
+
+
+def sniper(bus, field, action, body, take, heavy, chest):
+    # Two different perspectives on one event. Lead with the close .308
+    # crack. The broad field report swells behind it, ahead of the bolt.
+    layer(bus, normalized(band(action, 2000, 13900)), 0.99, decay=0.009)
+    layer(bus, normalized(band(heavy, 1500, 13200)), 1.03, decay=0.009)
+    layer(bus, heavy, 0.94, decay=0.272)
+    layer(bus, field, 0.94, 0.002, 0.049)
+    layer(bus, body, 0.75, 0.001, 0.146)
+    layer(bus, normalized(band(chest, 115, 352)), 1.55, 0.013, 0.100)
+    layer(bus, normalized(band(heavy, 136, 335)), 1.65, 0.006, 0.130)
+    weight = resample_poly(heavy, 100, (31, 30, 32)[take])
+    pressure(bus, weight, (52, 49, 54)[take], 1.53, 0.005, 0.151)
+    layer(bus, normalized(band(body, 43, 63)), 1.42, 0.010, 0.145)
+    layer(bus, normalized(band(weight, 41, 63)), -1.56, 0.040, 0.145)
+
+
+def pistol(bus, field, action, body, take):
+    # A compact 9 mm pop. Preserve its midrange and quick cutoff instead
+    # of filling the gap between the slide's two stops with rifle rumble.
+    layer(bus, field, 1.22, decay=0.348)
+    layer(bus, normalized(band(field, 390, 1520)), 0.64, decay=0.018)
+    layer(bus, normalized(band(action, 2200, 10900)), 0.60, 0.001, 0.009)
+    layer(bus, body, 0.85, 0.001, 0.032)
+    layer(bus, normalized(band(body, 212, 495)), 0.78, 0.004, 0.031)
+    pressure(bus, resample_poly(body, 100, 53), (98, 104, 94)[take], 1.23, 0.002, 0.028)
+    layer(bus, normalized(band(field, 68, 154)), 0.72, 0.008, 0.026)
+    layer(bus, normalized(band(body, 49, 94)), -1.06, 0.011, 0.044)
 
 
 def reflections(bus, kind, take, indoors):
-    # Keep the crack and body together in the early returns. Later echoes
-    # arrive in softer, darker clusters from several parts of the street.
-    direct = bus[:samples(0.093)].copy()
-    direct[-samples(0.029):] *= np.linspace(1, 0, samples(0.029))
+    # Fixed wall delays keep the size of each space consistent. Close to
+    # the shooter we hear the mechanism, at range just the blast and its tail.
+    direct = bus[:samples((0.039, 0.063, 0.023)[kind])].copy()
+    direct[-samples(0.010):] *= np.linspace(1, 0, samples(0.010))
     time = np.arange(len(bus)) / RATE
     if indoors:
-        echoes = [(0.006, -0.32), (0.015, 0.32), (0.027, 0.27), (0.042, -0.21),
-                  (0.077, 0.21), (0.105, -0.21), (0.156, 0.17)]
-        start, decay, gain = 0.016, (0.153, 0.205, 0.128)[kind], (0.78, 0.72, 0.67)[kind]
+        echoes = [(0.006, -0.26), (0.015, 0.24), (0.027, 0.22), (0.042, -0.16),
+                  (0.071, 0.11), (0.109, -0.16), (0.156, 0.15)]
+        start, decay, gain = 0.012, (0.169, 0.196, 0.134)[kind], (0.79, 0.90, 0.63)[kind]
+        bus *= np.exp(-np.maximum(time - 0.057, 0.0) / (0.068, 0.107, 0.051)[kind])
     else:
-        echoes = [(0.027, 0.25), (0.053, -0.17), (0.089, 0.16), (0.178, -0.29),
-                  (0.216, 0.20), (0.310, -0.20), (0.401, -0.11), (0.503, 0.07)]
-        start, decay, gain = 0.046, (0.255, 0.398, 0.194)[kind], (0.51, 0.61, 0.41)[kind]
+        echoes = [
+            [(0.027, 0.16), (0.064, -0.15), (0.103, 0.09), (0.173, -0.29), (0.254, 0.17), (0.331, -0.12)],
+            [(0.027, 0.15), (0.075, -0.15), (0.142, 0.12), (0.209, -0.33), (0.355, 0.22),
+             (0.486, -0.15), (0.648, 0.07)],
+            [(0.027, 0.11), (0.052, -0.13), (0.094, 0.09), (0.151, -0.23), (0.235, 0.14)],
+        ][kind]
+        start, decay, gain = 0.033, (0.239, 0.350, 0.186)[kind], (0.61, 0.62, 0.48)[kind]
     for delay, level in echoes:
-        wall = band(direct, 96, 1060 + 8800 * np.exp(-delay / 0.15))
-        layer(bus, wall, level * 1.14, delay + 0.0006 * take, 0.093)
+        wall = band(direct, (134, 93, 187)[kind], 1520 + 9300 * np.exp(-delay / 0.18))
+        layer(bus, wall, level, delay + 0.0006 * take, 0.067)
+    # Scatter only the short, broadband front. Feeding the pressure pulse
+    # through the reverb again creates a pitched resonance on every gun.
+    front = band(direct, 530, 11900) + 0.57 * band(direct, 155, 490)
     scatter = np.random.default_rng(42001 + take + 3 * kind).standard_normal(len(bus))
-    tail = band(scatter, 158, 2100) + 0.65 * band(scatter, 2100, 7400) * np.exp(-time / 0.176)
+    tail = band(scatter, 192, 3260) + 0.72 * band(scatter, 3200, 9630) * np.exp(-time / 0.149)
     tail *= np.minimum(time / start, 1.0) * np.exp(-time / decay)
     if not indoors:
-        tail *= (0.74 + 0.70 * np.exp(-((time - 0.115) / 0.041) ** 2)
-                 + 0.59 * np.exp(-((time - 0.271) / 0.069) ** 2))
-    layer(bus, normalized(fftconvolve(band(direct, 148, 9200), tail)), gain, start)
-    # Preserve the first distinct returns. Taper the wash before it masks
-    # the low part of the next footfall. The bolt action leaves more room.
-    release = (0.383, 0.667, 0.347)[kind] * (0.83 if indoors else 1.0)
-    bus *= np.exp(-np.maximum(time - release, 0.0) / (0.096, 0.17, 0.089)[kind])
+        early = (0.089, 0.162, 0.069)[kind]
+        tail *= (0.81 + 0.47 * np.exp(-((time - early) / 0.041) ** 2)
+                 + 0.62 * np.exp(-((time - 2.5 * early) / 0.068) ** 2))
+    layer(bus, normalized(fftconvolve(front, tail)), gain, start)
+    release = (0.378, 0.618, 0.317)[kind] * (0.83 if indoors else 1.0)
+    bus *= np.exp(-np.maximum(time - release, 0.0) / (0.091, 0.185, 0.084)[kind])
 
 
 def air_tear(layers, take, kind):
@@ -206,25 +233,26 @@ def air_tear(layers, take, kind):
     return normalized(air)
 
 
-def air_wake(out):
-    # A separate five-second recording, measured from the trigger. The short
-    # crack is in each report. This softer pressure wash outlives the action.
+def air_wake(out, kind, name):
+    # Only the low-bandwidth tail is resampled. The crack stays at 44.1 kHz.
     t = np.arange(samples(5)) / RATE
-    rng = np.random.default_rng(134)
+    rng = np.random.default_rng(136 + kind)
     noise = rng.standard_normal(len(t))
-    # Sweep the resonance down rapidly as the round leaves, then let the
-    # diffuse wake drift lower. A fixed-pitch loop sounds like ambient wind.
-    cursor = 0.54 * t + 0.16 * (1 - np.exp(-t / 0.16)) + 0.62 * (1 - np.exp(-t / 1.22))
-    whistle = normalized(band(noise, 810, 1040))
-    hiss = normalized(band(noise, 1670, 5150))
-    gusts = np.interp(t, np.linspace(0, 5, 71), rng.uniform(0.65, 1.10, 71))
-    wave = (np.interp(cursor, t, whistle) * (0.82 * np.exp(-t / 0.20) + 0.14 * np.exp(-t / 4.7))
-            + np.interp(cursor, t, hiss) * 0.38 * np.exp(-t / 4.30)
-            + normalized(band(noise, 3200, 10500)) * np.exp(-t / 0.103))
-    # Smooth entry under the shot and fade to silence at sample 220,500.
-    wave *= gusts * (1 - np.exp(-t / 0.035))
+    floor = (0.70, 0.56, 0.79)[kind]
+    sweep = (0.125, 0.192, 0.068)[kind]
+    cursor = floor * t + sweep * (1 - np.exp(-t / sweep))
+    cursor += 0.47 * (1 - np.exp(-t / 1.28))
+    rush = band(noise, (1150, 470, 1730)[kind], (2530, 1480, 3320)[kind])
+    count = (88, 52, 117)[kind]
+    gusts = np.interp(t, np.linspace(0, 5, count), rng.uniform(0.62, 1.10, count))
+    wave = normalized(np.interp(cursor, t, rush)) * gusts
+    wave += normalized(band(noise, 2190, 6050)) * (0.75, 0.49, 0.83)[kind] * np.exp(-t / 0.404)
+    swell = np.exp(-t / (0.164, 0.355, 0.095)[kind])
+    tail = (0.24, 0.32, 0.15)[kind] * np.exp(-t / (3.2, 3.7, 3.0)[kind])
+    wave *= (1 - np.exp(-t / 0.030)) * (swell + tail)
     wave *= np.sin(np.clip((5.0 - t) / 0.32, 0, 1) * np.pi / 2) ** 2
-    write(out, "air_wake", wave, 0.5)
+    wave = normalized(resample_poly(wave, 16000, RATE))
+    wavfile.write(out / (name + "_wake.wav"), 16000, np.rint(wave * 27000).astype("<i2"))
 
 
 def firing(directory, out, foley, layers):
@@ -236,49 +264,41 @@ def firing(directory, out, foley, layers):
         mono = resample_poly(audio.mean(axis=1), RATE, rate)
         takes.append([mono[samples(t - 0.04):samples(t + 0.76)] for t in offsets])
     field, heavy = range_takes(directory)
-    air_wake(out)
     flybys(out, layers, takes[0])
     for kind, (name, core, duration) in enumerate([
             ("rifle", "carbine", 0.78), ("sniper", "marksman", 1.34), ("pistol", "pistol", 0.61)]):
+        air_wake(out, kind, name)
         for i, suffix in enumerate(("", "_b", "_c")):
             dry = np.zeros(samples(duration))
             shot = field[kind][i]
             action = trim(takes[kind][i], (1.02, 0.89, 1.12)[kind])
-            chest = trim(takes[3][i], (0.82, 0.67, 0.98)[kind])
             body = resample_poly(layers[core], 100, (99, 102, 96)[i])
-            # Keep the field transient intact. Let the pressure peak build a
-            # few milliseconds behind it, with less boxy midrange on pistols.
-            layer(dry, shot, (0.92, 0.90, 0.63)[kind], decay=(0.118, 0.092, 0.142)[kind])
-            layer(dry, normalized(band(shot, 3800, 14700)), (0.52, 0.29, 0.41)[kind], decay=0.026)
-            layer(dry, normalized(band(action, 2350, 15200)), (0.46, 0.51, 0.30)[kind], 0.001, 0.021)
-            layer(dry, normalized(band(chest, 64, 295)), (0.48, 0.91, 0.24)[kind], 0.004, 0.088)
-            layer(dry, body, (0.52, 1.01, 0.94)[kind], (0.002, 0.001, 0.003)[kind], 0.102)
-            layer(dry, normalized(band(body, 115, 380)), (0.44, 0.64, 0.34)[kind], 0.005, 0.092)
-            if kind == 1:
-                layer(dry, heavy, 0.94, decay=0.068)
-                layer(dry, normalized(band(body, 48, 158)), 0.82, decay=0.143)
-            # Match the recorded attacks before shaping the pressure pulse.
-            dry = normalized(dry)
-            pressure(dry, body, heavy, kind, i)
+            if kind == 0:
+                rifle(dry, shot, action, body, i)
+            elif kind == 1:
+                sniper(dry, shot, action, body, i, heavy, trim(takes[3][i], 0.67))
+            else:
+                pistol(dry, shot, action, body, i)
             tear = air_tear(layers, i, kind)
             for indoor in (False, True):
                 bus = dry[:samples(duration * 0.73) if indoor else len(dry)].copy()
                 reflections(bus, kind, i, indoor)
                 if not indoor and i == 0:
-                    # The distant muzzle arrives behind a passing projectile.
-                    far = band(bus, 90, 3150)
-                    layer(far, band(bus, 135, 1730), 0.50, 0.034, 0.24)
-                    layer(far, band(bus, 105, 900), -0.36, 0.111, 0.26)
-                    # Peak normalization can make the filtered report louder
-                    # than a nearby shot. Match levels at the 12 m boundary.
-                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.92,
-                          trim_db=(-2.0, 0.0, -2.5)[kind])
-                layer(bus, tear, (0.36, 0.24, 0.24)[kind], (0.018, 0.024, 0.016)[kind])
-                if kind != 1:  # SR-5 bolt events are tied to animation ticks.
-                    layer(bus, layers["cycle3"], 0.24 if kind == 0 else 0.37, 0.027, 0.034)
-                    layer(bus, clip(foley, "metal_02", 0.91), 0.13 if kind == 0 else 0.21,
-                          0.061 if kind == 0 else 0.092, 0.042)
-                write(out, name + ("_room" if indoor else "") + suffix, bus, (0.88, 1.23, 0.84)[kind])
+                    # Distance filters the muzzle, never the close action.
+                    far = band(bus, (96, 71, 117)[kind], (3920, 3150, 2870)[kind])
+                    layer(far, band(bus, 135, 1730), 0.43, 0.034, 0.22)
+                    layer(far, band(bus, 105, 900), -0.32, 0.111, 0.25)
+                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.91,
+                          trim_db=(-2.6, -2.2, -3.0)[kind])
+                layer(bus, tear, (0.29, 0.28, 0.19)[kind], (0.018, 0.024, 0.016)[kind])
+                if kind == 0:
+                    layer(bus, layers["cycle3"], 0.40, 0.021, 0.030)
+                    layer(bus, clip(foley, "metal_06", 0.78), 0.33, 0.067, 0.019)
+                elif kind == 2:
+                    layer(bus, layers["cycle4"], 0.72, 0.022, 0.021)
+                    layer(bus, clip(foley, "metal_03", 1.31), 0.62, 0.059, 0.020)
+                    layer(bus, layers["cycle2"], 0.41, 0.053, 0.023)
+                write(out, name + ("_room" if indoor else "") + suffix, bus, (0.82, 0.91, 0.76)[kind])
 
 
 def flybys(out, layers, attacks):

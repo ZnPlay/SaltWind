@@ -12,7 +12,7 @@ game/maps/*.gdshader,SaltWind,專案內編寫,專案自製,灰泥石板與天空
 game/maps/whitewell.exr 及 whitewell.lmbake,SaltWind,Godot 4.8 LightmapGI,專案自製,白井市集靜態間接光,UV2 與編輯器預烘焙
 assets/audio/風聲及提示音,SaltWind,tools/build_audio.gd,專案自製,風聲、揮刀及命中和回合提示,22050 Hz 單聲道 PCM
 assets/audio/detonation.wav,SaltWind,Sound 原創音效,專案自製,AI 協作製作的場景爆炸聲,去除起始空白及次聲頻率並混為 22.05 kHz 單聲道，淡出尾音
-assets/audio/air_wake.res,SaltWind,tools/art/field_audio.py,專案自製,五秒彈道破空尾音,將濾波雜訊降調並隨時間衰減，離線產生 44.1 kHz 單聲道音效
+assets/audio/*_wake.res,SaltWind,tools/art/field_audio.py,專案自製,三種五秒彈道破空尾音,以不同頻帶的雜訊模擬氣流和衰減，離線產生 16 kHz 單聲道音效
 tools/art/field_layers.npz,SaltWind,Sound 原創音效與 tools/art/field_audio.py,專案自製,AI 協作製作的槍聲、彈道破空聲、機械與撞擊聲,剪取單聲道瞬態與殘響並濾波重採樣，和下列錄音混製為遊戲音效
 assets/audio/rifle*、sniper*、pistol*、flyby*,kurt,https://opengameart.org/content/gunshots,CC0 1.0,assets/licenses/CC0-1.0.txt,取自 22 Magnum、Unkown、22 Pistol、Black Powder，剪輯、變速、混音與加上早期反射
 assets/audio/rifle*,qubodup、Daniel Amburg (USASA Fort Dix),https://freesound.org/people/qubodup/sounds/854227/,CC0 1.0,assets/licenses/CC0-1.0.txt,M4A1 Rifle Shot 6，剪輯、濾波、混入槍口聲與環境反射
@@ -21,7 +21,7 @@ assets/audio/rifle*,qubodup、Daniel Amburg (USASA Fort Dix),https://freesound.o
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855606/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 1，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855607/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 2，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/sniper*,qubodup、Spc. Stephen Wright (National Guard Marksmanship Training Center),https://freesound.org/people/qubodup/sounds/855608/,CC0 1.0,assets/licenses/CC0-1.0.txt,Sniper Shot in Field 3，剪輯、濾波、混入槍口聲與環境反射
-assets/audio/rifle*、sniper*、pistol*,areniporgen,https://freesound.org/people/areniporgen/sounds/696023/,CC0 1.0,assets/licenses/CC0-1.0.txt,Izhmash Saiga MK-106 戶外 .308 錄音，變速、分頻、混入低頻壓力與環境反射，狙擊槍另使用原速槍口聲
+assets/audio/sniper*,areniporgen,https://freesound.org/people/areniporgen/sounds/696023/,CC0 1.0,assets/licenses/CC0-1.0.txt,Izhmash Saiga MK-106 戶外 .308 錄音，原速槍口聲搭配變速、分頻後的低頻壓力與環境反射
 assets/audio/pistol*,johanwestling,https://freesound.org/people/johanwestling/sounds/377789/,CC0 1.0,assets/licenses/CC0-1.0.txt,9 mm 手槍靶場錄音，擷取三次擊發，剪輯、濾波、混入槍口聲與環境反射
 assets/audio/槍聲、裝備、腳步與撞擊,rubberduck,https://opengameart.org/content/100-cc0-sfx,CC0 1.0,assets/licenses/CC0-1.0.txt,金屬、開關、彈簧與工具錄音，濾波、剪輯及混音
 assets/audio/step*、grit*、land,congusbongus,https://opengameart.org/content/footsteps-on-different-surfaces,CC BY 3.0,assets/licenses/CC-BY-3.0.txt,Footsteps on different surfaces 的 boots 與 gravel，重採樣、變速與混音

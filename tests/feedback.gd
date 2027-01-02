@@ -92,11 +92,12 @@ func _shots() -> void:
 
 # Compare the same 400 ms from the trigger, including propagation delay.
 # Matching only the sample peaks can make a filtered, distant shot louder.
-func _report_power(stream: AudioStreamWAV) -> float:
+func _report_power(stream: AudioStreamWAV, start := 0.0, duration := 0.4) -> float:
 	var pcm := stream.data
-	var frames := roundi(0.4 * stream.mix_rate)
+	var first := roundi(start * stream.mix_rate)
+	var frames := roundi(duration * stream.mix_rate)
 	var power := 0.0
-	for i in mini(frames, pcm.size() / 2):
+	for i in range(first, mini(first + frames, pcm.size() / 2)):
 		var sample := pcm.decode_s16(i * 2)
 		power += sample * sample
 	return power / frames
@@ -110,18 +111,20 @@ func _report_levels() -> void:
 			for take in bank[kind]:
 				quietest = minf(quietest, _report_power(take))
 		check(distant > 0 and distant < quietest, "Quieter report at 12 m for %s" % Weapons.CODES[kind])
+	# Normalize by the first 30 ms. A volume change alone cannot pass.
+	for bank in [MatchFeedback.REPORTS, MatchFeedback.ROOM_REPORTS]:
+		for i in 3:
+			var decay := PackedFloat32Array()
+			for kind in 3:
+				var shot: AudioStreamWAV = bank[kind][i]
+				var attack := _report_power(shot, 0.0, 0.030)
+				decay.append(_report_power(shot, 0.060, 0.050) / maxf(attack, 1.0))
+			check(decay[Weapons.Kind.SNIPER] > 1.5 * decay[Weapons.Kind.RIFLE]
+				and decay[Weapons.Kind.RIFLE] > 1.5 * decay[Weapons.Kind.PISTOL],
+				"Report sustain distinguishes sniper, rifle and pistol on take %d" % i)
 
 
 func _wakes() -> void:
-	var stream: AudioStreamWAV = MatchFeedback.AIR_WAKE
-	check(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo
-		and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED and stream.mix_rate == 44100
-		and stream.data.size() == 441000 and stream.get_length() == 5.0, "Five seconds of unlooped mono PCM")
-	var pcm := stream.data
-	var tail_peak := 0
-	for i in range(pcm.size() - 4410, pcm.size(), 2):
-		tail_peak = maxi(tail_peak, absi(pcm.decode_s16(i)))
-	check(tail_peak > 16 and pcm.decode_s16(pcm.size() - 2) == 0, "Air still moves in the last 50 ms and ends cleanly")
 	var player := SaltActor.new()
 	player.configure(0, Tuning.CT, "Shooter", false)
 	tree.root.add_child(player)
@@ -133,6 +136,16 @@ func _wakes() -> void:
 	check(not fx._wake.playing, "Melee and silent movement do not start a wake")
 	var nodes := fx.get_child_count()
 	for kind in 3:
+		var stream: AudioStreamWAV = MatchFeedback.AIR_WAKES[kind]
+		var pcm := stream.data
+		check(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo
+			and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED and stream.mix_rate == 16000
+			and pcm.size() == 160000 and stream.get_length() == 5.0, "Five seconds of mono PCM for " + Weapons.CODES[kind])
+		check(pcm != MatchFeedback.AIR_WAKES[(kind + 1) % 3].data, "Distinct wake for " + Weapons.CODES[kind])
+		var tail_peak := 0
+		for i in range(pcm.size() - 1600, pcm.size(), 2):
+			tail_peak = maxi(tail_peak, absi(pcm.decode_s16(i)))
+		check(tail_peak > 16 and pcm.decode_s16(pcm.size() - 2) == 0, "Active final 50 ms and clean end for " + Weapons.CODES[kind])
 		player.weapon.kind = kind as Weapons.Kind
 		fx.movement(player, player, true, 8)
 		var first := fx._wake.get_stream_playback()
@@ -166,7 +179,7 @@ func _passes() -> void:
 	fx.movement(shooter, listener, true, 0)
 	check(fx._world[i].stream in MatchFeedback.REPORTS[0], "Nearby rifle retains the action")
 	var wake := fx._spatial_wakes[shooter.actor_id]
-	check(fx._spatial_wakes.size() == 10 and wake.playing and wake.stream == MatchFeedback.AIR_WAKE
+	check(fx._spatial_wakes.size() == 10 and wake.playing and wake.stream == MatchFeedback.AIR_WAKES[0]
 		and wake.position == shooter.eye() and wake.pitch_scale == 1.0 and wake.max_polyphony == 1,
 		"A single full-length wake follows each audible shooter")
 	fx.clear_impacts()
@@ -189,6 +202,8 @@ func _passes() -> void:
 		var field: AudioStreamWAV = MatchFeedback.REPORTS[kind][shooter.weapon.ammo % 3]
 		check(fx._local[local].stream == room and fx._world[world].stream == room
 			and room.get_length() < field.get_length(), "Shorter indoor reflections for %s" % Weapons.CODES[kind])
+		check(wake.stream == MatchFeedback.AIR_WAKES[kind] and fx._wake.stream == wake.stream,
+			"Both views follow weapon changes for %s" % Weapons.CODES[kind])
 		shooter.position = fx.layout.center("CT")
 		fx.movement(shooter, shooter, true, 3)
 		check(fx._local[fx._local_index - 1].stream == field, "Outdoor mix for %s" % Weapons.CODES[kind])
