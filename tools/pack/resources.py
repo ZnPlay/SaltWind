@@ -134,6 +134,11 @@ def compact(name, data):
             indices = [span for span in spans if span[0] == RECORDS + 2]
             if indices and indices != spans:
                 options.append(indices)
+            # Flat walls repeat normals and UVs. Try predicting only positions
+            # and indices so Zstandard can reuse the other vertex attributes.
+            geometry = [span for span in spans if span[0] in (RECORDS + 2, RECORDS + 12)]
+            if geometry != indices and geometry != spans:
+                options.append(geometry)
             if spans[0][0] == PCM:
                 options.append([(RECORDS + 2, spans[0][1], spans[0][2])])
             candidate = b"RSCC" + min((block(raw, option) for option in options), key=len) + b"RSCC"
