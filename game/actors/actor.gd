@@ -229,8 +229,10 @@ func simulate(cmd: ActorCommand, dt: float, bot := false) -> bool:
 	var travelled := Vector2(position.x - before.x, position.z - before.z).length()
 	sprinting = running and travelled > Tuning.SPEED * pace * dt and is_on_floor()
 	if cmd.lean or _lean_step or lean or _previous_lean:
-		var free := is_on_floor() and not (running or cmd.interact or cmd.loot or carrying_hostage)
-		_advance_lean(cmd.lean if free else 0)
+		# Cancel a latched peek. Hold mode samples the keys again next tick.
+		if not is_on_floor() or running or cmd.interact or cmd.loot or carrying_hostage:
+			cmd.lean = 0
+		_advance_lean(cmd.lean)
 	zones.rotation.y = yaw
 	# Commit this pose for ray queries during the same tick.
 	zones.force_update_transform()

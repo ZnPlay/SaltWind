@@ -10,6 +10,14 @@ func _right(down := true) -> InputEventMouseButton:
 	return event
 
 
+func _key(code: Key, down := true, repeat := false) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	event.echo = repeat
+	return event
+
+
 func run() -> bool:
 	var main := (load("res://game/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(main)
@@ -23,6 +31,8 @@ func run() -> bool:
 		game._setup_view()
 	game.handle(_right())
 	check(not game.controls.command.focus, "Ready rejects ADS")
+	game.handle(_key(KEY_Q))
+	check(game.controls.command.lean == 0, "Ready rejects lean toggles")
 	game.ready_left = 1
 	await frames(4)
 	var cmd := game.controls.command
@@ -87,6 +97,31 @@ func _lean(main: Node, game: MatchController, center: Vector2) -> void:
 	var player := game.player
 	var camera := game.camera
 	var target := game.actors[2]
+	player.spawn(Vector3(2, 0.002, 8), 0)
+	game.controls.reset(0.0)
+	await frames(3)
+	game.handle(_key(KEY_Q))
+	game.handle(_key(KEY_Q, true, true))
+	game.handle(_key(KEY_Q, false))
+	await frames(12)
+	check(player.lean == -1.0, "Default lean persists on release and ignores keyboard repeat")
+	game.handle(_key(KEY_E))
+	game.handle(_right())
+	await frames(22)
+	check(player.lean == 1.0 and game.controls.aim == 1.0, "Opposite key switches sides during ADS")
+	game.handle(_key(KEY_E, false))
+	game.handle(_key(KEY_E))
+	game.handle(_key(KEY_E, false))
+	await frames(12)
+	check(player.lean == 0.0 and game.controls.aim == 1.0, "Same key centers without cancelling ADS")
+	game.handle(_key(KEY_Q))
+	game.handle(_key(KEY_Q, false))
+	await frames(12)
+	main.pause_game()
+	main.resume_game()
+	await frames(12)
+	check(player.lean == 0.0 and game.controls.command.lean == 0, "Pause clears latched lean")
+	main.prefs.data.lean_hold = true
 	# Aim along the edge of the practice barrier, initially out of sight.
 	player.spawn(Vector3(-4.18, 0.002, 2), 0)
 	target.spawn(Vector3(-3.84, 0.002, -3), PI)
@@ -136,6 +171,7 @@ func _lean(main: Node, game: MatchController, center: Vector2) -> void:
 		"Pause clears lean and held input")
 	main.resume_game()
 	await frames(2)
+	main.prefs.data.lean_hold = false
 
 
 func _inputs(prefs: Preferences) -> void:

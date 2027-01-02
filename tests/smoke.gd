@@ -56,11 +56,12 @@ func run() -> bool:
 	main.show_settings()
 	panel = main.settings
 	panel.draft.ads_hold = false
+	panel.draft.lean_hold = true
 	panel.draft.ads_scale = 0.45
 	panel.draft.sensitivity = 0.2
 	panel.draft.volume = 0.3
 	main.settings._defaults()
-	check(_has_default_controls(panel.draft), "Restore hold ADS, 70% ADS, 0.120 mouse and 50% volume")
+	check(_has_default_controls(panel.draft), "Restore toggle lean, hold ADS, 70% ADS, 0.120 mouse and 50% volume")
 	main.settings._save()
 	check(InputMap.action_get_events("sw_jump")[0].physical_keycode == KEY_SPACE, "Restore input defaults")
 	main.queue_free()
@@ -72,7 +73,7 @@ func run() -> bool:
 
 
 func _has_default_controls(data: Dictionary) -> bool:
-	return data.ads_hold and is_equal_approx(data.ads_scale, 0.70) \
+	return not data.lean_hold and data.ads_hold and is_equal_approx(data.ads_scale, 0.70) \
 		and is_equal_approx(data.sensitivity, 0.120) and is_equal_approx(data.volume, 0.50)
 
 
@@ -87,6 +88,7 @@ func _settings_file() -> void:
 	a.data.difficulty = 3
 	a.data.allies = false
 	a.data.ads_hold = false
+	a.data.lean_hold = true
 	a.data.sensitivity = 0.115
 	a.data.ads_scale = 0.42
 	a.data.quality = Preferences.Quality.HIGH
@@ -95,6 +97,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data.team == 1 and b.data.mode == 1 and b.data.difficulty == 3 and b.data.invert_y and is_equal_approx(b.data.volume, 0.42), "Settings round trip")
 	check(not b.data.allies and b.data.version == 4, "Solo preference persists in the shared release format")
+	check(b.data.lean_hold and not b.data.ads_hold, "Hold lean and toggle ADS persist independently")
 	b.data.mode = Tuning.HOSTAGE
 	check(b.save_file(path) == OK, "Save hostage mode")
 	b.data.mode = Tuning.TDM
@@ -112,6 +115,7 @@ func _settings_file() -> void:
 	check(b.data.difficulty == Tuning.EXPERT and not b.data.has("authority"), "Switch back to Expert without a stale flag")
 	var previous := a.data.duplicate(true)
 	previous.erase("allies")
+	previous.erase("lean_hold")
 	previous.version = 4
 	previous.keys.erase("lean_left")
 	previous.keys.erase("lean_right")
@@ -124,8 +128,8 @@ func _settings_file() -> void:
 		and b.data.keys.lean_right == KEY_E, "Migrate old E interaction to G and give Q/E to leaning")
 	check(b.data.allies and b.data.difficulty == 3 and b.data.version == Preferences.FORMAT,
 		"Existing players keep an allied squad and their selected difficulty")
-	check(not b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42)
-		and is_equal_approx(b.data.sensitivity, 0.115), "Existing ADS toggle and both gains persist")
+	check(not b.data.lean_hold and not b.data.ads_hold and is_equal_approx(b.data.ads_scale, 0.42)
+		and is_equal_approx(b.data.sensitivity, 0.115), "Missing lean mode defaults to toggle without losing ADS or gains")
 	check(b.data.auto_scale and b.data.quality == Preferences.Quality.HIGH, "High quality and automatic budget persist")
 	check(Preferences.fit_scale(Vector2i(960,540),0) == 1.0
 		and Preferences.fit_scale(Vector2i(1280,720),0) == 0.75, "Office profile at native and 75% resolution")
@@ -137,6 +141,7 @@ func _settings_file() -> void:
 	check(absf(tall.x*tall.y*ratio*ratio-960*540) < 1, "16:10 preserves area budget")
 	a.data.quality = Preferences.Quality.MEDIUM
 	var prior := a.data.duplicate(true)
+	prior.erase("lean_hold")
 	prior.erase("allies")
 	prior.erase("auto_scale")
 	prior.version = 2
@@ -157,7 +162,7 @@ func _settings_file() -> void:
 	old.erase("primary")
 	old.version = 1
 	old.keys.focus = KEY_J
-	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "auto_scale", "allies"]:
+	for field: String in ["mode", "difficulty", "ads_hold", "ads_scale", "lean_hold", "auto_scale", "allies"]:
 		old.erase(field)
 	var legacy := FileAccess.open(path, FileAccess.WRITE)
 	legacy.store_string(JSON.stringify(old))
@@ -179,7 +184,7 @@ func _settings_file() -> void:
 	b.load_file(path)
 	check(b.data == Preferences.DEFAULTS and FileAccess.get_file_as_string(b.last_backup) == "{", "Truncated JSON preserved")
 	DirAccess.remove_absolute(b.last_backup)
-	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "primary": 2, "ads_hold": "true", "ads_scale": 0.1, "auto_scale": 1, "allies": "false"}
+	var invalid := {"version": "1", "team": [], "quality": {"value": 1}, "primary": 2, "ads_hold": "true", "ads_scale": 0.1, "lean_hold": 1, "auto_scale": 1, "allies": "false"}
 	for field: String in invalid:
 		a.data = Preferences.DEFAULTS.duplicate(true)
 		a.data[field] = invalid[field]

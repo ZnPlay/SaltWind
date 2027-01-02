@@ -53,9 +53,27 @@ func _legacy() -> void:
 		keys.lean_right = -MOUSE_BUTTON_XBUTTON1
 		check(prefs.save_file(path) == OK, "Save keyboard and mouse lean bindings")
 		var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		disk.erase("lean_hold")
+		f = FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(JSON.stringify(disk))
+		f.close()
 		prefs.load_file(path)
-		check(disk.keys.size() == 17 and prefs.data.keys == keys and prefs.last_backup.is_empty(),
-			"Custom lean bindings survive restart without expanding the old key table")
+		check(disk.keys.size() == 17 and prefs.data.keys == keys and prefs.last_backup.is_empty() and not prefs.data.lean_hold,
+			"Existing custom bindings survive the switch to toggle lean")
+		prefs.apply(tree.root, false)
+		var controls := PlayerController.new(prefs)
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_XBUTTON1
+		mouse.pressed = true
+		controls.handle(mouse, true)
+		mouse.pressed = false
+		controls.handle(mouse, true)
+		check(controls.sample().lean == 1, "Rebound mouse button toggles lean on press only")
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_Z
+		key.pressed = true
+		controls.handle(key, true)
+		check(controls.sample().lean == -1, "Rebound physical key switches sides")
 	DirAccess.remove_absolute(path)
 
 

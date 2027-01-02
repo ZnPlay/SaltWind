@@ -59,6 +59,11 @@ func handle(event: InputEvent, active: bool) -> void:
 			queued_slot = i
 	if event.is_action_pressed("sw_focus"):
 		command.focus = prefs.data.ads_hold or not command.focus
+	if not prefs.data.lean_hold:
+		if event.is_action_pressed("sw_lean_left"):
+			command.lean = 0 if command.lean == -1 else -1
+		elif event.is_action_pressed("sw_lean_right"):
+			command.lean = 0 if command.lean == 1 else 1
 	queued_shot = queued_shot or event.is_action_pressed("sw_fire")
 	queued_jump = queued_jump or event.is_action_pressed("sw_jump")
 	queued_reload = queued_reload or event.is_action_pressed("sw_charge")
@@ -71,7 +76,8 @@ func sample() -> ActorCommand:
 	command.sprint = Input.is_action_pressed("sw_sprint")
 	command.loot = Input.is_action_pressed("sw_loot")
 	command.crouch = Input.is_action_pressed("sw_crouch")
-	command.lean = int(Input.is_action_pressed("sw_lean_right")) - int(Input.is_action_pressed("sw_lean_left"))
+	if prefs.data.lean_hold:
+		command.lean = int(Input.is_action_pressed("sw_lean_right")) - int(Input.is_action_pressed("sw_lean_left"))
 	command.reload_weapon = queued_reload
 	command.slot = queued_slot
 	command.trigger = queued_shot

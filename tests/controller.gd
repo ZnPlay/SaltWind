@@ -110,8 +110,8 @@ func _lean(actor: SaltActor) -> void:
 	mirror.reverse()
 	check(offsets == mirror and is_equal_approx(offsets[SaltActor.LEAN_TICKS], -HitZones.REACH),
 		"Equal lean and return timing with no foot movement")
-	cmd.lean = 1
 	for block in ["sprint", "interact", "loot", "carry", "jump"]:
+		cmd.lean = 1
 		actor.carrying_hostage = block == "carry"
 		cmd.move = Vector3.FORWARD if block == "sprint" else Vector3.ZERO
 		cmd.sprint = block == "sprint"
@@ -120,7 +120,7 @@ func _lean(actor: SaltActor) -> void:
 		cmd.jump = block == "jump"
 		await tree.physics_frame
 		actor.simulate(cmd, DT)
-		check(actor.lean == 0.0, "No lean during " + block)
+		check(actor.lean == 0.0 and cmd.lean == 0, "Clear latched lean during " + block)
 	actor.spawn(Vector3(2, 0.002, 8), 0)
 	check(actor.lean == 0.0 and actor.rendered_lean() == 0.0, "Respawn clears lean interpolation")
 

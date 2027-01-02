@@ -30,7 +30,7 @@ func _build() -> void:
 	SwUI.text(card, "設定", 48, 28, 180, 52, 34)
 	SwUI.text(card, "S E T T I N G S", 140, 37, 200, 42, 18, SwUI.MUTE, SwUI.NUM)
 	for i in 3:
-		SwUI.button(card, ["操作與畫面", "按鍵配置", "開鏡瞄準"][i], 48 + 183 * i, 99, 175, 45, _tab.bind(i), page == i, 18)
+		SwUI.button(card, ["操作與畫面", "按鍵配置", "開鏡與歪頭"][i], 48 + 183 * i, 99, 175, 45, _tab.bind(i), page == i, 18)
 	SwUI.box(card, 48, 159, 828, 1, SwUI.LINE)
 	if page == 0:
 		_slider(card, 177, "滑鼠靈敏度", "sensitivity", 0.02, 0.5, 0.005)
@@ -50,10 +50,15 @@ func _build() -> void:
 	elif page == 2:
 		_toggle(card, 188, "開鏡方式", "ads_hold", ["按一下切換", "按住開鏡"])
 		_slider(card, 250, "開鏡靈敏度", "ads_scale", 0.2, 1.0, 0.01)
-		SwUI.box(card, 48, 321, 828, 1, SwUI.LINE)
-		SwUI.text(card, "瞄準鍵     /     " + Preferences.key_name(draft.keys.focus), 48, 351, 810, 42, 22, SwUI.GOLD)
-		SwUI.text(card, "在「按鍵配置」可更換瞄準鍵。靈敏度以一般視角為基準。", 48, 404, 810, 38, 18)
-		SwUI.text(card, "換彈、切換武器、操作目標、暫停及出局時會自動退出開鏡。", 48, 446, 810, 38, 18, SwUI.MUTE)
+		_toggle(card, 312, "歪頭方式", "lean_hold", ["按一下切換", "按住歪頭"])
+		SwUI.box(card, 48, 378, 828, 1, SwUI.LINE)
+		var keys := "瞄準  %s        左歪頭  %s        右歪頭  %s" % [Preferences.key_name(draft.keys.focus),
+			Preferences.key_name(draft.keys.lean_left), Preferences.key_name(draft.keys.lean_right)]
+		SwUI.text(card, keys, 48, 394, 828, 42, 20, SwUI.GOLD)
+		var lean_note := "按住歪頭鍵探身，放開回正。左右同時按住也會回正。" if draft.lean_hold \
+			else "按一下歪頭鍵探身，再按同一鍵回正。按另一側可直接換邊。"
+		SwUI.text(card, lean_note, 48, 441, 828, 38, 18)
+		SwUI.text(card, "開鏡靈敏度以一般視角為基準。換彈、切換武器或操作目標時會退出開鏡。", 48, 483, 828, 38, 18, SwUI.MUTE)
 	else:
 		var i := 0
 		for action: String in Preferences.ACTIONS:
@@ -63,7 +68,7 @@ func _build() -> void:
 			key_buttons[action] = SwUI.button(card, Preferences.key_name(draft.keys[action]),
 				x + 169, y, 223, 33, _capture.bind(action), false, 17)
 			i += 1
-	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。按住歪頭鍵探身，放開回正。滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
+	hint = SwUI.text(card, "" if page != 1 else "點選欄位後輸入新鍵，Esc 取消。可在「開鏡與歪頭」設定操作方式。滾輪切換武器。", 48, 539, 828, 34, 16, SwUI.MUTE)
 	if page == 0:
 		var detail: String = [
 			"簡化手套和人物，保留基本街景與固定光影。",
