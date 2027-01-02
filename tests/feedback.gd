@@ -111,17 +111,22 @@ func _report_levels() -> void:
 			for take in bank[kind]:
 				quietest = minf(quietest, _report_power(take))
 		check(distant > 0 and distant < quietest, "Quieter report at 12 m for %s" % Weapons.CODES[kind])
-	# Normalize by the first 30 ms. A volume change alone cannot pass.
 	for bank in [MatchFeedback.REPORTS, MatchFeedback.ROOM_REPORTS]:
 		for i in 3:
-			var decay := PackedFloat32Array()
-			for kind in 3:
-				var shot: AudioStreamWAV = bank[kind][i]
-				var attack := _report_power(shot, 0.0, 0.030)
-				decay.append(_report_power(shot, 0.060, 0.050) / maxf(attack, 1.0))
-			check(decay[Weapons.Kind.SNIPER] > 1.5 * decay[Weapons.Kind.RIFLE]
-				and decay[Weapons.Kind.RIFLE] > 1.5 * decay[Weapons.Kind.PISTOL],
-				"Report sustain distinguishes sniper, rifle and pistol on take %d" % i)
+			_check_decay([bank[Weapons.Kind.RIFLE][i], bank[Weapons.Kind.SNIPER][i], bank[Weapons.Kind.PISTOL][i]])
+	# The distant files start with a propagation delay.
+	_check_decay(MatchFeedback.DISTANT_REPORTS, 0.039)
+
+
+func _check_decay(shots: Array, onset := 0.0) -> void:
+	# Normalize by the first 30 ms. A volume change alone cannot pass.
+	var decay := PackedFloat32Array()
+	for shot: AudioStreamWAV in shots:
+		var attack := _report_power(shot, onset, 0.030)
+		decay.append(_report_power(shot, onset + 0.060, 0.050) / maxf(attack, 1.0))
+	check(decay[Weapons.Kind.SNIPER] > 2.0 * decay[Weapons.Kind.RIFLE]
+		and decay[Weapons.Kind.RIFLE] > 2.0 * decay[Weapons.Kind.PISTOL],
+		"Report sustain separates all three weapons in " + shots[0].resource_path.get_file())
 
 
 func _wakes() -> void:

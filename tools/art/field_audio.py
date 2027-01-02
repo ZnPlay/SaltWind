@@ -255,6 +255,16 @@ def air_wake(out, kind, name):
     wavfile.write(out / (name + "_wake.wav"), 16000, np.rint(wave * 27000).astype("<i2"))
 
 
+def distant_report(out, name, bus, kind):
+    # At range the early reflections carry the weapon's rhythm. Leave space
+    # for the slow sniper thump before the first strong return.
+    far = band(bus, (74, 44, 92)[kind], (5100, 5740, 4300)[kind])
+    layer(far, band(bus, 135, 1730), (0.40, 0.24, 0.22)[kind], (0.034, 0.075, 0.052)[kind], 0.22)
+    layer(far, band(bus, 105, 900), -0.28, 0.111, 0.25)
+    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.91,
+          trim_db=(-2.5, -2.9, -2.6)[kind])
+
+
 def firing(directory, out, foley, layers):
     starts = [[0.235, 0.935, 1.66], [0.265, 2.33, 3.71],
               [0.14, 0.595, 1.39], [0.145, 0.84, 1.555]]
@@ -283,13 +293,9 @@ def firing(directory, out, foley, layers):
             for indoor in (False, True):
                 bus = dry[:samples(duration * 0.73) if indoor else len(dry)].copy()
                 reflections(bus, kind, i, indoor)
-                if not indoor and i == 0:
-                    # Distance filters the muzzle, never the close action.
-                    far = band(bus, (96, 71, 117)[kind], (3920, 3150, 2870)[kind])
-                    layer(far, band(bus, 135, 1730), 0.43, 0.034, 0.22)
-                    layer(far, band(bus, 105, 900), -0.32, 0.111, 0.25)
-                    write(out, name + "_far", np.pad(far, (samples(0.039), 0)), 0.91,
-                          trim_db=(-2.6, -2.2, -3.0)[kind])
+                # Take two has a clearer delayed sniper thump. Keep the mechanical action local.
+                if not indoor and i == (0, 1, 0)[kind]:
+                    distant_report(out, name, bus, kind)
                 layer(bus, tear, (0.29, 0.28, 0.19)[kind], (0.018, 0.024, 0.016)[kind])
                 if kind == 0:
                     layer(bus, layers["cycle3"], 0.40, 0.021, 0.030)
