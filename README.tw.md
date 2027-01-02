@@ -8,22 +8,22 @@
 
 **Windows 與 macOS** · **繁體中文介面** · **鍵盤與滑鼠**
 
-## 下載 v1.3.5
+## 下載 v1.3.6
 
 請將 ZIP 完整解壓到新的資料夾，讓執行檔和遊戲資料保持同一版本。包內已含引擎和所有遊戲資源，解壓後即可離線遊玩。
 
 | 下載 | 系統 | 啟動方式 |
 |---|---|---|
-| [Windows x64 · 34.49 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
-| [macOS Universal 2 · 47.01 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
+| [Windows x64 · 34.56 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SaltWind-Windows-x64.zip) | Windows 10 或 11 | 雙擊 `SaltWind.exe`，讓 `SaltWind.pck` 留在同一個資料夾。 |
+| [macOS Universal 2 · 47.08 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SaltWind-macOS-Universal.zip) | macOS 13 以上，Apple Silicon 與 Intel | 開啟 `SaltWind.app`。 |
 
-[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) · [原始碼](#從原始碼啟動)
+[SHA-256 校驗碼](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SHA256SUMS.txt) · [發行說明](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.6) · [原始碼](#從原始碼啟動)
 
 Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未經 Apple 公證。若系統阻擋啟動，也可以[用 Godot 開啟專案](#從原始碼啟動)。
 
 ## 第一次遊玩
 
-1. 點選「開始對戰」。在「對戰設定」選擇「團隊死鬥」、「爆破模式」或「人質救援」，再選擇陣營。初次遊玩建議先試「團隊死鬥」和「反恐方 CT」，按面板右下角的「開始」即可進場。
+1. 點選「開始對戰」。在「對戰設定」選擇「團隊死鬥」、「爆破模式」或「人質救援」，再選擇陣營。初次遊玩建議先試「團隊死鬥」和「反恐方 CT」，按面板下方的「開始」即可進場。
 2. 在三秒倒數期間按 **1** 選 AR-30 步槍，或按 **2** 選配備 10× 瞄準鏡的 SR-5 狙擊槍。每回合開始或重生前都可以重新選槍。
 3. 雷達上的金色箭頭代表你，圓點代表隊友。淺棕色區域是可進入的建築，邊緣的開口代表門，階梯標記代表有二樓。雷達下方會顯示所在區域。
 
@@ -67,18 +67,18 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 
 腰射適合近距離交戰，開鏡射擊最準。單發上跳幅度由大到小是 SR-5、P-12、AR-30。步槍連射時可以改用短點射控制槍口。
 
-最後一發子彈射出後，破空聲會在 **五秒內** 逐漸淡出。三把槍各有不同的低沉衝擊聲。在室內能聽見緊接槍響的短反射，走到街上則有較長的回音。別人的子彈從身旁掠過時，會從最靠近你的方向傳來一聲脆響。只有在爆破模式成功解除炸彈，才會播放拆彈完成音效。
+最後一發子彈射出後，破空聲會在 **五秒內** 逐漸淡出。AR-30 的爆裂聲短而清脆，連射時能聽見槍機運作。SR-5 先有一聲爆響，接著是低沉的回音與拉栓聲。P-12 的槍響收得最快，能聽見滑套後退和復進。在室內能聽見緊接槍響的短反射，走到街上則有較長的回音。別人的子彈從身旁掠過時，會從最靠近你的方向傳來一聲脆響。只有在爆破模式成功解除炸彈，才會播放拆彈完成音效。
 
 ### 預設操作
 
 站立、蹲下或開鏡時都能歪頭。探身會露出頭部和部分上身，靠牆時幅度會縮小。衝刺、跳躍、操作目標、撿拾或背著人質時會回正。
 
-**從舊版升級**　原本用 E 操作的救援、安裝與拆彈預設改用 G。若已自訂按鍵，先到「設定」確認實際配置。
+**歪頭方式** 預設為「按一下切換」。按 Q 向左、E 向右，再按同一鍵回正，按另一鍵直接換邊。若習慣放開就回正，請到「設定 → 開鏡與歪頭 → 歪頭方式」選「按住歪頭」，再按「套用設定」。按住模式下同時按 Q、E 也會回正。歪頭和開鏡可以分別設定。
 
 | 功能 | 按鍵 |
 |---|---|
 | 移動、轉向 | W A S D、滑鼠 |
-| 左右歪頭 | 按住 Q 向左、按住 E 向右。放開或同時按住兩鍵會回正。 |
+| 左右歪頭 | Q 向左、E 向右，再按同一鍵回正。 |
 | 衝刺、慢走、蹲下、跳躍 | W + Shift、按住 Ctrl、按住 C、Space |
 | 射擊或揮刀、換彈 | 左鍵、R |
 | 開鏡瞄準 | 按住滑鼠右鍵，可在設定裡改成按一下切換 |
@@ -95,9 +95,9 @@ Windows 執行檔尚未簽署。macOS 應用程式採用 ad hoc 簽章，尚未�
 文書機或內顯建議先用「低」畫質和「自動」解析度。低畫質會依流暢度調整 3D 解析度，文字和準星仍維持清晰。中畫質在畫面邊緣加入少量風沙，並啟用近景動態陰影。開鏡時，飄浮的沙塵會淡出。高畫質再增加裝備細節、陰影距離與 2× MSAA。三檔的遊戲規則和命中判定都相同。
 
 - 若預設模式無法啟動，Windows 可以試 `Compatibility.cmd`，macOS 可以試 `Compatibility.command`。兩者都會改用 OpenGL。
-- 主選單的「設定」分成「操作與畫面」、「按鍵配置」和「開鏡瞄準」。調整後按右下角的「套用設定」。
+- 主選單的「設定」分成「操作與畫面」、「按鍵配置」和「開鏡與歪頭」。調整後按右下角的「套用設定」。
 - `settings.json` 和 `logs/godot.log` 在 Windows 的 `%APPDATA%\Godot\app_userdata\SaltWind\` 或 macOS 的 `~/Library/Application Support/Godot/app_userdata/SaltWind/`。
-- 初次遊玩預設為按住開鏡、開鏡靈敏度 70%、滑鼠靈敏度 0.120、主音量 50%。升級會保留已儲存的選項。若想重設全部操作與畫面設定，請按「恢復預設」再按「套用設定」。
+- 初次遊玩預設為按一下切換歪頭、按住開鏡、開鏡靈敏度 70%、滑鼠靈敏度 0.120、主音量 50%。升級會保留已儲存的選項。若想重設全部操作與畫面設定，請按「恢復預設」再按「套用設定」。
 
 ## 從原始碼啟動
 
@@ -134,21 +134,18 @@ godot --path .
 
 勾選 `compare_templates` 可在各平台的同一台測試機上比對官方與精簡範本。無畫面測試會核對開火、命中、抵達路線各點的時間和回合結果。預熱 1,800 個模擬步驟後，再量測 7,200 步的耗時。要量測實際畫面幀率，請使用下方的效能測試。
 
-正式發布時，更新 `project.godot` 與兩個匯出設定的版本號、操作說明和報告連結，再推送同版號的 `vX.Y.Z` Tag。流程會執行回歸測試、比對遊戲資料，並在 Windows x64、Apple Silicon 與 Intel Mac 以無畫面模式啟動遊戲。發布後會匿名下載三個附件，與已測試的檔案比對。全部相符後才清理舊版，保留最新兩個正式版的 Release 與 Tag。
+正式發布時，更新 `project.godot` 與兩個匯出設定的版本號、操作說明和報告連結，再推送同版號的 `vX.Y.Z` Tag。流程會執行回歸測試、比對遊戲資料，並在 Windows x64、Apple Silicon 與 Intel Mac 以無畫面模式啟動遊戲。發布後會匿名下載三個附件，與已測試的檔案比對。全部相符後才清理舊版，自動保留至多兩組正式版 Release 與 Tag。
 
 若要重新驗證已發布的版本，在 [Check SaltWind players](https://github.com/ZnPlay/SaltWind/actions/workflows/players.yml) 輸入 Tag，即可檢查下載、校驗碼、macOS 簽章與主場景載入。
 
 ### 效能測試
 
-Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時請接上電源，讓遊戲保持在前景。完成建置後，在 Windows 執行 `.\tools\benchmark.ps1 -Matrix`，在 macOS 執行 `bash tools/benchmark.sh matrix`。三種模式、三檔畫質各跑三次，共 27 場，腳本會列出報表目錄。可用 [check_frames.py](tools/check_frames.py) 依效能報告中的硬體門檻核對結果。
+Windows 與 macOS 的低、中、高畫質仍待原生實機驗證。測試時請接上電源，讓遊戲保持在前景。完成建置後，在 Windows 執行 `.\tools\benchmark.ps1 -Matrix`，在 macOS 執行 `bash tools/benchmark.sh matrix`。三種模式、三檔畫質各跑三次，共 27 場，腳本會列出報表目錄。可用 [check_frames.py](tools/check_frames.py) 依[效能報告中的硬體門檻](docs/v1.3.6.md#實機驗收標準)核對結果。
 
-### 最近兩版開發報告
-
-下列連結會開啟對應版本的原始報告。
+### 開發報告
 
 | 版本 | 開發與驗證 | 遊戲與畫面 |
 |---|---|---|
-| [v1.3.5](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) | [更新紀錄](docs/v1.3.5.md#更新紀錄) · [回歸測試](docs/v1.3.5.md#回歸測試) · [效能](docs/v1.3.5.md#效能) | [對戰平衡](docs/v1.3.5.md#對戰平衡) · [畫面與音效](docs/v1.3.5.md#畫面與音效) |
-| [v1.3.4](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) | [更新紀錄](docs/v1.3.4.md#更新紀錄) · [回歸測試](docs/v1.3.4.md#回歸測試) · [效能](docs/v1.3.4.md#效能) | [對戰平衡](docs/v1.3.4.md#對戰平衡) · [畫面與音效](docs/v1.3.4.md#畫面與音效) |
+| [v1.3.6](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.6) | [更新紀錄](docs/v1.3.6.md#更新紀錄) · [回歸測試](docs/v1.3.6.md#回歸測試) · [效能](docs/v1.3.6.md#效能) | [對戰平衡](docs/v1.3.6.md#對戰平衡) · [畫面與音效](docs/v1.3.6.md#畫面與音效) |
 
 [素材重建說明](docs/ART.md) · [素材來源](assets/SOURCES.csv) · [第三方授權](assets/licenses/)

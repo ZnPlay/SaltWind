@@ -8,22 +8,22 @@ SaltWind is an offline, single-player first-person shooter built by [ZnPlay](htt
 
 **Windows and macOS** · **Traditional Chinese interface** · **Keyboard and mouse**
 
-## Download v1.3.5
+## Download v1.3.6
 
 Extract the entire ZIP into a new folder. The engine and all game data are included. Keep the executable and data from the same release together. No installation or internet connection is required.
 
 | Download | System | Launch |
 |---|---|---|
-| [Windows x64 · 34.49 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
-| [macOS Universal 2 · 47.01 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
+| [Windows x64 · 34.56 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SaltWind-Windows-x64.zip) | Windows 10 or 11 | Run `SaltWind.exe`. Keep `SaltWind.pck` beside it. |
+| [macOS Universal 2 · 47.08 MB](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SaltWind-macOS-Universal.zip) | macOS 13 or later, Apple Silicon or Intel | Open `SaltWind.app`. |
 
-[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.5/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) · [Source code](#run-from-source)
+[SHA-256 checksums](https://github.com/ZnPlay/SaltWind/releases/download/v1.3.6/SHA256SUMS.txt) · [Release notes](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.6) · [Source code](#run-from-source)
 
 The Windows executable is unsigned. The macOS app has an ad hoc signature and has not been notarized by Apple. If your system blocks the app, you can [run the project in Godot](#run-from-source).
 
 ## Play your first match
 
-1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch, Demolition or Hostage Rescue, from left to right. The next row lets you join CT (left) or T (right). Press the bottom-right button to start.
+1. Select the top button on the main menu. On the setup panel, the first row lets you pick Team Deathmatch, Demolition or Hostage Rescue, from left to right. The next row lets you join CT (left) or T (right). Press **開始** at the bottom of the panel to start.
 2. During the three-second countdown, press **1** for the AR-30 rifle or **2** for the SR-5 sniper rifle with a 10× scope. You can choose again before each round or respawn.
 3. The gold arrow on the radar marks your position. Dots mark your teammates. Tan areas are buildings you can enter. Look for gaps along their edges for doors and stair markings for upper floors. The label under the radar shows your location.
 
@@ -67,18 +67,18 @@ In Demolition, the **attackers (T)** have **three minutes** to plant the bomb. S
 
 Hip fire works well at close range. Aiming down sights still gives the tightest grouping. The SR-5 kicks up the most per shot, followed by the P-12 and AR-30. Fire the AR-30 in short bursts to manage its rise.
 
-The rush of air fades over **five seconds** after your last shot. Each weapon has a distinct low thump. Listen for short reflections indoors and longer echoes in the streets. A sharp crack to one side tells you an incoming round passed close by. The defusal chime plays only when CT defuses a bomb in Demolition.
+The rush of air fades over **five seconds** after your last shot. Listen for the sharp crack and cycling action of the AR-30, the deeper boom and bolt of the SR-5, or the short pop and snapping slide of the P-12. Reflections arrive quickly indoors and linger in the streets. A sharp crack to one side tells you an incoming round passed close by. The defusal chime plays only when CT defuses a bomb in Demolition.
 
 ### Default controls
 
 You can lean while standing, crouching or aiming down sights. Leaning exposes your head and part of your torso. A nearby wall limits how far you can reach. Sprinting, jumping, interacting, picking up gear or carrying the hostage brings you back to center.
 
-**Upgrading from an earlier version?** The default key for rescue, planting and defusing has moved from E to G. Check Settings if you customized your controls.
+**Lean toggles by default.** Tap Q to lean left or E to lean right. Tap the same key to center or the other key to switch sides. For hold-to-lean, go to **設定 → 開鏡與歪頭 → 歪頭方式**, select **按住歪頭** and apply with **套用設定**. In hold mode, release the key or hold both keys to center. Aiming and leaning have separate settings.
 
 | Action | Input |
 |---|---|
 | Move and look | W A S D and mouse |
-| Lean left or right | Hold Q or E. Release or hold both to return to center. |
+| Lean left or right | Tap Q or E. Tap the same key again to center. |
 | Sprint, walk, crouch, jump | W + Shift, hold Ctrl, hold C, Space |
 | Fire or use the knife, reload | Left click, R |
 | Aim down sights | Hold the right mouse button. You can switch to toggle in Settings. |
@@ -95,9 +95,9 @@ Drops from either team last **60 seconds** and disappear at the start of the nex
 For integrated graphics, start with **Low** quality and **Auto** resolution. Low adjusts 3D resolution as frame times change while keeping the interface sharp. Medium adds light windblown sand at the edges of the screen and nearby shadows. Airborne sand fades out when you aim down sights. High adds more detailed equipment, longer shadows and 2× MSAA. All three presets use the same game rules and hit detection.
 
 - If the default renderer fails, try `Compatibility.cmd` on Windows or `Compatibility.command` on macOS for OpenGL.
-- The second main menu button opens Settings. Its tabs cover graphics, key bindings and aiming. Use the bottom-right button to apply changes.
+- The second main menu button opens Settings. Its tabs cover graphics, key bindings, aiming and leaning. Use the bottom-right button to apply changes.
 - Find `settings.json` and `logs/godot.log` under `%APPDATA%\Godot\app_userdata\SaltWind\` on Windows or `~/Library/Application Support/Godot/app_userdata/SaltWind/` on macOS.
-- Fresh installs use hold-to-aim, 70% ADS sensitivity, 0.120 mouse sensitivity and 50% master volume. Updates keep saved settings. To reset all controls and display settings, choose **恢復預設** and then **套用設定**.
+- The defaults are tap-to-lean, hold-to-aim, 70% ADS sensitivity, 0.120 mouse sensitivity and 50% master volume. Updates keep saved settings. To reset all controls and display settings, choose **恢復預設** and then **套用設定**.
 
 ## Run from source
 
@@ -134,21 +134,18 @@ Run [Build and release SaltWind](https://github.com/ZnPlay/SaltWind/actions/work
 
 Select `compare_templates` to compare the official and compact runtimes on each runner. The headless test checks that shots, hits, route timings and round results match. It records the time for 7,200 simulation steps after a 1,800-step warm-up. Use the graphics benchmark below to measure frame rates.
 
-For a release, update the version in `project.godot` and both export presets, update the guides and report links, then push the matching `vX.Y.Z` tag. The workflow runs the regression suite, checks the game data and launches the players headlessly on Windows x64 and both Mac architectures. After publication it downloads all three files anonymously and compares them with the tested files before retiring older stable releases and tags. The two newest versions stay available.
+For a release, update the version in `project.godot` and both export presets, update the guides and report links, then push the matching `vX.Y.Z` tag. The workflow runs the regression suite, checks the game data and launches the players headlessly on Windows x64 and both Mac architectures. After publication it downloads all three files anonymously and compares them with the tested files before retiring older stable releases and tags. The workflow retains up to two stable releases and their tags.
 
 Use [Check SaltWind players](https://github.com/ZnPlay/SaltWind/actions/workflows/players.yml) with a published tag to verify downloads, checksums, macOS signatures and main scene loading again.
 
 ### Performance testing
 
-Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs all three modes three times per preset (27 runs) and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the hardware targets in the performance report.
+Native Windows and macOS performance is still unverified across all three presets. To measure a build, connect the computer to power and keep the game in the foreground. Run `.\tools\benchmark.ps1 -Matrix` on Windows or `bash tools/benchmark.sh matrix` on macOS. Each script runs all three modes three times per preset (27 runs) and prints the report directory. Use [check_frames.py](tools/check_frames.py) to validate the results against the [hardware targets in the performance report](docs/v1.3.6.md#實機驗收標準).
 
-### Release reports
-
-The reports below are in Traditional Chinese. Each link points to the tested release.
+### Release report (Traditional Chinese)
 
 | Version | Development and testing | Gameplay and rendering |
 |---|---|---|
-| [v1.3.5](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.5) | [Changes](docs/v1.3.5.md#更新紀錄) · [Checks](docs/v1.3.5.md#回歸測試) · [Performance](docs/v1.3.5.md#效能) | [Match results](docs/v1.3.5.md#對戰平衡) · [Visuals and audio](docs/v1.3.5.md#畫面與音效) |
-| [v1.3.4](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.4) | [Changes](docs/v1.3.4.md#更新紀錄) · [Checks](docs/v1.3.4.md#回歸測試) · [Performance](docs/v1.3.4.md#效能) | [Match results](docs/v1.3.4.md#對戰平衡) · [Visuals and audio](docs/v1.3.4.md#畫面與音效) |
+| [v1.3.6](https://github.com/ZnPlay/SaltWind/releases/tag/v1.3.6) | [Changes](docs/v1.3.6.md#更新紀錄) · [Checks](docs/v1.3.6.md#回歸測試) · [Performance](docs/v1.3.6.md#效能) | [Match results](docs/v1.3.6.md#對戰平衡) · [Visuals and audio](docs/v1.3.6.md#畫面與音效) |
 
 [Asset build guide (Traditional Chinese)](docs/ART.md) · [Asset credits](assets/SOURCES.csv) · [Third-party licenses](assets/licenses/)
